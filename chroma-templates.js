@@ -17,7 +17,7 @@ const TEMPLATES={
   'navidad-vertical':{title:'Cuadro «Feliz Navidad» · vertical',src:'assets/plantillas/navidad-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
     box:[.246,.27,.881,.611],from:2.75,name:{x:.57,y:.69,maxW:.8,size:.06},place:{y:.735,size:.028}},
   'navidad-santa-vertical':{title:'Santa señala «Feliz Navidad» · vertical',src:'assets/plantillas/navidad-santa-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
-    box:[.284,.294,.904,.605],from:4.5,name:{x:.6,y:.685,maxW:.76,size:.06},place:{y:.73,size:.028}},
+    box:[.284,.294,.904,.605],from:4.5,name:{x:.6,y:.69,maxW:.76,size:.072},place:{y:.738,size:.03}},
   'holograma-vertical':{title:'Holograma de Santa · vertical',src:'assets/plantillas/holograma-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
     box:[.079,.102,.919,.491],from:3.5,name:{x:.5,y:.895,maxW:.9,size:.065},place:{y:.94,size:.028}}
 };
@@ -96,6 +96,12 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
   await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('No se pudo cargar la plantilla.')),{once:true});video.load();});
   let raf=0,stopped=false,endT=0,resolveDone,holdOk=!holdUntil;const done=new Promise(r=>{resolveDone=r;});holdUntil?.then(()=>{holdOk=true;},()=>{holdOk=true;});
   if(nameAt!=null)T={...T,from:nameAt-.6};   // el nombre aparece cuando Santa lo dice
+  function paint(){
+    const t=video.currentTime;
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
+    gl.uniform1f(U('uZoom'),1+.08*Math.max(0,1-(t-T.from)/5));gl.viewport(0,0,T.w,T.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    ctx.drawImage(G.cv,0,0);drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
+  }
   function frame(){
     if(stopped)return;
     const t=video.currentTime;
@@ -105,7 +111,7 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
     if(video.ended){if(!endT)endT=performance.now();if(performance.now()-endT>=hold&&holdOk){resolveDone();return;}}
     raf=requestAnimationFrame(frame);
   }
-  return {canvas:out,video,template:T,done,
+  return {canvas:out,video,template:T,done,paint,
     play(){stopped=false;const p=video.play();cancelAnimationFrame(raf);frame();return p;},
     stop(){stopped=true;cancelAnimationFrame(raf);video.pause();video.removeAttribute('src');video.load();resolveDone();}};
 }
@@ -116,7 +122,7 @@ async function record(opts={},onProgress){
   const fps=30,stream=scene.canvas.captureStream(fps);
   let actx=null;
   try{actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(scene.video),dst=actx.createMediaStreamDestination();src.connect(dst);for(const tr of dst.stream.getAudioTracks())stream.addTrack(tr);}catch{}
-  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   const mime=types.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
   if(!window.MediaRecorder)throw new Error('Este navegador no puede grabar video. Usa Chrome o Edge.');
   const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:6e6});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
@@ -128,5 +134,44 @@ async function record(opts={},onProgress){
   return {blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'};
 }
 
-window.ALDEA_CHROMA={TEMPLATES,supported,create,record};
+/* Plantilla de felicitación (en vivo «Fotos» y estudio de la web): Santa dice «Quién acaba de ingresar es…», el nombre con su voz
+   grabada y «¡Felicidades! …»; la foto aparece en el verde justo cuando dice el nombre. Con record:true devuelve el video grabado
+   ({blob, ext}); sin grabar, se escucha y se ve en el lienzo (vista previa). voice = grabación del nombre {src, lead}. */
+async function fetchBuf(actx,src){const r=await fetch(src);if(!r.ok)throw new Error('No se pudo cargar la voz de Santa.');return await actx.decodeAudioData(await r.arrayBuffer());}
+async function felicitacion({template='portal-vertical',photo,nombre='',lugar='',flag='',voice=null,frase1,frase2,canvas,record:rec=false,onProgress}={}){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Este navegador no puede reproducir la voz de Santa.');
+  const actx=new AC();if(actx.state==='suspended')await actx.resume().catch(()=>{});
+  const [b1,b2,bn]=await Promise.all([fetchBuf(actx,frase1),fetchBuf(actx,frase2),voice?.src?fetchBuf(actx,voice.src).catch(()=>null):null]);
+  const T0=TEMPLATES[template]||TEMPLATES['portal-vertical'];
+  const lead=b1.duration+.05,from=T0.from,P=Math.max(0,from-lead),Vd=Math.max(0,lead-from);
+  const nameOff=bn?Math.min(bn.duration-.05,Math.max(0,voice.lead||0)):0,nameDur=bn?bn.duration-nameOff:1;
+  const t2=P+lead+nameDur+.15,end=Math.max(t2+b2.duration+1,Vd+(T0.dur||8)+.3);
+  let holdRes;const holdP=new Promise(r=>{holdRes=r;});
+  const scene=await create({template,photo,nombre,lugar,flag,canvas,muted:false,volume:1,hold:150,holdUntil:holdP,nameAt:from+.05});
+  const out=actx.createGain(),dst=rec?actx.createMediaStreamDestination():null;out.connect(dst||actx.destination);
+  try{const vs=actx.createMediaElementSource(scene.video),vg=actx.createGain();vg.gain.value=.45;vs.connect(vg);vg.connect(out);}catch{}
+  const srcs=[],play=(buf,at,off=0)=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(out);s.start(at,off);srcs.push(s);};
+  let recorder=null,chunks=[],recStopped=null,mime='';
+  if(rec){
+    if(!window.MediaRecorder||!scene.canvas.captureStream)throw new Error('Este navegador no puede grabar video. Usa Chrome, Edge o Safari actualizados.');
+    const stream=scene.canvas.captureStream(30);for(const tr of dst.stream.getAudioTracks())stream.addTrack(tr);
+    const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    mime=types.find(t=>MediaRecorder.isTypeSupported?.(t))||'';
+    recorder=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:6e6});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recStopped=new Promise(r=>{recorder.onstop=r;});recorder.start(500);
+  }
+  scene.paint();
+  const t0=actx.currentTime+.15;
+  play(b1,t0+P);if(bn)play(bn,t0+P+lead,nameOff);play(b2,t0+t2);
+  const vt=setTimeout(()=>{scene.play().catch(()=>{});},(Vd+.15)*1000);
+  const ht=setTimeout(holdRes,(end+.15)*1000);
+  const pt=onProgress?setInterval(()=>onProgress(Math.max(0,Math.min(1,(actx.currentTime-t0)/end))),250):0;
+  const clean=()=>{clearTimeout(vt);clearTimeout(ht);clearInterval(pt);for(const s of srcs){try{s.stop();}catch{}}};
+  const done=(async()=>{await scene.done;clean();let result=null;
+    if(recorder){if(recorder.state!=='inactive')recorder.stop();await recStopped;const type=(mime||'video/webm').split(';')[0];result={blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm',aac:mime.includes('mp4a')};}
+    scene.stop();actx.close().catch(()=>{});return result;})();
+  return {canvas:scene.canvas,duration:end,done,stop(){clean();holdRes();scene.stop();}};
+}
+
+window.ALDEA_CHROMA={TEMPLATES,supported,create,record,felicitacion};
 })();
