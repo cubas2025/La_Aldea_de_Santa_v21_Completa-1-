@@ -167,6 +167,21 @@ fsel.addEventListener('change',()=>{if(fsel.value!=='')elfForm.texto.value=FRASE
 $('#ad-portal-random').addEventListener('click',()=>{if(FRASES.length)elfForm.texto.value=FRASES[Math.floor(Math.random()*FRASES.length)];});
 let elfPhoto=null;
 elfForm.foto.addEventListener('change',()=>{const f=elfForm.foto.files[0];if(!f)return;elfPhoto=f;const p=elfForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
+/* Video con la foto: plantillas de pantalla verde (vista previa y descarga). */
+const CHROMA=window.ALDEA_CHROMA,tplSel=$('#ad-tpl-sel'),tplCv=$('#ad-tpl-canvas'),tplSt=$('#ad-tpl-status'),tplProg=$('#ad-tpl-prog');let tplScene=null,tplBusy=false;
+if(CHROMA)tplSel.innerHTML=Object.entries(CHROMA.TEMPLATES).map(([id,t])=>`<option value="${id}">${esc(t.title)}</option>`).join('');
+function tplOpts(){const lugar=elfForm.flugar.value.trim();const code=PAIS?.detect(lugar)||'';
+  return {template:tplSel.value,photo:elfPhoto?URL.createObjectURL(elfPhoto):'',nombre:elfForm.fnombre.value.trim(),lugar,flag:PAIS?.flag(code)||''};}
+function tplReady(){if(!CHROMA?.supported()){tplSt.textContent='Este navegador no puede mostrar la plantilla (falta WebGL). Usa Chrome o Edge.';return false;}
+  if(!elfPhoto){tplSt.textContent='Primero elige la foto.';return false;}return true;}
+$('#ad-tpl-preview').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplSt.textContent='Cargando la plantilla…';
+  try{tplScene=await CHROMA.create({...tplOpts(),canvas:tplCv});tplCv.hidden=false;tplSt.textContent='';await tplScene.play();}catch(e){tplSt.textContent=e.message;}});
+$('#ad-tpl-download').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplBusy=true;tplProg.hidden=false;tplProg.value=0;
+  tplSt.textContent='Grabando el video… (tarda lo mismo que dura, unos 8 a 10 segundos; no cambies de pestaña)';
+  try{const o=tplOpts(),{blob,ext}=await CHROMA.record(o,v=>{tplProg.value=Math.round(v*100);});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`santa-${(o.nombre||'foto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.${ext}`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);tplSt.textContent=`✓ Video descargado (${ext.toUpperCase()}).`;}
+  catch(e){tplSt.textContent=e.message||'No se pudo grabar el video.';}finally{tplBusy=false;tplProg.hidden=true;}});
 async function shrinkPhoto(file){const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo leer la foto.'));i.src=url;});
     const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);

@@ -86,3 +86,6 @@
 .ad-portal-prev{width:90px;height:90px;object-fit:cover;border-radius:14px;border:3px solid #ffd65c}
 .ad-portal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ad-portal-row select{flex:1;min-width:0;max-width:100%}
+.ad-tpl{display:grid;gap:8px;margin:6px 0;padding:12px;border:1px dashed #d8b45a;border-radius:14px;background:#fffaf0}
+.ad-tpl h3{margin:0;font-size:1.05em}
+.ad-tpl-canvas{width:100%;max-height:520px;object-fit:contain;border-radius:12px;background:#000}

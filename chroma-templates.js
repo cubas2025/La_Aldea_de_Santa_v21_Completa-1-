@@ -1,0 +1,123 @@
+(() => {
+'use strict';
+/* Plantillas de pantalla verde: Santa abre un portal (o una puerta, o señala un cuadro) y en el hueco verde aparece la foto.
+   - Quita el verde en tiempo real con WebGL (solo dentro del hueco, así los pinos y adornos verdes de la escena no se borran).
+   - La foto se ajusta al hueco (rellena sin deformarse, con un acercamiento suave) y debajo aparece el nombre en letras doradas.
+   - Lo usan el en vivo «Nombres» (fotos enviadas desde /admin) y /admin para descargar el video con la foto.
+   Las zonas verdes se midieron cuadro por cuadro en los videos originales (videos/…). */
+const TEMPLATES={
+  'portal-vertical':{title:'Portal mágico · vertical',src:'assets/plantillas/portal-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
+    box:[.118,.248,.497,.628],from:.75,name:{x:.5,y:.765,maxW:.9,size:.07},place:{y:.83,size:.03}},
+  'puerta-horizontal':{title:'Puerta mágica · horizontal',src:'assets/plantillas/puerta-horizontal.mp4',w:1280,h:720,dur:7.93,
+    box:[.123,0,.424,.832],from:1.0,name:{x:.5,y:.8,maxW:.92,size:.1},place:{y:.875,size:.048}},
+  'cuadro-horizontal':{title:'Cuadro «Feliz Navidad» · horizontal',src:'assets/plantillas/cuadro-horizontal.mp4',w:1280,h:720,dur:10.03,
+    box:[.378,.297,.783,.782],from:2.75,name:{x:.6,y:.858,maxW:.62,size:.078},place:{y:.92,size:.04}}
+};
+
+const VS=`attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+const FS=`precision mediump float;varying vec2 uv;uniform sampler2D uV,uP;uniform vec4 uBox;uniform float uBA,uPA,uZoom,uHas;
+void main(){
+  vec3 c=texture2D(uV,uv).rgb;
+  vec4 b=vec4(uBox.xy-.02,uBox.zw+.02);
+  float inBox=step(b.x,uv.x)*step(uv.x,b.z)*step(b.y,uv.y)*step(uv.y,b.w);
+  float d=c.g-max(c.r,c.b);
+  float k=smoothstep(.10,.26,d)*smoothstep(.28,.45,c.g)*inBox*uHas;   // 1 = verde puro
+  float sp=smoothstep(.02,.1,d)*inBox*uHas;                            // reflejo verde (chispas y bordes sobre el verde)
+  if(sp>0.){float l=dot(c,vec3(.3,.59,.11));c=mix(c,min(vec3(1.),vec3(l)*vec3(1.35,1.12,.7)),sp);}   // lo vuelve dorado
+  vec2 q=(uv-uBox.xy)/(uBox.zw-uBox.xy);
+  q=(q-vec2(.5,.42))/uZoom+vec2(.5,.42);
+  if(uPA>uBA)q.x=.5+(q.x-.5)*uBA/uPA;else q.y=.42+(q.y-.42)*uPA/uBA;
+  vec3 ph=texture2D(uP,clamp(q,0.,1.)).rgb;
+  gl_FragColor=vec4(mix(c,ph,k),1.);
+}`;
+let glOk=null;
+function supported(){
+  if(glOk!==null)return glOk;
+  try{const c=document.createElement('canvas');glOk=!!(c.getContext('webgl')||c.getContext('experimental-webgl'));}catch{glOk=false;}
+  return glOk;
+}
+function loadImg(src){return new Promise((res,rej)=>{if(!src)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo cargar la foto.'));i.src=src;});}
+function makeGL(w,h){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false})||cv.getContext('experimental-webgl',{preserveDrawingBuffer:true});
+  if(!gl)throw new Error('Este navegador no tiene WebGL.');
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const tex=unit=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+    for(const [a,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,v);return t;};
+  const tV=tex(0),tP=tex(1);gl.uniform1i(gl.getUniformLocation(pr,'uV'),0);gl.uniform1i(gl.getUniformLocation(pr,'uP'),1);
+  const U=n=>gl.getUniformLocation(pr,n);
+  return {cv,gl,tV,tP,U};
+}
+
+/* Nombre en letras doradas, letra por letra (dibujado en el lienzo para que el video descargado sea igual al en vivo). */
+function drawName(ctx,T,nombre,lugar,flag,t){
+  if(!nombre)return;const W=T.w,H=T.h,N=T.name;const t0=T.from+.6;if(t<t0)return;
+  const chars=[...nombre];let size=N.size*H;ctx.font=`700 ${size}px 'Cormorant Garamond',Georgia,serif`;
+  let tw=ctx.measureText(nombre).width;if(tw>N.maxW*W){size*=N.maxW*W/tw;ctx.font=`700 ${size}px 'Cormorant Garamond',Georgia,serif`;tw=ctx.measureText(nombre).width;}
+  let x=N.x*W-tw/2;const y=N.y*H;
+  const g=ctx.createLinearGradient(0,y-size*.8,0,y+size*.15);g.addColorStop(0,'#fff6cf');g.addColorStop(.4,'#ffd34d');g.addColorStop(.78,'#e89b12');g.addColorStop(1,'#ffe9a6');
+  ctx.save();ctx.textBaseline='alphabetic';
+  chars.forEach((c,i)=>{const w=ctx.measureText(c).width,lt=(t-t0-i*.055)/.6;if(lt>0){const e=Math.min(1,lt),s=.5+.5*(1-Math.pow(1-e,3))+Math.sin(Math.min(1,lt)*Math.PI)*.12;
+      ctx.save();ctx.globalAlpha=e;ctx.translate(x+w/2,y-(1-e)*size*.45);ctx.scale(s,s);
+      ctx.shadowColor='#ffcf5a';ctx.shadowBlur=size*.28;ctx.fillStyle=g;ctx.fillText(c,-w/2,0);
+      ctx.shadowColor='#000c';ctx.shadowBlur=size*.08;ctx.shadowOffsetY=size*.04;ctx.fillText(c,-w/2,0);ctx.restore();}
+    x+=w;});
+  // chispas que recorren el nombre
+  const sp=(t-t0)*1.3%1.6;if(sp<1){ctx.globalAlpha=1-sp;ctx.fillStyle='#fff8d6';ctx.shadowColor='#ffd65c';ctx.shadowBlur=18;
+    for(let k=0;k<6;k++){const px=N.x*W-tw/2+tw*sp+Math.sin(k*2.1+t*6)*size*.3,py=y-size*.4+Math.cos(k*1.7+t*5)*size*.45;ctx.beginPath();ctx.arc(px,py,size*.035,0,7);ctx.fill();}}
+  ctx.restore();
+  const lt=t-t0-chars.length*.055-.2;
+  if(lugar&&lt>0){const P=T.place,ps=P.size*H;ctx.save();ctx.globalAlpha=Math.min(1,lt/.6);ctx.font=`800 ${ps}px 'DM Sans',Arial,sans-serif`;
+    const txt=(flag?'':'📍 ')+lugar,lw=ctx.measureText(txt).width,fw=flag?ps*1.33:0,gap=flag?ps*.35:0,x0=N.x*W-(lw+fw+gap)/2;
+    ctx.shadowColor='#000';ctx.shadowBlur=ps*.4;if(flag)ctx.drawImage(flag,x0,P.y*H-ps*.85,fw,ps);ctx.fillStyle='#fff';ctx.fillText(txt,x0+fw+gap,P.y*H);ctx.restore();}
+}
+
+/* Crea la escena: devuelve {canvas, video, play(), stop(), done} — «done» se cumple al terminar el video (+hold ms con la última imagen). */
+async function create({template='portal-vertical',photo,nombre='',lugar='',flag='',canvas,volume=.8,muted=false,hold=800}={}){
+  const T=TEMPLATES[template]||TEMPLATES['portal-vertical'];
+  const [img,flagImg]=await Promise.all([loadImg(photo),loadImg(flag).catch(()=>null)]);
+  const out=canvas||document.createElement('canvas');out.width=T.w;out.height=T.h;const ctx=out.getContext('2d');
+  const G=makeGL(T.w,T.h),{gl,U}=G;
+  const bw=(T.box[2]-T.box[0])*T.w,bh=(T.box[3]-T.box[1])*T.h;
+  gl.uniform4f(U('uBox'),...T.box);gl.uniform1f(U('uBA'),bw/bh);gl.uniform1f(U('uPA'),img?img.naturalWidth/img.naturalHeight:1);gl.uniform1f(U('uHas'),img?1:0);
+  if(img){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);}
+  const video=document.createElement('video');video.src=T.src;video.playsInline=true;video.preload='auto';video.muted=muted;video.volume=volume;video.crossOrigin='anonymous';
+  await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('No se pudo cargar la plantilla.')),{once:true});video.load();});
+  let raf=0,stopped=false,endT=0,resolveDone;const done=new Promise(r=>{resolveDone=r;});
+  function frame(){
+    if(stopped)return;
+    const t=video.currentTime;
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
+    gl.uniform1f(U('uZoom'),1+.08*Math.max(0,1-(t-T.from)/5));gl.viewport(0,0,T.w,T.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    ctx.drawImage(G.cv,0,0);drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
+    if(video.ended){if(!endT)endT=performance.now();if(performance.now()-endT>=hold){resolveDone();return;}}
+    raf=requestAnimationFrame(frame);
+  }
+  return {canvas:out,video,template:T,done,
+    play(){stopped=false;const p=video.play();cancelAnimationFrame(raf);frame();return p;},
+    stop(){stopped=true;cancelAnimationFrame(raf);video.pause();video.removeAttribute('src');video.load();resolveDone();}};
+}
+
+/* Graba la escena como video para descargar (MP4 si el navegador lo permite; si no, WebM). Tarda lo mismo que dura la plantilla. */
+async function record(opts={},onProgress){
+  const scene=await create({...opts,muted:false,volume:1,hold:1200});
+  const fps=30,stream=scene.canvas.captureStream(fps);
+  let actx=null;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(scene.video),dst=actx.createMediaStreamDestination();src.connect(dst);for(const tr of dst.stream.getAudioTracks())stream.addTrack(tr);}catch{}
+  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=types.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||'';
+  if(!window.MediaRecorder)throw new Error('Este navegador no puede grabar video. Usa Chrome o Edge.');
+  const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:6e6});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const stopped=new Promise(r=>{rec.onstop=r;});
+  rec.start(500);await scene.play();
+  const tick=setInterval(()=>onProgress?.(Math.min(1,scene.video.currentTime/(scene.video.duration||1))),250);
+  await scene.done;clearInterval(tick);rec.stop();await stopped;scene.stop();actx?.close().catch(()=>{});
+  const type=(mime||'video/webm').split(';')[0];
+  return {blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'};
+}
+
+window.ALDEA_CHROMA={TEMPLATES,supported,create,record};
+})();

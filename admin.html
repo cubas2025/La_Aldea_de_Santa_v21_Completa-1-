@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
 <script defer src="name-audio-data.js"></script>
-<script defer src="supabase-config.js"></script><script defer src="paises.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="admin.js"></script>
+<script defer src="supabase-config.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="admin.js"></script>
 <link rel="stylesheet" href="saved-live-panel.css">
 </head>
 <body class="admin-body">
@@ -90,6 +90,10 @@
           <div class="ad-portal-flags" aria-live="polite"></div></fieldset>
         <fieldset data-kind="foto" hidden><div class="ad-portal-photo"><label class="button outline small">📷 Elegir foto<input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden></div>
           <div class="two-fields"><label>Nombre<input name="fnombre" maxlength="80" autocomplete="off" placeholder="Valentina Torres"></label><label>Lugar <span class="optional">opcional</span><input name="flugar" maxlength="80" autocomplete="off" placeholder="Quito, Ecuador"></label></div>
+          <div class="ad-tpl"><h3>🎬 Video con la foto (pantalla verde)</h3><p class="fine">En el en vivo la foto sale sola con la plantilla de Santa (vertical: portal; horizontal: puerta o cuadro). Aquí puedes verla antes y descargar el video para compartirlo.</p>
+            <label>Plantilla<select id="ad-tpl-sel"></select></label>
+            <div class="ad-portal-row"><button type="button" class="button outline small" id="ad-tpl-preview">▶ Vista previa</button><button type="button" class="button small" id="ad-tpl-download">⬇ Descargar video con la foto</button></div>
+            <canvas id="ad-tpl-canvas" class="ad-tpl-canvas" hidden></canvas><progress id="ad-tpl-prog" max="100" value="0" hidden></progress><p id="ad-tpl-status" class="fine" role="status"></p></div>
           <p class="fine">La foto se reduce antes de subirla. Úsala solo con permiso de los padres; puedes borrar todas las fotos del en vivo desde «Nombres guardados en vivo».</p></fieldset>
         <fieldset data-kind="frase" hidden><label>Frase <span class="optional">el narrador la lee en voz alta</span><textarea name="texto" rows="3" maxlength="300" placeholder="¡Qué lindo es ver tantos niños de toda Latinoamérica! Escriban su país en el chat."></textarea></label>
           <div class="ad-portal-row"><button type="button" class="button outline small" id="ad-portal-random">🎲 Frase al azar</button><select id="ad-portal-frases" aria-label="Elegir una frase"><option value="">— o elige una de las frases —</option></select></div></fieldset>

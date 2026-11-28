@@ -427,6 +427,24 @@ function portalShow(it){
   portalT.push(setTimeout(()=>{box.classList.add('close');if(fout){fout.currentTime=0;fout.play().catch(()=>{});}},PORTAL_OPEN+PORTAL_HOLD));
   portalT.push(setTimeout(()=>{box.hidden=true;box.innerHTML='';box.className='ys-portal';},PORTAL_ALL));
 }
+/* Fotos: en pantalla completa con la plantilla de pantalla verde (Santa abre el portal y aparece la foto con el nombre).
+   Vertical: portal; horizontal: se alternan la puerta mágica y el cuadro «Feliz Navidad». Se puede fijar con duende:{plantillaFoto:'…'}.
+   Si el navegador no tiene WebGL o la foto no carga, se usa el portal pequeño. */
+let tplScene=null,tplFlip=false;
+const tplFor=()=>ELF.plantillaFoto||(V?'portal-vertical':(tplFlip=!tplFlip)?'puerta-horizontal':'cuadro-horizontal');
+async function photoTemplate(it,id){
+  const C=window.ALDEA_CHROMA,host=show.querySelector('.ys-elf');if(!C?.supported()||!host||!it.foto)return false;
+  const lugar=String(it.lugar||'').trim(),code=String(it.pais||'').trim()||PAIS?.detect(lugar)||'';
+  try{
+    const scene=await C.create({template:id,photo:it.foto,nombre:String(it.nombre||'').trim(),lugar,flag:PAIS?.flag(code)||'',muted:!soundOn,volume:.85,hold:900});
+    if(mode!=='duende'||!host.isConnected){scene.stop();return true;}
+    tplScene?.stop();tplScene=scene;const wrap=document.createElement('div');wrap.className='ys-tpl';wrap.append(scene.canvas);host.append(wrap);
+    void wrap.offsetWidth;wrap.classList.add('on');stage.classList.add('tpl-on');duckFor(scene.video.duration||8);chime();
+    scene.play().catch(()=>{scene.video.muted=true;scene.play().catch(()=>{});});
+    scene.done.then(()=>{wrap.classList.remove('on');stage.classList.remove('tpl-on');setTimeout(()=>{wrap.remove();if(tplScene===scene){scene.stop();tplScene=null;}},700);});
+    return true;
+  }catch{return false;}
+}
 function elfTick(){
   if(mode!=='duende')return;
   const now=Date.now(),lf=show.querySelector('.ys-elf-left');
@@ -444,7 +462,9 @@ function elfTick(){
       text=k==='foto'?`¡Miren quién llegó por el portal mágico! ${nombre}${lugar?`, desde ${lugar}`:''}. ${pick(ELF_FOTO)}`
         :elfQ.length>=2?(lugar?`¡${nombre}, desde ${lugar}!`:`¡${nombre}!`)   // con fila de nombres esperando, Estelvia los dice cortito
         :lugar?`¡Recibí el nombre de ${nombre}, que nos ve desde ${lugar}! ${ELF_BONITO[(elfN++)%ELF_BONITO.length]}`:`¡Recibí el nombre de ${nombre}! ${ELF_BONITO[(elfN++)%ELF_BONITO.length]}`;
-      portalShow({...r,kind:k});wait=Math.max(PORTAL_ALL+400,speakMs(text)+1200);}
+      if(k==='foto'&&r.foto&&window.ALDEA_CHROMA?.supported()){const id=tplFor(),T=window.ALDEA_CHROMA.TEMPLATES[id];
+        photoTemplate(r,id).then(ok=>{if(!ok)portalShow({...r,kind:k});});wait=Math.max(((T?.dur||8)+2.4)*1000,speakMs(text)+1200);}
+      else{portalShow({...r,kind:k});wait=Math.max(PORTAL_ALL+400,speakMs(text)+1200);}}
     else return;
   }
   else{text=nextFrase();wait=Math.max(9000,speakMs(text)+2500);}
@@ -457,7 +477,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende');}
+function stopShow(){const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
