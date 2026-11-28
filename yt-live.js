@@ -165,14 +165,25 @@ function bestVoice(){
   const score=v=>(/natural|online|neural/i.test(v.name)?6:0)+(/google/i.test(v.name)?3:0)+(/mx|us|419/i.test(v.lang)?2:/es[-_]es/i.test(v.lang)?1:0)+(/jorge|pablo|alvaro|álvaro|raul|raúl|diego|gerardo|male|hombre/i.test(v.name)?1:0);
   return vs.sort((a,b)=>score(b)-score(a))[0]||null;
 }
+/* Cola de voz: cada frase espera a que termine la anterior (nunca se corta a la mitad). say() devuelve una promesa que se
+   cumple cuando la frase terminó de decirse (aviso del navegador, o de la página que la contiene; con un tope de seguridad). */
+let sayChain=Promise.resolve(),sayGen=0,sayId=0;const sayWait=new Map();
+const speechBusy=()=>sayWait.size>0;
 function say(text,pitch=.95){
-  if(!soundOn||!narr||!text)return;
-  duckFor(Math.min(16,text.split(/\s+/).length*.42+1));
-  if(EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch},'*');return;}
-  const s=window.speechSynthesis;if(!s)return;
-  s.cancel();const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;s.speak(u);
+  if(!soundOn||!narr||!text)return Promise.resolve();
+  const gen=sayGen,p=sayChain.then(()=>gen===sayGen?speakNow(text,pitch):null);
+  sayChain=p.catch(()=>{});return p;
 }
-function hush(){try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
+function speakNow(text,pitch){return new Promise(res=>{
+  const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);sayWait.delete(id);res();};
+  const t=setTimeout(fin,est*1.6+2500);sayWait.set(id,fin);
+  if(EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
+  const s=window.speechSynthesis;if(!s){clearTimeout(t);setTimeout(fin,est);return;}
+  const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;u.onend=u.onerror=fin;s.speak(u);
+});}
+addEventListener('message',e=>{if(e.source===parent&&e.data?.yt==='speak-end')sayWait.get(e.data.id)?.();});
+function hush(){sayGen++;sayChain=Promise.resolve();for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
 window.speechSynthesis?.getVoices?.();
 /* Partidas: 60 s de presentador y luego 10 preguntas. Cada pregunta dura lo que necesita:
    lectura (según sus palabras) + 8 s para responder + respuesta y explicación (según sus palabras).
@@ -449,7 +460,7 @@ function elfTick(){
   if(mode!=='duende')return;
   const now=Date.now(),lf=show.querySelector('.ys-elf-left');
   if(lf){const t=`🔴 En vivo · ${elfCount} ${elfCount===1?'nombre recibido':'nombres recibidos'} · ¡Escribe el tuyo en los comentarios!`;if(lf.textContent!==t)lf.textContent=t;}
-  if(now<elfNext)return;
+  if(now<elfNext||speechBusy())return;
   const ico=show.querySelector('.ys-elf-ico'),ln=show.querySelector('.ys-elf-line');if(!ln)return;
   let text,icon='📜',wait;
   if(elfIdx<0){elfIdx=0;text=pick(ELF_INTRO);wait=Math.max(8000,speakMs(text)+1500);}
@@ -481,9 +492,19 @@ let fotoQ=[],fotoSeen=new Set(),fotoWatch=false,fotoBusy=false,fotoScene=null,fo
 let vueloI=Math.floor(Math.random()*Math.max(1,(FT.vuelos||[]).length));
 const fotoRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-fotos-leidas')||'[]'));}catch{return new Set();}})();
 function fotoMark(id){fotoRead.add(id);try{localStorage.setItem('aldea-fotos-leidas',JSON.stringify([...fotoRead].slice(-300)));}catch{}}
-function fotoRow(r,old){if(!r?.foto||fotoSeen.has(r.id))return;fotoSeen.add(r.id);fotoCount++;
-  if(old&&(fotoRead.has(r.id)||Date.now()-new Date(r.creado).getTime()>600000)){fotoAddRecent(r);return;}
-  fotoQ.push(r);if(mode==='fotos')fotoNext();else fotoPanels();}
+let fotoGQ=[],fotoNextAt=0,fotoInvitaAt=0,fotoPhr=0,fotoDeckG=[],fotoDeckA=[];
+const FF=window.ALDEA_FOTOS_FRASES||{frases:FT.letreros||[],gracias:[]};
+const fotoDeal=(deck,list)=>{if(!deck.length){deck.push(...list);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}return deck.pop()||'';};
+const GRACIAS_TPL=[(n,l)=>`¡Muchísimas gracias, ${n}${l?`, desde ${l},`:''} por tu regalito! Santa y toda la aldea te mandan un abrazo enorme.`,
+  (n)=>`${n}, ¡gracias de corazón por tu apoyo! Gracias a ti la magia de la aldea sigue encendida.`,
+  (n)=>`¡Un aplauso para ${n}! Gracias por tu regalito: los duendes están bailando de alegría.`,
+  (n,l)=>`Gracias, ${n}${l?`, desde ${l}`:''}, por ayudarnos a llevar la Navidad a más hogares. ¡Santa te tiene en su lista dorada!`];
+function fotoRow(r,old){if(!r||fotoSeen.has(r.id))return;fotoSeen.add(r.id);
+  const stale=old&&(fotoRead.has(r.id)||Date.now()-new Date(r.creado).getTime()>600000);
+  if(r.tipo==='gracias'){if(!stale)fotoGQ.push(r);return;}
+  if(!r.foto)return;fotoCount++;
+  if(stale){fotoAddRecent(r);return;}
+  fotoQ.push(r);fotoPanels();}   // entra en su turno, cuando Estelvia termina la frase que está diciendo
 function startFotoWatch(){if(!fotoWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchFotos){fotoWatch=true;window.ALDEA_DB.watchFotos(fotoRow).catch(()=>{fotoWatch=false;});}}
 function fotoAddRecent(r){fotoRecent.unshift(r);fotoRecent.length=Math.min(fotoRecent.length,4);fotoPanels();}
 function fotoPanels(){
@@ -497,16 +518,32 @@ function startFotos(){
   stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-fotos');show.hidden=false;$('#yt-ep').hidden=true;namer?.stop();
   video.pause();video2.pause();base=.35;vol();
   show.innerHTML=`<div class="ys-fotos"><div class="ys-fx-bg"></div>
-    <div class="ys-fx-screen"><video class="ys-fx-vuelo" muted playsinline></video><p class="ys-fx-letrero"></p></div>
+    <div class="ys-fx-screen"><video class="ys-fx-vuelo" muted playsinline></video><p class="ys-fx-letrero"><small>🎙️ Estelvia · guardiana de las cartas</small><span></span></p></div><div class="ys-fx-thanks" hidden></div>
     <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">📷 Fotos en vivo</span><h2>Lista de los buenos</h2><p class="ys-fx-now">🛷 Esperando la próxima foto…</p><p class="ys-fx-place"></p><p class="ys-fx-count"></p><p class="ys-fx-how">Pide a un adulto que envíe tu foto con tu nombre</p></aside>
     <aside class="ys-fx-side ys-fx-r"><h3>✨ Acaban de ingresar</h3><ul class="ys-fx-recent"></ul></aside>
     <span class="ys-chip ys-fx-chip">📷 Fotos en vivo · Lista de los buenos</span><div class="ys-fx-tpl"></div></div>`;
   const v=show.querySelector('.ys-fx-vuelo');v.addEventListener('ended',fotoVuelo);v.addEventListener('error',()=>setTimeout(fotoVuelo,500));fotoVuelo();
-  fotoPanels();fotoTick();startFotoWatch();renderMode('fotos');fotoNext();
+  fotoNextAt=Date.now()+1500;fotoInvitaAt=Date.now()+(FT.invitaCada||360000);
+  fotoPanels();startFotoWatch();renderMode('fotos');fotoTick();
 }
+/* Turnos del en vivo «Fotos» (cada cosa espera a que termine la anterior, nada se corta a la mitad):
+   1) foto nueva → aviso de Estelvia + bienvenida de Santa; 2) agradecimiento a un donador (lo lee Estelvia);
+   3) cada cierto tiempo, la invitación de Santa; 4) si no, una frase de animación (cada 4, un agradecimiento a quienes comparten). */
+function fotoLine(text,cls=''){const el=show.querySelector('.ys-fx-letrero');if(!el)return;el.className='ys-fx-letrero'+(cls?' '+cls:'');el.querySelector('span').textContent=text;void el.offsetWidth;el.classList.add('in');}
+function fotoSpeak(text){const t0=Date.now();fotoNextAt=Infinity;return say(text,1.3).then(()=>new Promise(res=>{const end=Math.max(Date.now(),t0+speakMs(text));fotoNextAt=end+900;setTimeout(res,end-Date.now());}));}   // termina cuando acaba la voz (o el tiempo de lectura, si no hay voz)
 function fotoTick(){
-  const L=FT.letreros||[],el=show.querySelector('.ys-fx-letrero');if(!el||!L.length)return;
-  const k=Math.floor(Date.now()/7000)%L.length;if(k===fotoLet)return;fotoLet=k;el.textContent=L[k];el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+  if(mode!=='fotos'||fotoBusy||speechBusy()||Date.now()<fotoNextAt)return;
+  if(fotoQ.length){fotoNext();return;}
+  if(fotoGQ.length){const r=fotoGQ.shift();fotoMark(r.id);const n=String(r.nombre||'').trim(),l=String(r.lugar||'').trim();
+    const text=String(r.texto||'').trim()||(n?GRACIAS_TPL[Math.floor(Math.random()*GRACIAS_TPL.length)](n,l):'¡Muchísimas gracias a todos por sus regalitos!');
+    const box=show.querySelector('.ys-fx-thanks');if(box){box.innerHTML=`<span class="ys-chip">💝 Gracias de la aldea</span><b>${esc(n||'¡Gracias!')}</b>${l?`<small>📍 ${esc(l)}</small>`:''}<i></i><i></i><i></i><i></i><i></i><i></i>`;box.hidden=false;box.classList.remove('on');void box.offsetWidth;box.classList.add('on');}
+    fotoLine(text,'gracias');fotoSpeak(text).then(()=>{const b=show.querySelector('.ys-fx-thanks');if(b){b.classList.remove('on');setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true;},600);}});return;}
+  if(FT.invita&&Date.now()>=fotoInvitaAt){fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoBusy=true;fotoLine('🎅 Santa tiene un mensaje para ti…','santa');
+    const a=new Audio(FT.invita);a.muted=!soundOn;fotoAud.push(a);duckFor(32);
+    audEnd(a).then(()=>{fotoAud=fotoAud.filter(x=>x!==a);if(mode!=='fotos')return;fotoBusy=false;fotoNextAt=Date.now()+900;});return;}
+  const thanks=FF.gracias?.length&&(++fotoPhr%4===0);
+  const text=thanks?fotoDeal(fotoDeckA,FF.gracias):fotoDeal(fotoDeckG,FF.frases||[]);if(!text){fotoNextAt=Date.now()+5000;return;}
+  fotoLine(text,thanks?'gracias':'');fotoSpeak(text);
 }
 function fotoStop(){for(const t of fotoTimers)clearTimeout(t);fotoTimers=[];for(const a of fotoAud){a.pause();a.removeAttribute('src');}fotoAud=[];fotoScene?.stop();fotoScene=null;fotoBusy=false;}
 async function fotoNext(){
@@ -514,8 +551,7 @@ async function fotoNext(){
   fotoBusy=true;const r=fotoQ.shift();fotoMark(r.id);
   try{await fotoPlay(r);}catch{}
   if(mode!=='fotos')return;
-  fotoBusy=false;fotoAddRecent(r);const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
-  fotoTimers.push(setTimeout(fotoNext,1200));
+  fotoBusy=false;fotoNextAt=Date.now()+1200;fotoAddRecent(r);const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
 }
 const audReady=a=>new Promise(res=>{if(a.readyState>=3)return res();const t=setTimeout(res,5000);a.addEventListener('canplaythrough',()=>{clearTimeout(t);res();},{once:true});a.addEventListener('error',()=>{clearTimeout(t);res();},{once:true});a.load();});
 const audEnd=a=>new Promise(res=>{const d=(Number.isFinite(a.duration)?a.duration:4)*1000+1500,t=setTimeout(res,d);a.addEventListener('ended',()=>{clearTimeout(t);res();},{once:true});a.play().catch(()=>{clearTimeout(t);setTimeout(res,1500);});});
@@ -528,7 +564,14 @@ async function fotoPlay(r){
   const T=C?.TEMPLATES[id],rec=findVoice(nombre),girl=(r.genero||rec?.gender)==='girl';
   const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;a.volume=1;fotoAud.push(a);return a;};
   const a1=mk(FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;
-  await Promise.all([a1,a2,an].filter(Boolean).map(audReady));if(mode!=='fotos')return;
+  const avisoP=Promise.all([a1,a2,an].filter(Boolean).map(audReady));
+  // Estelvia anuncia: «¡Hemos recibido un nuevo nombre! …» (o el audio grabado, si lo hay) y da pase a Santa
+  const aviso=FT.avisoTexto||'¡Hemos recibido un nuevo nombre! Le doy pase a Santa Claus para la bienvenida.';
+  fotoLine(aviso,'aviso');
+  if(FT.avisoAudio){const av=mk(FT.avisoAudio);await audReady(av);await audEnd(av);}
+  else{const t0=Date.now();await say(aviso,1.3);const rest=t0+speakMs(aviso)-Date.now();if(!soundOn||!narr)await new Promise(res=>setTimeout(res,Math.max(0,rest)));}
+  await avisoP;if(mode!=='fotos')return;
+  await new Promise(res=>setTimeout(res,350));
   const lead=(Number.isFinite(a1.duration)?a1.duration:2.53)+.05,from=T?.from??1;
   const phraseDelay=Math.max(0,from-lead),videoDelay=Math.max(0,lead-from);
   let audioDone;const audioP=new Promise(res=>{audioDone=res;});

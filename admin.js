@@ -238,6 +238,18 @@ fotoForm.addEventListener('submit',async e=>{
   }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
 });
 
+/* Fotos en vivo: agradecimiento a un donador (lo lee Estelvia en la transmisión «Fotos»). */
+$('#ad-fgracias-form').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,st=$('#ad-fgracias-status'),btn=f.querySelector('[type=submit]');
+  const nombre=f.nombre.value.trim().slice(0,80),lugar=f.lugar.value.trim().slice(0,80),texto=f.texto.value.trim().slice(0,300);
+  if(!nombre){st.textContent='Escribe el nombre del donador.';return;}
+  btn.disabled=true;st.textContent='Enviando…';
+  const {error}=await sb.from('fotos_aire').insert({tipo:'gracias',nombre,lugar,texto,pais:PAIS?.detect(lugar)||'',foto:''});
+  btn.disabled=false;
+  if(error){st.textContent='No se pudo enviar. ¿Ejecutaste supabase/actualizacion-fotos-gracias.sql?';return;}
+  f.nombre.value='';f.lugar.value='';f.texto.value='';st.textContent=`✓ Agradecimiento para ${nombre} enviado: Estelvia lo leerá en su turno.`;toast('Agradecimiento enviado a Fotos en vivo.');
+});
+
 /* Transmisión: interruptor «Estoy en vivo» */
 async function loadLive(){
   const f=$('#ad-live-form'),st=$('#ad-live-status');st.textContent='Cargando…';
