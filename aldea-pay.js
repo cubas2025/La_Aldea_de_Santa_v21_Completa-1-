@@ -36,7 +36,7 @@ const TYPES={
 /* Todo se puede crear y ver gratis. Descargar y compartir pide código.
    Gratis siempre: el quiz con su certificado y las 25 tarjetas de Navidad (#tarjeta-navidad). */
 const GATES=[
-  ['videos','#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
+  ['videos','#pt-export,[data-video-sharing="pt"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
   ['tarjetas','[data-download="card"],[data-pdf="card"],[data-share="card"],[data-download="invite"],[data-pdf="invite"],[data-share="invite"]'],
   ['colorear','#color-download'],
   ['cuentos','#story-stage button']

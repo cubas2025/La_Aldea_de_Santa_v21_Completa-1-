@@ -524,6 +524,7 @@ body.embed .yt-controls{display:none}
 .yt-stage.vertical .ys-fx-chip{display:block;position:absolute;left:50%;top:200px;transform:translateX(-50%);z-index:4;background:#1f8a4c;font-size:24px;white-space:nowrap}
 .yt-stage.vertical .ys-fotos.busy .ys-fx-chip{opacity:0}
 /* Hora en el Polo Norte (Rovaniemi, Laponia) */
-.yt-polo{display:block;margin-top:6px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#bfe9ff}
-.yt-stage.vertical .yt-polo{font-size:19px}
-.yt-big em{white-space:pre-line;text-align:center}
+.yt-polo{padding:8px 16px;border-radius:999px;background:#0b2a44cc;border:1px solid #bfe9ff66;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;color:#dff4ff;white-space:nowrap}
+.yt-from+.yt-polo{margin-left:0}
+.yt-stage.vertical .yt-polo{margin-left:auto;font-size:20px;padding:7px 14px}
+.yt-stage.episode .yt-polo{margin-left:auto}
