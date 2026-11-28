@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
 <script defer src="name-audio-data.js"></script>
-<script defer src="supabase-config.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="admin.js"></script>
+<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="admin.js"></script>
 <link rel="stylesheet" href="saved-live-panel.css">
 </head>
 <body class="admin-body">
@@ -101,6 +101,16 @@
           <label>Mensaje <span class="optional">opcional: si lo dejas vacío, Estelvia dice uno bonito</span><textarea name="gtexto" rows="2" maxlength="300" placeholder="¡Gracias, familia Rojas, por tu regalito! Santa te manda un abrazo enorme."></textarea></label></fieldset>
         <button type="submit" class="button green">Enviar a Nombres en vivo</button><p id="ad-elf-status" class="fine" role="status"></p>
         <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-nombres-portal.sql</code> en el SQL Editor de Supabase (y para fotos, también <code>actualizacion-nombres-guardados.sql</code>).</p>
+      </form>
+      <form id="ad-foto-form" class="panel admin-card ad-portal"><h2>📷 Fotos en vivo · pantalla verde</h2>
+        <p>Para la transmisión <b>Fotos</b> (aparte de la Lista de los buenos y de Nombres). Santa dice <i>«Quién acaba de ingresar es…»</i>, el <b>nombre con su voz grabada</b> y <i>«¡Felicidades! Ya eres un niño de nuestra lista de los buenos»</i>; la foto aparece en la pantalla verde justo cuando dice el nombre.</p>
+        <div class="ad-portal-photo"><label class="button outline small">📷 Elegir foto<input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden></div>
+        <div class="two-fields"><label>Nombre<input name="nombre" maxlength="80" autocomplete="off" list="ad-foto-names" placeholder="Valentina"></label><label>Lugar <span class="optional">opcional</span><input name="lugar" maxlength="80" autocomplete="off" placeholder="Lima, Perú"></label></div>
+        <datalist id="ad-foto-names"></datalist>
+        <div class="two-fields"><label>Es<select name="genero"><option value="boy">niño</option><option value="girl">niña</option></select></label><p class="ad-foto-voice fine" aria-live="polite"></p></div>
+        <div class="ad-portal-row"><button type="button" class="button outline small" id="ad-foto-listen">🔊 Escuchar cómo lo dirá Santa</button><button type="submit" class="button green">Enviar a Fotos en vivo</button></div>
+        <p id="ad-foto-status" class="fine" role="status"></p>
+        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-en-vivo.sql</code> en el SQL Editor de Supabase. Usa las fotos solo con permiso de los padres.</p>
       </form>
       <form id="ad-live-form" class="panel admin-card"><h2>🔴 Estoy en vivo</h2>
         <p>Cuando empieces a transmitir, enciende el interruptor: en toda la web aparece el cartel «Santa está EN VIVO» y el botón para entrar a tu transmisión. Apágalo al terminar.</p>

@@ -472,12 +472,96 @@ function elfTick(){
   ico.textContent=icon;ln.textContent=text;ln.classList.remove('in');void ln.offsetWidth;ln.classList.add('in');
   say(text,1.3);
 }
+/* ---------- En vivo «📷 Fotos» (independiente de la Lista de los buenos y de «Nombres») ----------
+   Cada foto enviada desde /admin (tabla fotos_aire): Santa dice «Quién acaba de ingresar es…», el nombre con su voz grabada
+   y «¡Felicidades! …»; la foto aparece en la pantalla verde justo cuando Santa dice el nombre. Entre foto y foto, vuelos en trineo.
+   Vertical: plantilla a pantalla completa. Horizontal: plantillas horizontales a pantalla completa o verticales al centro con paneles. */
+const FT=window.ALDEA_FOTOS||{},SPEECH=window.SANTA_LIST_SPEECH;
+let fotoQ=[],fotoSeen=new Set(),fotoWatch=false,fotoBusy=false,fotoScene=null,fotoCount=0,fotoRecent=[],fotoAud=[],fotoTimers=[],fotoLastTpl='',fotoLet=-1;
+let vueloI=Math.floor(Math.random()*Math.max(1,(FT.vuelos||[]).length));
+const fotoRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-fotos-leidas')||'[]'));}catch{return new Set();}})();
+function fotoMark(id){fotoRead.add(id);try{localStorage.setItem('aldea-fotos-leidas',JSON.stringify([...fotoRead].slice(-300)));}catch{}}
+function fotoRow(r,old){if(!r?.foto||fotoSeen.has(r.id))return;fotoSeen.add(r.id);fotoCount++;
+  if(old&&(fotoRead.has(r.id)||Date.now()-new Date(r.creado).getTime()>600000)){fotoAddRecent(r);return;}
+  fotoQ.push(r);if(mode==='fotos')fotoNext();else fotoPanels();}
+function startFotoWatch(){if(!fotoWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchFotos){fotoWatch=true;window.ALDEA_DB.watchFotos(fotoRow).catch(()=>{fotoWatch=false;});}}
+function fotoAddRecent(r){fotoRecent.unshift(r);fotoRecent.length=Math.min(fotoRecent.length,4);fotoPanels();}
+function fotoPanels(){
+  const c=show.querySelector('.ys-fx-count');if(c)c.textContent=`⭐ ${fotoCount} ${fotoCount===1?'niño ingresó':'niños ingresaron'} hoy a la Lista de los buenos`;
+  const r=show.querySelector('.ys-fx-recent');if(r)r.innerHTML=fotoRecent.length?fotoRecent.map(x=>`<li><img src="${esc(x.foto)}" alt=""><span><b>${esc(x.nombre)}</b>${x.lugar?`<small>📍 ${esc(x.lugar)}</small>`:''}</span></li>`).join(''):'<li class="empty">📷 ¡Las fotos que lleguen aparecerán aquí!</li>';
+}
+function fotoVuelo(){const v=show.querySelector('.ys-fx-vuelo'),list=FT.vuelos||[];if(!v||!list.length)return;
+  v.src=list[vueloI%list.length];vueloI++;v.play().catch(()=>{});}
+function startFotos(){
+  stopShow();mode='fotos';
+  stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-fotos');show.hidden=false;$('#yt-ep').hidden=true;namer?.stop();
+  video.pause();video2.pause();base=.35;vol();
+  show.innerHTML=`<div class="ys-fotos"><div class="ys-fx-bg"></div>
+    <div class="ys-fx-screen"><video class="ys-fx-vuelo" muted playsinline></video><p class="ys-fx-letrero"></p></div>
+    <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">📷 Fotos en vivo</span><h2>Lista de los buenos</h2><p class="ys-fx-now">🛷 Esperando la próxima foto…</p><p class="ys-fx-place"></p><p class="ys-fx-count"></p><p class="ys-fx-how">Pide a un adulto que envíe tu foto con tu nombre</p></aside>
+    <aside class="ys-fx-side ys-fx-r"><h3>✨ Acaban de ingresar</h3><ul class="ys-fx-recent"></ul></aside>
+    <span class="ys-chip ys-fx-chip">📷 Fotos en vivo · Lista de los buenos</span><div class="ys-fx-tpl"></div></div>`;
+  const v=show.querySelector('.ys-fx-vuelo');v.addEventListener('ended',fotoVuelo);v.addEventListener('error',()=>setTimeout(fotoVuelo,500));fotoVuelo();
+  fotoPanels();fotoTick();startFotoWatch();renderMode('fotos');fotoNext();
+}
+function fotoTick(){
+  const L=FT.letreros||[],el=show.querySelector('.ys-fx-letrero');if(!el||!L.length)return;
+  const k=Math.floor(Date.now()/7000)%L.length;if(k===fotoLet)return;fotoLet=k;el.textContent=L[k];el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+}
+function fotoStop(){for(const t of fotoTimers)clearTimeout(t);fotoTimers=[];for(const a of fotoAud){a.pause();a.removeAttribute('src');}fotoAud=[];fotoScene?.stop();fotoScene=null;fotoBusy=false;}
+async function fotoNext(){
+  if(mode!=='fotos'||fotoBusy||!fotoQ.length)return;
+  fotoBusy=true;const r=fotoQ.shift();fotoMark(r.id);
+  try{await fotoPlay(r);}catch{}
+  if(mode!=='fotos')return;
+  fotoBusy=false;fotoAddRecent(r);const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
+  fotoTimers.push(setTimeout(fotoNext,1200));
+}
+const audReady=a=>new Promise(res=>{if(a.readyState>=3)return res();const t=setTimeout(res,5000);a.addEventListener('canplaythrough',()=>{clearTimeout(t);res();},{once:true});a.addEventListener('error',()=>{clearTimeout(t);res();},{once:true});a.load();});
+const audEnd=a=>new Promise(res=>{const d=(Number.isFinite(a.duration)?a.duration:4)*1000+1500,t=setTimeout(res,d);a.addEventListener('ended',()=>{clearTimeout(t);res();},{once:true});a.play().catch(()=>{clearTimeout(t);setTimeout(res,1500);});});
+function findVoice(nombre){const cat=window.SANTA_NAME_AUDIO||[];if(!SPEECH||!cat.length||!nombre)return null;const w=nombre.split(/\s+/);
+  return SPEECH.find(cat,nombre)||(w.length>2&&SPEECH.find(cat,w.slice(0,2).join(' ')))||SPEECH.find(cat,w[0])||null;}
+async function fotoPlay(r){
+  const C=window.ALDEA_CHROMA,nombre=String(r.nombre||'').trim(),lugar=String(r.lugar||'').trim(),code=String(r.pais||'').trim()||PAIS?.detect(lugar)||'';
+  const pool=((V?FT.vertical:FT.horizontal)||['portal-vertical']).filter(id=>C?.TEMPLATES[id]);
+  let id=pool[Math.floor(Math.random()*pool.length)]||'portal-vertical';if(pool.length>1&&id===fotoLastTpl)id=pool[(pool.indexOf(id)+1)%pool.length];fotoLastTpl=id;
+  const T=C?.TEMPLATES[id],rec=findVoice(nombre),girl=(r.genero||rec?.gender)==='girl';
+  const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;a.volume=1;fotoAud.push(a);return a;};
+  const a1=mk(FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;
+  await Promise.all([a1,a2,an].filter(Boolean).map(audReady));if(mode!=='fotos')return;
+  const lead=(Number.isFinite(a1.duration)?a1.duration:2.53)+.05,from=T?.from??1;
+  const phraseDelay=Math.max(0,from-lead),videoDelay=Math.max(0,lead-from);
+  let audioDone;const audioP=new Promise(res=>{audioDone=res;});
+  const box=show.querySelector('.ys-fx-tpl');
+  let scene=null;
+  if(C?.supported()&&T){try{scene=await C.create({template:id,photo:r.foto,nombre,lugar,flag:PAIS?.flag(code)||'',muted:!soundOn,volume:.45,hold:700,holdUntil:audioP,nameAt:from+.05});}catch{scene=null;}}
+  if(mode!=='fotos'){scene?.stop();return;}
+  if(!scene){// sin WebGL o sin plantilla: la foto en un marco dorado
+    const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(r.foto)}" alt=""><b>${esc(nombre)}</b>${lugar?`<small>📍 ${esc(lugar)}</small>`:''}`;
+    scene={canvas:el,template:{vertical:true},play(){return Promise.resolve();},stop(){},done:audioP.then(()=>new Promise(res=>setTimeout(res,900)))};}
+  fotoScene=scene;
+  const wrap=document.createElement('div');wrap.className='ys-fx-layer'+(scene.template.vertical?'':' wide');wrap.append(scene.canvas);
+  const total=lead+(an?an.duration||1:1.2)+(a2.duration||7)+.4;duckFor(total+1);
+  // 1) «Quién acaba de ingresar es…»  2) el nombre (voz grabada; si no hay, el narrador)  3) «¡Felicidades! …»
+  fotoTimers.push(setTimeout(async()=>{
+    await audEnd(a1);if(mode!=='fotos')return;
+    const now=show.querySelector('.ys-fx-now');if(now){now.textContent=`✨ ${nombre}`;show.querySelector('.ys-fx-place').textContent=lugar?`📍 ${lugar}`:'';}
+    if(an)await audEnd(an);else{say(nombre,1);await new Promise(res=>setTimeout(res,1300));}
+    if(mode!=='fotos')return;await new Promise(res=>setTimeout(res,150));await audEnd(a2);audioDone();
+  },phraseDelay*1000));
+  fotoTimers.push(setTimeout(()=>{if(mode!=='fotos')return;box.append(wrap);void wrap.offsetWidth;wrap.classList.add('on');show.querySelector('.ys-fotos')?.classList.add('busy');if(!scene.template.vertical)stage.classList.add('tpl-on');
+    show.querySelector('.ys-fx-vuelo')?.pause();scene.play().catch(()=>{scene.video&&(scene.video.muted=true,scene.play().catch(()=>{}));});},videoDelay*1000));
+  await Promise.race([scene.done,new Promise(res=>setTimeout(res,30000))]);
+  if(mode!=='fotos')return;
+  wrap.classList.remove('on');stage.classList.remove('tpl-on');show.querySelector('.ys-fotos')?.classList.remove('busy');show.querySelector('.ys-fx-vuelo')?.play().catch(()=>{});
+  await new Promise(res=>setTimeout(res,650));wrap.remove();scene.stop();fotoScene=null;for(const a of fotoAud)a.removeAttribute('src');fotoAud=[];
+}
 function startNoche(){
   stopShow();mode='nochebuena';current=-1;act=video;idle=video2;video.dataset.src='';stage.classList.remove('episode','vertical-src');stage.classList.add('noche');
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende');}
+function stopShow(){fotoStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -489,7 +573,7 @@ function startShow(kind,arg){
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();},250);
+setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -505,7 +589,7 @@ function nocheTick(){
 }
 function route(m,arg){
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
 }
@@ -649,7 +733,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','musica','tarjetas','cuentos','nochebuena','duende'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','musica','tarjetas','cuentos','nochebuena','duende','fotos'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
@@ -660,7 +744,7 @@ $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">�
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='c')route('cuentos');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='c')route('cuentos');});
 
 /* ---------- Arranque ---------- */
 setInterval(tick,1000);setInterval(syncLista,250);

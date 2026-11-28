@@ -11,7 +11,15 @@ const TEMPLATES={
   'puerta-horizontal':{title:'Puerta mágica · horizontal',src:'assets/plantillas/puerta-horizontal.mp4',w:1280,h:720,dur:7.93,
     box:[.123,0,.424,.832],from:1.0,name:{x:.5,y:.8,maxW:.92,size:.1},place:{y:.875,size:.048}},
   'cuadro-horizontal':{title:'Cuadro «Feliz Navidad» · horizontal',src:'assets/plantillas/cuadro-horizontal.mp4',w:1280,h:720,dur:10.03,
-    box:[.378,.297,.783,.782],from:2.75,name:{x:.6,y:.858,maxW:.62,size:.078},place:{y:.92,size:.04}}
+    box:[.378,.297,.783,.782],from:2.75,name:{x:.6,y:.858,maxW:.62,size:.078},place:{y:.92,size:.04}},
+  'portal2-vertical':{title:'Portal dorado 2 · vertical',src:'assets/plantillas/portal2-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
+    box:[.122,.177,.615,.635],from:1.0,name:{x:.5,y:.765,maxW:.9,size:.07},place:{y:.83,size:.03}},
+  'navidad-vertical':{title:'Cuadro «Feliz Navidad» · vertical',src:'assets/plantillas/navidad-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
+    box:[.246,.27,.881,.611],from:2.75,name:{x:.57,y:.69,maxW:.8,size:.06},place:{y:.735,size:.028}},
+  'navidad-santa-vertical':{title:'Santa señala «Feliz Navidad» · vertical',src:'assets/plantillas/navidad-santa-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
+    box:[.284,.294,.904,.605],from:4.5,name:{x:.6,y:.685,maxW:.76,size:.06},place:{y:.73,size:.028}},
+  'holograma-vertical':{title:'Holograma de Santa · vertical',src:'assets/plantillas/holograma-vertical.mp4',w:720,h:1280,vertical:true,dur:7.93,
+    box:[.079,.102,.919,.491],from:3.5,name:{x:.5,y:.895,maxW:.9,size:.065},place:{y:.94,size:.028}}
 };
 
 const VS=`attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
@@ -76,8 +84,8 @@ function drawName(ctx,T,nombre,lugar,flag,t){
 }
 
 /* Crea la escena: devuelve {canvas, video, play(), stop(), done} — «done» se cumple al terminar el video (+hold ms con la última imagen). */
-async function create({template='portal-vertical',photo,nombre='',lugar='',flag='',canvas,volume=.8,muted=false,hold=800}={}){
-  const T=TEMPLATES[template]||TEMPLATES['portal-vertical'];
+async function create({template='portal-vertical',photo,nombre='',lugar='',flag='',canvas,volume=.8,muted=false,hold=800,holdUntil=null,nameAt=null}={}){
+  let T=TEMPLATES[template]||TEMPLATES['portal-vertical'];
   const [img,flagImg]=await Promise.all([loadImg(photo),loadImg(flag).catch(()=>null)]);
   const out=canvas||document.createElement('canvas');out.width=T.w;out.height=T.h;const ctx=out.getContext('2d');
   const G=makeGL(T.w,T.h),{gl,U}=G;
@@ -86,14 +94,15 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
   if(img){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);}
   const video=document.createElement('video');video.src=T.src;video.playsInline=true;video.preload='auto';video.muted=muted;video.volume=volume;video.crossOrigin='anonymous';
   await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('No se pudo cargar la plantilla.')),{once:true});video.load();});
-  let raf=0,stopped=false,endT=0,resolveDone;const done=new Promise(r=>{resolveDone=r;});
+  let raf=0,stopped=false,endT=0,resolveDone,holdOk=!holdUntil;const done=new Promise(r=>{resolveDone=r;});holdUntil?.then(()=>{holdOk=true;},()=>{holdOk=true;});
+  if(nameAt!=null)T={...T,from:nameAt-.6};   // el nombre aparece cuando Santa lo dice
   function frame(){
     if(stopped)return;
     const t=video.currentTime;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
     gl.uniform1f(U('uZoom'),1+.08*Math.max(0,1-(t-T.from)/5));gl.viewport(0,0,T.w,T.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     ctx.drawImage(G.cv,0,0);drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
-    if(video.ended){if(!endT)endT=performance.now();if(performance.now()-endT>=hold){resolveDone();return;}}
+    if(video.ended){if(!endT)endT=performance.now();if(performance.now()-endT>=hold&&holdOk){resolveDone();return;}}
     raf=requestAnimationFrame(frame);
   }
   return {canvas:out,video,template:T,done,

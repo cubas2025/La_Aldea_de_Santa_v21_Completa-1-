@@ -210,6 +210,34 @@ elfForm.addEventListener('submit',async e=>{
   }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
 });
 
+/* Fotos en vivo (pantalla verde): foto + nombre; Santa lo dice con su voz grabada. Tabla aparte: fotos_aire. */
+const fotoForm=$('#ad-foto-form'),FOTOS=window.ALDEA_FOTOS||{},SP=window.SANTA_LIST_SPEECH;let fotoFile=null,fotoAudio=[];
+$('#ad-foto-names').innerHTML=CAT.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=>`<option value="${esc(r.name)}">`).join('');
+function fotoVoice(){const n=fotoForm.nombre.value.trim(),w=n.split(/\s+/);if(!n||!SP)return null;return SP.find(CAT,n)||(w.length>2&&SP.find(CAT,w.slice(0,2).join(' ')))||SP.find(CAT,w[0])||null;}
+function fotoVoiceInfo(){const el=fotoForm.querySelector('.ad-foto-voice'),n=fotoForm.nombre.value.trim();if(!n){el.textContent='';return;}
+  const r=fotoVoice();if(r){fotoForm.genero.value=r.gender==='girl'?'girl':'boy';el.textContent=`🔊 Santa tiene grabado «${r.name}».`;}
+  else el.textContent='⚠️ Santa no tiene este nombre grabado: lo dirá la voz del narrador. Puedes grabarlo en «Grabar nombres».';}
+fotoForm.nombre.addEventListener('input',fotoVoiceInfo);
+fotoForm.foto.addEventListener('change',()=>{const f=fotoForm.foto.files[0];if(!f)return;fotoFile=f;const p=fotoForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
+$('#ad-foto-listen').addEventListener('click',async()=>{for(const a of fotoAudio)a.pause();const r=fotoVoice(),girl=fotoForm.genero.value==='girl';
+  const list=[FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
+  for(const a of fotoAudio){await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});if(!fotoAudio.includes(a))return;}});
+fotoForm.addEventListener('submit',async e=>{
+  e.preventDefault();const f=fotoForm,st=$('#ad-foto-status'),btn=f.querySelector('[type=submit]');
+  const nombre=f.nombre.value.trim().slice(0,80),lugar=f.lugar.value.trim().slice(0,80);
+  if(!fotoFile){st.textContent='Elige la foto.';return;}if(!nombre){st.textContent='Escribe el nombre.';return;}
+  btn.disabled=true;st.textContent='Subiendo la foto…';
+  try{const blob=await shrinkPhoto(fotoFile),path=`fotos-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const up=await sb.storage.from('fotos-en-vivo').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)throw new Error('No se pudo subir la foto. ¿Ejecutaste supabase/actualizacion-fotos-en-vivo.sql?');
+    const foto=sb.storage.from('fotos-en-vivo').getPublicUrl(path).data.publicUrl;
+    const {error}=await sb.from('fotos_aire').insert({nombre,lugar,pais:PAIS?.detect(lugar)||'',genero:f.genero.value==='girl'?'girl':'boy',foto});
+    if(error)throw new Error('No se pudo enviar. ¿Ejecutaste supabase/actualizacion-fotos-en-vivo.sql?');
+    fotoFile=null;f.foto.value='';f.nombre.value='';f.lugar.value='';f.querySelector('.ad-portal-prev').hidden=true;fotoVoiceInfo();
+    st.textContent=`✓ Foto de ${nombre} enviada: sale en «Fotos en vivo» en su turno.`;toast('Foto enviada a Fotos en vivo.');
+  }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
+});
+
 /* Transmisión: interruptor «Estoy en vivo» */
 async function loadLive(){
   const f=$('#ad-live-form'),st=$('#ad-live-status');st.textContent='Cargando…';
