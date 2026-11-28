@@ -94,14 +94,15 @@ function adminClient(){
   return adminPromise;
 }
 
-/* Nombres para Estelvia (actualización de nombres): los de las últimas 2 horas y los nuevos al instante. */
+/* Nombres en vivo con Estelvia y el portal mágico: nombres, fotos, frases y agradecimientos de las últimas 2 horas y los nuevos al instante. */
 async function watchElf(onRow){
   const sb=await client();
   const desde=new Date(Date.now()-2*3600000).toISOString();
-  const {data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado').gte('creado',desde).order('creado');
+  let {data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado,tipo,texto,foto,pais').gte('creado',desde).order('creado');
+  if(error)({data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado').gte('creado',desde).order('creado'));   // aún sin el portal (actualizacion-nombres-portal.sql)
   if(error)throw error;
   for(const r of data||[])onRow(r,true);
-  sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+  sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre||p.new?.texto)onRow(p.new,false);}).subscribe();
 }
 
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */

@@ -350,19 +350,27 @@ function nextStory(){
     const words=pages[i].split(/\s+/).length;showTimer=setTimeout(()=>{i++;if(i<pages.length)page();else nextStory();},Math.max(10,words*.42+4)*1000);
   };page();
 }
-/* Actualización de los nombres: Estelvia, la guardiana de las cartas, lee en vivo los nombres que llegan
-   desde el panel privado (nombre completo y lugar), durante 3 minutos, y luego vuelve el quiz. */
-const ELF=all.duende||{},ELF_MS=180000,ELF_SLOT=13000;
+/* Nombres en vivo (transmisión independiente, no vuelve al quiz): Estelvia, la guardiana de las cartas, lee lo que
+   llega desde /admin (nombres con lugar, fotos, frases y agradecimientos). Cada nombre se abre en el portal mágico
+   debajo del cuadro verde —con su foto o con la bandera de su país— y el nombre en letras grandes durante 5 s.
+   Cuando no llega nada, Estelvia anima con más de 300 frases (nombres-frases.js), barajadas y sin repetir. */
+const ELF=all.duende||{},PAIS=window.ALDEA_PAISES||null;
+const PORTAL_FX=ELF.portal||'';   // efecto del portal en video (opcional): en live-data.js, duende:{portal:'assets/portal/efecto.webm'}
+const PORTAL_OPEN=1300,PORTAL_HOLD=5000,PORTAL_CLOSE=900,PORTAL_ALL=PORTAL_OPEN+PORTAL_HOLD+PORTAL_CLOSE;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ELF_INTRO=['¡Hola, hola! Soy Estelvia, la guardiana de las cartas, y la duende encargada de enviar los nombres a Santa Claus. ¡Empieza la actualización de los nombres!',
-  '¡Atención, Polo Norte! Aquí Estelvia, desde la Gran Oficina Postal. Voy a leer los nombres que me escriben y los enviaré directo a Santa.'];
+  '¡Atención, Polo Norte! Aquí Estelvia, desde la Gran Oficina Postal. Voy a leer los nombres que me escriben y los enviaré directo a Santa.',
+  '¡Bienvenidos a la actualización de los nombres! El portal mágico está listo. Escriban su nombre completo y desde dónde nos ven.'];
 const ELF_BONITO=['Tu nombre ya brilla en la gran lista de Santa.','Santa va a sonreír muchísimo cuando lo lea.','Que la magia de la Navidad llene tu casa de alegría.',
   'Sigue siendo bondadoso, que Santa lo nota todo.','Tu nombre ya va volando hacia el Polo Norte en mi bolso de cartas viajeras.','Los renos ya conocen tu nombre.',
   'Recuerda: las pequeñas buenas acciones iluminan el mundo entero.','Elarina lo guardará con cariño en el pergamino dorado.'];
-const ELF_RELLENO=['¿Quieres que tu nombre llegue hoy a Santa? Escribe tu nombre completo y desde dónde nos ves en los comentarios.',
-  'Una pequeña carta puede guardar un universo de sueños. ¡Escríbanme sus nombres!','Recuerden portarse bien, ayudar en casa y abrazar mucho a la familia.',
-  'Cada nombre que me escriben lo llevo con cuidado en mi bolso de cartas viajeras.','¡Qué lindo es ver tantos niños de toda Latinoamérica! Escriban su país en el chat.',
-  'Santa me pidió que no se me escape ningún nombre. ¡Escríbanlos con su ciudad!','Ser amable es la magia más poderosa del mundo. ¡Nunca lo olviden!'];
-let elfQ=[],elfSeen=new Set(),elfWatch=false,elfT0=0,elfIdx=-1,elfLast=-1,elfN=Math.floor(Math.random()*8);
+const ELF_FOTO=['¡Qué foto tan linda!','¡Miren esa sonrisa tan brillante!','Santa guardará esta foto en su álbum mágico.','¡El portal se iluminó con esa carita tan bonita!','¡Los duendes están aplaudiendo!'];
+const ELF_GRACIAS=['Santa te manda un abrazo enorme.','Los duendes bailan de alegría por tu regalito.','Gracias por mantener viva la magia de la aldea.','Tu nombre queda en el libro dorado de los amigos de Santa.'];
+const ELF_RELLENO=(window.ALDEA_NOMBRES_FRASES||[]).length?window.ALDEA_NOMBRES_FRASES:['¿Quieres que tu nombre llegue hoy a Santa? Escribe tu nombre completo y desde dónde nos ves en los comentarios.',
+  'Una pequeña carta puede guardar un universo de sueños. ¡Escríbanme sus nombres!','Recuerden portarse bien, ayudar en casa y abrazar mucho a la familia.'];
+let elfDeck=[];
+function nextFrase(){if(!elfDeck.length){elfDeck=ELF_RELLENO.slice();for(let i=elfDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[elfDeck[i],elfDeck[j]]=[elfDeck[j],elfDeck[i]];}}return elfDeck.pop();}
+let elfQ=[],elfSeen=new Set(),elfWatch=false,elfIdx=-1,elfNext=0,elfCount=0,elfN=Math.floor(Math.random()*8),portalT=[];
 let elfBand=[],bandKey='',letterQ=[],letterBusy=false,bandT0=Date.now(),archived=0;
 const BAND_EMPTY=['🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos','✨ Cada regalito suma tu nombre a la Lista de los buenos de Santa',
   '🤗 Abraza mi cuenta y juntos seamos más','🎅 Envía un regalito y Estelvia llevará tu nombre a Santa Claus','💝 Gracias a cada donador por mantener viva la magia de la aldea'];
@@ -383,31 +391,62 @@ function playLetter(r){
 }
 const elfRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-elf-leidos')||'[]'));}catch{return new Set();}})();
 function markRead(id){elfRead.add(id);try{localStorage.setItem('aldea-elf-leidos',JSON.stringify([...elfRead].slice(-400)));}catch{}}
-function elfRow(r,old){if(!r||elfSeen.has(r.id))return;elfSeen.add(r.id);elfBand.unshift(r);elfBand.length=Math.min(elfBand.length,15);
-  if(!old||Date.now()-new Date(r.creado).getTime()<180000){bandQ.push(r);if(mode==='quiz')renderBand();}
-  if(Date.now()-new Date(r.creado).getTime()<60000&&Date.now()-bandT0>3000)playLetter(r);else archived++;if(old&&(elfRead.has(r.id)||new Date(r.creado).getTime()<Date.now()-600000))return;elfQ.push(r);}
+const kindOf=r=>['foto','frase','gracias'].includes(r?.tipo)?r.tipo:'nombre';
+function elfRow(r,old){if(!r||elfSeen.has(r.id))return;elfSeen.add(r.id);const k=kindOf(r),age=Date.now()-new Date(r.creado).getTime();
+  if((k==='nombre'||k==='foto')&&r.nombre){elfCount++;elfBand.unshift(r);elfBand.length=Math.min(elfBand.length,15);
+    if(!old||age<180000){bandQ.push(r);if(mode==='quiz')renderBand();}
+    if(age<60000&&Date.now()-bandT0>3000)playLetter(r);else archived++;}
+  if(old&&(elfRead.has(r.id)||age>600000))return;elfQ.push(r);}
 function startElf(){
-  stopShow();mode='duende';elfT0=Date.now();elfIdx=-1;elfLast=-1;
+  stopShow();mode='duende';elfIdx=-1;elfNext=0;
   stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-duende');show.hidden=false;$('#yt-ep').hidden=true;namer?.stop();
   video.pause();video2.pause();base=.3;vol();
   if(ELF.video){video.loop=true;video.muted=true;video.src=ELF.video;video.classList.remove('off');video.play().catch(()=>{});}
-  show.innerHTML=`<div class="ys-elf">${ELF.video?'':`<div class="ys-bg" style="background-image:url('${esc(ELF.imagen||'assets/santa-correo.webp')}')"></div>`}<div class="ys-elf-card"><span class="ys-chip">📜 Estelvia · Guardiana de las cartas</span><h2>Actualización de los nombres para Santa</h2><p class="ys-elf-name"></p><p class="ys-elf-place"></p><p class="ys-elf-line"></p><p class="ys-chat ys-elf-left"></p></div></div>`;
+  show.innerHTML=`<div class="ys-elf">${ELF.video?'':`<div class="ys-bg" style="background-image:url('${esc(ELF.imagen||'assets/santa-correo.webp')}')"></div>`}<div class="ys-elf-card"><span class="ys-chip">📜 Estelvia · Guardiana de las cartas</span><h2>Actualización de los nombres para Santa</h2><p class="ys-elf-ico">📜</p><p class="ys-elf-line"></p><p class="ys-chat ys-elf-left"></p></div><div class="ys-portal" hidden></div></div>`;
   startElfWatch();renderMode('duende');elfTick();
+}
+/* Portal mágico: se abre un remolino, se vuelve un cuadro dorado y aparece la foto (o la bandera); debajo, el nombre letra por letra. */
+function portalShow(it){
+  const box=show.querySelector('.ys-portal');if(!box)return;portalT.forEach(clearTimeout);portalT=[];
+  const nombre=String(it.nombre||'').trim(),lugar=String(it.lugar||'').trim(),code=String(it.pais||'').trim()||PAIS?.detect(lugar)||'',flag=PAIS?.flag(code)||'';
+  let kind,inner;
+  if(it.kind==='foto'&&it.foto){kind='foto';inner=`<img class="ys-portal-photo" src="${esc(it.foto)}" alt="">`;}
+  else if(it.kind==='gracias'){kind='gracias';inner=`<div class="ys-portal-icon">💝<small>¡Gracias!</small></div>`;}
+  else if(flag){kind='flag';inner=`<img class="ys-portal-flag" src="${esc(flag)}" alt=""><span class="ys-portal-country">${esc(PAIS.name(code))}</span>`;}
+  else{kind='carta';inner=`<div class="ys-portal-icon">${lugar?'🌎':'✉️'}</div>`;}
+  const n=[...nombre].length,fs=n<=10?1:n<=16?.86:n<=24?.72:.6;let d=0;
+  const letters=nombre.split(/\s+/).filter(Boolean).map(w=>`<b class="w">${[...w].map(c=>`<span style="--d:${(PORTAL_OPEN/1000*.75+(d++)*.055).toFixed(2)}s">${esc(c)}</span>`).join('')}</b>`).join(' ');
+  let sparks='';for(let i=0;i<26;i++)sparks+=`<i style="--a:${(Math.random()*360)|0}deg;--r:${(48+Math.random()*30)|0}%;--t:${(Math.random()*1.1).toFixed(2)}s;--z:${(14+Math.random()*26)|0}px">✦</i>`;
+  const place=lugar?`<p class="ys-portal-place">${kind!=='flag'&&flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:'';
+  box.className='ys-portal k-'+kind;box.style.setProperty('--fs',fs);box.hidden=false;
+  box.innerHTML=`<div class="ys-portal-stage"><div class="ys-portal-swirl"></div><div class="ys-portal-win">${inner}<div class="ys-portal-shine"></div></div><div class="ys-portal-ring"></div>${PORTAL_FX?`<video class="ys-portal-fx" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}<div class="ys-portal-sparks">${sparks}</div></div><p class="ys-portal-name">${letters}</p>${place}`;
+  void box.offsetWidth;box.classList.add('open');chime();
+  portalT.push(setTimeout(()=>box.classList.add('close'),PORTAL_OPEN+PORTAL_HOLD));
+  portalT.push(setTimeout(()=>{box.hidden=true;box.innerHTML='';box.className='ys-portal';},PORTAL_ALL));
 }
 function elfTick(){
   if(mode!=='duende')return;
-  const t=Date.now()-elfT0,slot=Math.floor(t/ELF_SLOT);
-  if(t>=ELF_MS){route('quiz');return;}
-  const left=Math.ceil((ELF_MS-t)/1000),lf=show.querySelector('.ys-elf-left');if(lf)lf.textContent=`⏱ Volvemos al quiz en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
-  if(slot===elfLast)return;elfLast=slot;
-  const nm=show.querySelector('.ys-elf-name'),pl=show.querySelector('.ys-elf-place'),ln=show.querySelector('.ys-elf-line');if(!nm)return;
-  let text;
-  if(slot===0){nm.textContent='✨';pl.textContent='';text=ELF_INTRO[Math.floor(Math.random()*ELF_INTRO.length)];}
-  else if(elfQ.length){const r=elfQ.shift();markRead(r.id);const lugar=(r.lugar||'').trim(),bonito=ELF_BONITO[(elfN++)%ELF_BONITO.length];
-    nm.textContent=r.nombre;pl.textContent=lugar?`📍 ${lugar}`:'';
-    text=lugar?`¡Recibí el nombre de ${r.nombre}, que nos ve desde ${lugar}! ${bonito}`:`¡Recibí el nombre de ${r.nombre}! ${bonito}`;}
-  else{nm.textContent='📜';pl.textContent='';text=ELF_RELLENO[slot%ELF_RELLENO.length];}
-  ln.textContent=text;nm.classList.remove('in');void nm.offsetWidth;nm.classList.add('in');
+  const now=Date.now(),lf=show.querySelector('.ys-elf-left');
+  if(lf){const t=`🔴 En vivo · ${elfCount} ${elfCount===1?'nombre recibido':'nombres recibidos'} · ¡Escribe el tuyo en los comentarios!`;if(lf.textContent!==t)lf.textContent=t;}
+  if(now<elfNext)return;
+  const ico=show.querySelector('.ys-elf-ico'),ln=show.querySelector('.ys-elf-line');if(!ln)return;
+  let text,icon='📜',wait;
+  if(elfIdx<0){elfIdx=0;text=pick(ELF_INTRO);wait=Math.max(8000,speakMs(text)+1500);}
+  else if(elfQ.length){
+    const r=elfQ.shift();markRead(r.id);const k=kindOf(r),nombre=String(r.nombre||'').trim(),lugar=String(r.lugar||'').trim(),texto=String(r.texto||'').trim();
+    if(k==='frase'){icon='💬';text=texto||nombre;wait=Math.max(7000,speakMs(text)+1500);}
+    else if(k==='gracias'){icon='💝';text=texto||(nombre?`¡Muchísimas gracias, ${nombre}${lugar?`, desde ${lugar},`:''} por tu regalito! ${pick(ELF_GRACIAS)}`:`¡Muchísimas gracias a todos por sus regalitos! ${pick(ELF_GRACIAS)}`);
+      if(nombre)portalShow({...r,kind:'gracias'});wait=Math.max(nombre?PORTAL_ALL+400:7000,speakMs(text)+1500);}
+    else if(nombre){icon=k==='foto'?'📸':'✉️';
+      text=k==='foto'?`¡Miren quién llegó por el portal mágico! ${nombre}${lugar?`, desde ${lugar}`:''}. ${pick(ELF_FOTO)}`
+        :elfQ.length>=2?(lugar?`¡${nombre}, desde ${lugar}!`:`¡${nombre}!`)   // con fila de nombres esperando, Estelvia los dice cortito
+        :lugar?`¡Recibí el nombre de ${nombre}, que nos ve desde ${lugar}! ${ELF_BONITO[(elfN++)%ELF_BONITO.length]}`:`¡Recibí el nombre de ${nombre}! ${ELF_BONITO[(elfN++)%ELF_BONITO.length]}`;
+      portalShow({...r,kind:k});wait=Math.max(PORTAL_ALL+400,speakMs(text)+1200);}
+    else return;
+  }
+  else{text=nextFrase();wait=Math.max(9000,speakMs(text)+2500);}
+  elfNext=now+wait;
+  ico.textContent=icon;ln.textContent=text;ln.classList.remove('in');void ln.offsetWidth;ln.classList.add('in');
   say(text,1.3);
 }
 function startNoche(){
@@ -415,7 +454,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende');}
+function stopShow(){const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;

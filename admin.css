@@ -72,3 +72,17 @@
 #ad-msg-form textarea{width:100%}
 .ad-msg-tipo{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 12px}
 .ad-msg-tipo label{display:flex;align-items:center;gap:6px}
+/* Nombres en vivo · portal mágico */
+.ad-portal fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.ad-portal fieldset[hidden]{display:none}
+.ad-portal-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.ad-portal-tabs input{width:auto;height:auto;margin:0;padding:0;accent-color:#1f8a4c}
+.ad-portal-tabs label{display:flex;flex-direction:row;align-items:center;gap:6px;padding:6px 12px;border:1px solid #e3d3d6;border-radius:999px;background:#fff;font-weight:700;cursor:pointer}
+.ad-portal-tabs label:has(input:checked){border-color:#1f8a4c;background:#e9f7ef}
+.ad-portal-flags{display:flex;flex-wrap:wrap;gap:6px}
+.ad-portal-flags span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f4eef0;font-size:.9em}
+.ad-portal-flags img{height:16px;border-radius:3px}
+.ad-portal-photo{display:flex;align-items:center;gap:12px}
+.ad-portal-prev{width:90px;height:90px;object-fit:cover;border-radius:14px;border:3px solid #ffd65c}
+.ad-portal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ad-portal-row select{flex:1;min-width:0;max-width:100%}
