@@ -686,19 +686,23 @@ function texts(){
   if(bgLoaded>=0)$('#yt-music').textContent=`${x.playing} ${seq[bgI].title}`;
   refreshTicker(true);tick();
 }
+/* Hora en el Polo Norte: la de Rovaniemi (Laponia, Finlandia), el pueblo oficial de Santa. */
+const POLO={es:'Polo Norte',en:'North Pole',pt:'Polo Norte'};
+const poloFmt=(()=>{try{return new Intl.DateTimeFormat('es',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});}catch{return null;}})();
 function tick(){
-  const T=STR[lang],d=countdown(),now=new Date();
+  const T=STR[lang],d=countdown(),now=new Date(),polo=poloFmt?poloFmt.format(now):'';
   $('#yt-faltan').textContent=d.xmas?'':T.faltan;
   $('#yt-days').textContent=d.xmas?T.xmas:T.days(d.days);
   $('#yt-h').textContent=p2(d.h);$('#yt-m').textContent=p2(d.m);$('#yt-s').textContent=p2(d.s);
   $('#yt-clock').textContent=`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
   const date=now.toLocaleDateString(T.loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#yt-date').textContent=date.charAt(0).toLocaleUpperCase(T.loc)+date.slice(1);
+  const pl=$('#yt-polo');if(pl)pl.textContent=polo?`❄️ ${POLO[lang]||POLO.es}: ${polo}`:'';
   $('#yt-read').textContent='✨ '+T.namesRead(fmtN(window.ALDEA_LIVE_NAMES?.namesToday?.()||0,T.loc));
   let big=$('#yt-big');if(!big){big=document.createElement('div');big.id='yt-big';big.className='yt-big';big.innerHTML='<span class="yt-big-ico">🎄</span><b></b><i></i><span class="yt-big-time"></span><em></em>';stage.append(big);}
   big.querySelector('b').textContent=d.xmas?'🎁':d.days;big.querySelector('i').textContent=d.xmas?T.xmas:(d.days===1?'día para Navidad':'días para Navidad');
-  big.querySelector('.yt-big-time').textContent=`${p2(d.h)}:${p2(d.m)}:${p2(d.s)}`;big.querySelector('em').textContent=`🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
-  $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+  big.querySelector('.yt-big-time').textContent=`${p2(d.h)}:${p2(d.m)}:${p2(d.s)}`;big.querySelector('em').textContent=`🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}${polo?`\n❄️ ${POLO[lang]||POLO.es} ${polo}`:''}`;
+  $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}${polo?`   ❄️ ${POLO[lang]||POLO.es} ${polo}`:''}`;
 }
 const move=$('#yt-move');let pending=null;
 function tickerText(){const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
