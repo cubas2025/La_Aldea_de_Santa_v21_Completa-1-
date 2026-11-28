@@ -355,8 +355,10 @@ function nextStory(){
    debajo del cuadro verde —con su foto o con la bandera de su país— y el nombre en letras grandes durante 5 s.
    Cuando no llega nada, Estelvia anima con más de 300 frases (nombres-frases.js), barajadas y sin repetir. */
 const ELF=all.duende||{},PAIS=window.ALDEA_PAISES||null;
-const PORTAL_FX=ELF.portal||'';   // efecto del portal en video (opcional): en live-data.js, duende:{portal:'assets/portal/efecto.webm'}
-const PORTAL_OPEN=1300,PORTAL_HOLD=5000,PORTAL_CLOSE=900,PORTAL_ALL=PORTAL_OPEN+PORTAL_HOLD+PORTAL_CLOSE;
+/* Efectos en video sobre el portal (fondo negro, se mezclan en modo «pantalla»): la espiral dorada estalla justo cuando
+   se abre la ventana, y el polvo de estrellas se deshace al cerrarse. Se pueden cambiar en live-data.js → duende:{portal,portalCierre}. */
+const PORTAL_FX=ELF.portal??'assets/efectos/portal-abrir.mp4',PORTAL_FX_OUT=ELF.portalCierre??'assets/efectos/portal-cerrar.mp4';
+const PORTAL_OPEN=1300,PORTAL_HOLD=5000,PORTAL_TAIL=1800,PORTAL_ALL=PORTAL_OPEN+PORTAL_HOLD+PORTAL_TAIL;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ELF_INTRO=['¡Hola, hola! Soy Estelvia, la guardiana de las cartas, y la duende encargada de enviar los nombres a Santa Claus. ¡Empieza la actualización de los nombres!',
   '¡Atención, Polo Norte! Aquí Estelvia, desde la Gran Oficina Postal. Voy a leer los nombres que me escriben y los enviaré directo a Santa.',
@@ -419,9 +421,10 @@ function portalShow(it){
   let sparks='';for(let i=0;i<26;i++)sparks+=`<i style="--a:${(Math.random()*360)|0}deg;--r:${(48+Math.random()*30)|0}%;--t:${(Math.random()*1.1).toFixed(2)}s;--z:${(14+Math.random()*26)|0}px">✦</i>`;
   const place=lugar?`<p class="ys-portal-place">${kind!=='flag'&&flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:'';
   box.className='ys-portal k-'+kind;box.style.setProperty('--fs',fs);box.hidden=false;
-  box.innerHTML=`<div class="ys-portal-stage"><div class="ys-portal-swirl"></div><div class="ys-portal-win">${inner}<div class="ys-portal-shine"></div></div><div class="ys-portal-ring"></div>${PORTAL_FX?`<video class="ys-portal-fx" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}<div class="ys-portal-sparks">${sparks}</div></div><p class="ys-portal-name">${letters}</p>${place}`;
+  box.innerHTML=`<div class="ys-portal-stage"><div class="ys-portal-swirl"></div><div class="ys-portal-win">${inner}<div class="ys-portal-shine"></div></div><div class="ys-portal-ring"></div><div class="ys-portal-sparks">${sparks}</div></div><p class="ys-portal-name">${letters}</p>${place}${PORTAL_FX?`<video class="ys-portal-fx fx-in" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}${PORTAL_FX_OUT?`<video class="ys-portal-fx fx-out" src="${esc(PORTAL_FX_OUT)}" muted playsinline preload="auto"></video>`:''}`;
   void box.offsetWidth;box.classList.add('open');chime();
-  portalT.push(setTimeout(()=>box.classList.add('close'),PORTAL_OPEN+PORTAL_HOLD));
+  const fin=box.querySelector('.fx-in'),fout=box.querySelector('.fx-out');fin?.play().catch(()=>{});
+  portalT.push(setTimeout(()=>{box.classList.add('close');if(fout){fout.currentTime=0;fout.play().catch(()=>{});}},PORTAL_OPEN+PORTAL_HOLD));
   portalT.push(setTimeout(()=>{box.hidden=true;box.innerHTML='';box.className='ys-portal';},PORTAL_ALL));
 }
 function elfTick(){
