@@ -152,14 +152,90 @@ $('#ad-score-form').addEventListener('submit',async e=>{
   f.puntajes.value='';st.textContent=`✓ ${rows.length===1?'Enviado':`Enviados ${rows.length} campeones`}. Ya están saliendo en la transmisión.`;toast('Campeones enviados.');
 });
 
-/* Actualización de nombres con Estelvia: una línea por persona, «Nombre — Lugar». */
-$('#ad-elf-form').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,st=$('#ad-elf-status'),def=f.lugar.value.trim().slice(0,80);
-  const rows=f.nombres.value.split(/\n+/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const m=l.split(/\s+[—–-]\s+/);const nombre=(m.length>1?m.slice(0,-1).join(', '):l).trim().slice(0,80);const lugar=(m.length>1?m.at(-1):def).trim().slice(0,80);return {nombre,lugar};}).filter(r=>r.nombre);
-  if(!rows.length)return;st.textContent='Enviando…';
-  const {error}=await sb.from('nombres_duende').insert(rows);
-  if(error){st.textContent='No se pudo enviar. ¿Ejecutaste supabase/actualizacion-duende.sql?';return;}
-  f.nombres.value='';st.textContent=`✓ ${rows.length===1?'Enviado':`Enviados ${rows.length} nombres`}. Estelvia los leerá en la actualización de los nombres.`;toast('Nombres enviados a Estelvia.');
+/* Nombres en vivo · portal mágico: nombres (con bandera), foto + nombre, frases y agradecimientos para la transmisión «Nombres». */
+const PAIS=window.ALDEA_PAISES,FRASES=window.ALDEA_NOMBRES_FRASES||[];
+const elfForm=$('#ad-elf-form');
+const elfKind=()=>elfForm.kind.value;
+function elfLines(){const def=elfForm.lugar.value.trim().slice(0,80);
+  return elfForm.nombres.value.split(/\n+/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const m=l.split(/\s+[—–-]\s+/);const nombre=(m.length>1?m.slice(0,-1).join(', '):l).trim().slice(0,80);const lugar=(m.length>1?m.at(-1):def).trim().slice(0,80);return {nombre,lugar,pais:PAIS?.detect(lugar)||''};}).filter(r=>r.nombre);}
+function elfFlags(){const box=elfForm.querySelector('.ad-portal-flags');
+  box.innerHTML=elfLines().map(r=>`<span>${r.pais?`<img src="${esc(PAIS.flag(r.pais))}" alt="">`:r.lugar?'🌎':'✉️'} ${esc(r.nombre)}${r.lugar&&!r.pais?' <small>(país no reconocido)</small>':''}</span>`).join('');}
+elfForm.nombres.addEventListener('input',elfFlags);elfForm.lugar.addEventListener('input',elfFlags);
+for(const r of elfForm.querySelectorAll('[name=kind]'))r.addEventListener('change',()=>{for(const f of elfForm.querySelectorAll('fieldset[data-kind]'))f.hidden=f.dataset.kind!==elfKind();$('#ad-elf-status').textContent='';});
+const fsel=$('#ad-portal-frases');fsel.innerHTML+=FRASES.map((t,i)=>`<option value="${i}">${esc(t.length>90?t.slice(0,88)+'…':t)}</option>`).join('');
+fsel.addEventListener('change',()=>{if(fsel.value!=='')elfForm.texto.value=FRASES[+fsel.value];});
+$('#ad-portal-random').addEventListener('click',()=>{if(FRASES.length)elfForm.texto.value=FRASES[Math.floor(Math.random()*FRASES.length)];});
+let elfPhoto=null;
+elfForm.foto.addEventListener('change',()=>{const f=elfForm.foto.files[0];if(!f)return;elfPhoto=f;const p=elfForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
+/* Video con la foto: plantillas de pantalla verde (vista previa y descarga). */
+const CHROMA=window.ALDEA_CHROMA,tplSel=$('#ad-tpl-sel'),tplCv=$('#ad-tpl-canvas'),tplSt=$('#ad-tpl-status'),tplProg=$('#ad-tpl-prog');let tplScene=null,tplBusy=false;
+if(CHROMA)tplSel.innerHTML=Object.entries(CHROMA.TEMPLATES).map(([id,t])=>`<option value="${id}">${esc(t.title)}</option>`).join('');
+function tplOpts(){const lugar=elfForm.flugar.value.trim();const code=PAIS?.detect(lugar)||'';
+  return {template:tplSel.value,photo:elfPhoto?URL.createObjectURL(elfPhoto):'',nombre:elfForm.fnombre.value.trim(),lugar,flag:PAIS?.flag(code)||''};}
+function tplReady(){if(!CHROMA?.supported()){tplSt.textContent='Este navegador no puede mostrar la plantilla (falta WebGL). Usa Chrome o Edge.';return false;}
+  if(!elfPhoto){tplSt.textContent='Primero elige la foto.';return false;}return true;}
+$('#ad-tpl-preview').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplSt.textContent='Cargando la plantilla…';
+  try{tplScene=await CHROMA.create({...tplOpts(),canvas:tplCv});tplCv.hidden=false;tplSt.textContent='';await tplScene.play();}catch(e){tplSt.textContent=e.message;}});
+$('#ad-tpl-download').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplBusy=true;tplProg.hidden=false;tplProg.value=0;
+  tplSt.textContent='Grabando el video… (tarda lo mismo que dura, unos 8 a 10 segundos; no cambies de pestaña)';
+  try{const o=tplOpts(),{blob,ext}=await CHROMA.record(o,v=>{tplProg.value=Math.round(v*100);});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`santa-${(o.nombre||'foto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.${ext}`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);tplSt.textContent=`✓ Video descargado (${ext.toUpperCase()}).`;}
+  catch(e){tplSt.textContent=e.message||'No se pudo grabar el video.';}finally{tplBusy=false;tplProg.hidden=true;}});
+async function shrinkPhoto(file){const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo leer la foto.'));i.src=url;});
+    const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(res,'image/jpeg',.86));}finally{URL.revokeObjectURL(url);}}
+elfForm.addEventListener('submit',async e=>{
+  e.preventDefault();const f=elfForm,st=$('#ad-elf-status'),kind=elfKind(),btn=f.querySelector('[type=submit]');let rows=[],done='';
+  if(kind==='nombre'){rows=elfLines().map(r=>({tipo:'nombre',...r}));if(!rows.length){st.textContent='Escribe al menos un nombre.';return;}done=rows.length===1?'Nombre enviado':`${rows.length} nombres enviados`;}
+  else if(kind==='foto'){const nombre=f.fnombre.value.trim().slice(0,80),lugar=f.flugar.value.trim().slice(0,80);
+    if(!elfPhoto){st.textContent='Elige la foto.';return;}if(!nombre){st.textContent='Escribe el nombre que saldrá debajo de la foto.';return;}
+    rows=[{tipo:'foto',nombre,lugar,pais:PAIS?.detect(lugar)||''}];done='Foto enviada';}
+  else if(kind==='frase'){const texto=f.texto.value.trim().slice(0,300);if(!texto){st.textContent='Escribe o elige una frase.';return;}rows=[{tipo:'frase',nombre:'',lugar:'',texto}];done='Frase enviada';}
+  else{const nombre=f.gnombre.value.trim().slice(0,80),lugar=f.glugar.value.trim().slice(0,80),texto=f.gtexto.value.trim().slice(0,300);
+    if(!nombre&&!texto){st.textContent='Escribe el nombre del donador o el mensaje.';return;}rows=[{tipo:'gracias',nombre,lugar,texto,pais:PAIS?.detect(lugar)||''}];done='Agradecimiento enviado';}
+  btn.disabled=true;st.textContent=kind==='foto'?'Subiendo la foto…':'Enviando…';
+  try{
+    if(kind==='foto'){const blob=await shrinkPhoto(elfPhoto),path=`portal-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const up=await sb.storage.from('fotos-en-vivo').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(up.error)throw new Error('No se pudo subir la foto. ¿Ejecutaste supabase/actualizacion-nombres-guardados.sql?');
+      rows[0].foto=sb.storage.from('fotos-en-vivo').getPublicUrl(path).data.publicUrl;}
+    let {error}=await sb.from('nombres_duende').insert(rows);
+    if(error&&kind==='nombre'){({error}=await sb.from('nombres_duende').insert(rows.map(r=>({nombre:r.nombre,lugar:r.lugar}))));if(!error)done+=' (sin bandera: ejecuta supabase/actualizacion-nombres-portal.sql)';}
+    if(error)throw new Error('No se pudo enviar. ¿Ejecutaste supabase/actualizacion-nombres-portal.sql?');
+    if(kind==='nombre'){f.nombres.value='';elfFlags();}else if(kind==='foto'){elfPhoto=null;f.foto.value='';f.fnombre.value='';f.flugar.value='';f.querySelector('.ad-portal-prev').hidden=true;}
+    else if(kind==='frase'){f.texto.value='';fsel.value='';}else{f.gnombre.value='';f.glugar.value='';f.gtexto.value='';}
+    st.textContent=`✓ ${done}. Sale en «Nombres en vivo» en su turno.`;toast(`${done}.`);
+  }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
+});
+
+/* Fotos en vivo (pantalla verde): foto + nombre; Santa lo dice con su voz grabada. Tabla aparte: fotos_aire. */
+const fotoForm=$('#ad-foto-form'),FOTOS=window.ALDEA_FOTOS||{},SP=window.SANTA_LIST_SPEECH;let fotoFile=null,fotoAudio=[];
+$('#ad-foto-names').innerHTML=CAT.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=>`<option value="${esc(r.name)}">`).join('');
+function fotoVoice(){const n=fotoForm.nombre.value.trim(),w=n.split(/\s+/);if(!n||!SP)return null;return SP.find(CAT,n)||(w.length>2&&SP.find(CAT,w.slice(0,2).join(' ')))||SP.find(CAT,w[0])||null;}
+function fotoVoiceInfo(){const el=fotoForm.querySelector('.ad-foto-voice'),n=fotoForm.nombre.value.trim();if(!n){el.textContent='';return;}
+  const r=fotoVoice();if(r){fotoForm.genero.value=r.gender==='girl'?'girl':'boy';el.textContent=`🔊 Santa tiene grabado «${r.name}».`;}
+  else el.textContent='⚠️ Santa no tiene este nombre grabado: lo dirá la voz del narrador. Puedes grabarlo en «Grabar nombres».';}
+fotoForm.nombre.addEventListener('input',fotoVoiceInfo);
+fotoForm.foto.addEventListener('change',()=>{const f=fotoForm.foto.files[0];if(!f)return;fotoFile=f;const p=fotoForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
+$('#ad-foto-listen').addEventListener('click',async()=>{for(const a of fotoAudio)a.pause();const r=fotoVoice(),girl=fotoForm.genero.value==='girl';
+  const list=[FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
+  for(const a of fotoAudio){await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});if(!fotoAudio.includes(a))return;}});
+fotoForm.addEventListener('submit',async e=>{
+  e.preventDefault();const f=fotoForm,st=$('#ad-foto-status'),btn=f.querySelector('[type=submit]');
+  const nombre=f.nombre.value.trim().slice(0,80),lugar=f.lugar.value.trim().slice(0,80);
+  if(!fotoFile){st.textContent='Elige la foto.';return;}if(!nombre){st.textContent='Escribe el nombre.';return;}
+  btn.disabled=true;st.textContent='Subiendo la foto…';
+  try{const blob=await shrinkPhoto(fotoFile),path=`fotos-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const up=await sb.storage.from('fotos-en-vivo').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)throw new Error('No se pudo subir la foto. ¿Ejecutaste supabase/actualizacion-fotos-en-vivo.sql?');
+    const foto=sb.storage.from('fotos-en-vivo').getPublicUrl(path).data.publicUrl;
+    const {error}=await sb.from('fotos_aire').insert({nombre,lugar,pais:PAIS?.detect(lugar)||'',genero:f.genero.value==='girl'?'girl':'boy',foto});
+    if(error)throw new Error('No se pudo enviar. ¿Ejecutaste supabase/actualizacion-fotos-en-vivo.sql?');
+    fotoFile=null;f.foto.value='';f.nombre.value='';f.lugar.value='';f.querySelector('.ad-portal-prev').hidden=true;fotoVoiceInfo();
+    st.textContent=`✓ Foto de ${nombre} enviada: sale en «Fotos en vivo» en su turno.`;toast('Foto enviada a Fotos en vivo.');
+  }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
 });
 
 /* Transmisión: interruptor «Estoy en vivo» */

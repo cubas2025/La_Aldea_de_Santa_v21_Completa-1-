@@ -1,0 +1,32 @@
+/* En vivo «📷 Fotos» (independiente de la Lista de los buenos y de «Nombres»).
+   Cada foto que envías desde /admin entra con una plantilla de pantalla verde:
+   Santa dice «Quién acaba de ingresar es…» + el nombre con su voz grabada + «¡Felicidades! …», y la foto aparece en el verde
+   justo cuando Santa dice el nombre. Entre foto y foto se ven los vuelos en trineo. */
+window.ALDEA_FOTOS = {
+  // Frase de Santa partida en dos: antes y después del nombre (videos/santa felicita a los niños de la lista de los buenos.mp3).
+  frase1: 'assets/fotos-vivo/frase-1.mp3',          // «Quién acaba de ingresar es…» (2,5 s)
+  frase2: 'assets/fotos-vivo/frase-2.mp3',          // «¡Felicidades! Ya eres un niño de nuestra lista de los buenos…»
+  frase2Nina: '',                                   // si grabas la versión «una niña», pon aquí su archivo (después del nombre)
+  // Plantillas de pantalla verde. Vertical: solo las verticales. Horizontal: las horizontales a pantalla completa
+  // y las verticales al centro con los paneles de la aldea a los lados.
+  vertical: ['portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],
+  horizontal: ['puerta-horizontal', 'cuadro-horizontal', 'portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],
+  // Entre foto y foto (sin pantalla verde): vuelos en trineo y Santa con los renos.
+  // (son los mismos archivos que usa el en vivo de Nochebuena, para no duplicarlos)
+  vuelos: ['assets/en-vivo/nochebuena/vuelo-26-v.mp4', 'assets/en-vivo/nochebuena/vuelo-27-v.mp4', 'assets/en-vivo/nochebuena/vuelo-28-v.mp4', 'assets/en-vivo/nochebuena/vuelo-29-v.mp4', 'assets/en-vivo/nochebuena/vuelo-30-v.mp4'],
+  // Letreros que pasan mientras vuela el trineo (sin voz, para no tapar la música).
+  letreros: [
+    '📷 Envía tu foto y Santa te recibirá en la Lista de los buenos',
+    '🛷 El trineo de Santa está recogiendo las fotos de los niños buenos',
+    '⭐ Cada foto que llega abre la pantalla mágica de Santa',
+    '🎁 Apóyame con tu regalito y tu foto saldrá en vivo',
+    '🦌 Los renos vuelan sobre ríos, desiertos y cañones para llegar a tu casa',
+    '💌 Pide a mamá o papá que envíe tu foto con tu nombre',
+    '🎄 ¡Bienvenidos a las Fotos en vivo de La aldea de Santa!',
+    '✨ Santa dice tu nombre con su propia voz cuando aparece tu foto',
+    '🌎 Saludos a todas las familias que nos acompañan desde cualquier país',
+    '🤗 Abraza mi cuenta y juntos seamos más',
+    '💝 Gracias a cada donador por mantener viva la magia de la aldea',
+    '🔔 ¿Quién será el próximo en ingresar a la Lista de los buenos?'
+  ]
+};

@@ -94,14 +94,25 @@ function adminClient(){
   return adminPromise;
 }
 
-/* Nombres para Estelvia (actualización de nombres): los de las últimas 2 horas y los nuevos al instante. */
+/* Nombres en vivo con Estelvia y el portal mágico: nombres, fotos, frases y agradecimientos de las últimas 2 horas y los nuevos al instante. */
 async function watchElf(onRow){
   const sb=await client();
   const desde=new Date(Date.now()-2*3600000).toISOString();
-  const {data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado').gte('creado',desde).order('creado');
+  let {data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado,tipo,texto,foto,pais').gte('creado',desde).order('creado');
+  if(error)({data,error}=await sb.from('nombres_duende').select('id,nombre,lugar,creado').gte('creado',desde).order('creado'));   // aún sin el portal (actualizacion-nombres-portal.sql)
   if(error)throw error;
   for(const r of data||[])onRow(r,true);
-  sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+  sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre||p.new?.texto)onRow(p.new,false);}).subscribe();
+}
+
+/* En vivo «Fotos» (pantalla verde): fotos de los últimos 30 minutos y las nuevas al instante. */
+async function watchFotos(onRow){
+  const sb=await client();
+  const desde=new Date(Date.now()-30*60000).toISOString();
+  const {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado');
+  if(error)throw error;
+  for(const r of data||[])onRow(r,true);
+  sb.channel('fotos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'fotos_aire'},p=>{if(p.new?.foto)onRow(p.new,false);}).subscribe();
 }
 
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */
@@ -144,7 +155,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

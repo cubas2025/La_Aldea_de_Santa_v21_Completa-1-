@@ -12,6 +12,10 @@
 
 8. **Interruptor «Estoy en vivo»:** ejecuta una vez `supabase/actualizacion-transmision.sql` en el SQL Editor. Luego, en `/admin` → **Transmisión**, enciendes o apagas el cartel «Santa está EN VIVO» con tu usuario de TikTok y el enlace de tu directo de YouTube.
 
+9. **Nombres en vivo · portal mágico:** ejecuta una vez `supabase/actualizacion-nombres-portal.sql` (después de `actualizacion-duende.sql` y `actualizacion-nombres-guardados.sql`). En `/admin` → **Transmisión** → «Nombres en vivo · portal mágico» envías nombres con lugar (salen con la bandera del país), foto + nombre, frases y agradecimientos. La transmisión **Nombres** ya no vuelve al quiz: queda en vivo todo el tiempo.
+
+10. **En vivo «📷 Fotos» (pantalla verde):** ejecuta una vez `supabase/actualizacion-fotos-en-vivo.sql` (crea su propia tabla `fotos_aire` y el espacio de fotos si no existe). En `/admin` → **Transmisión** → «📷 Fotos en vivo» envías foto + nombre: Santa dice «Quién acaba de ingresar es…», el nombre con su voz grabada y «¡Felicidades!…», y la foto aparece en la pantalla verde. Es aparte de la Lista de los buenos y de «Nombres».
+
 ## B. Llamadas reales (Cloudflare + Twilio)
 
 1. La web en Cloudflare ya incluye la API `/api/llamadas` (`worker/index.mjs`).
