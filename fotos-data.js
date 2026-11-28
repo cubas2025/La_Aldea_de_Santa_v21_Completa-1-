@@ -12,7 +12,8 @@ window.ALDEA_FOTOS = {
   vertical: ['portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],
   horizontal: ['puerta-horizontal', 'cuadro-horizontal', 'portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],
   // Entre foto y foto (sin pantalla verde): vuelos en trineo y Santa con los renos.
-  vuelos: ['assets/fotos-vivo/vuelo-1.mp4', 'assets/fotos-vivo/vuelo-2.mp4', 'assets/fotos-vivo/vuelo-3.mp4', 'assets/fotos-vivo/vuelo-4.mp4', 'assets/fotos-vivo/vuelo-5.mp4'],
+  // (son los mismos archivos que usa el en vivo de Nochebuena, para no duplicarlos)
+  vuelos: ['assets/en-vivo/nochebuena/vuelo-26-v.mp4', 'assets/en-vivo/nochebuena/vuelo-27-v.mp4', 'assets/en-vivo/nochebuena/vuelo-28-v.mp4', 'assets/en-vivo/nochebuena/vuelo-29-v.mp4', 'assets/en-vivo/nochebuena/vuelo-30-v.mp4'],
   // Letreros que pasan mientras vuela el trineo (sin voz, para no tapar la música).
   letreros: [
     '📷 Envía tu foto y Santa te recibirá en la Lista de los buenos',
