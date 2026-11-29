@@ -92,7 +92,8 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
   const bw=(T.box[2]-T.box[0])*T.w,bh=(T.box[3]-T.box[1])*T.h;
   gl.uniform4f(U('uBox'),...T.box);gl.uniform1f(U('uBA'),bw/bh);gl.uniform1f(U('uPA'),img?img.naturalWidth/img.naturalHeight:1);gl.uniform1f(U('uHas'),img?1:0);
   if(img){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);}
-  const video=document.createElement('video');video.src=T.src;video.playsInline=true;video.preload='auto';video.muted=muted;video.volume=volume;video.crossOrigin='anonymous';
+  const video=document.createElement('video');video.src=T.src;video.playsInline=true;video.preload='auto';video.muted=true;video.defaultMuted=true;video.volume=0;   // las plantillas siempre mudas: solo suenan la voz grabada de Santa y la música
+  void muted;void volume;video.crossOrigin='anonymous';
   await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('No se pudo cargar la plantilla.')),{once:true});video.load();});
   let raf=0,stopped=false,endT=0,resolveDone,holdOk=!holdUntil;const done=new Promise(r=>{resolveDone=r;});holdUntil?.then(()=>{holdOk=true;},()=>{holdOk=true;});
   if(nameAt!=null)T={...T,from:nameAt-.6};   // el nombre aparece cuando Santa lo dice
@@ -149,7 +150,6 @@ async function felicitacion({template='portal-vertical',photo,nombre='',lugar=''
   let holdRes;const holdP=new Promise(r=>{holdRes=r;});
   const scene=await create({template,photo,nombre,lugar,flag,canvas,muted:false,volume:1,hold:150,holdUntil:holdP,nameAt:from+.05});
   const out=actx.createGain(),dst=rec?actx.createMediaStreamDestination():null;out.connect(dst||actx.destination);
-  try{const vs=actx.createMediaElementSource(scene.video),vg=actx.createGain();vg.gain.value=.45;vs.connect(vg);vg.connect(out);}catch{}
   const srcs=[],play=(buf,at,off=0)=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(out);s.start(at,off);srcs.push(s);};
   let recorder=null,chunks=[],recStopped=null,mime='';
   if(rec){

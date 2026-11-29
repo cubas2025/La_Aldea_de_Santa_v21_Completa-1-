@@ -173,15 +173,17 @@ elfForm.foto.addEventListener('change',()=>{const f=elfForm.foto.files[0];if(!f)
 /* Video con la foto: plantillas de pantalla verde (vista previa y descarga). */
 const CHROMA=window.ALDEA_CHROMA,tplSel=$('#ad-tpl-sel'),tplCv=$('#ad-tpl-canvas'),tplSt=$('#ad-tpl-status'),tplProg=$('#ad-tpl-prog');let tplScene=null,tplBusy=false;
 if(CHROMA)tplSel.innerHTML=Object.entries(CHROMA.TEMPLATES).map(([id,t])=>`<option value="${id}">${esc(t.title)}</option>`).join('');
-function tplOpts(){const lugar=elfForm.flugar.value.trim();const code=PAIS?.detect(lugar)||'';
-  return {template:tplSel.value,photo:elfPhoto?URL.createObjectURL(elfPhoto):'',nombre:elfForm.fnombre.value.trim(),lugar,flag:PAIS?.flag(code)||''};}
+function tplOpts(){const lugar=elfForm.flugar.value.trim();const code=PAIS?.detect(lugar)||'',nombre=elfForm.fnombre.value.trim();
+  const F=window.ALDEA_FOTOS||{},sp=window.SANTA_LIST_SPEECH,w=nombre.split(/\s+/),voice=sp&&nombre?(sp.find(CAT,nombre)||(w.length>2&&sp.find(CAT,w.slice(0,2).join(' ')))||sp.find(CAT,w[0])||null):null,girl=voice?.gender==='girl';
+  // video mudo + la voz grabada de Santa: «¿Quién acaba de ingresar es…?» + nombre + «¡Felicidades!…»
+  return {template:tplSel.value,photo:elfPhoto?URL.createObjectURL(elfPhoto):'',nombre,lugar,flag:PAIS?.flag(code)||'',voice,frase1:girl&&F.frase1Nina?F.frase1Nina:F.frase1,frase2:girl&&F.frase2Nina?F.frase2Nina:F.frase2};}
 function tplReady(){if(!CHROMA?.supported()){tplSt.textContent='Este navegador no puede mostrar la plantilla (falta WebGL). Usa Chrome o Edge.';return false;}
   if(!elfPhoto){tplSt.textContent='Primero elige la foto.';return false;}return true;}
 $('#ad-tpl-preview').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplSt.textContent='Cargando la plantilla…';
-  try{tplScene=await CHROMA.create({...tplOpts(),canvas:tplCv});tplCv.hidden=false;tplSt.textContent='';await tplScene.play();}catch(e){tplSt.textContent=e.message;}});
+  try{tplCv.hidden=false;tplScene=await CHROMA.felicitacion({...tplOpts(),canvas:tplCv});tplSt.textContent='';}catch(e){tplSt.textContent=e.message;}});
 $('#ad-tpl-download').addEventListener('click',async()=>{if(tplBusy||!tplReady())return;tplScene?.stop();tplBusy=true;tplProg.hidden=false;tplProg.value=0;
   tplSt.textContent='Grabando el video… (tarda lo mismo que dura, unos 8 a 10 segundos; no cambies de pestaña)';
-  try{const o=tplOpts(),{blob,ext}=await CHROMA.record(o,v=>{tplProg.value=Math.round(v*100);});
+  try{const o=tplOpts(),sc=await CHROMA.felicitacion({...o,canvas:document.createElement('canvas'),record:true,onProgress:v=>{tplProg.value=Math.round(v*100);}}),{blob,ext}=await sc.done;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`santa-${(o.nombre||'foto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.${ext}`;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);tplSt.textContent=`✓ Video descargado (${ext.toUpperCase()}).`;}
   catch(e){tplSt.textContent=e.message||'No se pudo grabar el video.';}finally{tplBusy=false;tplProg.hidden=true;}});
