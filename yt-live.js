@@ -155,7 +155,9 @@ const show=$('#yt-show');let showTimer=0,showAudio=null,actx=null;
 const SCENES={village:'aldea-luces.webp',cabin:'cabana-cuentos.webp',reindeer:'renos-establo.webp',correo:'santa-correo.webp',mirador:'santa-mirador.webp',bosque:'santa-bosque.webp'};
 const CAT={renos:'Renos',duendes:'Duendes',ciudades:'Ciudades',tradiciones:'Tradiciones',matematico:'Matemática',verbal:'Palabras',biblia:'Biblia',ciencias:'Ciencias',geografia:'Geografía',historia:'Historia',vida:'Vida diaria',cultura:'Cultura general',
   peliculas:'Películas',entretenimiento:'Entretenimiento',literatura:'Literatura',mundo:'Culturas del mundo',curiosidades:'Curiosidades',efemerides:'Efemérides',extintas:'Criaturas extintas',razonamiento:'Razonamiento',
-  animales:'Animales',arte:'Arte y música',espacio:'Espacio',guardianes:'Guardianes',deportes:'Deportes'};
+  animales:'Reino animal',arte:'Arte y arquitectura',espacio:'Astronomía y espacio',guardianes:'Guardianes',deportes:'Deportes',
+  idiomas:'Idiomas y etimología',filosofia:'Filosofía y ética',psicologia:'Psicología',sociedad:'Sociedad, economía y leyes',mitologia:'Mitología y folclore',
+  musica:'Música',gastronomia:'Gastronomía',tecnologia:'Tecnología',transporte:'Transporte',mitos:'¿Mito o realidad?',orden:'Orden y secuencias'};
 const Y={es:{quiz:'Quiz navideño',chat:'¡Escribe A, B o C en el chat!',ok:'¡Respuesta correcta!',story:'Cuento de la aldea',page:(a,b)=>`Página ${a} de ${b}`,music:'Música de la aldea',listen:'🔊 Escucha el cuento'},
          en:{quiz:'Christmas quiz',chat:'Write A, B or C in the chat!',ok:'Correct answer!',story:'Village story',page:(a,b)=>`Page ${a} of ${b}`,music:'Village music',listen:'🔊 Listen to the story'},
          pt:{quiz:'Quiz de Natal',chat:'Escreva A, B ou C no chat!',ok:'Resposta certa!',story:'Conto da vila',page:(a,b)=>`Página ${a} de ${b}`,music:'Música da vila',listen:'🔊 Ouça o conto'}};
