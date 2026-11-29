@@ -493,6 +493,7 @@ let vueloI=Math.floor(Math.random()*Math.max(1,(FT.vuelos||[]).length));
 const fotoRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-fotos-leidas')||'[]'));}catch{return new Set();}})();
 function fotoMark(id){fotoRead.add(id);try{localStorage.setItem('aldea-fotos-leidas',JSON.stringify([...fotoRead].slice(-300)));}catch{}}
 let fotoGQ=[],fotoNextAt=0,fotoInvitaAt=0,fotoPhr=0,fotoDeckG=[],fotoDeckA=[];
+const fotoToday=new Map();let fotoMeta=FT.metaDia||100,fotoMetaParty=false,fotoMuroAt=0,fotoRachaT=[],fotoRachaParty=false,fotoTodayLoaded=false;
 const FF=window.ALDEA_FOTOS_FRASES||{frases:FT.letreros||[],gracias:[]};
 const fotoDeal=(deck,list)=>{if(!deck.length){deck.push(...list);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}return deck.pop()||'';};
 const GRACIAS_TPL=[(n,l)=>`¡Muchísimas gracias, ${n}${l?`, desde ${l},`:''} por tu regalito! Santa y toda la aldea te mandan un abrazo enorme.`,
@@ -502,13 +503,16 @@ const GRACIAS_TPL=[(n,l)=>`¡Muchísimas gracias, ${n}${l?`, desde ${l},`:''} po
 function fotoRow(r,old){if(!r||fotoSeen.has(r.id))return;fotoSeen.add(r.id);
   const stale=old&&(fotoRead.has(r.id)||Date.now()-new Date(r.creado).getTime()>600000);
   if(r.tipo==='gracias'){if(!stale)fotoGQ.push(r);return;}
-  if(!r.foto)return;fotoCount++;
+  if(!r.foto)return;fotoCount++;fotoToday.set(r.id,r);
   if(stale){fotoAddRecent(r);return;}
   fotoQ.push(r);fotoPanels();}   // entra en su turno, cuando Estelvia termina la frase que está diciendo
-function startFotoWatch(){if(!fotoWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchFotos){fotoWatch=true;window.ALDEA_DB.watchFotos(fotoRow).catch(()=>{fotoWatch=false;});}}
+function startFotoWatch(){if(!fotoWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchFotos){fotoWatch=true;window.ALDEA_DB.watchFotos(fotoRow).catch(()=>{fotoWatch=false;});}
+  if(!fotoTodayLoaded&&window.ALDEA_DB?.fotosHoy){fotoTodayLoaded=true;window.ALDEA_DB.fotosHoy().then(rows=>{for(const r of rows)fotoToday.set(r.id,r);if(!fotoRecent.length)fotoRecent=rows.slice(0,4);
+    while(fotoToday.size>=fotoMeta)fotoMeta+=FT.metaDia||100;fotoPanels();}).catch(()=>{fotoTodayLoaded=false;});}}
 function fotoAddRecent(r){fotoRecent.unshift(r);fotoRecent.length=Math.min(fotoRecent.length,4);fotoPanels();}
 function fotoPanels(){
-  const c=show.querySelector('.ys-fx-count');if(c)c.textContent=`⭐ ${fotoCount} ${fotoCount===1?'niño ingresó':'niños ingresaron'} hoy a la Lista de los buenos`;
+  const n=Math.max(fotoToday.size,fotoCount),pct=Math.min(100,Math.round(n/fotoMeta*100));
+  for(const c of show.querySelectorAll('.ys-fx-meta')){c.querySelector('b').textContent=`⭐ ${n} de ${fotoMeta}`;c.querySelector('i').style.width=pct+'%';}
   const r=show.querySelector('.ys-fx-recent');if(r)r.innerHTML=fotoRecent.length?fotoRecent.map(x=>`<li><img src="${esc(x.foto)}" alt=""><span><b>${esc(x.nombre)}</b>${x.lugar?`<small>📍 ${esc(x.lugar)}</small>`:''}</span></li>`).join(''):'<li class="empty">📷 ¡Las fotos que lleguen aparecerán aquí!</li>';
 }
 function fotoVuelo(){const v=show.querySelector('.ys-fx-vuelo'),list=FT.vuelos||[];if(!v||!list.length)return;
@@ -519,11 +523,11 @@ function startFotos(){
   video.pause();video2.pause();base=.35;vol();
   show.innerHTML=`<div class="ys-fotos"><div class="ys-fx-bg"></div>
     <div class="ys-fx-screen"><video class="ys-fx-vuelo" muted playsinline></video><p class="ys-fx-letrero"><small>🎙️ Estelvia · guardiana de las cartas</small><span></span></p></div><div class="ys-fx-thanks" hidden></div>
-    <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">📷 Fotos en vivo</span><h2>Lista de los buenos</h2><p class="ys-fx-now">🛷 Esperando la próxima foto…</p><p class="ys-fx-place"></p><p class="ys-fx-count"></p><p class="ys-fx-how">Pide a un adulto que envíe tu foto con tu nombre</p></aside>
+    <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">📷 Fotos en vivo</span><h2>Lista de los buenos</h2><p class="ys-fx-now">🛷 Esperando la próxima foto…</p><p class="ys-fx-place"></p><div class="ys-fx-meta"><b></b><span>niños buenos hoy · meta del día</span><div class="bar"><i></i></div></div><p class="ys-fx-how">Pide a un adulto que envíe tu foto con tu nombre</p></aside>
     <aside class="ys-fx-side ys-fx-r"><h3>✨ Acaban de ingresar</h3><ul class="ys-fx-recent"></ul></aside>
-    <span class="ys-chip ys-fx-chip">📷 Fotos en vivo · Lista de los buenos</span><div class="ys-fx-tpl"></div></div>`;
+    <div class="ys-fx-chip"><span class="ys-chip">📷 Fotos en vivo · Lista de los buenos</span><div class="ys-fx-meta"><b></b><span>niños hoy</span><div class="bar"><i></i></div></div></div><div class="ys-fx-muro" hidden></div><div class="ys-fx-rain" hidden></div><div class="ys-fx-tpl"></div></div>`;
   const v=show.querySelector('.ys-fx-vuelo');v.addEventListener('ended',fotoVuelo);v.addEventListener('error',()=>setTimeout(fotoVuelo,500));fotoVuelo();
-  fotoNextAt=Date.now()+1500;fotoInvitaAt=Date.now()+(FT.invitaCada||360000);
+  fotoNextAt=Date.now()+1500;fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoMuroAt=Date.now()+Math.min(240000,FT.muroCada||600000);
   fotoPanels();startFotoWatch();renderMode('fotos');fotoTick();
 }
 /* Turnos del en vivo «Fotos» (cada cosa espera a que termine la anterior, nada se corta a la mitad):
@@ -531,6 +535,14 @@ function startFotos(){
    3) cada cierto tiempo, la invitación de Santa; 4) si no, una frase de animación (cada 4, un agradecimiento a quienes comparten). */
 function fotoLine(text,cls=''){const el=show.querySelector('.ys-fx-letrero');if(!el)return;el.className='ys-fx-letrero'+(cls?' '+cls:'');el.querySelector('span').textContent=text;void el.offsetWidth;el.classList.add('in');}
 function fotoSpeak(text){const t0=Date.now();fotoNextAt=Infinity;return say(text,1.3).then(()=>new Promise(res=>{const end=Math.max(Date.now(),t0+speakMs(text));fotoNextAt=end+900;setTimeout(res,end-Date.now());}));}   // termina cuando acaba la voz (o el tiempo de lectura, si no hay voz)
+function fotoRain(ms){const el=show.querySelector('.ys-fx-rain');if(!el)return;let h='';for(let i=0;i<46;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2.4).toFixed(2)}s;font-size:${(18+Math.random()*30)|0}px">${'✦★❄✨'[i%4]}</i>`;
+  el.innerHTML=h;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.innerHTML='';},ms);}
+/* Muro de los niños buenos de hoy: mosaico con las fotos del día mientras Estelvia lo presenta. */
+function fotoMuro(){const box=show.querySelector('.ys-fx-muro');if(!box)return;const list=[...fotoToday.values()].sort((a,b)=>new Date(b.creado)-new Date(a.creado)).slice(0,V?20:24);
+  box.innerHTML=`<h3>🌟 Muro de los niños buenos de hoy</h3><div class="grid">${list.map((r,i)=>`<figure style="animation-delay:${(i*.08).toFixed(2)}s"><img src="${esc(r.foto)}" alt=""><figcaption>${esc(r.nombre)}</figcaption></figure>`).join('')}</div><p>⭐ ${fotoToday.size} niños buenos hoy · ¡envía tu foto y aparece aquí!</p>`;
+  box.hidden=false;box.classList.remove('on');void box.offsetWidth;box.classList.add('on');show.querySelector('.ys-fotos')?.classList.add('busy');
+  const text=`¡Miren el muro de los niños buenos de hoy! Ya son ${fotoToday.size}. ¡Felicidades a todos! ¿Y tú? ¡Envía tu foto!`;
+  fotoLine(text,'gracias');const t0=Date.now();fotoSpeak(text).then(()=>{fotoNextAt=Infinity;return new Promise(res=>setTimeout(res,Math.max(0,12000-(Date.now()-t0))));}).then(()=>{fotoNextAt=Date.now()+900;box.classList.remove('on');show.querySelector('.ys-fotos')?.classList.remove('busy');setTimeout(()=>{if(!box.classList.contains('on'))box.hidden=true;},700);});}
 function fotoTick(){
   if(mode!=='fotos'||fotoBusy||speechBusy()||Date.now()<fotoNextAt)return;
   if(fotoQ.length){fotoNext();return;}
@@ -538,7 +550,12 @@ function fotoTick(){
     const text=String(r.texto||'').trim()||(n?GRACIAS_TPL[Math.floor(Math.random()*GRACIAS_TPL.length)](n,l):'¡Muchísimas gracias a todos por sus regalitos!');
     const box=show.querySelector('.ys-fx-thanks');if(box){box.innerHTML=`<span class="ys-chip">💝 Gracias de la aldea</span><b>${esc(n||'¡Gracias!')}</b>${l?`<small>📍 ${esc(l)}</small>`:''}<i></i><i></i><i></i><i></i><i></i><i></i>`;box.hidden=false;box.classList.remove('on');void box.offsetWidth;box.classList.add('on');}
     fotoLine(text,'gracias');fotoSpeak(text).then(()=>{const b=show.querySelector('.ys-fx-thanks');if(b){b.classList.remove('on');setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true;},600);}});return;}
-  if(FT.invita&&Date.now()>=fotoInvitaAt){fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoBusy=true;fotoLine('🎅 Santa tiene un mensaje para ti…','santa');
+  const n=Math.max(fotoToday.size,fotoCount);
+  if(n>=fotoMeta&&!fotoMetaParty){fotoMetaParty=true;const meta=fotoMeta;fotoMeta+=FT.metaDia||100;fotoRain(9000);fotoPanels();
+    const text=`¡Lo logramos! Ya son ${meta} niños buenos en la lista de hoy. ¡Gracias a todos! Vamos por la siguiente meta: ${fotoMeta}.`;fotoLine(text,'gracias');fotoSpeak(text).then(()=>{fotoMetaParty=false;});return;}
+  if(fotoRachaParty){fotoRachaParty=false;fotoRain(7000);const text=FF.racha?fotoDeal([],FF.racha):'¡Racha de bienvenidas! Tres niños buenos seguidos entraron a la lista. ¡Santa está feliz!';fotoLine(text,'gracias');fotoSpeak(text);return;}
+  if(Date.now()>=fotoMuroAt&&fotoToday.size>=4){fotoMuroAt=Date.now()+(FT.muroCada||600000);fotoMuro();return;}
+  if(FT.invita&&Date.now()>=fotoInvitaAt&&(!FT.invitaHasta||Date.now()<Date.parse(FT.invitaHasta))){fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoBusy=true;fotoLine('🎅 Santa tiene un mensaje para ti…','santa');
     const a=new Audio(FT.invita);a.muted=!soundOn;fotoAud.push(a);duckFor(32);
     audEnd(a).then(()=>{fotoAud=fotoAud.filter(x=>x!==a);if(mode!=='fotos')return;fotoBusy=false;fotoNextAt=Date.now()+900;});return;}
   const thanks=FF.gracias?.length&&(++fotoPhr%4===0);
@@ -551,7 +568,8 @@ async function fotoNext(){
   fotoBusy=true;const r=fotoQ.shift();fotoMark(r.id);
   try{await fotoPlay(r);}catch{}
   if(mode!=='fotos')return;
-  fotoBusy=false;fotoNextAt=Date.now()+1200;fotoAddRecent(r);const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
+  fotoBusy=false;fotoNextAt=Date.now()+1200;fotoAddRecent(r);
+  {const lim=(FT.rachaMinutos||6)*60000,k=FT.rachaFotos||3;fotoRachaT.push(Date.now());fotoRachaT=fotoRachaT.filter(t=>Date.now()-t<lim);if(fotoRachaT.length>=k){fotoRachaT=[];fotoRachaParty=true;}}const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
 }
 const audReady=a=>new Promise(res=>{if(a.readyState>=3)return res();const t=setTimeout(res,5000);a.addEventListener('canplaythrough',()=>{clearTimeout(t);res();},{once:true});a.addEventListener('error',()=>{clearTimeout(t);res();},{once:true});a.load();});
 const audEnd=a=>new Promise(res=>{const d=(Number.isFinite(a.duration)?a.duration:4)*1000+1500,t=setTimeout(res,d);a.addEventListener('ended',()=>{clearTimeout(t);res();},{once:true});a.play().catch(()=>{clearTimeout(t);setTimeout(res,1500);});});
@@ -563,7 +581,7 @@ async function fotoPlay(r){
   let id=pool[Math.floor(Math.random()*pool.length)]||'portal-vertical';if(pool.length>1&&id===fotoLastTpl)id=pool[(pool.indexOf(id)+1)%pool.length];fotoLastTpl=id;
   const T=C?.TEMPLATES[id],rec=findVoice(nombre),girl=(r.genero||rec?.gender)==='girl';
   const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;a.volume=1;fotoAud.push(a);return a;};
-  const a1=mk(FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;
+  const a1=mk(girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;   // niño o niña, cada uno con su audio
   const avisoP=Promise.all([a1,a2,an].filter(Boolean).map(audReady));
   // Estelvia anuncia: «¡Hemos recibido un nuevo nombre! …» (o el audio grabado, si lo hay) y da pase a Santa
   const aviso=FT.avisoTexto||'¡Hemos recibido un nuevo nombre! Le doy pase a Santa Claus para la bienvenida.';

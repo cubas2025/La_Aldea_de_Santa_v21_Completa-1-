@@ -552,3 +552,34 @@ body.embed .yt-controls{display:none}
 .yt-stage.show-fotos:not(.vertical) .yt-music{left:auto;right:340px;top:110px;transform:translateX(50%)}
 .yt-stage.show-fotos:not(.vertical) .yt-from{display:none}
 .yt-stage.show-fotos .yt-polo{margin-left:auto}
+/* Fotos: meta del día, muro de los niños buenos y lluvia dorada */
+.ys-fx-meta{margin:20px 0 6px}
+.ys-fx-meta b{display:block;font:900 40px/1 'DM Sans',sans-serif;color:#ffd65c;font-variant-numeric:tabular-nums}
+.ys-fx-meta span{display:block;margin-top:4px;font-size:20px;font-weight:700;color:#ffe7b0}
+.ys-fx-meta .bar{height:16px;margin-top:10px;border-radius:999px;background:#ffffff22;overflow:hidden;border:1px solid #ffe7b066}
+.ys-fx-meta .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd65c,#ff9de2,#ffd65c);background-size:200% 100%;animation:fx-bar 3s linear infinite;transition:width 1s}
+@keyframes fx-bar{to{background-position:-200% 0}}
+.yt-stage.vertical .ys-fx-chip{background:none;padding:0;text-align:center}
+.yt-stage.vertical .ys-fx-chip .ys-chip{background:#1f8a4c;font-size:24px}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta{margin:10px auto 0;width:420px;padding:10px 16px;border-radius:18px;background:#0b1f17cc;border:2px solid #ffe7b0}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta b{display:inline;font-size:30px}.yt-stage.vertical .ys-fx-chip .ys-fx-meta span{display:inline;margin-left:8px;font-size:22px}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta .bar{height:12px;margin-top:8px}
+.ys-fx-muro{position:absolute;inset:0;z-index:6;padding:150px 70px 90px;background:radial-gradient(circle at 50% 30%,#3b1d5aee,#0b0710f5);color:#fff;text-align:center;opacity:0;transition:opacity .6s}
+.ys-fx-muro.on{opacity:1}
+.ys-fx-muro h3{margin:0 0 24px;font:700 60px/1.1 'Cormorant Garamond',serif;color:#ffd65c;text-shadow:0 0 24px #ffd65c88}
+.ys-fx-muro .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.ys-fx-muro figure{margin:0;opacity:0;transform:scale(.6);animation:fx-pop .6s cubic-bezier(.2,1.4,.4,1) forwards}
+.ys-fx-muro img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:3px solid #ffd65c;box-shadow:0 0 20px #ffcf5a66}
+.ys-fx-muro figcaption{margin-top:6px;font:700 24px/1.1 'Cormorant Garamond',serif;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-fx-muro p{margin:24px 0 0;font-size:26px;font-weight:800;color:#bff3d1}
+@keyframes fx-pop{to{opacity:1;transform:none}}
+.yt-stage.vertical .ys-fx-muro{padding:300px 40px 160px}
+.yt-stage.vertical .ys-fx-muro .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+.yt-stage.vertical .ys-fx-muro h3{font-size:64px}.yt-stage.vertical .ys-fx-muro figcaption{font-size:30px}.yt-stage.vertical .ys-fx-muro p{font-size:34px}
+.ys-fx-rain{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.ys-fx-rain i{position:absolute;top:-60px;font-style:normal;color:#ffd65c;text-shadow:0 0 12px #ffcf5a,0 0 24px #ff9de2;animation:fx-fall linear infinite}
+@keyframes fx-fall{to{transform:translateY(1250px) rotate(360deg)}}
+.yt-stage.vertical .ys-fx-rain i{animation-name:fx-fall-v}
+@keyframes fx-fall-v{to{transform:translateY(2050px) rotate(360deg)}}
+.ys-fx-muro{display:flex;flex-direction:column;justify-content:center}
+.ys-fx-muro[hidden]{display:none}

@@ -224,7 +224,7 @@ function fotoVoiceInfo(){const el=fotoForm.querySelector('.ad-foto-voice'),n=fot
 fotoForm.nombre.addEventListener('input',fotoVoiceInfo);
 fotoForm.foto.addEventListener('change',()=>{const f=fotoForm.foto.files[0];if(!f)return;fotoFile=f;const p=fotoForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
 $('#ad-foto-listen').addEventListener('click',async()=>{for(const a of fotoAudio)a.pause();const r=fotoVoice(),girl=fotoForm.genero.value==='girl';
-  const list=[FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
+  const list=[girl&&FOTOS.frase1Nina?FOTOS.frase1Nina:FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
   for(const a of fotoAudio){await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});if(!fotoAudio.includes(a))return;}});
 fotoForm.addEventListener('submit',async e=>{
   e.preventDefault();const f=fotoForm,st=$('#ad-foto-status'),btn=f.querySelector('[type=submit]');
@@ -241,6 +241,17 @@ fotoForm.addEventListener('submit',async e=>{
     st.textContent=`✓ Foto de ${nombre} enviada: sale en «Fotos en vivo» en su turno.`;toast('Foto enviada a Fotos en vivo.');
   }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
 });
+
+/* Fotos en vivo: volver a mostrar una de las últimas fotos (se envía otra vez y sale en su turno). */
+async function fotoRecent(){const box=$('#ad-foto-recent');box.innerHTML='<p class="fine">Cargando…</p>';
+  const {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').neq('foto','').order('creado',{ascending:false}).limit(8);
+  if(error){box.innerHTML='<p class="fine">No se pudieron cargar las fotos.</p>';return;}
+  if(!data?.length){box.innerHTML='<p class="fine">Todavía no hay fotos enviadas.</p>';return;}
+  box.innerHTML=data.map((r,i)=>`<div class="ad-foto-item"><img src="${esc(r.foto)}" alt=""><span><b>${esc(r.nombre)}</b><small>${esc(r.lugar||'')} · ${esc(date(r.creado))}</small></span><button type="button" class="button outline small" data-again="${i}">🔁 Mostrar otra vez</button></div>`).join('');
+  for(const b of box.querySelectorAll('[data-again]'))b.addEventListener('click',async()=>{const r=data[+b.dataset.again];b.disabled=true;
+    const {error:e}=await sb.from('fotos_aire').insert({nombre:r.nombre,lugar:r.lugar,pais:r.pais,genero:r.genero,foto:r.foto});
+    b.disabled=false;if(e){toast('No se pudo enviar otra vez.');return;}b.textContent='✓ Enviada';toast(`La foto de ${r.nombre} sale otra vez en su turno.`);});}
+$('.ad-foto-last').addEventListener('toggle',e=>{if(e.target.open)fotoRecent();});
 
 /* Fotos en vivo: agradecimiento a un donador (lo lee Estelvia en la transmisión «Fotos»). */
 $('#ad-fgracias-form').addEventListener('submit',async e=>{
