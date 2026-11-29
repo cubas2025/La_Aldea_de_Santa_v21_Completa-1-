@@ -28,7 +28,8 @@ async function start(){
 async function enter(user){
   const {data,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(error||!data){await sb.auth.signOut();show('#ad-login');$('#ad-login-status').textContent='Esta cuenta no es administradora. Revisa el último paso de supabase/esquema.sql.';return;}
-  show('#ad-app');openTab(location.hash==='#transmision'?'transmision':'resumen');refreshUnread();
+  show('#ad-app');setTimeout(stickyVars,50);let last='';try{last=localStorage.getItem('aldea-admin-tab')||'';}catch{}
+  openTab(location.hash==='#transmision'?'transmision':$(`[data-tab="${last}"]`)?last:'resumen');refreshUnread();   // abre en la última pestaña usada
 }
 $('#ad-login-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,st=$('#ad-login-status'),btn=f.querySelector('button');btn.disabled=true;st.textContent='Entrando…';
@@ -45,7 +46,12 @@ function openTab(name){
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
   ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),transmision:()=>{loadLive();loadAir();}})[name]?.();
 }
-for(const b of $$('[data-tab]'))b.addEventListener('click',()=>openTab(b.dataset.tab));
+for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
+/* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
+function stickyVars(){const h=document.querySelector('.admin-header')?.offsetHeight||52,t=document.querySelector('.admin-tabs')?.offsetHeight||56;document.documentElement.style.setProperty('--ad-hh',h+'px');document.documentElement.style.setProperty('--ad-th',t+'px');}
+addEventListener('resize',stickyVars);setTimeout(stickyVars,300);
+/* Accesos rápidos de Transmisión: saltan a la tarjeta (cómodo en el celular) */
+for(const a of $$('.ad-jump a'))a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});});
 const chips=(attr,cb)=>{for(const b of $$(`[data-${attr}]`))b.addEventListener('click',()=>{for(const o of $$(`[data-${attr}]`))o.setAttribute('aria-pressed',String(o===b));cb(b.dataset[attr]);});};
 
 /* Lista de Santa: los nombres que Santa dice con su voz (los de la web + los grabados desde aquí). */
