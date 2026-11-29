@@ -746,3 +746,12 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage:not(.vertical) .yt-from{display:none}
 .yt-stage:not(.vertical) .yt-polo{margin-left:auto}
 .yt-stage:not(.vertical):not(.show):not(.episode) .yt-music{top:36px;right:330px;max-width:620px;padding:7px 18px}
+/* Especial de la Academia Mágica (cada 10 partidas): biografías, culturas, obras y cuentos */
+.ys-seg .ys-seg-title{margin:14px 0 4px;font:900 50px/1.1 'DM Sans',sans-serif;color:#7a0d1d}
+.ys-seg .ys-seg-sub{margin:0 0 10px;font-size:27px;font-weight:800;color:#b9142b}
+.ys-seg .ys-line{min-height:0;margin:8px 0 10px;font:700 38px/1.32 'DM Sans',sans-serif;color:#1e0a0e}
+.yt-stage.vertical .ys-seg .ys-line{font-size:39px}
+.yt-stage:not(.vertical) .ys-seg .ys-seg-title{font-size:44px}
+.yt-stage:not(.vertical) .ys-seg .ys-line{font-size:33px}
+.ys-seg .ys-seg-prog{margin:0 0 6px;font-size:24px;font-weight:900;color:#7a0d1d}
+.ys-seg .ys-seg-prog:empty{display:none}

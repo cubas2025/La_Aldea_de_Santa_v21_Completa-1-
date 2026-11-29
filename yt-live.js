@@ -266,10 +266,44 @@ function renderBand(){
   track.innerHTML=`<div class="ys-names-move ys-gifts">${one}${one}</div>`;const mv=track.querySelector('.ys-gifts');
   requestAnimationFrame(()=>{mv.style.animationDuration=Math.max(40,mv.scrollWidth/2/70)+'s';});
 }
+/* Especial de la Academia Mágica (cada 10 partidas, en lugar de la animación de 3 minutos):
+   biografías, culturas del mundo, obras literarias y cuentos cortos (segmentos-data.js).
+   Orden al azar pero igual en todas las pantallas; no se repite ninguno hasta pasar por todos. */
+const SEGS=window.SANTA_SEGMENTS||[];
+const SEG_T={bio:'📜 Biografía',cultura:'🌍 Culturas del mundo',obra:'📚 Obra literaria',cuento:'📖 Cuento corto'};
+const segOrder=(()=>{const r=rng(20261130),a=SEGS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
+function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia Mágica! Cada diez partidas, Sabelín les cuenta algo distinto. Hoy conoceremos la vida de ${s.titulo}.`
+  :s.tipo==='cultura'?`¡Llegó el especial de la Academia Mágica! Hoy viajamos por el mundo para conocer ${s.titulo}.`
+  :s.tipo==='obra'?`¡Llegó el especial de la Academia Mágica! Hoy les cuento de qué trata una obra muy famosa: ${s.titulo}.`
+  :`¡Llegó el especial de la Academia Mágica! Pónganse cómodos, que Sabelín les cuenta un cuento: ${s.titulo}.`;}
+function segPlan(s,num){
+  const outro=`Y así termina nuestro especial. Si les gustó, abracen mi cuenta y llenen la pantalla de corazones. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
+  const mid=s.tipo==='cuento'?'¿Qué creen que pasará después? Escríbanlo en el chat mientras seguimos con el cuento.':'¿Qué les parece hasta ahora? Escriban en el chat qué dato les sorprendió más.';
+  const ps=[...s.parrafos],half=Math.ceil(ps.length/2),items=[segIntro(s),...ps.slice(0,half),mid,...ps.slice(half)];
+  const lim=HOST-1000-HOSTS.dur(outro),plan=[];let t=1500;
+  for(const text of items){const d=HOSTS.dur(text);if(t+d>lim)break;plan.push({t,text,d,extra:text===mid});t+=d;}
+  // el tiempo que sobra se reparte en pausas iguales entre las partes, para que el especial llene los 3 minutos
+  const gap=Math.max(0,(lim-t)/plan.length);plan.forEach((it,i)=>{it.t+=Math.round(gap*i);});
+  plan.push({t:lim,text:outro,fin:true});return plan;}
+function segTick(P,num){
+  const s=SEGS[segOrder[Math.floor(P.round/10)%SEGS.length]],plan=segPlan(s,num),key='s'+P.round,pos=P.pos;
+  if(hostKey!==key){hostKey=key;quizIdx=-1;hostSaid=-1;
+    show.innerHTML=`<div class="ys-quiz ys-host ys-seg"><span class="ys-chip">${SEG_T[s.tipo]||'✨ Especial'} · Especial de la Academia Mágica</span><h2 class="ys-seg-title">${esc(s.titulo.charAt(0).toUpperCase()+s.titulo.slice(1))}</h2>${s.sub?`<p class="ys-seg-sub">${esc(s.sub)}</p>`:''}<p class="ys-line"></p><p class="ys-seg-prog"></p><p class="ys-chat ys-start"></p></div>`;}
+  let idx=-1;for(let i=0;i<plan.length;i++)if(pos>=plan[i].t)idx=i;
+  const line=show.querySelector('.ys-line');
+  if(line&&idx>=0&&line.dataset.i!==String(idx)){const it=plan[idx];line.dataset.i=idx;line.textContent=it.text;
+    line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
+    const partes=plan.filter((p,i)=>i>0&&!p.fin&&!p.extra),n=partes.indexOf(it)+1;
+    show.querySelector('.ys-seg-prog').textContent=idx===0?'':it.fin?'✨ Fin del especial':it.extra?'💬 ¡Cuéntanos en el chat!':`Parte ${n} de ${partes.length}`;
+    if(pos-it.t<1500&&hostSaid!==idx){hostSaid=idx;say(it.text);}}
+  const left=Math.ceil((HOST-pos)/1000),st=show.querySelector('.ys-start');
+  if(st)st.textContent=`⏱ La partida ${num} empieza en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+}
 function quizTick(){
   if(!QUIZ.length||!SCHED.rounds.length)return;
   startElfWatch();startScoreWatch();renderBand();
   const now=Date.now(),P=quizPos(now),L=Y[lang],num=partidaDelDia(now,P.round);
+  if(P.host&&HOSTS&&SEGS.length&&num%10===0){segTick(P,num);return;}   // cada 10 partidas: especial de 3 minutos
   if(P.host&&HOSTS){
     const conHora=Math.floor(P.startAbs/3600000)!==Math.floor(P.prevAbs/3600000),plan=HOSTS.build(P.round,num,conHora),key='h'+P.round,pos=P.pos;
     if(hostKey!==key){
