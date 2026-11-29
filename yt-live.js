@@ -625,9 +625,12 @@ async function fotoPlay(r){
    Santa recorre solo la lista de nombres grabados: «¿Quién acaba de ingresar es…?» + el nombre con su voz + «¡Felicidades!…»
    (versión niño o niña según la grabación). Santa abre el portal (plantilla de pantalla verde) y dentro aparece un paisaje
    mágico de la aldea con el nombre en letras doradas. No necesita /admin ni Supabase. */
-const PORTAL_TPL={v:['portal-vertical','portal2-vertical'],h:['puerta-horizontal','portal-vertical','portal2-vertical']};
+/* Las 7 plantillas de pantalla verde: portales, cuadros «Feliz Navidad» y el holograma que proyecta la máquina de Santa.
+   Vertical: las 5 verticales. Horizontal: las 2 horizontales a pantalla completa y las 5 verticales al centro con paneles. */
+const PORTAL_TPL={v:['portal-vertical','portal2-vertical','navidad-vertical','navidad-santa-vertical','holograma-vertical'],
+  h:['puerta-horizontal','cuadro-horizontal','portal-vertical','portal2-vertical','navidad-vertical','navidad-santa-vertical','holograma-vertical']};
 const PORTAL_IMGS=['assets/aldea-luces.webp','assets/renos-establo.webp','assets/aldea-hero.webp'];
-let ptDeck=[],ptBusy=false,ptCount=0,ptTpl='',ptImg=0,ptAud=[],ptScene=null,ptT=0;
+let ptDeck=[],ptTplDeck=[],ptBusy=false,ptCount=0,ptTpl='',ptImg=0,ptAud=[],ptScene=null,ptT=0;
 function ptName(){const cat=(window.SANTA_NAME_AUDIO||[]).filter(r=>r.src);if(!cat.length)return null;
   if(!ptDeck.length){ptDeck=cat.slice();for(let i=ptDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ptDeck[i],ptDeck[j]]=[ptDeck[j],ptDeck[i]];}}return ptDeck.pop();}
 function startPortal(){
@@ -653,8 +656,9 @@ async function ptNext(){
 }
 async function ptPlay(rec){
   const C=window.ALDEA_CHROMA,girl=rec.gender==='girl',nombre=rec.name;
-  const pool=(V?PORTAL_TPL.v:PORTAL_TPL.h).filter(id=>C?.TEMPLATES[id]);let id=pool[Math.floor(Math.random()*pool.length)]||'portal-vertical';
-  if(pool.length>1&&id===ptTpl)id=pool[(pool.indexOf(id)+1)%pool.length];ptTpl=id;const T=C?.TEMPLATES[id];
+  const pool=(V?PORTAL_TPL.v:PORTAL_TPL.h).filter(id=>C?.TEMPLATES[id]);
+  if(!ptTplDeck.length){ptTplDeck=pool.slice();for(let i=ptTplDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ptTplDeck[i],ptTplDeck[j]]=[ptTplDeck[j],ptTplDeck[i]];}if(ptTplDeck.length>1&&ptTplDeck.at(-1)===ptTpl)ptTplDeck.unshift(ptTplDeck.pop());}
+  const id=ptTplDeck.pop()||'portal-vertical';ptTpl=id;const T=C?.TEMPLATES[id];   // salen todas antes de repetir
   const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;ptAud.push(a);return a;};
   const a1=mk(girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=mk(rec.src);
   await Promise.all([a1,a2,an].map(audReady));if(mode!=='portal')return;
