@@ -95,3 +95,38 @@
 .ad-foto-item img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid #ffd65c;flex:none}
 .ad-foto-item span{flex:1;min-width:0}.ad-foto-item b{display:block}.ad-foto-item small{color:#8a6f75}
 .ad-note{padding:10px 12px;border-radius:12px;background:#fff6d6;border:1px solid #f1d27a}
+
+/* ---------- Admin cómodo en el celular y en cualquier computadora ---------- */
+.ad-jump{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding:8px;border-radius:14px;background:#fff;border:1px solid #eaddd1;scrollbar-width:thin}
+.ad-jump a{flex:none;padding:7px 12px;border-radius:999px;background:#fbf4ec;border:1px solid #e3cfc2;color:#5c0a17;font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.ad-jump a:hover{background:#b9142b;color:#fff;border-color:#b9142b}
+.admin-pane[data-pane="transmision"] .admin-card{max-width:720px;margin:0 auto 18px}
+@media (max-width:760px){
+  .admin-header{position:sticky;top:0;z-index:40;padding:10px 12px}
+  .admin-main{padding:12px 10px 90px}
+  .admin-tabs{position:sticky;top:var(--ad-hh,52px);z-index:35;flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 12px;padding:8px 10px;background:#f7f2ec;scrollbar-width:none}
+  .admin-tabs::-webkit-scrollbar{display:none}
+  .admin-tabs button{flex:none;min-height:40px;padding:6px 14px;font-size:.9rem}
+  .ad-jump{position:sticky;top:calc(var(--ad-hh,52px) + var(--ad-th,56px));z-index:30;margin:0 -10px 12px;border-radius:0;border-left:0;border-right:0}
+  .admin-card,.admin-pane .admin-card{max-width:none;margin:0 0 14px;padding:16px 14px;border-radius:16px}
+  .admin-card h2{font-size:1.2rem}
+  .two-fields{display:grid;grid-template-columns:1fr;gap:10px}
+  .admin-card input,.admin-card select,.admin-card textarea{font-size:16px;width:100%}   /* 16 px: el iPhone no hace zoom al escribir */
+  .admin-card button[type=submit],.admin-card .button.green{width:100%;min-height:50px;font-size:1rem}
+  .ad-portal-tabs{flex-wrap:nowrap;overflow-x:auto}
+  .ad-portal-tabs label{flex:none}
+  .ad-portal-row{flex-direction:column;align-items:stretch}
+  .ad-tpl-canvas{max-height:60vh}
+  .admin-toast{bottom:16px;width:calc(100% - 24px);text-align:center}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-stat{padding:12px}.admin-stat strong{font-size:1.5rem}
+}
+@media (max-width:760px){
+  .admin-header .brand{font-size:1.05rem;line-height:1;white-space:nowrap}
+  .admin-header .brand i,.admin-header .brand em{display:inline}
+  .admin-tag{display:none}
+  .admin-header{gap:8px;overflow:hidden}
+  .admin-header #ad-logout{min-height:36px;padding:6px 10px;font-size:.8rem;white-space:nowrap}
+}
+.admin-pane .admin-card,#ad-saved{scroll-margin-top:calc(var(--ad-hh,0px) + var(--ad-th,0px) + 70px)}
+@media (min-width:761px){.admin-pane .admin-card,#ad-saved{scroll-margin-top:16px}}
