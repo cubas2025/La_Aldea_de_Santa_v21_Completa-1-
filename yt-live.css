@@ -804,3 +804,14 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 @keyframes ys-seal2{0%,72%{opacity:0;transform:scale(2.4)}74%,100%{opacity:1;transform:scale(1)}}
 @keyframes ys-ring2{0%,74%{opacity:0;transform:scale(.5)}76%{opacity:1}82%,100%{opacity:0;transform:scale(4)}}.ys-letter::before{content:'';position:absolute;left:50%;top:calc(var(--nt) + var(--nfs,300px)*.62 - 330px);width:1700px;height:660px;margin-left:-850px;border-radius:50%;background:radial-gradient(closest-side,#0a0618ee,#0a0618b0 55%,transparent);opacity:0;animation:ys-halo2 10s ease-in-out forwards}
 .yt-stage.vertical .ys-letter::before{width:1250px;margin-left:-625px;height:720px;top:calc(var(--nt) + var(--nfs,264px)*.62 - 360px)}
+/* ===== Nombre del quiz: mitad de tamaño; vertical debajo del cuadro, horizontal en columna al costado ===== */
+.ys-letter .ys-letter-place,.yt-stage.vertical .ys-letter .ys-letter-place{top:var(--pt);-webkit-text-stroke:1.5px #3a1d00}
+.ys-letter::before,.yt-stage.vertical .ys-letter::before{top:calc(var(--nt) + var(--bh,300px)/2 - 210px);height:420px}
+.yt-stage.vertical .ys-letter::before{width:1150px;margin-left:-575px}
+.ys-letter .ys-halo,.yt-stage.vertical .ys-letter .ys-halo{top:calc(var(--nt) + var(--bh,300px)/2 - 170px);height:340px;width:1100px;margin-left:-550px}
+.ys-letter-fx,.ys-letter-fx.v{width:900px;height:900px;transform:translate(-50%,-50%)}
+.ys-letter-fx.side{width:640px;height:640px}
+.ys-letter.side .ys-letter-name{white-space:normal;width:100%;text-align:center;line-height:1.02;word-break:normal}
+.ys-letter.side .ys-letter-place{white-space:normal;width:100%;justify-content:center;flex-wrap:wrap;text-align:center;line-height:1.12}
+.ys-letter.side::before{left:-50px;right:-50px;width:auto;margin-left:0;top:calc(var(--nt) - 80px);height:calc(var(--bh,300px) + 160px);border-radius:60px;background:radial-gradient(closest-side,#0a0618e6,#0a0618a8 65%,transparent)}
+.ys-letter.side .ys-halo{left:0;width:100%;margin-left:0;top:calc(var(--nt) - 40px);height:calc(var(--bh,300px) + 80px)}

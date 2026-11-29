@@ -509,26 +509,39 @@ function playLetter(r){
     let stars='';for(let i=0;i<18;i++)stars+=`<i class="ys-spark" style="left:${rnd(28,72)}%;top:${rnd(5,85)}%;animation-delay:${rnd(0,1.2).toFixed(2)}s;font-size:${rnd(18,38)|0}px">✦</i>`;
     let trail='';for(let k=1;k<=9;k++){const f=k/10;trail+=`<i class="ys-trail" style="--x:${(f*dx)|0}px;--y:${(-4*190*f*(1-f)+dy*f*f)|0}px;animation-delay:${(8.0+f*1.5).toFixed(2)}s">✦</i>`;}
     el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');
-    /* Nombre y lugar 3 veces más grandes, ajustados al ancho de la pantalla, con el estallido dorado de assets/efectos. */
+    /* Nombre y lugar grandes (mitad del tamaño anterior), con el estallido dorado de assets/efectos.
+       Vertical: debajo del cuadro del quiz (sobre las franjas de abajo). Horizontal: en una columna al costado del cuadro. */
     const nombre=String(it.nombre||'').trim(),lugar=String(it.lugar||'').trim(),code=String(it.pais||'').trim()||PAIS?.detect?.(lugar)||'',flag=code&&PAIS?.flag?PAIS.flag(code):'';
-    const W=V?1000:1780,nfs=Math.round(Math.min(V?264:312,W/Math.max(1,[...nombre].length*.5))),pfs=Math.round(Math.min(V?102:108,W/Math.max(1,([...lugar].length+2)*.56)));
+    const SW=stage.offsetWidth||(V?1080:1920),SH=stage.offsetHeight||(V?1920:1080);
+    const y0=e=>{let y=0;while(e&&e!==stage){y+=e.offsetTop;e=e.offsetParent;}return y;},x0=e=>{let x=0;while(e&&e!==stage){x+=e.offsetLeft;e=e.offsetParent;}return x;};
+    const card=stage.querySelector('.ys-quiz'),hasCard=!!(card&&card.offsetHeight);
+    let colL=0,colW=SW;
+    const rel=e=>{const s=stage.getBoundingClientRect(),r=e.getBoundingClientRect(),k=(s.width/SW)||1;return {l:(r.left-s.left)/k,t:(r.top-s.top)/k,r:(r.right-s.left)/k,b:(r.bottom-s.top)/k};},cR=hasCard?rel(card):null;   // medidas reales (el cuadro está centrado con transform)
+    if(!V){const cl=cR?cR.l:SW*.25,cr=cR?cR.r:SW*.75;
+      if(SW-cr-28>=cl-28){colL=cr+14;colW=SW-cr-28;}else{colL=14;colW=cl-28;}colW=Math.max(260,colW);}
+    const W=V?1000:colW-20,words=nombre.split(/\s+/).filter(Boolean),longW=Math.max(1,...words.map(w=>[...w].length));
+    const nfs=V?Math.round(Math.min(132,W/Math.max(1,[...nombre].length*.5))):Math.round(Math.min(110,W/(longW*.56)));
+    const pWords=lugar.split(/\s+/).filter(Boolean),pLong=Math.max(1,...pWords.map(w=>[...w].length));
+    const pfs=V?Math.round(Math.min(51,W/Math.max(1,([...lugar].length+2)*.56))):Math.round(Math.min(46,W/((pLong+2)*.6)));
     el.style.setProperty('--nfs',nfs+'px');el.style.setProperty('--pfs',pfs+'px');
+    if(!V){el.classList.add('side');el.style.left=colL+'px';el.style.right='auto';el.style.width=colW+'px';}
     /* el video va directo en el escenario (fuera de .ys-letter) para que el modo «pantalla» se mezcle con lo que hay detrás */
     const fx=PORTAL_FX?document.createElement('video'):null;
-    if(fx){fx.className='ys-letter-fx'+(V?' v':'');fx.src=PORTAL_FX;fx.muted=true;fx.playsInline=true;fx.style.setProperty('--nfs',nfs+'px');stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
+    if(fx){fx.className='ys-letter-fx'+(V?' v':' side');fx.src=PORTAL_FX;fx.muted=true;fx.playsInline=true;stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
     el.innerHTML=`<div class="ys-sparks">${stars}</div><div class="ys-halo"></div><p class="ys-letter-name">${esc(nombre)}</p>${lugar?`<p class="ys-letter-place">${flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:''}${trail}<div class="ys-fly"><div class="ys-env"><span class="ys-paper">${esc(nombre)}</span><span class="ys-env-front"></span><span class="ys-env-flap"></span><span class="ys-env-seal">✦</span><span class="ys-ring"></span></div></div>`;
     stage.append(el);destello(.55);
-    /* El nombre va DEBAJO del cuadro del quiz (puede tapar las franjas de abajo): se mide dónde termina el cuadro. */
     try{
-      const y0=e=>{let y=0;while(e&&e!==stage){y+=e.offsetTop;e=e.offsetParent;}return y;},SH=stage.offsetHeight||(V?1920:1080);
-      const card=stage.querySelector('.ys-quiz'),elTop=y0(el),pfsN=lugar?pfs*1.25:0,blockH=nfs*1.1+10+pfsN;
-      let top=card&&card.offsetHeight?y0(card)+card.offsetHeight+(V?40:24):SH-blockH-60;
-      top=Math.max(V?600:300,Math.min(top,SH-blockH-24));
-      const nt=top-elTop,ft=nt+nfs*.55;el.style.setProperty('--nt',nt+'px');el.style.setProperty('--ft',ft+'px');el.style.setProperty('--sy','0px');
-      if(fx){fx.style.bottom='auto';fx.style.top=(top+nfs*.7)+'px';fx.style.transform='translate(-50%,-50%)';}
+      const elTop=y0(el),nm=el.querySelector('.ys-letter-name'),pl=el.querySelector('.ys-letter-place');
+      const nH=nm?nm.offsetHeight:nfs*1.1,pH=pl?pl.offsetHeight+10:0,blockH=nH+10+pH,band0=band?y0(band):SH*.72;
+      let top;
+      if(V){top=cR?cR.b+40:SH-blockH-80;top=Math.max(top,band0+60);top=Math.min(top,SH-blockH-30);}   // siempre por debajo del cuadro, más abajo
+      else{const yA=110,yB=band0-14;top=Math.max(yA,yA+(yB-yA-blockH)/2);}
+      const nt=top-elTop,ft=nt+nH/2;
+      el.style.setProperty('--nt',nt+'px');el.style.setProperty('--pt',(nt+nH+10)+'px');el.style.setProperty('--ft',ft+'px');el.style.setProperty('--sy','0px');el.style.setProperty('--bh',blockH+'px');
+      if(fx){fx.style.bottom='auto';fx.style.top=(top+blockH/2)+'px';fx.style.left=(V?SW/2:colL+colW/2)+'px';}
       const ar=band?.querySelector('.ys-archive');
-      if(ar){const ax=(()=>{let x=0,e=ar;while(e&&e!==stage){x+=e.offsetLeft;e=e.offsetParent;}return x;})()+ar.offsetWidth/2,ay=y0(ar)+ar.offsetHeight/2;
-        const ndx=Math.round(ax-stage.offsetWidth/2),ndy=Math.round(ay-(elTop+ft));
+      if(ar){const ax=x0(ar)+ar.offsetWidth/2,ay=y0(ar)+ar.offsetHeight/2,cx=V?SW/2:colL+colW/2;
+        const ndx=Math.round(ax-cx),ndy=Math.round(ay-(elTop+ft));
         el.style.setProperty('--dx',ndx+'px');el.style.setProperty('--dy',ndy+'px');
         el.querySelectorAll('.ys-trail').forEach((t,i)=>{const f=(i+1)/10;t.style.setProperty('--x',((f*ndx)|0)+'px');t.style.setProperty('--y',((-4*190*f*(1-f)+ndy*f*f)|0)+'px');});}
     }catch{}
