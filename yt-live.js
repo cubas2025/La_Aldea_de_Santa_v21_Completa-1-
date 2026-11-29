@@ -211,16 +211,18 @@ const HOSTS=window.SANTA_QUIZ_HOST||null,PER=10,HOST=HOSTS?.duracion||60000,THIN
 const wc=x=>String(x||'').split(/\s+/).filter(Boolean).length;
 const READ=q=>Math.max(5,(wc(q.question)+wc([q.answer,...q.wrong].join(' '))+6)*.42+2.5)*1000;
 const ANS=q=>Math.max(7,(wc(q.answer)+wc(q.explanation)+7)*.42+4)*1000;
+/* Cada 15 partidas, el tiempo antes de la partida es el «pase a Santa» (más largo: lee 20 nombres en Niños Buenos). */
+const PASE_CADA=15,PASE=285000;
 const SCHED=(()=>{const rounds=[];let t=0;const n=Math.floor(QUIZ.length/PER);
-  for(let r=0;r<n;r++){const st=t;t+=HOST;const qs=[];
+  for(let r=0;r<n;r++){const st=t,pase=r%PASE_CADA===PASE_CADA-1,h=pase?PASE:HOST;t+=h;const qs=[];
     for(let i=0;i<PER;i++){const q=QUIZ[quizOrder[r*PER+i]],sh=READ(q)+THINK,d=sh+ANS(q);qs.push({s:t,show:sh,d});t+=d;}
-    rounds.push({s:st,qs});}
+    rounds.push({s:st,h,pase,qs});}
   return {rounds,total:t};})();
 function quizPos(now){
   const R=SCHED.rounds,c=Math.floor(now/SCHED.total),p=now%SCHED.total;let lo=0,hi=R.length-1;
   while(lo<hi){const m=(lo+hi+1)>>1;if(R[m].s<=p)lo=m;else hi=m-1;}
   const r=R[lo],round=c*R.length+lo,startAbs=c*SCHED.total+r.s,prevAbs=lo>0?c*SCHED.total+R[lo-1].s:(c-1)*SCHED.total+R[R.length-1].s;
-  if(p-r.s<HOST)return {host:true,round,pos:p-r.s,startAbs,prevAbs};
+  if(p-r.s<r.h)return {host:true,round,pos:p-r.s,startAbs,prevAbs,pase:r.pase,h:r.h};
   let qn=r.qs.findIndex(x=>p>=x.s&&p<x.s+x.d);if(qn<0)qn=PER-1;const x=r.qs[qn];
   return {host:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
 }
@@ -301,10 +303,68 @@ function segTick(P,num){
   const left=Math.ceil((HOST-pos)/1000),st=show.querySelector('.ys-start');
   if(st)st.textContent=`⏱ La partida ${num} empieza en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
 }
+/* ---------- Pase a Santa (cada 15 partidas, en lugar de la animación antes de la partida) ----------
+   0–7 s: anuncio mágico en toda la pantalla · 7–25 s: Sabelín da el pase · 25 s: Niños Buenos y Santa saluda (audio)
+   · 20 nombres (10 s cada uno) · Santa se despide (audio) · vuelve el quiz: Sabelín agradece y empieza la partida. */
+const PASE_SRC='assets/en-vivo/pase-santa/',PASE_INI=['santa-inicio-1.mp3','santa-inicio-2.mp3'],PASE_FIN=['santa-cierre-1.mp3','santa-cierre-2.mp3'];
+const PT={sab:7000,lista:25000,nombres:44000,cierre:244000,vuelta:262000,regreso:263000};
+const PASE_SAB=['¡Genios de la Aldea, atención! Vamos a hacer una breve pausa en nuestro en vivo para dar pase a Santa Claus, que tiene saludos muy especiales para los niños del mundo. ¡Adelante, querido Santa!',
+  '¡Una pausa mágica, Genios de la Aldea! Desde su taller en el Polo Norte, Santa Claus quiere saludar a los niños del mundo. ¡Te damos el pase, Santa!',
+  '¡Atención, familia de la aldea! Las campanas anuncian una visita muy especial: Santa Claus tiene saludos para todos los niños. ¡Adelante, Santa!',
+  '¡Shhh! Escuchen… ¡son los cascabeles del trineo! Hacemos una pausa en el quiz porque Santa Claus tiene un mensaje para los niños buenos. ¡Adelante, Santa!',
+  '¡Qué emoción, Genios de la Aldea! Llegó la actualización de los Niños Buenos. Pausamos un momentito el quiz y le damos el pase a nuestro querido Santa Claus.',
+  '¡Atención, atención! El gran libro de la Lista de los Buenos acaba de abrirse. Santa Claus quiere leer nombres de niños de todo el mundo. ¡Te escuchamos, Santa!'];
+const PASE_VUELTA=['¡Gracias, mi querido Santa! Genios de la Aldea, continuamos compartiendo conocimiento. Preparen la mente, que el quiz sigue ahora mismo.',
+  '¡Gracias, Santa! ¡Qué bonito escuchar tantos nombres! Genios de la Aldea, volvemos a la Academia Mágica: ¡que empiece la siguiente partida!',
+  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Abracen mi cuenta y prepárense para jugar.',
+  '¡Gracias, Santa Claus! Felicidades a todos los niños que escucharon su nombre. Y ahora, Genios de la Aldea, ¡volvemos al quiz!',
+  '¡Qué lindo momento! Gracias, Santa. Genios de la Aldea, cuenten sus aciertos desde cero, porque empieza una nueva partida.'];
+let paseOn=false,paseKey='',paseDone=new Set(),paseAudio=null;
+const paseAt=(P,i,list)=>list[(P.round*7+i)%list.length];
+function pasePlay(src,sec){if(!soundOn)return;try{paseAudio?.pause();paseAudio=new Audio(PASE_SRC+src);paseAudio.volume=1;paseAudio.play().catch(()=>{});duckFor(sec);}catch{}}
+function paseOnce(k,fn){const key=paseKey+'|'+k;if(paseDone.has(key))return;paseDone.add(key);fn();}
+function paseMagic(on){let m=$('#ys-magic');
+  if(on&&!m){m=document.createElement('div');m.id='ys-magic';m.className='ys-magic';
+    const words='Santa solicita hacer un anuncio especial'.split(' ');let d=0;
+    m.innerHTML=`<div class="ys-magic-stars">${Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%100}%;--t:${(i%8)*.35}s;--z:${18+(i%5)*10}px">${'✦✧✨★'[i%4]}</i>`).join('')}</div>
+      <p class="ys-magic-top">✨ ¡Atención, Genios de la Aldea! ✨</p>
+      <h2 class="ys-magic-title">${words.map(w=>`<span class="w">${[...w].map(ch=>`<span style="--d:${(d++)*.06}s">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</h2>
+      <p class="ys-magic-sub">🎅 El Polo Norte tiene noticias para los niños del mundo 🎄</p>`;
+    stage.append(m);requestAnimationFrame(()=>m.classList.add('in'));destello(.6);}
+  else if(!on&&m){m.classList.add('out');setTimeout(()=>m.remove(),700);}}
+function paseCard(P,num,kind,text){const k=kind+P.round;if(show.dataset.pase===k)return;show.dataset.pase=k;hostKey='p'+P.round;
+  show.innerHTML=`<div class="ys-quiz ys-host ys-pase"><span class="ys-chip">🎅 Pase especial · Actualización de los Niños Buenos</span><p class="ys-kind">${kind==='ida'?'🎙️ Sabelín da el pase a Santa':'🎙️ Sabelín agradece a Santa'}</p><p class="ys-line in">${esc(text)}</p><p class="ys-chat ys-start"></p></div>`;}
+function paseTick(P,num){
+  const pos=P.pos;if(paseKey!=='r'+P.round){paseKey='r'+P.round;paseDone=new Set();}
+  // fase 1: anuncio mágico
+  if(pos<PT.sab){if(paseOn){paseOn=false;route('quiz',undefined,true);}paseMagic(true);return;}
+  paseMagic(false);
+  // fase 2: Sabelín da el pase
+  if(pos<PT.lista){if(mode!=='quiz')return;const t=paseAt(P,0,PASE_SAB);paseCard(P,num,'ida',t);if(pos-PT.sab<2500)paseOnce('sab',()=>say(t));return;}
+  // fases 3 a 5: en vivo de los Niños Buenos con Santa
+  if(pos<PT.vuelta){
+    if(mode!=='lista'){paseOn=true;route('lista',undefined,true);}
+    const tag=$('#ys-pase-tag')||(()=>{const e=document.createElement('div');e.id='ys-pase-tag';e.className='ys-pase-tag';e.textContent='🎅 Pase especial de Santa · Actualización de los Niños Buenos';stage.append(e);return e;})();tag.hidden=false;
+    if(pos<PT.nombres){namer?.setSound(false);if(pos-PT.lista<2500)paseOnce('ini',()=>pasePlay(paseAt(P,1,PASE_INI),19));}
+    else if(pos<PT.cierre){paseOnce('nombres',()=>namer?.setSound(soundOn));}
+    else{namer?.setSound(false);if(pos-PT.cierre<2500)paseOnce('fin',()=>pasePlay(paseAt(P,2,PASE_FIN),17));}
+    return;}
+  // fase 6: vuelve el quiz y Sabelín agradece
+  const tag=$('#ys-pase-tag');if(tag)tag.hidden=true;
+  if(mode!=='quiz'){paseOn=false;route('quiz',undefined,true);return;}
+  const t=paseAt(P,3,PASE_VUELTA);paseCard(P,num,'vuelta',t);if(pos-PT.regreso<2500)paseOnce('vuelta',()=>say(t));
+  const left=Math.ceil((P.h-pos)/1000),st=show.querySelector('.ys-start');if(st)st.textContent=`⏱ La partida ${num} empieza en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+}
+/* Prueba: con ?pase=1 el pase empieza al abrir la página (para ensayarlo sin esperar). */
+const PASE_TEST=params.get('pase')==='1'?Date.now():0;
+function pasePos(now){const P=quizPos(now);if(PASE_TEST&&now-PASE_TEST<PASE)return {...P,host:true,pase:true,pos:now-PASE_TEST,h:PASE,round:P.round};return P;}
+/* Mientras el pase muestra a los Niños Buenos, el reloj del quiz sigue mandando (para volver a tiempo). */
+setInterval(()=>{if(!paseOn)return;const now=Date.now(),P=pasePos(now);if(P.host&&P.pase)paseTick(P,partidaDelDia(now,P.round));else{paseOn=false;const tag=$('#ys-pase-tag');if(tag)tag.hidden=true;route('quiz',undefined,true);}},250);
 function quizTick(){
   if(!QUIZ.length||!SCHED.rounds.length)return;
   startElfWatch();startScoreWatch();renderBand();
-  const now=Date.now(),P=quizPos(now),L=Y[lang],num=partidaDelDia(now,P.round);
+  const now=Date.now(),P=pasePos(now),L=Y[lang],num=partidaDelDia(now,P.round);
+  if(P.host&&P.pase){paseTick(P,num);return;}   // cada 15 partidas: pase a Santa con los Niños Buenos
   if(P.host&&HOSTS&&SEGS.length&&num%10===0){segTick(P,num);return;}   // cada 10 partidas: especial de 3 minutos
   if(P.host&&HOSTS){
     const conHora=Math.floor(P.startAbs/3600000)!==Math.floor(P.prevAbs/3600000),plan=HOSTS.build(P.round,num,conHora),key='h'+P.round,pos=P.pos;
@@ -791,7 +851,8 @@ function nocheTick(){
   if(slot%24===0&&phraseSlot!==slot){phraseSlot=slot;namer?.setSound(false);phrase.currentTime=0;phrase.play().catch(()=>{});duckFor(19);
     clearTimeout(phraseT);phraseT=setTimeout(()=>{if(mode==='nochebuena'&&soundOn)namer?.setSound(true);},19500);}
 }
-function route(m,arg){
+function route(m,arg,fromPase){
+  if(!fromPase){paseOn=false;paseMagic(false);const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
   else if(m==='quiz'||m==='musica'||m==='tarjetas')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');

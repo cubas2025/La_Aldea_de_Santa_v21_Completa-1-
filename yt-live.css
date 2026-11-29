@@ -755,3 +755,24 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage:not(.vertical) .ys-seg .ys-line{font-size:33px}
 .ys-seg .ys-seg-prog{margin:0 0 6px;font-size:24px;font-weight:900;color:#7a0d1d}
 .ys-seg .ys-seg-prog:empty{display:none}
+/* ---------- Pase a Santa: anuncio mágico en toda la pantalla y etiqueta durante los Niños Buenos ---------- */
+.ys-magic{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px;
+  background:radial-gradient(circle at 50% 45%,#3a1263 0%,#160628 55%,#05020c 100%);opacity:0;transition:opacity .6s}
+.ys-magic.in{opacity:1}.ys-magic.out{opacity:0;transition:opacity .6s}
+.ys-magic-stars{position:absolute;inset:0;pointer-events:none}
+.ys-magic-stars i{position:absolute;font-style:normal;font-size:var(--z);color:#fff3c4;text-shadow:0 0 14px #ffd65c,0 0 28px #ff9de2;opacity:0;animation:pt-twinkle 2.6s var(--t) ease-in-out infinite}
+.ys-magic-top{position:relative;margin:0 0 26px;font:900 46px/1.2 'DM Sans',sans-serif;color:#bfe9ff;text-shadow:0 0 18px #6fd0ff,0 3px 6px #000;opacity:0}
+.ys-magic.in .ys-magic-top{animation:ps-fade .7s .2s forwards}
+.ys-magic-title{position:relative;margin:0;font:700 120px/1.08 'Cormorant Garamond',serif}
+.yt-stage:not(.vertical) .ys-magic-title{font-size:122px;max-width:1600px}
+.ys-magic-title .w{display:inline-block;white-space:nowrap}
+.ys-magic-title span span{display:inline-block;color:transparent;background:linear-gradient(180deg,#fff6cf 0%,#ffd34d 42%,#e89b12 78%,#ffe9a6 100%);background-size:100% 200%;-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 18px #ffcf5a) drop-shadow(0 4px 6px #000c);opacity:0;transform:translateY(40px) scale(.4) rotate(-10deg)}
+.ys-magic.in .ys-magic-title span span{animation:ps-letter .7s var(--d) cubic-bezier(.2,1.3,.4,1) forwards,ps-shimmer 2.4s calc(var(--d) + .7s) ease-in-out infinite}
+.ys-magic-sub{position:relative;margin:34px 0 0;font:800 40px/1.2 'DM Sans',sans-serif;color:#fff1c9;text-shadow:0 2px 8px #000;opacity:0}
+.ys-magic.in .ys-magic-sub{animation:ps-fade .8s 2.4s forwards}
+.yt-stage:not(.vertical) .ys-magic-top{font-size:38px}.yt-stage:not(.vertical) .ys-magic-sub{font-size:32px}
+.ys-pase-tag{position:absolute;left:50%;top:150px;z-index:8;transform:translateX(-50%);padding:12px 28px;border-radius:999px;border:2px solid #ffd65c;
+  background:linear-gradient(90deg,#7a0d1df2,#b9142bf2);color:#fff;font:900 30px/1.2 'DM Sans',sans-serif;white-space:nowrap;box-shadow:0 10px 30px #0009;text-shadow:0 2px 3px #000a}
+.ys-pase-tag[hidden]{display:none}
+.yt-stage.vertical .ys-pase-tag{top:250px;font-size:27px;white-space:normal;width:900px;text-align:center}
