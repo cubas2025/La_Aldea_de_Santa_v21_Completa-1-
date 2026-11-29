@@ -19,6 +19,15 @@ function Get-Num($id) { $d = ($id -replace '\D', ''); if ($d) { return [int64]$d
 
 $base = Read-Bank (Join-Path $here 'base-original.js')
 
+# correcciones.json: { "id": ["incorrecta 1","incorrecta 2"] } reemplaza opciones incorrectas absurdas del banco original
+$fixFile = Join-Path $here 'correcciones.json'
+if (Test-Path $fixFile) {
+  $fix = [IO.File]::ReadAllText($fixFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $fixed = 0
+  foreach ($q in $base) { $w = $fix.($q.id); if ($w) { $q.wrong = @($w); $fixed++ } }
+  Write-Host "Opciones corregidas: $fixed"
+}
+
 # Plantillas que se quitan del todo
 $drop = @(
   '^¿Qué animal pesa (más|menos)', '^Según lo que come', '^¿Qué tipo de animal es',
