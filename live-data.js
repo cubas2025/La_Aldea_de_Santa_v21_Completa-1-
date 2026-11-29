@@ -123,6 +123,11 @@ window.ALDEA_LIVE = {
   ],
   /* Nochebuena (24 y 25 de diciembre, o cuando la elijas): Santa vuela y dice nombres, aparte de la lista de los buenos.
      frase: lo que Santa cuenta cada 4 minutos mientras vuela. */
+  /* En vivo «📜 Nombres»: de fondo, Santa en la Cabina de llamadas (videos/ninos-buenos/llamada-de-santa-claus.mp4), en bucle y sin sonido. */
+  duende: {
+    video: 'assets/en-vivo/nombres/santa-llamada-h.mp4',
+    videoV: 'assets/en-vivo/nombres/santa-llamada-v.mp4'
+  },
   nochebuena: {
     frase: 'assets/en-vivo/nochebuena/te-cuento-un-secreto.mp3',
     videos: [
