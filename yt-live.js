@@ -16,6 +16,7 @@ const params=new URLSearchParams(location.search);
 const stage=$('#yt-stage'),video=$('#yt-video'),bgVideo=$('#yt-bg');
 const V=document.body.dataset.formato==='vertical',W=V?1080:1920,H=V?1920:1080;
 stage.classList.toggle('vertical',V);
+if(params.get('borde')!=='0'){const fr=document.createElement('div');fr.className='aldea-border';fr.setAttribute('aria-hidden','true');stage.append(fr);}   // borde decorativo para el recorte de TikTok Studio
 
 const X={
   es:{noche:'Nochebuena · Santa visita a',nocheTk:'🛷 ¡Santa ya salió del Polo Norte y está repartiendo regalos por el mundo!',from:'EN VIVO DESDE EL POLO NORTE',hora:'Hora en la aldea',h:'horas',m:'min',s:'seg',recent:'Santa acaba de nombrar',playing:'♪ Suena:',ep:'Estreno',noEp:'Ese episodio todavía no está listo. Mientras tanto se transmite la lista de los buenos.',all:'Todos los episodios',start:'▶ Iniciar transmisión con sonido',blocked:'El navegador pide un clic para activar el sonido. En OBS suena solo.'},
