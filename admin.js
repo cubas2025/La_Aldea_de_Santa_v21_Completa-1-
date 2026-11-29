@@ -166,6 +166,9 @@ const fsel=$('#ad-portal-frases');fsel.innerHTML+=FRASES.map((t,i)=>`<option val
 fsel.addEventListener('change',()=>{if(fsel.value!=='')elfForm.texto.value=FRASES[+fsel.value];});
 $('#ad-portal-random').addEventListener('click',()=>{if(FRASES.length)elfForm.texto.value=FRASES[Math.floor(Math.random()*FRASES.length)];});
 let elfPhoto=null;
+const fFlag=document.createElement('p');fFlag.className='fine ad-portal-flags';elfForm.flugar.closest('.two-fields').after(fFlag);
+function fotoFlag(){const l=elfForm.flugar.value.trim(),c=PAIS?.detect(l)||'';fFlag.innerHTML=!l?'Sin foto también se envía: sale el nombre con la bandera de su país.':c?`<span><img src="${esc(PAIS.flag(c))}" alt=""> ${esc(PAIS.name(c))}</span>`:'<span>🌎 país no reconocido (sale sin bandera)</span>';}
+elfForm.flugar.addEventListener('input',fotoFlag);fotoFlag();
 elfForm.foto.addEventListener('change',()=>{const f=elfForm.foto.files[0];if(!f)return;elfPhoto=f;const p=elfForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
 /* Video con la foto: plantillas de pantalla verde (vista previa y descarga). */
 const CHROMA=window.ALDEA_CHROMA,tplSel=$('#ad-tpl-sel'),tplCv=$('#ad-tpl-canvas'),tplSt=$('#ad-tpl-status'),tplProg=$('#ad-tpl-prog');let tplScene=null,tplBusy=false;
@@ -190,19 +193,20 @@ elfForm.addEventListener('submit',async e=>{
   e.preventDefault();const f=elfForm,st=$('#ad-elf-status'),kind=elfKind(),btn=f.querySelector('[type=submit]');let rows=[],done='';
   if(kind==='nombre'){rows=elfLines().map(r=>({tipo:'nombre',...r}));if(!rows.length){st.textContent='Escribe al menos un nombre.';return;}done=rows.length===1?'Nombre enviado':`${rows.length} nombres enviados`;}
   else if(kind==='foto'){const nombre=f.fnombre.value.trim().slice(0,80),lugar=f.flugar.value.trim().slice(0,80);
-    if(!elfPhoto){st.textContent='Elige la foto.';return;}if(!nombre){st.textContent='Escribe el nombre que saldrá debajo de la foto.';return;}
-    rows=[{tipo:'foto',nombre,lugar,pais:PAIS?.detect(lugar)||''}];done='Foto enviada';}
+    if(!nombre){st.textContent='Escribe el nombre.';return;}
+    // con foto → el portal se abre con la foto; sin foto → sale el nombre con la bandera de su país
+    rows=[{tipo:elfPhoto?'foto':'nombre',nombre,lugar,pais:PAIS?.detect(lugar)||''}];done=elfPhoto?'Foto enviada':(rows[0].pais?'Nombre enviado con su bandera':'Nombre enviado');}
   else if(kind==='frase'){const texto=f.texto.value.trim().slice(0,300);if(!texto){st.textContent='Escribe o elige una frase.';return;}rows=[{tipo:'frase',nombre:'',lugar:'',texto}];done='Frase enviada';}
   else{const nombre=f.gnombre.value.trim().slice(0,80),lugar=f.glugar.value.trim().slice(0,80),texto=f.gtexto.value.trim().slice(0,300);
     if(!nombre&&!texto){st.textContent='Escribe el nombre del donador o el mensaje.';return;}rows=[{tipo:'gracias',nombre,lugar,texto,pais:PAIS?.detect(lugar)||''}];done='Agradecimiento enviado';}
-  btn.disabled=true;st.textContent=kind==='foto'?'Subiendo la foto…':'Enviando…';
+  const withPhoto=kind==='foto'&&!!elfPhoto;btn.disabled=true;st.textContent=withPhoto?'Subiendo la foto…':'Enviando…';
   try{
-    if(kind==='foto'){const blob=await shrinkPhoto(elfPhoto),path=`portal-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    if(withPhoto){const blob=await shrinkPhoto(elfPhoto),path=`portal-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
       const up=await sb.storage.from('fotos-en-vivo').upload(path,blob,{contentType:'image/jpeg',upsert:false});
       if(up.error)throw new Error('No se pudo subir la foto. ¿Ejecutaste supabase/actualizacion-nombres-guardados.sql?');
       rows[0].foto=sb.storage.from('fotos-en-vivo').getPublicUrl(path).data.publicUrl;}
     let {error}=await sb.from('nombres_duende').insert(rows);
-    if(error&&kind==='nombre'){({error}=await sb.from('nombres_duende').insert(rows.map(r=>({nombre:r.nombre,lugar:r.lugar}))));if(!error)done+=' (sin bandera: ejecuta supabase/actualizacion-nombres-portal.sql)';}
+    if(error&&rows[0].tipo==='nombre'){({error}=await sb.from('nombres_duende').insert(rows.map(r=>({nombre:r.nombre,lugar:r.lugar}))));if(!error)done+=' (sin bandera: ejecuta supabase/actualizacion-nombres-portal.sql)';}
     if(error)throw new Error('No se pudo enviar. ¿Ejecutaste supabase/actualizacion-nombres-portal.sql?');
     if(kind==='nombre'){f.nombres.value='';elfFlags();}else if(kind==='foto'){elfPhoto=null;f.foto.value='';f.fnombre.value='';f.flugar.value='';f.querySelector('.ad-portal-prev').hidden=true;}
     else if(kind==='frase'){f.texto.value='';fsel.value='';}else{f.gnombre.value='';f.glugar.value='';f.gtexto.value='';}
