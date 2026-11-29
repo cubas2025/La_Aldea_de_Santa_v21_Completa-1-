@@ -584,3 +584,8 @@ body.embed .yt-controls{display:none}
 @keyframes fx-fall-v{to{transform:translateY(2050px) rotate(360deg)}}
 .ys-fx-muro{display:flex;flex-direction:column;justify-content:center}
 .ys-fx-muro[hidden]{display:none}
+/* En vivo «✨ Portal» */
+.ys-pt-wait{display:grid;place-items:center;background:radial-gradient(circle,#3b1d5a,#0b0710)}
+.ys-pt-wait p{margin:0;padding:0 30px;text-align:center;font:700 44px/1.2 'Cormorant Garamond',serif;color:#ffd65c;text-shadow:0 0 20px #ffd65c88;animation:ys-glow 2s ease-in-out infinite alternate}
+.ys-pt-count{margin:22px 0 6px;font-size:24px;font-weight:800;color:#ffe7b0}
+.ys-pt-recent li{padding:10px 14px}
