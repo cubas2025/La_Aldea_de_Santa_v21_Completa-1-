@@ -674,3 +674,75 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage:not(.vertical).episode .yt-captions{bottom:calc(var(--tk-b) + var(--tk-h) + 20px)}
 .yt-stage.vertical .ys-names-move span,.yt-stage.vertical .ys-names-empty{font-size:62px}
 .yt-stage.vertical .ys-names b{font-size:22px}
+
+/* ---------- Legibilidad en la transmisión (TikTok / YouTube comprimen el video): letras más grandes y claras ----------
+   Vale para todos los en vivos. Cambia solo tamaños y colores de letra; los fondos y la posición siguen igual. */
+/* Quiz: pregunta, opciones y etiquetas */
+.ys-quiz h2{font:800 54px/1.18 'DM Sans',sans-serif;color:#1e0a0e;letter-spacing:-.005em}
+.yt-stage.vertical .ys-quiz h2{font-size:50px}
+.ys-opts li{color:#1e0a0e;font-weight:800}
+.ys-chip{padding:8px 20px;font-size:27px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 2px #0006}
+.yt-stage.vertical .ys-chip{font-size:25px}
+.ys-chat{font-size:32px;font-weight:900}
+.ys-expl{font-size:32px}
+.ys-kind{font-size:30px;font-weight:900}
+.ys-banner{padding:14px 22px;border:2px solid #ffd65c;background:linear-gradient(180deg,#178a46,#0f5e30);color:#fff;font-size:33px;font-weight:900;line-height:1.25;text-shadow:0 2px 4px #000a}
+.yt-stage.vertical .ys-banner{font-size:31px}
+/* Franja de la Lista de los buenos (quiz) y de Nombres guardados: etiquetas claras y letra dorada muy clara y grande */
+.ys-names b,.ys-saved>b{background:linear-gradient(180deg,#22a95d,#137a40);color:#fff;font-size:29px;font-weight:900;text-shadow:0 2px 4px #000b}
+.yt-stage.vertical .ys-names b,.yt-stage.vertical .ys-saved>b{font-size:26px}
+.ys-names-move span,.ys-names-empty,.ys-names-move .ys-gift,.ys-saved-move .sv-name{background:none;color:#fff8dc;-webkit-text-fill-color:#fff8dc;filter:none;text-shadow:0 3px 0 #4a2600,0 0 4px #000,0 0 18px #ffd65c}
+.ys-names-move .ys-gift,.ys-names-empty{font:900 64px/1 'DM Sans',sans-serif}
+.yt-stage.vertical .ys-names-move .ys-gift,.yt-stage.vertical .ys-names-empty{font-size:58px}
+.ys-names-move span small,.ys-saved-move .sv-name small{color:#ffffff;-webkit-text-fill-color:#ffffff;text-shadow:0 2px 3px #000}
+.ys-saved-move .sv-def{color:#fff3c4;text-shadow:0 2px 3px #000}
+.ys-saved-move .sv-phrase{text-shadow:0 2px 4px #000}
+.ys-archive strong{font:900 27px/1.1 'DM Sans',sans-serif;color:#fff6d6;text-shadow:0 2px 3px #000}
+.ys-archive em{font-size:23px;font-weight:800;color:#f3ecff}
+.yt-stage.vertical .ys-archive strong{font-size:24px}
+.yt-stage.vertical .ys-archive em{font-size:21px}
+/* Cintillo de abajo: letra blanca más gruesa */
+.yt-move span{color:#fff;font-weight:800;text-shadow:0 2px 3px #000}
+/* Barra de arriba y rótulos pequeños de todos los en vivos */
+.yt-polo,.yt-stage.vertical .yt-polo{font-size:25px;padding:8px 18px}
+.yt-from{font-size:23px;color:#fff1c9}
+.yt-music,.yt-stage.vertical .yt-music{font-size:24px;font-weight:800;color:#fff1c9;padding:8px 20px;background:#000b}
+.yt-panel>small,.yt-stage.vertical .yt-panel>small{font-size:23px;color:#fff1c9}
+.ys-now small{font-size:24px;color:#fff1c9}
+.ys-text small{font-size:25px;font-weight:900}
+.ys-song{font-size:29px}
+.ys-elf-card .ys-chat,.yt-stage.vertical .ys-elf-card .ys-chat{font-size:29px;color:#fff1c9}
+.ys-elf-place{color:#d9ffe6}
+.yt-stage:not(.vertical) .ys-pt-sub{font-size:27px}
+.ys-pt-queue{font-size:27px}
+/* más legibilidad: cuadro de días y hora, EN VIVO, contador y rótulos de Fotos / Portal */
+.yt-stage.show:not(.show-musica):not(.show-tarjetas) .yt-mini{font-size:32px;padding:10px 28px;border-width:2px;box-shadow:0 10px 30px #0008}
+.yt-stage.show-fotos:not(.vertical) .yt-mini{font-size:30px}
+.yt-stage.vertical.show:not(.show-tarjetas) .yt-music{top:166px}
+.yt-badge{font-size:26px}
+.yt-count i,.yt-stage.vertical .yt-count i{font-size:19px;font-weight:900;color:#fff1c9}
+.yt-date,.yt-stage.vertical .yt-date{font-size:24px;font-weight:700}
+.yt-read,.yt-stage.vertical .yt-read{font-size:24px;color:#fff1c9}
+.ys-fx-letrero small{font-size:.72em;color:#d9ffe6}
+.ys-fx-meta span,.yt-stage.vertical .ys-fx-chip .ys-fx-meta span{font-size:26px;color:#fff1c9}
+.yt-stage.vertical .ys-fx-chip{top:226px}
+.yt-stage.vertical .ys-fx-chip .ys-chip{font-size:27px}
+.yt-stage.vertical:not(.saved-on) .yt-panel{bottom:calc(var(--tk-b) + var(--tk-h) + 78px)}
+.yt-stage.show:not(.vertical) .yt-from{visibility:hidden}
+.yt-recent small,.yt-now small{font-size:20px;color:#fff1c9}
+.yt-recent li{font-size:26px}
+.yt-now span{font-size:24px}
+.ys-fx-how{font-size:26px}
+.ys-fx-letrero small{font-size:max(.72em,24px)}
+.yt-big em{font-size:28px}/* horizontal: la tarjeta del quiz cabe entera encima de la franja de la Lista de los buenos */
+.yt-stage:not(.vertical) .ys-quiz{top:132px;padding:24px 40px 22px}
+.yt-stage:not(.vertical) .ys-quiz h2{margin:10px 0 14px;font-size:46px}
+.yt-stage:not(.vertical) .ys-opts{gap:9px}
+.yt-stage:not(.vertical) .ys-opts li{padding:9px 18px;font-size:33px}
+.yt-stage:not(.vertical) .ys-opts b{width:50px;height:50px;font-size:27px}
+.yt-stage:not(.vertical) .ys-timer{margin-top:14px}
+.yt-stage:not(.vertical) .ys-chat,.yt-stage:not(.vertical) .ys-expl{margin-top:10px;font-size:29px}
+.yt-stage:not(.vertical) .ys-banner{font-size:28px;padding:10px 18px;margin-bottom:10px}/* horizontal: la canción va en la barra de arriba (en lugar de «En vivo desde el Polo Norte», que repetía la insignia EN VIVO) */
+.yt-stage:not(.vertical) .yt-from{display:none}
+.yt-stage:not(.vertical) .yt-polo{margin-left:auto}
+.yt-stage:not(.vertical):not(.show):not(.episode) .yt-music{top:36px;right:330px;max-width:620px;padding:7px 18px}

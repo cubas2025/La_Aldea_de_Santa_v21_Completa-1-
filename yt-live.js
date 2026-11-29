@@ -70,7 +70,7 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
 /* ---------- Lista de los buenos (voz + polvo de estrellas en el cielo ancho) ---------- */
 const recent=[];
 const namer=window.ALDEA_LIVE_NAMES?.create({canvas:$('#yt-sky'),onSpeak:duckFor,
-  layout:V?null:{scale:1.4,x:204,y:-40,headerY:110,nameY:300,size:170,maxWidth:1000},
+  layout:V?null:{scale:1.4,x:204,y:-40,headerY:136,nameY:318,size:170,maxWidth:1000},   // el título queda debajo de la barra de arriba
   onName:name=>{showPhoto(name);if(recent[0]===name)return;recent.unshift(name);recent.splice(5);renderRecent();refreshTicker();}});
 namer?.setLang(lang);
 function renderRecent(){$('#yt-recent').innerHTML=recent.map(n=>`<li>${esc(n)}</li>`).join('');}
@@ -153,12 +153,25 @@ const QUIZ=window.SANTA_QUIZ||[],STORIES=window.SANTA_STORIES||[],CARDS=window.S
 const AUDIO_STORIES=(all.cuentosAudio||[]).filter(c=>c.src);
 const show=$('#yt-show');let showTimer=0,showAudio=null,actx=null;
 const SCENES={village:'aldea-luces.webp',cabin:'cabana-cuentos.webp',reindeer:'renos-establo.webp',correo:'santa-correo.webp',mirador:'santa-mirador.webp',bosque:'santa-bosque.webp'};
-const CAT={renos:'Renos',duendes:'Duendes',ciudades:'Ciudades',tradiciones:'Tradiciones',matematico:'Matemática',verbal:'Palabras',biblia:'Biblia',ciencias:'Ciencias',geografia:'Geografía',historia:'Historia',vida:'Vida diaria',cultura:'Cultura'};
+const CAT={renos:'Renos',duendes:'Duendes',ciudades:'Ciudades',tradiciones:'Tradiciones',matematico:'Matemática',verbal:'Palabras',biblia:'Biblia',ciencias:'Ciencias',geografia:'Geografía',historia:'Historia',vida:'Vida diaria',cultura:'Cultura general',
+  peliculas:'Películas',entretenimiento:'Entretenimiento',literatura:'Literatura',mundo:'Culturas del mundo',curiosidades:'Curiosidades',efemerides:'Efemérides',extintas:'Criaturas extintas',razonamiento:'Razonamiento',
+  animales:'Animales',arte:'Arte y música',espacio:'Espacio',guardianes:'Guardianes',deportes:'Deportes'};
 const Y={es:{quiz:'Quiz navideño',chat:'¡Escribe A, B o C en el chat!',ok:'¡Respuesta correcta!',story:'Cuento de la aldea',page:(a,b)=>`Página ${a} de ${b}`,music:'Música de la aldea',listen:'🔊 Escucha el cuento'},
          en:{quiz:'Christmas quiz',chat:'Write A, B or C in the chat!',ok:'Correct answer!',story:'Village story',page:(a,b)=>`Page ${a} of ${b}`,music:'Village music',listen:'🔊 Listen to the story'},
          pt:{quiz:'Quiz de Natal',chat:'Escreva A, B ou C no chat!',ok:'Resposta certa!',story:'Conto da vila',page:(a,b)=>`Página ${a} de ${b}`,music:'Música da vila',listen:'🔊 Ouça o conto'}};
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-const quizOrder=(()=>{const r=rng(20261127),a=QUIZ.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
+/* Orden del quiz: igual en todas las pantallas, sin repetir ninguna pregunta hasta pasar por todas.
+   Cada partida de 10 mezcla temas: normalmente 2 preguntas como máximo del mismo tema. */
+const quizOrder=(()=>{const r=rng(20261129),B={};
+  QUIZ.forEach((q,i)=>(B[q.category]||(B[q.category]=[])).push(i));
+  for(const a of Object.values(B))for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  const out=[];let left=QUIZ.length;
+  while(left>0){const cnt={},games=Math.ceil(left/10),cap=k=>Math.max(2,Math.ceil(B[k].length/games));   // el tope sube solo si un tema se está quedando atrás
+    for(let g=0;g<10&&left>0;g++){
+      let keys=Object.keys(B).filter(k=>B[k].length&&(cnt[k]||0)<cap(k));if(!keys.length)keys=Object.keys(B).filter(k=>B[k].length);
+      let x=r()*keys.reduce((s,k)=>s+B[k].length,0),k=keys[0];for(const kk of keys){x-=B[kk].length;if(x<0){k=kk;break;}}
+      out.push(B[k].pop());cnt[k]=(cnt[k]||0)+1;left--;}}
+  return out;})();
 function chime(){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[1047,1319,1568].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.1);g.gain.exponentialRampToValueAtTime(.18,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.8);o.connect(g).connect(actx.destination);o.start(t+i*.1);o.stop(t+i*.1+.9);});}catch{}}
 /* Quiz: una pregunta cada 20 s (14 s para responder y 6 s para ver la respuesta), igual para todos. */
 /* Narrador del quiz: voz del navegador (la mejor en español que haya: en Edge, «Jorge»/«Dalia» naturales).
@@ -343,7 +356,7 @@ function audioStory(a){
     if(on){const v=vids[talkN++%vids.length];for(const x of vids)x.classList.toggle('on',x===v);v.play().catch(()=>{});}else for(const x of vids){x.classList.remove('on');setTimeout(()=>{if(!x.classList.contains('on'))x.pause();},400);}};
   if(imgs.length)setImg(0);
   showAudio=new Audio(a.src);showAudio.volume=1;showAudio.play().catch(()=>{});
-  showAudio.addEventListener('timeupdate',()=>{const t=showAudio.currentTime;
+  showAudio.addEventListener('timeupdate',e=>{if(e.target!==showAudio)return;const t=showAudio.currentTime;   // un audio anterior ya detenido no hace nada
     if(showAudio.duration)prog.style.width=(t/showAudio.duration*100)+'%';
     if(imgs.length){let k=0;for(let i=0;i<imgs.length;i++)if(t>=imgs[i][0])k=i;setImg(k);}
     setTalk(speech.some(x=>t>=x[0]-.1&&t<=x[1]+.15));
