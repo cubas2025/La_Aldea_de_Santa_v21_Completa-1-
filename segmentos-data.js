@@ -1,4 +1,4 @@
-/* Especiales de la Academia Mágica: se cuentan cada 10 partidas del quiz en vivo (3 minutos cada uno).
+/* Especiales de la Academia Mágica: se cuentan cada 8 partidas del quiz en vivo (3 minutos cada uno).
    tipo: bio (biografía) · cultura · obra (obra literaria) · cuento.
    Cada especial: título, línea corta (sub) y 5 párrafos de unas 55 palabras (así caben en 3 minutos con la presentación y el cierre).
    Para agregar más, copia un bloque y cambia el texto. */

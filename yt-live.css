@@ -815,3 +815,66 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .ys-letter.side .ys-letter-place{white-space:normal;width:100%;justify-content:center;flex-wrap:wrap;text-align:center;line-height:1.12}
 .ys-letter.side::before{left:-50px;right:-50px;width:auto;margin-left:0;top:calc(var(--nt) - 80px);height:calc(var(--bh,300px) + 160px);border-radius:60px;background:radial-gradient(closest-side,#0a0618e6,#0a0618a8 65%,transparent)}
 .ys-letter.side .ys-halo{left:0;width:100%;margin-left:0;top:calc(var(--nt) - 40px);height:calc(var(--bh,300px) + 80px)}
+/* ===== Portal del mundo (cada 10 partidas): hora y temperatura de los países + días para Navidad ===== */
+.ys-world{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s;
+  background:radial-gradient(ellipse at 50% 40%,#1b2a6b 0%,#0b1033 55%,#05061a 100%)}
+.ys-world.in{opacity:1}.ys-world.out{opacity:0;transition:opacity .8s}
+.ys-world-portal{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1s}
+.ys-world.show .ys-world-portal{transform:scale(2.6);opacity:.28}
+.ys-world-swirl{position:absolute;inset:12%;border-radius:50%;background:conic-gradient(from 0deg,#ffd65c,#ff8fd8,#7fd6ff,#b28cff,#ffd65c);filter:blur(18px);opacity:.85;animation:ysw-spin 3s linear infinite,ysw-open 1.4s cubic-bezier(.2,.8,.2,1) both}
+.ys-world-ring{position:absolute;inset:18%;border-radius:50%;border:10px solid #fff3b0;box-shadow:0 0 60px #ffd65c,inset 0 0 60px #ffd65c;animation:ysw-open 1.4s cubic-bezier(.2,.8,.2,1) both}
+.ys-world-sparks i{position:absolute;left:50%;top:50%;font-style:normal;font-size:var(--z);color:#fff3b0;text-shadow:0 0 12px #ffd65c;opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -4.5)) ;animation:ysw-spark 1.6s ease-out var(--t) infinite}
+.ys-world-fx{position:absolute;left:50%;top:50%;width:1200px;height:1200px;transform:translate(-50%,-50%);object-fit:cover;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 40%,transparent 70%);mask-image:radial-gradient(circle,#000 40%,transparent 70%)}
+@keyframes ysw-spin{to{transform:rotate(360deg)}}
+@keyframes ysw-open{0%{transform:scale(0);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes ysw-spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-40px) scale(.4)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-420px) scale(1.1)}}
+.ys-world-in{position:absolute;inset:70px 50px 40px;display:flex;flex-direction:column;align-items:center;opacity:0;transform:scale(.92);transition:opacity .8s .2s,transform .8s .2s}
+.ys-world.show .ys-world-in{opacity:1;transform:none}
+.ys-world-kicker{margin:0;font:800 34px/1.1 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff3b0;text-shadow:0 0 16px #ffd65c}
+.ys-world-title{margin:8px 0 6px;font:700 64px/1.05 'Cormorant Garamond',serif;color:#fff;text-align:center;text-shadow:0 0 22px #7fd6ff,0 4px 10px #000}
+.ys-world-xmas{margin:4px 0 18px;padding:10px 34px;border-radius:999px;background:linear-gradient(90deg,#b3122e,#e0384f,#b3122e);color:#fff;font:800 40px/1.2 'DM Sans',sans-serif;box-shadow:0 0 30px #e0384f88,0 0 0 3px #ffd65c inset}
+.ys-world-xmas b{color:#ffe27a;font-size:1.2em}
+.ys-world-grid{flex:1;width:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:16px;align-content:stretch}
+.ys-world-grid.flip .ys-wc{animation:ysw-card .6s cubic-bezier(.2,.8,.2,1) calc(var(--i)*.04s) both}
+@keyframes ysw-card{0%{opacity:0;transform:translateY(24px) scale(.9)}100%{opacity:1;transform:none}}
+.ys-wc{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:12px 18px;border-radius:22px;background:linear-gradient(160deg,#ffffff1f,#ffffff0a);box-shadow:0 0 0 2px #ffd65c55 inset,0 8px 24px #0006;backdrop-filter:blur(4px)}
+.ys-wc img{grid-row:1/3;width:96px;height:72px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 3px #fff,0 4px 12px #000a}
+.ys-wc-n{display:flex;flex-direction:column;min-width:0}
+.ys-wc-n b{font:800 30px/1.1 'DM Sans',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-wc-n small{font:600 21px/1.2 'DM Sans',sans-serif;color:#cfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-wc-t{grid-column:3;grid-row:1;font:800 42px/1 'DM Sans',sans-serif;color:#fff3b0;text-shadow:0 0 12px #ffd65c88;font-variant-numeric:tabular-nums}
+.ys-wc-c{grid-column:2/4;grid-row:2;justify-self:end;font:800 28px/1.2 'DM Sans',sans-serif;color:#9fe3ff}
+.ys-world-foot{margin:14px 0 0;font:700 28px/1.2 'DM Sans',sans-serif;color:#fff;text-shadow:0 2px 6px #000}
+.yt-stage.vertical .ys-world-in{inset:130px 40px 120px}
+.yt-stage.vertical .ys-world-title{font-size:66px}
+.yt-stage.vertical .ys-world-xmas{font-size:40px}
+.yt-stage.vertical .ys-world-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+.yt-stage.vertical .ys-wc{padding:10px 14px;column-gap:12px}
+.yt-stage.vertical .ys-wc img{width:84px;height:63px}
+.yt-stage.vertical .ys-wc-n b{font-size:28px}.yt-stage.vertical .ys-wc-n small{font-size:20px}
+.yt-stage.vertical .ys-wc-t{font-size:38px}.yt-stage.vertical .ys-wc-c{font-size:27px}
+
+/* ===== Pase: el nombre sale del bolso de Santa con un pequeño portal de luz y sube al cielo ===== */
+.ys-bag{position:absolute;inset:0;z-index:9;pointer-events:none}
+.ys-bag-fx{position:absolute;left:var(--bx);top:var(--by);width:520px;height:520px;transform:translate(-50%,-50%);object-fit:cover;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 35%,transparent 68%);mask-image:radial-gradient(circle,#000 35%,transparent 68%);animation:ysb-fx calc(var(--rise) + 1.4s) ease-out forwards}
+.ys-bag-glow{position:absolute;left:var(--bx);top:var(--by);width:260px;height:120px;margin:-60px 0 0 -130px;border-radius:50%;background:radial-gradient(closest-side,#fffbe6,#ffd65ccc 40%,#ffb84d55 70%,transparent);filter:blur(4px);animation:ysb-glow calc(var(--rise) + 1.2s) ease-out forwards}
+.ys-bag-sparks i{position:absolute;left:var(--bx);top:var(--by);font-style:normal;font-size:var(--z);color:#fff3b0;text-shadow:0 0 10px #ffd65c,0 0 20px #ffb84d;opacity:0;animation:ysb-spark 1.3s ease-out var(--t) forwards}
+.ys-bag-trail i{position:absolute;font-style:normal;font-size:30px;color:#fff3b0;text-shadow:0 0 10px #ffd65c;opacity:0;left:calc(var(--bx) + (var(--nx) - var(--bx)) * var(--f));top:calc(var(--by) + (var(--ny) - var(--by)) * var(--f));animation:ysb-trail .9s ease-out var(--t) forwards}
+.ys-bag-name{position:absolute;left:0;top:0;margin:0;white-space:nowrap;font:700 var(--fs)/1 'Cormorant Garamond',serif;background:linear-gradient(100deg,#c9902b,#ffd65c 30%,#fffbe6 45%,#ffd65c 60%,#c9902b);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ffd65c) drop-shadow(0 3px 6px #000c);
+  animation:ysb-rise var(--rise) cubic-bezier(.25,.8,.3,1) forwards,ysb-fade .7s ease-in var(--rise) forwards,ys-shine 1.2s linear 2}
+@keyframes ysb-rise{0%{opacity:0;transform:translate(calc(var(--bx) - 50%),calc(var(--by) - 50%)) scale(.18)}18%{opacity:1}100%{opacity:1;transform:translate(calc(var(--nx) - 50%),calc(var(--ny) - 50%)) scale(1)}}
+@keyframes ysb-fade{from{opacity:1;transform:translate(calc(var(--nx) - 50%),calc(var(--ny) - 50%)) scale(1)}to{opacity:0;transform:translate(calc(var(--nx) - 50%),calc(var(--ny) - 50%)) scale(1.04)}}
+@keyframes ysb-fx{0%{opacity:0}12%,60%{opacity:1}100%{opacity:0}}
+@keyframes ysb-glow{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.15)}60%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+@keyframes ysb-spark{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1)}}
+@keyframes ysb-trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}/* el contenedor no aísla la mezcla: así el video del portal se funde con el bolso (modo pantalla) */
+.ys-bag{z-index:auto}
+.ys-bag>*{z-index:9}
+/* ===== Cartel del pase: «Mensaje especial de Santa en vivo», grande y sin tapar la cara de Santa ===== */
+.ys-pase-tag{left:64px;top:130px;transform:none;width:460px;padding:22px 26px;border-radius:32px;white-space:normal;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(160deg,#b3122ef2,#7a0c1ff2);border:3px solid #ffd65c;box-shadow:0 0 30px #ffd65c88,0 10px 30px #000a}
+.ys-pase-tag span{font-size:64px;line-height:1}
+.ys-pase-tag b{font:700 56px/1.05 'Cormorant Garamond',serif;color:#fff3b0;text-shadow:0 0 14px #ffd65c,0 3px 6px #000}
+.yt-stage.vertical .ys-pase-tag{left:50%;top:1400px;transform:translateX(-50%);width:auto;max-width:1000px;flex-direction:row;padding:12px 30px;border-radius:999px;gap:14px}
+.yt-stage.vertical .ys-pase-tag span{font-size:46px}
+.yt-stage.vertical .ys-pase-tag b{font-size:50px;white-space:nowrap}

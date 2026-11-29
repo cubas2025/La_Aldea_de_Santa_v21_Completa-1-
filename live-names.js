@@ -157,7 +157,7 @@ function create({canvas,label='Lista de los buenos',onName,onSpeak,layout=null}=
   /* Si la lista cambia (por ejemplo, apruebas nombres nuevos), se descarta lo preparado. */
   window.addEventListener('aldea:live-names',()=>{prepared.clear();meta.clear();current=-1;});
   window.addEventListener('aldea:on-air',e=>{const s=e.detail.slot;if(s>current){prepared.delete(s);meta.delete(s);}else if(s===current&&lastAnnounced!==s){prepared.delete(s);meta.delete(s);current=-1;}});
-  let lastNamed=-1,skipSlot=-1;
+  let lastNamed=-1,skipSlot=-1,rise=0;
   function frame(){
     if(!running)return;
     const now=Date.now(),slot=slotOf(now),t=(now/1000)%SLOT;
@@ -196,7 +196,7 @@ function create({canvas,label='Lista de los buenos',onName,onSpeak,layout=null}=
       ctx.fillText(m.header||(m.recorded?`✦ ${label} ✦`:'✦ Santa también saluda a ✦'),540,L0.headerY);
       ctx.shadowBlur=0;ctx.globalAlpha=fade;
     }
-    stardust.draw(ctx,m.name,t,m.revealAt,m.write,{size:L0.size,maxWidth:L0.maxWidth,y:L0.nameY});
+    stardust.draw(ctx,m.name,t,m.revealAt+rise,m.write,{size:L0.size,maxWidth:L0.maxWidth,y:L0.nameY});   // rise: el nombre primero sube (animación aparte) y luego se escribe
     ctx.restore();
   }
   return {
@@ -210,6 +210,8 @@ function create({canvas,label='Lista de los buenos',onName,onSpeak,layout=null}=
     setLang(l){const next=LANGS[l]?l:'es';if(next===lang)return;stopVoice();lang=next;prepared.clear();meta.clear();current=-1;lastAnnounced=-1;lastNamed=-1;},
     get lang(){return lang;},
     setLabel(l){label=l||'Lista de los buenos';},
+    /* Segundos que espera la escritura en el cielo después de que Santa dice el nombre (para la animación del bolso). */
+    setRise(s){rise=Math.max(0,+s||0);},
     get count(){return list.length;},get source(){return source;},
     refresh:()=>loadList(true)
   };
