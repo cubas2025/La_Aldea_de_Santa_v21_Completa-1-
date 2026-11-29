@@ -83,3 +83,14 @@
 #pt-progress{display:block;width:100%;accent-color:#b9142b;margin-top:12px}
 #pt-result{width:100%;max-height:550px;margin:18px auto;background:#251b37;border-radius:10px}
 @media(max-width:700px){.pt-scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Botón de WhatsApp: solo un círculo pequeño con el ícono (el texto aparece al pasar el mouse), para no tapar la pantalla */
+.whatsapp-direct{min-height:0;width:46px;height:46px;padding:0;justify-content:center;gap:0;border-width:2px;opacity:.9}
+.whatsapp-direct svg{width:24px;height:24px}
+.whatsapp-direct span{position:absolute;right:54px;padding:6px 12px;border-radius:999px;background:#087c44;white-space:nowrap;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.whatsapp-direct:hover,.whatsapp-direct:focus-visible{opacity:1}
+.whatsapp-direct:hover span,.whatsapp-direct:focus-visible span{opacity:1}
+@media(max-width:600px){.whatsapp-direct{width:42px;height:42px;padding:0;right:10px}.whatsapp-direct svg{width:22px;height:22px}}
+/* En la página «Santa en vivo» se hace más transparente y pequeño, para no tapar la transmisión */
+body[data-page="en-vivo"] .whatsapp-direct{width:38px;height:38px;opacity:.6}
+body[data-page="en-vivo"] .whatsapp-direct svg{width:20px;height:20px}
+body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
