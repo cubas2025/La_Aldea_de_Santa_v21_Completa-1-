@@ -142,3 +142,19 @@
 /* Desplegables para elegir cuento o episodio */
 .live-pick{min-height:44px;max-width:230px;padding:8px 34px 8px 14px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:#fff;font:inherit;font-weight:700;cursor:pointer;appearance:none;-webkit-appearance:none}
 .live-pick option{color:#2a1a20;background:#fff}
+
+/* Botones de modo al costado (como un menú lateral), más pequeños y siempre a la vista: no hay que subir para cambiar de en vivo */
+@media (min-width:900px){
+  .live-h:not([hidden]),.live-v:not([hidden]){display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:20px;align-items:start}
+  .live-h>*,.live-v>*{grid-column:2}
+  .live-h>.live-modes,.live-v>.live-modes{grid-column:1;grid-row:1/span 8;position:sticky;top:84px;max-width:none;margin:0;flex-direction:column;flex-wrap:nowrap;gap:6px;padding:10px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff22}
+  .live-modes button,.live-modes .live-pick{width:100%;max-width:none;min-height:36px;padding:6px 12px;font-size:.86rem;text-align:left;border-radius:12px}
+  .live-modes .live-pick{padding-right:30px;background-position:right 10px center}
+  .live-h .live-h-frame{width:min(100%,calc((100vh - 140px)*16/9));width:min(100%,calc((100dvh - 140px)*16/9))}
+  .live-h .live-h-bar{max-width:min(100%,calc((100dvh - 140px)*16/9))}
+}
+/* Celular y tableta: una sola fila que se desliza de lado, con botones más pequeños */
+@media (max-width:899px){
+  .live-modes{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:10px;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .live-modes button,.live-modes .live-pick{flex:none;min-height:36px;padding:6px 12px;font-size:.85rem}
+}
