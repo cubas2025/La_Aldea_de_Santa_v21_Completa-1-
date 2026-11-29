@@ -16,6 +16,8 @@
 
 10. **En vivo «📷 Fotos» (pantalla verde):** ejecuta una vez `supabase/actualizacion-fotos-en-vivo.sql` (crea su propia tabla `fotos_aire` y el espacio de fotos si no existe). En `/admin` → **Transmisión** → «📷 Fotos en vivo» envías foto + nombre: Santa dice «Quién acaba de ingresar es…», el nombre con su voz grabada y «¡Felicidades!…», y la foto aparece en la pantalla verde. Es aparte de la Lista de los buenos y de «Nombres».
 
+11. **Agradecimientos a donadores en «📷 Fotos»:** ejecuta una vez `supabase/actualizacion-fotos-gracias.sql`. En `/admin` → «💝 Fotos en vivo · agradecer a un donador» escribes el nombre y Estelvia lo lee en la transmisión.
+
 ## B. Llamadas reales (Cloudflare + Twilio)
 
 1. La web en Cloudflare ya incluye la API `/api/llamadas` (`worker/index.mjs`).

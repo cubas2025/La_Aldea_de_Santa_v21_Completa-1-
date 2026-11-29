@@ -65,8 +65,8 @@ footer .ap-share-title{color:inherit}
 .paywall-form input{text-transform:uppercase;letter-spacing:.12em}
 .paywall-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
 /* Marca de agua en las vistas previas sin código */
-body:not(.ap-unlocked) :is(.sl-canvas-wrap,#story-stage,.color-pages,.nb-media,#ed-frame){position:relative;overflow:hidden}
-body:not(.ap-unlocked) :is(.sl-canvas-wrap,#story-stage,.color-pages,.nb-media,#ed-frame)::after{content:'VISTA PREVIA · La aldea de Santa   VISTA PREVIA · La aldea de Santa   VISTA PREVIA';position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;pointer-events:none;color:#ffffff59;font:700 clamp(.9rem,3.2vw,1.6rem)/1.2 'DM Sans',sans-serif;letter-spacing:.12em;text-align:center;text-shadow:0 1px 3px #0006;transform:rotate(-24deg) scale(1.4)}
+body:not(.ap-unlocked) :is(#story-stage,.color-pages,#ed-frame){position:relative;overflow:hidden}
+body:not(.ap-unlocked) :is(#story-stage,.color-pages,#ed-frame)::after{content:'VISTA PREVIA · La aldea de Santa   VISTA PREVIA · La aldea de Santa   VISTA PREVIA';position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;pointer-events:none;color:#ffffff59;font:700 clamp(.9rem,3.2vw,1.6rem)/1.2 'DM Sans',sans-serif;letter-spacing:.12em;text-align:center;text-shadow:0 1px 3px #0006;transform:rotate(-24deg) scale(1.4)}
 #story-stage::after{color:#b9142b33!important;text-shadow:none!important}
 .ap-free-link::after{content:' · Gratis';font-size:.75em;font-weight:700;color:#0b8a5a}
 .magic-links .ap-free-link::after{position:absolute;top:10px;right:12px}

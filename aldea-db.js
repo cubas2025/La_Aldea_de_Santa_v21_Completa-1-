@@ -105,14 +105,15 @@ async function watchElf(onRow){
   sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre||p.new?.texto)onRow(p.new,false);}).subscribe();
 }
 
-/* En vivo «Fotos» (pantalla verde): fotos de los últimos 30 minutos y las nuevas al instante. */
+/* En vivo «Fotos» (pantalla verde): fotos y agradecimientos de los últimos 30 minutos, y los nuevos al instante. */
 async function watchFotos(onRow){
   const sb=await client();
   const desde=new Date(Date.now()-30*60000).toISOString();
-  const {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado');
+  let {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,tipo,texto,creado').gte('creado',desde).order('creado');
+  if(error)({data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado'));   // aún sin agradecimientos
   if(error)throw error;
   for(const r of data||[])onRow(r,true);
-  sb.channel('fotos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'fotos_aire'},p=>{if(p.new?.foto)onRow(p.new,false);}).subscribe();
+  sb.channel('fotos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'fotos_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
 }
 
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */

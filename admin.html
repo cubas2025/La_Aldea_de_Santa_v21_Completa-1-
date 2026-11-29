@@ -112,6 +112,13 @@
         <p id="ad-foto-status" class="fine" role="status"></p>
         <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-en-vivo.sql</code> en el SQL Editor de Supabase. Usa las fotos solo con permiso de los padres.</p>
       </form>
+      <form id="ad-fgracias-form" class="panel admin-card ad-portal"><h2>💝 Fotos en vivo · agradecer a un donador</h2>
+        <p>Escribe el nombre del donador: sale en la transmisión <b>Fotos</b> con corazones y lo lee <b>Estelvia</b>, la guardiana que narra, en su turno (sin cortar la frase que esté diciendo).</p>
+        <div class="two-fields"><label>Donador<input name="nombre" maxlength="80" autocomplete="off" placeholder="Familia Rojas"></label><label>Lugar <span class="optional">opcional</span><input name="lugar" maxlength="80" autocomplete="off" placeholder="Santiago, Chile"></label></div>
+        <label>Mensaje <span class="optional">opcional: si lo dejas vacío, Estelvia dice uno bonito</span><textarea name="texto" rows="2" maxlength="300" placeholder="¡Gracias, familia Rojas, por tu regalito! Santa te manda un abrazo enorme."></textarea></label>
+        <button type="submit" class="button green">Enviar agradecimiento</button><p id="ad-fgracias-status" class="fine" role="status"></p>
+        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-gracias.sql</code>.</p>
+      </form>
       <form id="ad-live-form" class="panel admin-card"><h2>🔴 Estoy en vivo</h2>
         <p>Cuando empieces a transmitir, enciende el interruptor: en toda la web aparece el cartel «Santa está EN VIVO» y el botón para entrar a tu transmisión. Apágalo al terminar.</p>
         <label class="vc-check"><input type="checkbox" name="en_vivo">Santa está en vivo ahora</label>

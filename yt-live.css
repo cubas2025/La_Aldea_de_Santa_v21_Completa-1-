@@ -528,3 +528,27 @@ body.embed .yt-controls{display:none}
 .yt-from+.yt-polo{margin-left:0}
 .yt-stage.vertical .yt-polo{margin-left:auto;font-size:20px;padding:7px 14px}
 .yt-stage.episode .yt-polo{margin-left:auto}
+/* Fotos: frase que narra Estelvia, aviso, agradecimientos */
+.ys-fx-letrero small{display:block;margin-bottom:6px;font-size:.62em;font-weight:800;letter-spacing:.06em;color:#bff3d1;text-transform:uppercase}
+.ys-fx-letrero span{display:block}
+.ys-fx-letrero.gracias{background:#5c0a17e6;border-color:#ffd65c}
+.ys-fx-letrero.aviso{background:#1f8a4ce6;border-color:#fff3c4;font-size:30px}
+.ys-fx-letrero.santa{background:#9b1026e6;border-color:#ffd65c}
+.yt-stage.vertical .ys-fx-letrero.aviso{font-size:44px}
+.ys-fx-thanks{position:absolute;left:50%;top:30%;z-index:4;width:540px;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:34px 30px 30px;border-radius:30px;background:radial-gradient(circle at 50% 0,#ff8fb3,#9b1026 60%,#5c0a17);border:4px solid #ffd65c;box-shadow:0 0 70px #ff8fb388,0 24px 60px #000b;text-align:center;color:#fff;transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.ys-fx-thanks.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ys-fx-thanks .ys-chip{background:#ffd65c;color:#5c0a17}
+.ys-fx-thanks b{display:block;margin:16px 0 4px;font:700 64px/1.05 'Cormorant Garamond',serif;color:#fff3c4;text-shadow:0 0 20px #ffd65c}
+.ys-fx-thanks small{font-size:26px;font-weight:800}
+.ys-fx-thanks i{position:absolute;bottom:10%;font-style:normal;font-size:40px;opacity:0;animation:fx-heart 3s ease-out infinite}
+.ys-fx-thanks i::before{content:'💖'}
+.ys-fx-thanks i:nth-of-type(1){left:8%;animation-delay:0s}.ys-fx-thanks i:nth-of-type(2){left:24%;animation-delay:.5s}.ys-fx-thanks i:nth-of-type(3){left:42%;animation-delay:1s}
+.ys-fx-thanks i:nth-of-type(4){left:60%;animation-delay:1.5s}.ys-fx-thanks i:nth-of-type(5){left:76%;animation-delay:2s}.ys-fx-thanks i:nth-of-type(6){left:90%;animation-delay:2.5s}
+@keyframes fx-heart{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-260px) scale(1.2)}}
+.yt-stage.vertical .ys-fx-thanks{top:42%;width:900px;padding:50px 40px 44px}
+.yt-stage.vertical .ys-fx-thanks b{font-size:96px}.yt-stage.vertical .ys-fx-thanks small{font-size:36px}.yt-stage.vertical .ys-fx-thanks .ys-chip{font-size:28px}
+/* Fotos horizontal: el contador y la música van sobre los paneles, para no tapar la pantalla del centro */
+.yt-stage.show-fotos:not(.vertical) .yt-mini{left:340px;top:100px;font-size:20px}
+.yt-stage.show-fotos:not(.vertical) .yt-music{left:auto;right:340px;top:110px;transform:translateX(50%)}
+.yt-stage.show-fotos:not(.vertical) .yt-from{display:none}
+.yt-stage.show-fotos .yt-polo{margin-left:auto}
