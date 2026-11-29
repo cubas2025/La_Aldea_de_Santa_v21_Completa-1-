@@ -176,6 +176,12 @@ body.embed .yt-controls{display:none}
 /* Música · Laponia: los paisajes se ven completos; la canción en un rótulo */
 .yt-stage.show-musica .yt-video{visibility:visible}
 .yt-stage.show-musica .yt-video.off{visibility:hidden}
+/* Música (Laponia y Tarjetas): el cuadro de días y hora se lee bien en el en vivo */
+.yt-stage.show-musica .yt-mini,.yt-stage.show-tarjetas .yt-mini{top:92px;padding:12px 34px;border-width:2px;font-size:40px;box-shadow:0 10px 30px #0008}
+.yt-stage.show-tarjetas:not(.vertical) .ys-slide .ys-card{top:186px;max-height:784px}
+.yt-stage.vertical.show-musica .yt-mini,.yt-stage.vertical.show-tarjetas .yt-mini{top:90px;padding:12px 30px;font-size:40px}
+.yt-stage.vertical.show-tarjetas .yt-music{top:186px}
+.yt-stage.vertical.show-tarjetas .ys-card{top:260px;max-height:840px}
 .ys-now{position:absolute;left:64px;bottom:96px;padding:20px 30px;border-radius:22px;background:#0b0f1fcc;border:1.5px solid #ffe7b055;box-shadow:0 14px 40px #0008}
 .ys-now small{display:block;font-size:18px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffe7b0}
 .ys-now strong{display:block;margin-top:4px;font:700 46px/1.1 'Cormorant Garamond',serif}
