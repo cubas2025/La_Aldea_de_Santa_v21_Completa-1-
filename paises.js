@@ -69,5 +69,15 @@ const flag=c=>c&&P[c]?`assets/banderas/${c}.svg`:'';
 const name=c=>P[c]?.[0]||'';
 const emoji=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>0x1F1E6+x.charCodeAt(0)-65)):'';
 const list=()=>Object.entries(P).map(([c,[n]])=>({code:c,name:n})).sort((a,b)=>a.name.localeCompare(b.name,'es'));
-window.ALDEA_PAISES={detect,flag,name,emoji,list};
+/* Separa «Nombre — Lugar», «Nombre, Ciudad, País», «Nombre de Lima, Perú» o «Nombre (Lima)» en {nombre, lugar}. */
+function split(line,def=''){
+  let t=String(line||'').trim().replace(/\s+/g,' ');if(!t)return {nombre:'',lugar:def};
+  let m=t.split(/\s+[—–-]\s+|\s*[|]\s*/);if(m.length>1)return {nombre:m.slice(0,-1).join(' ').trim(),lugar:m.at(-1).trim()};
+  m=/^(.*?)\s*\(([^)]+)\)\s*$/.exec(t);if(m&&detect(m[2]))return {nombre:m[1].trim(),lugar:m[2].trim()};
+  const parts=t.split(/\s*,\s*/);
+  for(let k=1;k<parts.length;k++){const cand=parts.slice(k).join(', ');if(detect(cand))return {nombre:parts.slice(0,k).join(', '),lugar:cand};}
+  m=/^(.*?)\s+(?:de|desde)\s+(.+)$/i.exec(t);if(m&&detect(m[2]))return {nombre:m[1].trim(),lugar:m[2].trim()};
+  return {nombre:t,lugar:def};
+}
+window.ALDEA_PAISES={detect,flag,name,emoji,list,split};
 })();

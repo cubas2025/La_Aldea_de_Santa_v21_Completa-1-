@@ -94,3 +94,4 @@
 .ad-foto-item{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid #eadbd0;border-radius:12px;background:#fff}
 .ad-foto-item img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid #ffd65c;flex:none}
 .ad-foto-item span{flex:1;min-width:0}.ad-foto-item b{display:block}.ad-foto-item small{color:#8a6f75}
+.ad-note{padding:10px 12px;border-radius:12px;background:#fff6d6;border:1px solid #f1d27a}

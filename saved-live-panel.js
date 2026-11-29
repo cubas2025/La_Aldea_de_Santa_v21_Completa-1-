@@ -22,7 +22,7 @@ async function shrink(file){
 function mount(root,{getSb,login=false,catalog=window.SANTA_NAME_AUDIO||[],onToast}={}){
   root.classList.add('sl-panel');
   root.innerHTML=`
-  <h2>📜 Nombres guardados en vivo</h2>
+  <h2>📜 Nombres guardados en vivo <small style="font-size:.6em;font-weight:600">· para la transmisión «Lista de los buenos»</small></h2>
   <div class="sl-login" hidden>
     <p>Para agregar nombres desde aquí, entra con tu cuenta de administrador (la misma de /admin).</p>
     <form class="sl-login-form"><input name="email" type="email" placeholder="Correo" autocomplete="username" required><input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required><button type="submit">Entrar</button></form>
