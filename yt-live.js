@@ -518,6 +518,20 @@ function playLetter(r){
     if(fx){fx.className='ys-letter-fx'+(V?' v':'');fx.src=PORTAL_FX;fx.muted=true;fx.playsInline=true;fx.style.setProperty('--nfs',nfs+'px');stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
     el.innerHTML=`<div class="ys-sparks">${stars}</div><div class="ys-halo"></div><p class="ys-letter-name">${esc(nombre)}</p>${lugar?`<p class="ys-letter-place">${flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:''}${trail}<div class="ys-fly"><div class="ys-env"><span class="ys-paper">${esc(nombre)}</span><span class="ys-env-front"></span><span class="ys-env-flap"></span><span class="ys-env-seal">✦</span><span class="ys-ring"></span></div></div>`;
     stage.append(el);destello(.55);
+    /* El nombre va DEBAJO del cuadro del quiz (puede tapar las franjas de abajo): se mide dónde termina el cuadro. */
+    try{
+      const y0=e=>{let y=0;while(e&&e!==stage){y+=e.offsetTop;e=e.offsetParent;}return y;},SH=stage.offsetHeight||(V?1920:1080);
+      const card=stage.querySelector('.ys-quiz'),elTop=y0(el),pfsN=lugar?pfs*1.25:0,blockH=nfs*1.1+10+pfsN;
+      let top=card&&card.offsetHeight?y0(card)+card.offsetHeight+(V?40:24):SH-blockH-60;
+      top=Math.max(V?600:300,Math.min(top,SH-blockH-24));
+      const nt=top-elTop,ft=nt+nfs*.55;el.style.setProperty('--nt',nt+'px');el.style.setProperty('--ft',ft+'px');el.style.setProperty('--sy','0px');
+      if(fx){fx.style.bottom='auto';fx.style.top=(top+nfs*.7)+'px';fx.style.transform='translate(-50%,-50%)';}
+      const ar=band?.querySelector('.ys-archive');
+      if(ar){const ax=(()=>{let x=0,e=ar;while(e&&e!==stage){x+=e.offsetLeft;e=e.offsetParent;}return x;})()+ar.offsetWidth/2,ay=y0(ar)+ar.offsetHeight/2;
+        const ndx=Math.round(ax-stage.offsetWidth/2),ndy=Math.round(ay-(elTop+ft));
+        el.style.setProperty('--dx',ndx+'px');el.style.setProperty('--dy',ndy+'px');
+        el.querySelectorAll('.ys-trail').forEach((t,i)=>{const f=(i+1)/10;t.style.setProperty('--x',((f*ndx)|0)+'px');t.style.setProperty('--y',((-4*190*f*(1-f)+ndy*f*f)|0)+'px');});}
+    }catch{}
     setTimeout(()=>{archived++;bandKey='';renderBand();const a=band?.querySelector('.ys-archive');if(a){a.classList.remove('got');void a.offsetWidth;a.classList.add('got');}},9500);
     setTimeout(()=>{el.remove();band?.classList.remove('busy');next();},10000);};
   next();

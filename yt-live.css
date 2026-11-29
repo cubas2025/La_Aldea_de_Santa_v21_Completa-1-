@@ -794,7 +794,7 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .ys-letter .ys-env-seal{animation:ys-seal2 10s forwards}
 .ys-letter .ys-ring{animation:ys-ring2 10s forwards}
 @keyframes ys-lfx{0%{opacity:0}3%,46%{opacity:1}58%,100%{opacity:0}}
-@keyframes ys-ln2{0%{opacity:0;transform:translateX(-50%) scale(.3);letter-spacing:.4em}8%{opacity:1;transform:translateX(-50%) scale(1.06);letter-spacing:0}12%,52%{opacity:1;transform:translateX(-50%) scale(1)}60%{opacity:0;transform:translate(-50%,320px) scale(.08)}100%{opacity:0}}
+@keyframes ys-ln2{0%{opacity:0;transform:translateX(-50%) scale(.3);letter-spacing:.4em}8%{opacity:1;transform:translateX(-50%) scale(1.06);letter-spacing:0}12%,52%{opacity:1;transform:translateX(-50%) scale(1)}60%{opacity:0;transform:translate(-50%,var(--sy,320px)) scale(.08)}100%{opacity:0}}
 @keyframes ys-lp2{0%,7%{opacity:0;transform:translate(-50%,24px)}12%,52%{opacity:1;transform:translate(-50%,0)}58%,100%{opacity:0;transform:translate(-50%,0)}}
 @keyframes ys-halo2{0%{opacity:0;transform:scale(.4)}8%,52%{opacity:1;transform:scale(1)}62%,100%{opacity:0;transform:scale(.6)}}
 @keyframes ys-env2{0%,58%{opacity:0;transform:translateY(0) scale(.4)}64%,78%{opacity:1;transform:translateY(0) scale(1)}86%{opacity:1;transform:translateY(-170px) scale(.7)}95%{opacity:1;transform:translateY(var(--dy)) scale(.3)}97%,100%{opacity:0;transform:translateY(var(--dy)) scale(.1)}}
