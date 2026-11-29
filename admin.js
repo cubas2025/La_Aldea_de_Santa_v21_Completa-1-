@@ -156,8 +156,8 @@ $('#ad-score-form').addEventListener('submit',async e=>{
 const PAIS=window.ALDEA_PAISES,FRASES=window.ALDEA_NOMBRES_FRASES||[];
 const elfForm=$('#ad-elf-form');
 const elfKind=()=>elfForm.kind.value;
-function elfLines(){const def=elfForm.lugar.value.trim().slice(0,80);
-  return elfForm.nombres.value.split(/\n+/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const m=l.split(/\s+[—–-]\s+/);const nombre=(m.length>1?m.slice(0,-1).join(', '):l).trim().slice(0,80);const lugar=(m.length>1?m.at(-1):def).trim().slice(0,80);return {nombre,lugar,pais:PAIS?.detect(lugar)||''};}).filter(r=>r.nombre);}
+function elfLines(){const def=elfForm.lugar.value.trim().slice(0,80);   // «Nombre — Lugar», «Nombre, Ciudad, País», «Nombre de Lima»…
+  return elfForm.nombres.value.split(/\n+/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const r=PAIS?.split?PAIS.split(l,def):{nombre:l,lugar:def};const nombre=r.nombre.slice(0,80),lugar=(r.lugar||def).slice(0,80);return {nombre,lugar,pais:PAIS?.detect(lugar)||''};}).filter(r=>r.nombre);}
 function elfFlags(){const box=elfForm.querySelector('.ad-portal-flags');
   box.innerHTML=elfLines().map(r=>`<span>${r.pais?`<img src="${esc(PAIS.flag(r.pais))}" alt="">`:r.lugar?'🌎':'✉️'} ${esc(r.nombre)}${r.lugar&&!r.pais?' <small>(país no reconocido)</small>':''}</span>`).join('');}
 elfForm.nombres.addEventListener('input',elfFlags);elfForm.lugar.addEventListener('input',elfFlags);

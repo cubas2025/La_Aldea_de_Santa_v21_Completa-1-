@@ -406,6 +406,8 @@ const elfRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-el
 function markRead(id){elfRead.add(id);try{localStorage.setItem('aldea-elf-leidos',JSON.stringify([...elfRead].slice(-400)));}catch{}}
 const kindOf=r=>['foto','frase','gracias'].includes(r?.tipo)?r.tipo:'nombre';
 function elfRow(r,old){if(!r||elfSeen.has(r.id))return;elfSeen.add(r.id);const k=kindOf(r),age=Date.now()-new Date(r.creado).getTime();
+  if((k==='nombre'||k==='foto')&&r.nombre&&!String(r.lugar||'').trim()&&PAIS?.split){const sp=PAIS.split(r.nombre);if(sp.lugar)r={...r,nombre:sp.nombre,lugar:sp.lugar};}   // «Mateo, Lima, Perú» escrito todo junto
+  if(r.lugar&&!r.pais&&PAIS)r={...r,pais:PAIS.detect(r.lugar)};
   if((k==='nombre'||k==='foto')&&r.nombre){elfCount++;elfBand.unshift(r);elfBand.length=Math.min(elfBand.length,15);
     if(!old||age<180000){bandQ.push(r);if(mode==='quiz')renderBand();}
     if(age<60000&&Date.now()-bandT0>3000)playLetter(r);else archived++;}
@@ -456,8 +458,10 @@ async function photoTemplate(it,id){
     return true;
   }catch{return false;}
 }
+let elfRetry=0;
 function elfTick(){
   if(mode!=='duende')return;
+  if(!elfWatch&&Date.now()-elfRetry>10000){elfRetry=Date.now();startElfWatch();}   // si la conexión falló, se vuelve a intentar
   const now=Date.now(),lf=show.querySelector('.ys-elf-left');
   if(lf){const t=`🔴 En vivo · ${elfCount} ${elfCount===1?'nombre recibido':'nombres recibidos'} · ¡Escribe el tuyo en los comentarios!`;if(lf.textContent!==t)lf.textContent=t;}
   if(now<elfNext||speechBusy())return;
