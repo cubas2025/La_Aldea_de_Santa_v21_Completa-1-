@@ -157,10 +157,11 @@ function create({canvas,label='Lista de los buenos',onName,onSpeak,layout=null}=
   /* Si la lista cambia (por ejemplo, apruebas nombres nuevos), se descarta lo preparado. */
   window.addEventListener('aldea:live-names',()=>{prepared.clear();meta.clear();current=-1;});
   window.addEventListener('aldea:on-air',e=>{const s=e.detail.slot;if(s>current){prepared.delete(s);meta.delete(s);}else if(s===current&&lastAnnounced!==s){prepared.delete(s);meta.delete(s);current=-1;}});
-  let lastNamed=-1;
+  let lastNamed=-1,skipSlot=-1;
   function frame(){
     if(!running)return;
     const now=Date.now(),slot=slotOf(now),t=(now/1000)%SLOT;
+    if(slot===skipSlot){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);raf=requestAnimationFrame(frame);return;}
     if(slot!==current){
       current=slot;stopVoice();
       meta.set(slot,approx(slot));
@@ -199,7 +200,10 @@ function create({canvas,label='Lista de los buenos',onName,onSpeak,layout=null}=
     ctx.restore();
   }
   return {
-    async start(){if(running)return;running=true;startOnAir();await loadList();current=-1;lastAnnounced=-1;lastNamed=-1;raf=requestAnimationFrame(frame);},
+    /* start({fresh:true}): si se entra a mitad de un turno (ya pasó el momento de la voz), ese nombre no se muestra:
+       se espera al siguiente turno, para que ningún nombre aparezca sin que Santa lo diga. */
+    async start(opts){if(running)return;running=true;startOnAir();await loadList();if(!running)return;current=-1;lastAnnounced=-1;lastNamed=-1;
+      const t=(Date.now()/1000)%SLOT;skipSlot=opts?.fresh&&t>VOICE_AT+.8?slotOf(Date.now()):-1;raf=requestAnimationFrame(frame);},
     stop(){running=false;cancelAnimationFrame(raf);stopVoice();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);},
     setSound(on){sound=!!on;prepared.clear();lastAnnounced=-1;if(on){ensureAudio();}else stopVoice();},
     /* 'es' = solo los audios grabados en español · 'en' inglés · 'pt' portugués (opciones aparte). */

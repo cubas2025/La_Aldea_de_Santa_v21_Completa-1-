@@ -37,9 +37,11 @@ function fit(){if(STUDIO){const w=innerWidth-SIDE(),h=innerHeight;stage.style.se
 addEventListener('resize',fit);fit();
 if(window.ResizeObserver)new ResizeObserver(fit).observe($('#yt-controls'));
 
-/* ---------- Música: todas las canciones barajadas (cada vez en otro orden); la destacada suena 1 de cada 6 ---------- */
-const general=(()=>{const a=(all.musica||[]).filter(t=>t.src);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
-const featured=!V&&cfg.musicaDestacada?.src?cfg.musicaDestacada:null;   // la canción destacada es del horizontal
+/* ---------- Música: la destacada primero y luego la lista en orden; la destacada suena 1 de cada 6 ---------- */
+/* Orden fijo: siempre empieza «Christmas & New Year 2026» (la destacada, más larga), luego las canciones de la lista
+   una tras otra en el orden de live-data.js, y la destacada vuelve cada 5 canciones. Igual en vertical y horizontal. */
+const general=(all.musica||[]).filter(t=>t.src);
+const featured=cfg.musicaDestacada?.src?cfg.musicaDestacada:null;
 let seq=general.slice();
 const bg=new Audio();bg.preload='auto';
 let bgI=0,bgLoaded=-1,base=.5,duck=1,fade=1,duckTimer=0,wanted=false,lastT=-1,stuck=0,featuredOk=false;
@@ -47,6 +49,7 @@ function buildSeq(){
   seq=featuredOk?general.flatMap((t,i)=>i%5===0?[featured,t]:[t]):general.slice();
   if(!seq.length&&featuredOk)seq=[featured];
 }
+if(featured){featuredOk=true;buildSeq();}   // la destacada va primero desde el arranque (si el archivo falla, se salta sola)
 async function checkFeatured(){
   if(!featured)return;
   try{const r=await fetch(featured.src,{method:'HEAD'});featuredOk=r.ok;}catch{featuredOk=false;}
@@ -90,6 +93,7 @@ const titleOf=it=>it['title_'+lang]||it.title;
 const video2=$('#yt-video2');let act=video,idle=video2;
 function showVid(el){video.classList.toggle('off',el!==video);video2.classList.toggle('off',el!==video2);}
 function syncLista(){
+  if(paseOn&&PASE_VIDS.length)return;   // durante el pase a Santa mandan los videos del pase (paseVideo)
   const list=mode==='musica'?LAP:mode==='nochebuena'?NB:items;   // en el quiz, Santa sigue de fondo
   if(!['lista','quiz','musica','nochebuena'].includes(mode)||!list.length)return;
   const pos=channelAt(list);
@@ -320,6 +324,20 @@ const PASE_VUELTA=['¡Gracias, mi querido Santa! Genios de la Aldea, continuamos
   '¡Gracias, Santa Claus! Felicidades a todos los niños que escucharon su nombre. Y ahora, Genios de la Aldea, ¡volvemos al quiz!',
   '¡Qué lindo momento! Gracias, Santa. Genios de la Aldea, cuenten sus aciertos desde cero, porque empieza una nueva partida.'];
 let paseOn=false,paseKey='',paseDone=new Set(),paseAudio=null;
+/* Videos del pase (sin sonido, para no cruzarse con las voces): cada uno se repite 3 veces seguidas y se alternan.
+   Van con el reloj del pase, así todas las pantallas ven el mismo cuadro. Solo estos videos (no los del polvo). */
+const PASE_VIDS=(V?['pase-vertical-1.mp4','pase-vertical-2.mp4']:['pase-horizontal-1.mp4']).map(f=>({src:PASE_SRC+f,dur:7.93,rep:3}));
+function paseVideo(posMs){
+  const total=PASE_VIDS.reduce((s,v)=>s+v.dur*v.rep,0);if(!total)return;
+  let t=(((posMs-PT.lista)/1000)%total+total)%total,it=PASE_VIDS[0];
+  for(const v of PASE_VIDS){if(t<v.dur*v.rep){it=v;break;}t-=v.dur*v.rep;}
+  const off=t%it.dur,el=act;
+  if(el.dataset.src!==it.src){el.src=it.src;el.dataset.src=it.src;el.loop=true;el.muted=true;
+    const go=()=>{el.currentTime=off;el.play().catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
+    showVid(el);idle.pause();current=-1;$('#yt-title').textContent='🎅 Santa saluda a los niños del mundo';}
+  else if(el.readyState>=2&&Math.abs(el.currentTime-off)>.4&&off>.3&&off<it.dur-.3)el.currentTime=off;
+  el.muted=true;el.loop=true;if(el.paused&&el.readyState>=2)el.play().catch(()=>{});
+}
 const paseAt=(P,i,list)=>list[(P.round*7+i)%list.length];
 function pasePlay(src,sec){if(!soundOn)return;try{paseAudio?.pause();paseAudio=new Audio(PASE_SRC+src);paseAudio.volume=1;paseAudio.play().catch(()=>{});duckFor(sec);}catch{}}
 function paseOnce(k,fn){const key=paseKey+'|'+k;if(paseDone.has(key))return;paseDone.add(key);fn();}
@@ -345,9 +363,11 @@ function paseTick(P,num){
   if(pos<PT.vuelta){
     if(mode!=='lista'){paseOn=true;route('lista',undefined,true);}
     const tag=$('#ys-pase-tag')||(()=>{const e=document.createElement('div');e.id='ys-pase-tag';e.className='ys-pase-tag';e.textContent='🎅 Pase especial de Santa · Actualización de los Niños Buenos';stage.append(e);return e;})();tag.hidden=false;
-    if(pos<PT.nombres){namer?.setSound(false);if(pos-PT.lista<2500)paseOnce('ini',()=>pasePlay(paseAt(P,1,PASE_INI),19));}
-    else if(pos<PT.cierre){paseOnce('nombres',()=>namer?.setSound(soundOn));}
-    else{namer?.setSound(false);if(pos-PT.cierre<2500)paseOnce('fin',()=>pasePlay(paseAt(P,2,PASE_FIN),17));}
+    paseVideo(pos);
+    /* Ningún nombre en pantalla mientras Santa no lo diga: el cielo de nombres solo corre en la fase de nombres. */
+    if(pos<PT.nombres){namer?.stop();if(pos-PT.lista<2500)paseOnce('ini',()=>pasePlay(paseAt(P,1,PASE_INI),19));}
+    else if(pos<PT.cierre){paseOnce('nombres',()=>{namer?.setSound(soundOn);namer?.start({fresh:true});});}
+    else{namer?.stop();if(pos-PT.cierre<2500)paseOnce('fin',()=>pasePlay(paseAt(P,2,PASE_FIN),17));}
     return;}
   // fase 6: vuelve el quiz y Sabelín agradece
   const tag=$('#ys-pase-tag');if(tag)tag.hidden=true;
@@ -920,7 +940,7 @@ function renderSaved(){
   let strip=$('#yt-saved');
   if(!strip){strip=document.createElement('div');strip.id='yt-saved';strip.className='ys-saved';strip.innerHTML='<b>📜 Nombres guardados en vivo</b><div class="ys-saved-track"><div class="ys-saved-move"></div></div>';stage.append(strip);
     strip.querySelector('.ys-saved-move').addEventListener('animationiteration',()=>{if(savedDirty)paintSaved(true);});}
-  const on=mode==='lista';strip.hidden=!on;stage.classList.toggle('saved-on',on);if(!on)return;
+  const on=mode==='lista'&&!paseOn;strip.hidden=!on;   // en el pase no se muestran otros nombres: solo los que dice Santastage.classList.toggle('saved-on',on);if(!on)return;
   startSavedWatch();const mv=strip.querySelector('.ys-saved-move');if(!mv.childElementCount)paintSaved(true);
 }
 function paintSaved(){
