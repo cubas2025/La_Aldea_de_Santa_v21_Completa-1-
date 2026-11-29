@@ -125,6 +125,16 @@ async function fotosHoy(){
   return (data||[]).filter(r=>r.foto&&r.tipo!=='gracias');
 }
 
+/* En vivo «✨ Portal mágico»: nombres, lugares y fotos enviados desde /admin (últimos 30 minutos y los nuevos al instante). */
+async function watchPortal(onRow){
+  const sb=await client();
+  const desde=new Date(Date.now()-30*60000).toISOString();
+  const {data,error}=await sb.from('portal_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado');
+  if(error)throw error;
+  for(const r of data||[])onRow(r,true);
+  sb.channel('portal-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'portal_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+}
+
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */
 async function watchScores(onRow){
   const sb=await client();
@@ -165,7 +175,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

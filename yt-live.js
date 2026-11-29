@@ -610,6 +610,7 @@ async function fotoPlay(r){
   // 1) «Quién acaba de ingresar es…»  2) el nombre (voz grabada; si no hay, el narrador)  3) «¡Felicidades! …»
   fotoTimers.push(setTimeout(async()=>{
     await audEnd(a1);if(mode!=='fotos')return;
+    destello(.5);   // la foto aparece: polvo de destello
     const now=show.querySelector('.ys-fx-now');if(now){now.textContent=`✨ ${nombre}`;show.querySelector('.ys-fx-place').textContent=lugar?`📍 ${lugar}`:'';}
     if(an)await audEnd(an);else{say(nombre,1);await new Promise(res=>setTimeout(res,1300));}
     if(mode!=='fotos')return;await new Promise(res=>setTimeout(res,150));await audEnd(a2);audioDone();
@@ -630,51 +631,78 @@ async function fotoPlay(r){
 const PORTAL_TPL={v:['portal-vertical','portal2-vertical','navidad-vertical','navidad-santa-vertical','holograma-vertical'],
   h:['puerta-horizontal','cuadro-horizontal','portal-vertical','portal2-vertical','navidad-vertical','navidad-santa-vertical','holograma-vertical']};
 const PORTAL_IMGS=['assets/aldea-luces.webp','assets/renos-establo.webp','assets/aldea-hero.webp'];
-let ptDeck=[],ptTplDeck=[],ptBusy=false,ptCount=0,ptTpl='',ptImg=0,ptAud=[],ptScene=null,ptT=0;
+let ptDeck=[],ptTplDeck=[],ptBusy=false,ptCount=0,ptTpl='',ptImg=0,ptAud=[],ptScene=null,ptT=0,ptQ=[],ptSeen=new Set(),ptWatch=false,ptRetry=0;
+const DESTELLO=FT.destello||'assets/efectos/destello.mp3';
+function destello(vol=.55){if(!soundOn)return;try{const a=new Audio(DESTELLO);a.volume=vol;a.play().catch(()=>{});}catch{}}   // sonido de polvo de destello
+const ptRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-portal-leidos')||'[]'));}catch{return new Set();}})();
+function ptMark(id){ptRead.add(id);try{localStorage.setItem('aldea-portal-leidos',JSON.stringify([...ptRead].slice(-300)));}catch{}}
+function ptRow(r,old){if(!r?.nombre||ptSeen.has(r.id))return;ptSeen.add(r.id);
+  if(old&&(ptRead.has(r.id)||Date.now()-new Date(r.creado).getTime()>600000))return;
+  if(!String(r.lugar||'').trim()&&PAIS?.split){const sp=PAIS.split(r.nombre);if(sp.lugar)r={...r,nombre:sp.nombre,lugar:sp.lugar};}
+  ptQ.push(r);ptQueueInfo();}
+function startPortalWatch(){if(!ptWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPortal){ptWatch=true;ptRetry=Date.now();window.ALDEA_DB.watchPortal(ptRow).catch(()=>{ptWatch=false;});}}
 function ptName(){const cat=(window.SANTA_NAME_AUDIO||[]).filter(r=>r.src);if(!cat.length)return null;
   if(!ptDeck.length){ptDeck=cat.slice();for(let i=ptDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ptDeck[i],ptDeck[j]]=[ptDeck[j],ptDeck[i]];}}return ptDeck.pop();}
+/* Pantalla entre escena y escena: frase en letras doradas grandes, letra por letra, con remolino y polvo de estrellas. */
+const PT_FRASES=['Santa está abriendo el portal mágico…','¿Quién será el próximo niño bueno?','El portal mágico se está encendiendo…','Los duendes preparan el polvo de estrellas…'];
+let ptFr=0;
+function ptMagic(text){const box=show.querySelector('.ys-pt-magic');if(!box)return;
+  let d=0;const letters=text.split(' ').map(w=>`<b class="w">${[...w].map(c=>`<span style="--d:${((d++)*.045).toFixed(2)}s">${esc(c)}</span>`).join('')}</b>`).join(' ');
+  let st='';for(let i=0;i<34;i++)st+=`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--t:${(Math.random()*3).toFixed(2)}s;--z:${(14+Math.random()*30)|0}px">${'✦✧★✨'[i%4]}</i>`;
+  box.innerHTML=`<div class="ys-pt-swirl"></div><div class="ys-pt-stars">${st}</div><p class="ys-pt-title">${letters}</p><p class="ys-pt-sub">✨ Portal mágico · Lista de los buenos ✨</p>`;
+  box.classList.remove('in');void box.offsetWidth;box.classList.add('in');}
+function ptQueueInfo(){const el=show.querySelector('.ys-pt-queue');if(el)el.textContent=ptQ.length?`💌 ${ptQ.length} ${ptQ.length===1?'nombre enviado espera':'nombres enviados esperan'} su turno`:'';}
 function startPortal(){
   stopShow();mode='portal';ptBusy=false;
   stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-fotos','show-portal');show.hidden=false;$('#yt-ep').hidden=true;namer?.stop();
   video.pause();video2.pause();base=.3;vol();
   show.innerHTML=`<div class="ys-fotos ys-portal-live"><div class="ys-fx-bg"></div>
-    <div class="ys-fx-screen ys-pt-wait"><p>✨ Santa está abriendo el portal mágico…</p></div>
-    <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">✨ Portal mágico</span><h2>Lista de los buenos</h2><p class="ys-fx-now">✨</p><p class="ys-pt-count"></p><p class="ys-fx-how">Santa recibe a los niños de su lista, uno por uno</p></aside>
+    <div class="ys-fx-screen ys-pt-wait"><div class="ys-pt-magic"></div></div>
+    <aside class="ys-fx-side ys-fx-l"><span class="ys-chip">✨ Portal mágico</span><h2>Lista de los buenos</h2><p class="ys-fx-now">✨</p><p class="ys-fx-place"></p><p class="ys-pt-count"></p><p class="ys-pt-queue"></p><p class="ys-fx-how">Santa recibe a los niños de su lista, uno por uno</p></aside>
     <aside class="ys-fx-side ys-fx-r"><h3>✨ Acaban de ingresar</h3><ul class="ys-fx-recent ys-pt-recent"><li class="empty">El portal se está abriendo…</li></ul></aside>
     <div class="ys-fx-chip"><span class="ys-chip">✨ Portal mágico · Lista de los buenos</span></div><div class="ys-fx-tpl"></div></div>`;
-  renderMode('portal');ptT=setTimeout(ptNext,1200);
+  ptMagic(PT_FRASES[0]);startPortalWatch();renderMode('portal');ptT=setTimeout(ptNext,3200);
 }
 function ptStop(){clearTimeout(ptT);for(const a of ptAud){a.pause();a.removeAttribute('src');}ptAud=[];ptScene?.stop();ptScene=null;ptBusy=false;}
 const ptRecent=[];
 async function ptNext(){
-  if(mode!=='portal'||ptBusy)return;const rec=ptName();if(!rec){show.querySelector('.ys-pt-wait p').textContent='No hay nombres grabados todavía.';return;}
-  ptBusy=true;try{await ptPlay(rec);}catch{}
-  if(mode!=='portal')return;ptBusy=false;ptCount++;ptRecent.unshift(rec.name);ptRecent.length=Math.min(ptRecent.length,6);
+  if(mode!=='portal'||ptBusy)return;
+  if(!ptWatch&&Date.now()-ptRetry>10000)startPortalWatch();
+  let item;
+  if(ptQ.length){const r=ptQ.shift();ptMark(r.id);ptQueueInfo();item={nombre:String(r.nombre).trim(),lugar:String(r.lugar||'').trim(),pais:r.pais||PAIS?.detect(r.lugar)||'',foto:r.foto||'',genero:r.genero||'',voice:findVoice(String(r.nombre).trim())};}
+  else{const rec=ptName();if(!rec){ptMagic('Todavía no hay nombres grabados');return;}item={nombre:rec.name,lugar:'',pais:'',foto:'',genero:rec.gender,voice:rec};}
+  ptBusy=true;try{await ptPlay(item);}catch{}
+  if(mode!=='portal')return;ptBusy=false;ptCount++;ptRecent.unshift(item);ptRecent.length=Math.min(ptRecent.length,6);
   const c=show.querySelector('.ys-pt-count');if(c)c.textContent=`⭐ ${ptCount} ${ptCount===1?'niño recibido':'niños recibidos'} en esta transmisión`;
-  const r=show.querySelector('.ys-pt-recent');if(r)r.innerHTML=ptRecent.map(n=>`<li><span><b>${esc(n)}</b></span></li>`).join('');
-  ptT=setTimeout(ptNext,1500);
+  const now=show.querySelector('.ys-fx-now');if(now)now.textContent='✨';const pl=show.querySelector('.ys-fx-place');if(pl)pl.textContent='';
+  const r=show.querySelector('.ys-pt-recent');if(r)r.innerHTML=ptRecent.map(x=>`<li>${x.foto?`<img src="${esc(x.foto)}" alt="">`:''}<span><b>${esc(x.nombre)}</b>${x.lugar?`<small>${x.pais&&PAIS?`<img class="fl" src="${esc(PAIS.flag(x.pais))}" alt=""> `:'📍 '}${esc(x.lugar)}</small>`:''}</span></li>`).join('');
+  ptMagic(ptQ.length?'¡Llega un nombre nuevo al portal!':PT_FRASES[ptFr++%PT_FRASES.length]);
+  ptT=setTimeout(ptNext,3400);
 }
-async function ptPlay(rec){
-  const C=window.ALDEA_CHROMA,girl=rec.gender==='girl',nombre=rec.name;
+async function ptPlay(it){
+  const C=window.ALDEA_CHROMA,nombre=it.nombre,girl=(it.genero||it.voice?.gender)==='girl';
   const pool=(V?PORTAL_TPL.v:PORTAL_TPL.h).filter(id=>C?.TEMPLATES[id]);
   if(!ptTplDeck.length){ptTplDeck=pool.slice();for(let i=ptTplDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ptTplDeck[i],ptTplDeck[j]]=[ptTplDeck[j],ptTplDeck[i]];}if(ptTplDeck.length>1&&ptTplDeck.at(-1)===ptTpl)ptTplDeck.unshift(ptTplDeck.pop());}
   const id=ptTplDeck.pop()||'portal-vertical';ptTpl=id;const T=C?.TEMPLATES[id];   // salen todas antes de repetir
   const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;ptAud.push(a);return a;};
-  const a1=mk(girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=mk(rec.src);
-  await Promise.all([a1,a2,an].map(audReady));if(mode!=='portal')return;
+  const a1=mk(girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=it.voice?mk(it.voice.src):null;
+  await Promise.all([a1,a2,an].filter(Boolean).map(audReady));if(mode!=='portal')return;
   const lead=(Number.isFinite(a1.duration)?a1.duration:2.4)+.05,from=T?.from??1,phraseDelay=Math.max(0,from-lead),videoDelay=Math.max(0,lead-from);
   let audioDone;const audioP=new Promise(res=>{audioDone=res;});
-  let scene=null;const photo=PORTAL_IMGS[ptImg++%PORTAL_IMGS.length];
-  if(C?.supported()&&T){try{scene=await C.create({template:id,photo,nombre,muted:!soundOn,volume:.45,hold:600,holdUntil:audioP,nameAt:from+.05});}catch{scene=null;}}
+  let scene=null;const photo=it.foto||PORTAL_IMGS[ptImg++%PORTAL_IMGS.length],flag=it.pais&&PAIS?PAIS.flag(it.pais):'';
+  if(C?.supported()&&T){try{scene=await C.create({template:id,photo,nombre,lugar:it.lugar,flag,hold:600,holdUntil:audioP,nameAt:from+.05});}catch{scene=null;}}
   if(mode!=='portal'){scene?.stop();return;}
-  if(!scene){const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(photo)}" alt=""><b>${esc(nombre)}</b>`;
+  if(!scene){const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(photo)}" alt=""><b>${esc(nombre)}</b>${it.lugar?`<small>📍 ${esc(it.lugar)}</small>`:''}`;
     scene={canvas:el,template:{vertical:true},play(){return Promise.resolve();},stop(){},done:audioP.then(()=>new Promise(res=>setTimeout(res,900)))};}
   ptScene=scene;const box=show.querySelector('.ys-fx-tpl'),wrap=document.createElement('div');wrap.className='ys-fx-layer'+(scene.template.vertical?'':' wide');wrap.append(scene.canvas);
-  duckFor(lead+(an.duration||1)+(a2.duration||7)+1.5);
-  setTimeout(async()=>{await audEnd(a1);if(mode!=='portal')return;const now=show.querySelector('.ys-fx-now');if(now)now.textContent=`✨ ${nombre}`;
-    await audEnd(an);if(mode!=='portal')return;await new Promise(res=>setTimeout(res,150));await audEnd(a2);audioDone();},phraseDelay*1000);
+  duckFor(lead+(an?.duration||1.3)+(a2.duration||7)+1.5);
+  setTimeout(async()=>{await audEnd(a1);if(mode!=='portal')return;
+    destello(.5);   // la foto aparece en el portal: polvo de destello
+    const now=show.querySelector('.ys-fx-now');if(now)now.textContent=`✨ ${nombre}`;const pl=show.querySelector('.ys-fx-place');if(pl)pl.textContent=it.lugar?`📍 ${it.lugar}`:'';
+    if(an)await audEnd(an);else{const t0=Date.now();await say(nombre,1);const rest=t0+1300-Date.now();if(rest>0)await new Promise(res=>setTimeout(res,rest));}
+    if(mode!=='portal')return;await new Promise(res=>setTimeout(res,150));await audEnd(a2);audioDone();},phraseDelay*1000);
   setTimeout(()=>{if(mode!=='portal')return;box.append(wrap);void wrap.offsetWidth;wrap.classList.add('on');show.querySelector('.ys-fotos')?.classList.add('busy');if(!scene.template.vertical)stage.classList.add('tpl-on');
-    scene.play().catch(()=>{if(scene.video){scene.video.muted=true;scene.play().catch(()=>{});}});},videoDelay*1000);
+    scene.play().catch(()=>{scene.play().catch(()=>{});});},videoDelay*1000);
   await Promise.race([scene.done,new Promise(res=>setTimeout(res,30000))]);if(mode!=='portal')return;
   wrap.classList.remove('on');stage.classList.remove('tpl-on');show.querySelector('.ys-fotos')?.classList.remove('busy');
   await new Promise(res=>setTimeout(res,600));wrap.remove();scene.stop();ptScene=null;for(const a of ptAud)a.removeAttribute('src');ptAud=[];

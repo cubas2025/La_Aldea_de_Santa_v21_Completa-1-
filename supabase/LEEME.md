@@ -18,6 +18,8 @@
 
 11. **Agradecimientos a donadores en «📷 Fotos»:** ejecuta una vez `supabase/actualizacion-fotos-gracias.sql`. En `/admin` → «💝 Fotos en vivo · agradecer a un donador» escribes el nombre y Estelvia lo lee en la transmisión.
 
+12. **Envíos al en vivo «✨ Portal mágico»:** ejecuta una vez `supabase/actualizacion-portal-magico.sql` (tabla `portal_aire`). En `/admin` → «✨ Portal mágico · enviar al en vivo» envías nombres con lugar y una foto opcional; salen antes que los nombres automáticos.
+
 ## B. Llamadas reales (Cloudflare + Twilio)
 
 1. La web en Cloudflare ya incluye la API `/api/llamadas` (`worker/index.mjs`).
