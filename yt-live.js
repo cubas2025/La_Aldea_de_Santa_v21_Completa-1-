@@ -25,12 +25,15 @@ const X={
 };
 let lang=STR[params.get('lang')]?params.get('lang'):'es';
 if(params.get('obs')==='1')document.body.classList.add('obs');
-const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');   // dentro de la web: los botones están fuera
+const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
+const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
 
 /* ---------- Escenario a escala de la ventana ---------- */
 /* Sin OBS y fuera de la web, los controles van en una barra debajo de la pantalla de transmisión. */
 const bar=()=>document.body.classList.contains('obs')||EMBED?0:($('#yt-controls')?.offsetHeight||0);
-function fit(){const h=innerHeight-bar();stage.style.setProperty('--s',Math.min(innerWidth/W,h/H));stage.style.top=(h/2)+'px';}
+const SIDE=()=>STUDIO&&!document.body.classList.contains('obs')?($('#yt-controls')?.offsetWidth||0):0;
+function fit(){if(STUDIO){const w=innerWidth-SIDE(),h=innerHeight;stage.style.setProperty('--s',Math.min(w/W,h/H));stage.style.top=(h/2)+'px';stage.style.left=(w/2)+'px';return;}
+  const h=innerHeight-bar();stage.style.setProperty('--s',Math.min(innerWidth/W,h/H));stage.style.top=(h/2)+'px';}
 addEventListener('resize',fit);fit();
 if(window.ResizeObserver)new ResizeObserver(fit).observe($('#yt-controls'));
 
