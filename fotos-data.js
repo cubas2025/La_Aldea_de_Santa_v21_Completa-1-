@@ -16,6 +16,12 @@ window.ALDEA_FOTOS = {
   invita: 'assets/fotos-vivo/santa-invita.mp3',
   invitaCada: 360000,
   invitaHasta: '2026-11-29T18:00:00-05:00',
+  // Meta del día: barra «⭐ 12 de 100 niños hoy». Al llegar, Estelvia lo celebra y la meta sube otros 100.
+  metaDia: 100,
+  // Muro de los niños buenos de hoy: cada 10 minutos (si hay al menos 4 fotos), un mosaico con las fotos del día.
+  muroCada: 600000,
+  // Racha de bienvenidas: si llegan 3 fotos en menos de 6 minutos, Estelvia lo celebra con lluvia dorada.
+  rachaFotos: 3, rachaMinutos: 6,
   // Plantillas de pantalla verde. Vertical: solo las verticales. Horizontal: las horizontales a pantalla completa
   // y las verticales al centro con los paneles de la aldea a los lados.
   vertical: ['portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],
