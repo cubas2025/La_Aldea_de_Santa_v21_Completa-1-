@@ -105,14 +105,24 @@ async function watchElf(onRow){
   sb.channel('nombres-duende').on('postgres_changes',{event:'INSERT',schema:'public',table:'nombres_duende'},p=>{if(p.new?.nombre||p.new?.texto)onRow(p.new,false);}).subscribe();
 }
 
-/* En vivo «Fotos» (pantalla verde): fotos de los últimos 30 minutos y las nuevas al instante. */
+/* En vivo «Fotos» (pantalla verde): fotos y agradecimientos de los últimos 30 minutos, y los nuevos al instante. */
 async function watchFotos(onRow){
   const sb=await client();
   const desde=new Date(Date.now()-30*60000).toISOString();
-  const {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado');
+  let {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,tipo,texto,creado').gte('creado',desde).order('creado');
+  if(error)({data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,pais,genero,foto,creado').gte('creado',desde).order('creado'));   // aún sin agradecimientos
   if(error)throw error;
   for(const r of data||[])onRow(r,true);
-  sb.channel('fotos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'fotos_aire'},p=>{if(p.new?.foto)onRow(p.new,false);}).subscribe();
+  sb.channel('fotos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'fotos_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+}
+
+/* Fotos de hoy (desde la medianoche de esta pantalla) para la meta del día y el muro de los niños buenos. */
+async function fotosHoy(){
+  const sb=await client();const d=new Date();d.setHours(0,0,0,0);
+  let {data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,foto,tipo,creado').gte('creado',d.toISOString()).order('creado',{ascending:false}).limit(300);
+  if(error)({data,error}=await sb.from('fotos_aire').select('id,nombre,lugar,foto,creado').gte('creado',d.toISOString()).order('creado',{ascending:false}).limit(300));
+  if(error)throw error;
+  return (data||[]).filter(r=>r.foto&&r.tipo!=='gracias');
 }
 
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */
@@ -155,7 +165,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

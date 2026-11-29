@@ -84,11 +84,11 @@
       </form>
       <form id="ad-elf-form" class="panel admin-card ad-portal"><h2>📜 Nombres en vivo · portal mágico</h2>
         <p>Para la transmisión <b>Nombres</b> (independiente del quiz). Estelvia lee en el cuadro verde lo que envíes y cada nombre se abre en el portal mágico durante 5 segundos: con la <b>bandera de su país</b> si pones el lugar, o con su <b>foto</b>.</p>
-        <div class="ad-portal-tabs" role="tablist"><label><input type="radio" name="kind" value="nombre" checked> ✉️ Nombres</label><label><input type="radio" name="kind" value="foto"> 📸 Foto</label><label><input type="radio" name="kind" value="frase"> 💬 Frase</label><label><input type="radio" name="kind" value="gracias"> 💝 Agradecimiento</label></div>
+        <div class="ad-portal-tabs" role="tablist"><label><input type="radio" name="kind" value="nombre" checked> ✉️ Nombres y lugar</label><label><input type="radio" name="kind" value="foto"> 📸 Nombre con foto (opcional)</label><label><input type="radio" name="kind" value="frase"> 💬 Frase</label><label><input type="radio" name="kind" value="gracias"> 💝 Agradecimiento</label></div>
         <fieldset data-kind="nombre"><label>Nombres <span class="optional">uno por línea: Nombre — Lugar</span><textarea name="nombres" rows="4" maxlength="3000" placeholder="María Fernanda López — Lima, Perú&#10;Mateo Rojas — Guadalajara, México&#10;Valentina — Bogotá"></textarea></label>
           <label>Lugar para todos <span class="optional">si no lo pusiste en la línea</span><input name="lugar" maxlength="80" placeholder="Lima, Perú"></label>
           <div class="ad-portal-flags" aria-live="polite"></div></fieldset>
-        <fieldset data-kind="foto" hidden><div class="ad-portal-photo"><label class="button outline small">📷 Elegir foto<input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden></div>
+        <fieldset data-kind="foto" hidden><div class="ad-portal-photo"><label class="button outline small">📷 Elegir foto <span class="optional">opcional</span><input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden></div>
           <div class="two-fields"><label>Nombre<input name="fnombre" maxlength="80" autocomplete="off" placeholder="Valentina Torres"></label><label>Lugar <span class="optional">opcional</span><input name="flugar" maxlength="80" autocomplete="off" placeholder="Quito, Ecuador"></label></div>
           <div class="ad-tpl"><h3>🎬 Video con la foto (pantalla verde)</h3><p class="fine">En el en vivo la foto sale sola con la plantilla de Santa (vertical: portal; horizontal: puerta o cuadro). Aquí puedes verla antes y descargar el video para compartirlo.</p>
             <label>Plantilla<select id="ad-tpl-sel"></select></label>
@@ -103,14 +103,22 @@
         <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-nombres-portal.sql</code> en el SQL Editor de Supabase (y para fotos, también <code>actualizacion-nombres-guardados.sql</code>).</p>
       </form>
       <form id="ad-foto-form" class="panel admin-card ad-portal"><h2>📷 Fotos en vivo · pantalla verde</h2>
-        <p>Para la transmisión <b>Fotos</b> (aparte de la Lista de los buenos y de Nombres). Santa dice <i>«Quién acaba de ingresar es…»</i>, el <b>nombre con su voz grabada</b> y <i>«¡Felicidades! Ya eres un niño de nuestra lista de los buenos»</i>; la foto aparece en la pantalla verde justo cuando dice el nombre.</p>
+        <p>Para la transmisión <b>Fotos</b> (aparte de la Lista de los buenos y de Nombres). Santa dice <i>«Quién acaba de ingresar es…»</i>, el <b>nombre con su voz grabada</b> y <i>«¡Felicidades! Ya eres un niño (o una niña) de nuestra lista de los buenos»</i>; la foto aparece en la pantalla verde justo cuando dice el nombre.</p>
         <div class="ad-portal-photo"><label class="button outline small">📷 Elegir foto<input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden></div>
         <div class="two-fields"><label>Nombre<input name="nombre" maxlength="80" autocomplete="off" list="ad-foto-names" placeholder="Valentina"></label><label>Lugar <span class="optional">opcional</span><input name="lugar" maxlength="80" autocomplete="off" placeholder="Lima, Perú"></label></div>
         <datalist id="ad-foto-names"></datalist>
         <div class="two-fields"><label>Es<select name="genero"><option value="boy">niño</option><option value="girl">niña</option></select></label><p class="ad-foto-voice fine" aria-live="polite"></p></div>
         <div class="ad-portal-row"><button type="button" class="button outline small" id="ad-foto-listen">🔊 Escuchar cómo lo dirá Santa</button><button type="submit" class="button green">Enviar a Fotos en vivo</button></div>
         <p id="ad-foto-status" class="fine" role="status"></p>
+        <details class="ad-foto-last"><summary>🔁 Volver a mostrar una foto (por si alguien llegó tarde)</summary><div id="ad-foto-recent" class="ad-foto-recent"><p class="fine">Cargando…</p></div></details>
         <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-en-vivo.sql</code> en el SQL Editor de Supabase. Usa las fotos solo con permiso de los padres.</p>
+      </form>
+      <form id="ad-fgracias-form" class="panel admin-card ad-portal"><h2>💝 Fotos en vivo · agradecer a un donador</h2>
+        <p>Escribe el nombre del donador: sale en la transmisión <b>Fotos</b> con corazones y lo lee <b>Estelvia</b>, la guardiana que narra, en su turno (sin cortar la frase que esté diciendo).</p>
+        <div class="two-fields"><label>Donador<input name="nombre" maxlength="80" autocomplete="off" placeholder="Familia Rojas"></label><label>Lugar <span class="optional">opcional</span><input name="lugar" maxlength="80" autocomplete="off" placeholder="Santiago, Chile"></label></div>
+        <label>Mensaje <span class="optional">opcional: si lo dejas vacío, Estelvia dice uno bonito</span><textarea name="texto" rows="2" maxlength="300" placeholder="¡Gracias, familia Rojas, por tu regalito! Santa te manda un abrazo enorme."></textarea></label>
+        <button type="submit" class="button green">Enviar agradecimiento</button><p id="ad-fgracias-status" class="fine" role="status"></p>
+        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-gracias.sql</code>.</p>
       </form>
       <form id="ad-live-form" class="panel admin-card"><h2>🔴 Estoy en vivo</h2>
         <p>Cuando empieces a transmitir, enciende el interruptor: en toda la web aparece el cartel «Santa está EN VIVO» y el botón para entrar a tu transmisión. Apágalo al terminar.</p>

@@ -203,6 +203,7 @@ body.embed .yt-controls{display:none}
 
 /* Actualización de los nombres con Estelvia */
 .yt-stage.show-duende .yt-video{visibility:visible}
+.yt-stage.show-duende .yt-video.off{visibility:hidden}
 .ys-elf{position:absolute;inset:0}
 .ys-elf .ys-bg{filter:blur(6px) brightness(.55) saturate(1.1);animation:ys-zoom 30s ease-out both}
 .ys-elf-card{position:absolute;left:50%;top:160px;width:1300px;transform:translateX(-50%);padding:34px 44px;border-radius:28px;background:linear-gradient(160deg,#0b1f17ee,#123a2bee);border:3px solid #ffe7b0;box-shadow:0 24px 60px #000b;text-align:center;color:#fff}
@@ -528,3 +529,58 @@ body.embed .yt-controls{display:none}
 .yt-from+.yt-polo{margin-left:0}
 .yt-stage.vertical .yt-polo{margin-left:auto;font-size:20px;padding:7px 14px}
 .yt-stage.episode .yt-polo{margin-left:auto}
+/* Fotos: frase que narra Estelvia, aviso, agradecimientos */
+.ys-fx-letrero small{display:block;margin-bottom:6px;font-size:.62em;font-weight:800;letter-spacing:.06em;color:#bff3d1;text-transform:uppercase}
+.ys-fx-letrero span{display:block}
+.ys-fx-letrero.gracias{background:#5c0a17e6;border-color:#ffd65c}
+.ys-fx-letrero.aviso{background:#1f8a4ce6;border-color:#fff3c4;font-size:30px}
+.ys-fx-letrero.santa{background:#9b1026e6;border-color:#ffd65c}
+.yt-stage.vertical .ys-fx-letrero.aviso{font-size:44px}
+.ys-fx-thanks{position:absolute;left:50%;top:30%;z-index:4;width:540px;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:34px 30px 30px;border-radius:30px;background:radial-gradient(circle at 50% 0,#ff8fb3,#9b1026 60%,#5c0a17);border:4px solid #ffd65c;box-shadow:0 0 70px #ff8fb388,0 24px 60px #000b;text-align:center;color:#fff;transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.ys-fx-thanks.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ys-fx-thanks .ys-chip{background:#ffd65c;color:#5c0a17}
+.ys-fx-thanks b{display:block;margin:16px 0 4px;font:700 64px/1.05 'Cormorant Garamond',serif;color:#fff3c4;text-shadow:0 0 20px #ffd65c}
+.ys-fx-thanks small{font-size:26px;font-weight:800}
+.ys-fx-thanks i{position:absolute;bottom:10%;font-style:normal;font-size:40px;opacity:0;animation:fx-heart 3s ease-out infinite}
+.ys-fx-thanks i::before{content:'💖'}
+.ys-fx-thanks i:nth-of-type(1){left:8%;animation-delay:0s}.ys-fx-thanks i:nth-of-type(2){left:24%;animation-delay:.5s}.ys-fx-thanks i:nth-of-type(3){left:42%;animation-delay:1s}
+.ys-fx-thanks i:nth-of-type(4){left:60%;animation-delay:1.5s}.ys-fx-thanks i:nth-of-type(5){left:76%;animation-delay:2s}.ys-fx-thanks i:nth-of-type(6){left:90%;animation-delay:2.5s}
+@keyframes fx-heart{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-260px) scale(1.2)}}
+.yt-stage.vertical .ys-fx-thanks{top:42%;width:900px;padding:50px 40px 44px}
+.yt-stage.vertical .ys-fx-thanks b{font-size:96px}.yt-stage.vertical .ys-fx-thanks small{font-size:36px}.yt-stage.vertical .ys-fx-thanks .ys-chip{font-size:28px}
+/* Fotos horizontal: el contador y la música van sobre los paneles, para no tapar la pantalla del centro */
+.yt-stage.show-fotos:not(.vertical) .yt-mini{left:340px;top:100px;font-size:20px}
+.yt-stage.show-fotos:not(.vertical) .yt-music{left:auto;right:340px;top:110px;transform:translateX(50%)}
+.yt-stage.show-fotos:not(.vertical) .yt-from{display:none}
+.yt-stage.show-fotos .yt-polo{margin-left:auto}
+/* Fotos: meta del día, muro de los niños buenos y lluvia dorada */
+.ys-fx-meta{margin:20px 0 6px}
+.ys-fx-meta b{display:block;font:900 40px/1 'DM Sans',sans-serif;color:#ffd65c;font-variant-numeric:tabular-nums}
+.ys-fx-meta span{display:block;margin-top:4px;font-size:20px;font-weight:700;color:#ffe7b0}
+.ys-fx-meta .bar{height:16px;margin-top:10px;border-radius:999px;background:#ffffff22;overflow:hidden;border:1px solid #ffe7b066}
+.ys-fx-meta .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffd65c,#ff9de2,#ffd65c);background-size:200% 100%;animation:fx-bar 3s linear infinite;transition:width 1s}
+@keyframes fx-bar{to{background-position:-200% 0}}
+.yt-stage.vertical .ys-fx-chip{background:none;padding:0;text-align:center}
+.yt-stage.vertical .ys-fx-chip .ys-chip{background:#1f8a4c;font-size:24px}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta{margin:10px auto 0;width:420px;padding:10px 16px;border-radius:18px;background:#0b1f17cc;border:2px solid #ffe7b0}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta b{display:inline;font-size:30px}.yt-stage.vertical .ys-fx-chip .ys-fx-meta span{display:inline;margin-left:8px;font-size:22px}
+.yt-stage.vertical .ys-fx-chip .ys-fx-meta .bar{height:12px;margin-top:8px}
+.ys-fx-muro{position:absolute;inset:0;z-index:6;padding:150px 70px 90px;background:radial-gradient(circle at 50% 30%,#3b1d5aee,#0b0710f5);color:#fff;text-align:center;opacity:0;transition:opacity .6s}
+.ys-fx-muro.on{opacity:1}
+.ys-fx-muro h3{margin:0 0 24px;font:700 60px/1.1 'Cormorant Garamond',serif;color:#ffd65c;text-shadow:0 0 24px #ffd65c88}
+.ys-fx-muro .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.ys-fx-muro figure{margin:0;opacity:0;transform:scale(.6);animation:fx-pop .6s cubic-bezier(.2,1.4,.4,1) forwards}
+.ys-fx-muro img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:3px solid #ffd65c;box-shadow:0 0 20px #ffcf5a66}
+.ys-fx-muro figcaption{margin-top:6px;font:700 24px/1.1 'Cormorant Garamond',serif;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-fx-muro p{margin:24px 0 0;font-size:26px;font-weight:800;color:#bff3d1}
+@keyframes fx-pop{to{opacity:1;transform:none}}
+.yt-stage.vertical .ys-fx-muro{padding:300px 40px 160px}
+.yt-stage.vertical .ys-fx-muro .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+.yt-stage.vertical .ys-fx-muro h3{font-size:64px}.yt-stage.vertical .ys-fx-muro figcaption{font-size:30px}.yt-stage.vertical .ys-fx-muro p{font-size:34px}
+.ys-fx-rain{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.ys-fx-rain i{position:absolute;top:-60px;font-style:normal;color:#ffd65c;text-shadow:0 0 12px #ffcf5a,0 0 24px #ff9de2;animation:fx-fall linear infinite}
+@keyframes fx-fall{to{transform:translateY(1250px) rotate(360deg)}}
+.yt-stage.vertical .ys-fx-rain i{animation-name:fx-fall-v}
+@keyframes fx-fall-v{to{transform:translateY(2050px) rotate(360deg)}}
+.ys-fx-muro{display:flex;flex-direction:column;justify-content:center}
+.ys-fx-muro[hidden]{display:none}
