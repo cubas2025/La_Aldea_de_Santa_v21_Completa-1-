@@ -507,12 +507,19 @@ function playLetter(r){
     const band=$('#yt-names'),el=document.createElement('div');el.className='ys-letter';band?.classList.add('busy');
     const dx=V?415:790,dy=V?170:135,rnd=(a,b)=>a+Math.random()*(b-a);
     let stars='';for(let i=0;i<18;i++)stars+=`<i class="ys-spark" style="left:${rnd(28,72)}%;top:${rnd(5,85)}%;animation-delay:${rnd(0,1.2).toFixed(2)}s;font-size:${rnd(18,38)|0}px">✦</i>`;
-    let trail='';for(let k=1;k<=9;k++){const f=k/10;trail+=`<i class="ys-trail" style="--x:${(f*dx)|0}px;--y:${(-4*190*f*(1-f)+dy*f*f)|0}px;animation-delay:${(4.42+f*1.9).toFixed(2)}s">✦</i>`;}
+    let trail='';for(let k=1;k<=9;k++){const f=k/10;trail+=`<i class="ys-trail" style="--x:${(f*dx)|0}px;--y:${(-4*190*f*(1-f)+dy*f*f)|0}px;animation-delay:${(8.0+f*1.5).toFixed(2)}s">✦</i>`;}
     el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');
-    el.innerHTML=`<div class="ys-sparks">${stars}</div><div class="ys-halo"></div><p class="ys-letter-name">${esc(it.nombre)}</p>${it.lugar?`<p class="ys-letter-place">📍 ${esc(it.lugar)}</p>`:''}${trail}<div class="ys-fly"><div class="ys-env"><span class="ys-paper">${esc(it.nombre)}</span><span class="ys-env-front"></span><span class="ys-env-flap"></span><span class="ys-env-seal">✦</span><span class="ys-ring"></span></div></div>`;
-    stage.append(el);
-    setTimeout(()=>{archived++;bandKey='';renderBand();const a=band?.querySelector('.ys-archive');if(a){a.classList.remove('got');void a.offsetWidth;a.classList.add('got');}},5900);
-    setTimeout(()=>{el.remove();band?.classList.remove('busy');next();},6900);};
+    /* Nombre y lugar 3 veces más grandes, ajustados al ancho de la pantalla, con el estallido dorado de assets/efectos. */
+    const nombre=String(it.nombre||'').trim(),lugar=String(it.lugar||'').trim(),code=String(it.pais||'').trim()||PAIS?.detect?.(lugar)||'',flag=code&&PAIS?.flag?PAIS.flag(code):'';
+    const W=V?1000:1780,nfs=Math.round(Math.min(V?264:312,W/Math.max(1,[...nombre].length*.5))),pfs=Math.round(Math.min(V?102:108,W/Math.max(1,([...lugar].length+2)*.56)));
+    el.style.setProperty('--nfs',nfs+'px');el.style.setProperty('--pfs',pfs+'px');
+    /* el video va directo en el escenario (fuera de .ys-letter) para que el modo «pantalla» se mezcle con lo que hay detrás */
+    const fx=PORTAL_FX?document.createElement('video'):null;
+    if(fx){fx.className='ys-letter-fx'+(V?' v':'');fx.src=PORTAL_FX;fx.muted=true;fx.playsInline=true;fx.style.setProperty('--nfs',nfs+'px');stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
+    el.innerHTML=`<div class="ys-sparks">${stars}</div><div class="ys-halo"></div><p class="ys-letter-name">${esc(nombre)}</p>${lugar?`<p class="ys-letter-place">${flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:''}${trail}<div class="ys-fly"><div class="ys-env"><span class="ys-paper">${esc(nombre)}</span><span class="ys-env-front"></span><span class="ys-env-flap"></span><span class="ys-env-seal">✦</span><span class="ys-ring"></span></div></div>`;
+    stage.append(el);destello(.55);
+    setTimeout(()=>{archived++;bandKey='';renderBand();const a=band?.querySelector('.ys-archive');if(a){a.classList.remove('got');void a.offsetWidth;a.classList.add('got');}},9500);
+    setTimeout(()=>{el.remove();band?.classList.remove('busy');next();},10000);};
   next();
 }
 const elfRead=(()=>{try{return new Set(JSON.parse(localStorage.getItem('aldea-elf-leidos')||'[]'));}catch{return new Set();}})();
@@ -1022,6 +1029,7 @@ texts();
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
   route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);
+  if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón
 });
