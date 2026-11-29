@@ -203,6 +203,7 @@ body.embed .yt-controls{display:none}
 
 /* Actualización de los nombres con Estelvia */
 .yt-stage.show-duende .yt-video{visibility:visible}
+.yt-stage.show-duende .yt-video.off{visibility:hidden}
 .ys-elf{position:absolute;inset:0}
 .ys-elf .ys-bg{filter:blur(6px) brightness(.55) saturate(1.1);animation:ys-zoom 30s ease-out both}
 .ys-elf-card{position:absolute;left:50%;top:160px;width:1300px;transform:translateX(-50%);padding:34px 44px;border-radius:28px;background:linear-gradient(160deg,#0b1f17ee,#123a2bee);border:3px solid #ffe7b0;box-shadow:0 24px 60px #000b;text-align:center;color:#fff}

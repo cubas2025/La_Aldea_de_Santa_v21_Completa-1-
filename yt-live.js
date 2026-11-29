@@ -414,7 +414,7 @@ function startElf(){
   stopShow();mode='duende';elfIdx=-1;elfNext=0;
   stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-duende');show.hidden=false;$('#yt-ep').hidden=true;namer?.stop();
   video.pause();video2.pause();base=.3;vol();
-  if(ELF.video){video.loop=true;video.muted=true;video.src=ELF.video;video.classList.remove('off');video.play().catch(()=>{});}
+  if(ELF.video){video.loop=true;video.muted=true;video.src=V&&ELF.videoV?ELF.videoV:ELF.video;video.classList.remove('off');video2.classList.add('off');video.play().catch(()=>{});}
   show.innerHTML=`<div class="ys-elf">${ELF.video?'':`<div class="ys-bg" style="background-image:url('${esc(ELF.imagen||'assets/santa-correo.webp')}')"></div>`}<div class="ys-elf-card"><span class="ys-chip">📜 Estelvia · Guardiana de las cartas</span><h2>Actualización de los nombres para Santa</h2><p class="ys-elf-ico">📜</p><p class="ys-elf-line"></p><p class="ys-chat ys-elf-left"></p></div><div class="ys-portal" hidden></div></div>`;
   startElfWatch();renderMode('duende');elfTick();
 }
