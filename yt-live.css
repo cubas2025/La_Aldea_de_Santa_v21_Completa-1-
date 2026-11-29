@@ -633,3 +633,38 @@ body.estudio .yt-controls button.primary{text-align:center;background:var(--red)
 body.estudio .yt-controls .yt-note{color:#ffe7b0;font-size:11px}
 body.estudio .yt-controls::before{content:'🎥 Modo estudio · recorta solo la pantalla de la izquierda';display:block;padding:6px 4px;font-size:11px;font-weight:800;color:#bfe9ff}
 body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
+/* ---------- Franjas de abajo separadas del borde dorado, más altas y con letra más grande (todos los en vivos) ----------
+   --tk-b: distancia desde abajo · --tk-h: alto del cintillo · --tk-x: separación de los lados. */
+.yt-stage{--tk-b:44px;--tk-h:82px;--tk-x:40px}
+.yt-stage.vertical{--tk-b:50px;--tk-h:98px;--tk-x:36px}
+.aldea-border{--st:64px}.yt-stage.vertical .aldea-border{--st:72px}
+.yt-ticker{left:var(--tk-x);right:var(--tk-x);bottom:var(--tk-b);height:var(--tk-h);border:2px solid #ffd65c;border-radius:16px;box-shadow:0 6px 24px #000a}
+.yt-tag{padding:0 28px;font-size:28px;border-radius:14px 0 0 14px}
+.yt-move span{font-size:38px;font-weight:700}
+.yt-stage.vertical .yt-tag{font-size:30px}
+.yt-stage.vertical .yt-move span{font-size:44px}
+/* segunda franja (nombres guardados en vivo / nombres del quiz) encima del cintillo, con espacio entre las dos */
+.ys-saved,.ys-names{left:var(--tk-x);right:var(--tk-x);bottom:calc(var(--tk-b) + var(--tk-h) + 14px);border:3px solid #ffd65c;border-radius:16px}
+.ys-saved>b,.ys-names b{border-radius:13px 0 0 13px}
+.ys-saved{height:146px}.yt-stage.vertical .ys-saved{height:166px}
+.ys-saved>b{font-size:26px}.yt-stage.vertical .ys-saved>b{font-size:23px}
+.ys-saved-move .sv-name{font-size:78px}.yt-stage.vertical .ys-saved-move .sv-name{font-size:74px}
+.ys-saved-move .sv-name small{font-size:34px}
+.ys-saved-move .sv-phrase,.ys-saved-move .sv-thanks{font-size:50px}.ys-saved-move .sv-def{font-size:46px}
+.yt-stage.vertical .ys-saved-move .sv-phrase,.yt-stage.vertical .ys-saved-move .sv-thanks{font-size:48px}.yt-stage.vertical .ys-saved-move .sv-def{font-size:44px}
+.ys-names-move span,.ys-names-empty{font-size:66px}
+.yt-stage.vertical .ys-names{bottom:540px}
+.ys-letter{bottom:calc(var(--tk-b) + var(--tk-h) + 14px)}
+/* lo que estaba justo encima del cintillo sube para no quedar tapado */
+.yt-stage:not(.vertical) .yt-panel{bottom:calc(var(--tk-b) + var(--tk-h) + 24px)}
+.yt-stage.vertical .yt-panel{bottom:calc(var(--tk-b) + var(--tk-h) + 60px)}
+.yt-stage.saved-on:not(.vertical) .yt-panel{bottom:calc(var(--tk-b) + var(--tk-h) + 14px + 146px + 20px)}
+.yt-stage.vertical.saved-on .yt-panel{bottom:calc(var(--tk-b) + var(--tk-h) + 14px + 166px + 20px)}
+.yt-stage.vertical:not(.show) .yt-music{bottom:calc(var(--tk-b) + var(--tk-h) + 12px)}
+.ys-now{bottom:calc(var(--tk-b) + var(--tk-h) + 24px)}
+.yt-stage.vertical .ys-now,.yt-stage.vertical .ys-text,.yt-stage.vertical .ys-astory.film .ys-text,.yt-stage.vertical .ys-astory:not(.film) .ys-text{bottom:calc(var(--tk-b) + var(--tk-h) + 22px)}
+.ys-fx-letrero{bottom:calc(var(--tk-b) + var(--tk-h) + 20px)}
+.yt-stage.vertical .ys-fx-letrero{bottom:calc(var(--tk-b) + var(--tk-h) + 26px)}
+.yt-stage:not(.vertical).episode .yt-captions{bottom:calc(var(--tk-b) + var(--tk-h) + 20px)}
+.yt-stage.vertical .ys-names-move span,.yt-stage.vertical .ys-names-empty{font-size:62px}
+.yt-stage.vertical .ys-names b{font-size:22px}
