@@ -120,6 +120,15 @@
         <button type="submit" class="button green">Enviar agradecimiento</button><p id="ad-fgracias-status" class="fine" role="status"></p>
         <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-fotos-gracias.sql</code>.</p>
       </form>
+      <form id="ad-portal-form" class="panel admin-card ad-portal"><h2>✨ Portal mágico · enviar al en vivo</h2>
+        <p class="ad-note">👉 Para la transmisión <b>«✨ Portal mágico»</b>. Lo que envíes sale <b>antes</b> que los nombres automáticos: Santa dice «¿Quién acaba de ingresar es…?», el nombre (con su voz si está grabado) y «¡Felicidades!». En el portal sale la <b>foto</b> (si la pones) o un paisaje de la aldea, con el nombre dorado y la bandera del lugar.</p>
+        <label>Nombres <span class="optional">uno por línea: «Mateo Rojas — Lima, Perú» o «Mateo Rojas, Lima, Perú»</span><textarea name="nombres" rows="3" maxlength="3000" placeholder="Valentina — Quito, Ecuador&#10;Mateo Rojas, Lima, Perú"></textarea></label>
+        <div class="ad-portal-photo"><label class="button outline small">📷 Foto <span class="optional">opcional, para el primer nombre</span><input name="foto" type="file" accept="image/*" hidden></label><img class="ad-portal-prev" alt="" hidden><button type="button" class="button outline small ad-pt-clear" hidden>Quitar foto</button></div>
+        <label>Es<select name="genero"><option value="">Automático (según la voz grabada)</option><option value="boy">niño</option><option value="girl">niña</option></select></label>
+        <div class="ad-portal-flags" aria-live="polite"></div>
+        <button type="submit" class="button green">Enviar al Portal mágico</button><p id="ad-portal-status" class="fine" role="status"></p>
+        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-portal-magico.sql</code> en el SQL Editor de Supabase.</p>
+      </form>
       <form id="ad-live-form" class="panel admin-card"><h2>🔴 Estoy en vivo</h2>
         <p>Cuando empieces a transmitir, enciende el interruptor: en toda la web aparece el cartel «Santa está EN VIVO» y el botón para entrar a tu transmisión. Apágalo al terminar.</p>
         <label class="vc-check"><input type="checkbox" name="en_vivo">Santa está en vivo ahora</label>

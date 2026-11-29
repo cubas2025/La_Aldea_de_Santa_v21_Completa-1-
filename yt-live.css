@@ -585,7 +585,27 @@ body.embed .yt-controls{display:none}
 .ys-fx-muro{display:flex;flex-direction:column;justify-content:center}
 .ys-fx-muro[hidden]{display:none}
 /* En vivo «✨ Portal» */
-.ys-pt-wait{display:grid;place-items:center;background:radial-gradient(circle,#3b1d5a,#0b0710)}
-.ys-pt-wait p{margin:0;padding:0 30px;text-align:center;font:700 44px/1.2 'Cormorant Garamond',serif;color:#ffd65c;text-shadow:0 0 20px #ffd65c88;animation:ys-glow 2s ease-in-out infinite alternate}
+
 .ys-pt-count{margin:22px 0 6px;font-size:24px;font-weight:800;color:#ffe7b0}
 .ys-pt-recent li{padding:10px 14px}
+/* Portal mágico: pantalla entre escenas con letras doradas animadas y magia */
+.ys-pt-wait{overflow:hidden;background:radial-gradient(circle at 50% 45%,#4a2380,#1a0b33 55%,#07040f)}
+.ys-pt-magic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px}
+.ys-pt-swirl{position:absolute;left:50%;top:46%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,#ffd65c00,#ffd65c66,#ff9de255,#8fd8ff55,#b49bff66,#ffd65c00);filter:blur(30px);opacity:.7;animation:pt-spin 9s linear infinite}
+@keyframes pt-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ys-pt-stars{position:absolute;inset:0}
+.ys-pt-stars i{position:absolute;font-style:normal;font-size:var(--z);color:#fff3c4;text-shadow:0 0 12px #ffd65c,0 0 24px #ff9de2;opacity:0;animation:pt-twinkle 3s var(--t) ease-in-out infinite}
+@keyframes pt-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(90deg)}}
+.ys-pt-title{position:relative;margin:0;font:700 104px/1.08 'Cormorant Garamond',serif;letter-spacing:.01em}
+.yt-stage:not(.vertical) .ys-pt-title{font-size:64px}
+.ys-pt-title .w{display:inline-block;white-space:nowrap}
+.ys-pt-title span{display:inline-block;color:transparent;background:linear-gradient(180deg,#fff6cf 0%,#ffd34d 42%,#e89b12 78%,#ffe9a6 100%);background-size:100% 200%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 16px #ffcf5a) drop-shadow(0 4px 6px #000c);opacity:0;transform:translateY(40px) scale(.4) rotate(-10deg)}
+.ys-pt-magic.in .ys-pt-title span{animation:ps-letter .7s var(--d) cubic-bezier(.2,1.3,.4,1) forwards,ps-shimmer 2.4s calc(var(--d) + .7s) ease-in-out infinite,pt-float 3s calc(var(--d) + .7s) ease-in-out infinite}
+@keyframes pt-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.ys-pt-sub{position:relative;margin:26px 0 0;font:800 28px/1.2 'DM Sans',sans-serif;color:#bfe9ff;text-shadow:0 2px 12px #000;opacity:0}
+.ys-pt-magic.in .ys-pt-sub{animation:ps-fade .8s 1.4s forwards}
+.yt-stage:not(.vertical) .ys-pt-sub{font-size:20px}
+.ys-pt-queue{margin:6px 0 0;min-height:1.2em;font-size:22px;font-weight:800;color:#ffd65c}
+.ys-pt-recent li{display:flex;align-items:center;gap:12px;padding:8px 12px}
+.ys-pt-recent li img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #ffd65c;flex:none}
+.ys-pt-recent small img.fl{width:auto;height:.95em;border:0;border-radius:3px;vertical-align:-.1em}

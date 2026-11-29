@@ -267,6 +267,29 @@ $('#ad-fgracias-form').addEventListener('submit',async e=>{
   f.nombre.value='';f.lugar.value='';f.texto.value='';st.textContent=`✓ Agradecimiento para ${nombre} enviado: Estelvia lo leerá en su turno.`;toast('Agradecimiento enviado a Fotos en vivo.');
 });
 
+/* Portal mágico: nombres (con lugar y bandera) y foto opcional para el en vivo «✨ Portal mágico» (tabla portal_aire). */
+const ptForm=$('#ad-portal-form');let ptFile=null;
+const ptLines=()=>ptForm.nombres.value.split(/\n+/).map(l=>l.trim()).filter(Boolean).slice(0,30).map(l=>{const r=PAIS?.split?PAIS.split(l):{nombre:l,lugar:''};return {nombre:r.nombre.slice(0,80),lugar:(r.lugar||'').slice(0,80),pais:PAIS?.detect(r.lugar||'')||''};}).filter(r=>r.nombre);
+function ptPreview(){const sp=window.SANTA_LIST_SPEECH;ptForm.querySelector('.ad-portal-flags').innerHTML=ptLines().map(r=>{const v=sp?.find(CAT,r.nombre)||sp?.find(CAT,r.nombre.split(/\s+/)[0]);
+  return `<span>${r.pais?`<img src="${esc(PAIS.flag(r.pais))}" alt="">`:r.lugar?'🌎':'✉️'} ${esc(r.nombre)} ${v?'🔊':'<small>(sin voz grabada: lo dice el narrador)</small>'}</span>`;}).join('');}
+ptForm.nombres.addEventListener('input',ptPreview);
+ptForm.foto.addEventListener('change',()=>{const f=ptForm.foto.files[0];if(!f)return;ptFile=f;const p=ptForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;ptForm.querySelector('.ad-pt-clear').hidden=false;});
+ptForm.querySelector('.ad-pt-clear').addEventListener('click',()=>{ptFile=null;ptForm.foto.value='';ptForm.querySelector('.ad-portal-prev').hidden=true;ptForm.querySelector('.ad-pt-clear').hidden=true;});
+ptForm.addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#ad-portal-status'),btn=ptForm.querySelector('[type=submit]');const rows=ptLines().map(r=>({...r,genero:ptForm.genero.value,foto:''}));
+  if(!rows.length){st.textContent='Escribe al menos un nombre.';return;}
+  btn.disabled=true;st.textContent=ptFile?'Subiendo la foto…':'Enviando…';
+  try{
+    if(ptFile){const blob=await shrinkPhoto(ptFile),path=`portal-magico-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const up=await sb.storage.from('fotos-en-vivo').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(up.error)throw new Error('No se pudo subir la foto.');rows[0].foto=sb.storage.from('fotos-en-vivo').getPublicUrl(path).data.publicUrl;}
+    const {error}=await sb.from('portal_aire').insert(rows);
+    if(error)throw new Error('No se pudo enviar. ¿Ejecutaste supabase/actualizacion-portal-magico.sql?');
+    ptForm.nombres.value='';ptPreview();ptForm.querySelector('.ad-pt-clear').click();
+    st.textContent=`✓ ${rows.length===1?'Enviado':`Enviados ${rows.length} nombres`} al Portal mágico: salen en su turno.`;toast('Enviado al Portal mágico.');
+  }catch(err){st.textContent=err.message;}finally{btn.disabled=false;}
+});
+
 /* Transmisión: interruptor «Estoy en vivo» */
 async function loadLive(){
   const f=$('#ad-live-form'),st=$('#ad-live-status');st.textContent='Cargando…';
