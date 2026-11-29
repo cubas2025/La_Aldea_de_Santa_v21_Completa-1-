@@ -538,7 +538,7 @@ function fotoTick(){
     const text=String(r.texto||'').trim()||(n?GRACIAS_TPL[Math.floor(Math.random()*GRACIAS_TPL.length)](n,l):'¡Muchísimas gracias a todos por sus regalitos!');
     const box=show.querySelector('.ys-fx-thanks');if(box){box.innerHTML=`<span class="ys-chip">💝 Gracias de la aldea</span><b>${esc(n||'¡Gracias!')}</b>${l?`<small>📍 ${esc(l)}</small>`:''}<i></i><i></i><i></i><i></i><i></i><i></i>`;box.hidden=false;box.classList.remove('on');void box.offsetWidth;box.classList.add('on');}
     fotoLine(text,'gracias');fotoSpeak(text).then(()=>{const b=show.querySelector('.ys-fx-thanks');if(b){b.classList.remove('on');setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true;},600);}});return;}
-  if(FT.invita&&Date.now()>=fotoInvitaAt){fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoBusy=true;fotoLine('🎅 Santa tiene un mensaje para ti…','santa');
+  if(FT.invita&&Date.now()>=fotoInvitaAt&&(!FT.invitaHasta||Date.now()<Date.parse(FT.invitaHasta))){fotoInvitaAt=Date.now()+(FT.invitaCada||360000);fotoBusy=true;fotoLine('🎅 Santa tiene un mensaje para ti…','santa');
     const a=new Audio(FT.invita);a.muted=!soundOn;fotoAud.push(a);duckFor(32);
     audEnd(a).then(()=>{fotoAud=fotoAud.filter(x=>x!==a);if(mode!=='fotos')return;fotoBusy=false;fotoNextAt=Date.now()+900;});return;}
   const thanks=FF.gracias?.length&&(++fotoPhr%4===0);
@@ -563,7 +563,7 @@ async function fotoPlay(r){
   let id=pool[Math.floor(Math.random()*pool.length)]||'portal-vertical';if(pool.length>1&&id===fotoLastTpl)id=pool[(pool.indexOf(id)+1)%pool.length];fotoLastTpl=id;
   const T=C?.TEMPLATES[id],rec=findVoice(nombre),girl=(r.genero||rec?.gender)==='girl';
   const mk=src=>{const a=new Audio(src);a.preload='auto';a.muted=!soundOn;a.volume=1;fotoAud.push(a);return a;};
-  const a1=mk(FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;
+  const a1=mk(girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1),a2=mk(girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2),an=rec?mk(rec.src):null;   // niño o niña, cada uno con su audio
   const avisoP=Promise.all([a1,a2,an].filter(Boolean).map(audReady));
   // Estelvia anuncia: «¡Hemos recibido un nuevo nombre! …» (o el audio grabado, si lo hay) y da pase a Santa
   const aviso=FT.avisoTexto||'¡Hemos recibido un nuevo nombre! Le doy pase a Santa Claus para la bienvenida.';

@@ -26,7 +26,7 @@ function drawCover(){const T=C.TEMPLATES[tpl];canvas.width=T.w;canvas.height=T.h
 function invalidate(){stopScene();blob=null;window.SANTA_VIDEO_SHARE?.update('pt',null,'');if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;}
 function stopScene(){if(scene){scene.stop();scene=null;}$('#pt-play').textContent='Ver mi animación';}
 function opts(){const lugar=placeIn.value.trim(),code=PAIS?.detect(lugar)||'',girl=genderIn.value==='girl';
-  return {template:tpl,photo:photoUrl,nombre:nameIn.value.trim(),lugar,flag:PAIS?.flag(code)||'',voice:voice(),frase1:FT.frase1,frase2:girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2,canvas};}
+  return {template:tpl,photo:photoUrl,nombre:nameIn.value.trim(),lugar,flag:PAIS?.flag(code)||'',voice:voice(),frase1:girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1,frase2:girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2,canvas};}
 function valid(){
   if(!C.supported()){status.textContent='Este navegador no puede mostrar la pantalla mágica (falta WebGL). Prueba con Chrome, Edge o Safari actualizados.';return false;}
   if(!nameIn.value.trim()){status.textContent='Escribe el nombre del niño o niña.';nameIn.focus();return false;}

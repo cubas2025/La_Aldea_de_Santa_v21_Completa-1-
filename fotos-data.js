@@ -4,15 +4,18 @@
    justo cuando Santa dice el nombre. Entre foto y foto se ven los vuelos en trineo. */
 window.ALDEA_FOTOS = {
   // Frase de Santa partida en dos: antes y después del nombre (videos/santa felicita a los niños de la lista de los buenos.mp3).
-  frase1: 'assets/fotos-vivo/frase-1.mp3',          // «Quién acaba de ingresar es…» (grabación nueva; las anteriores quedan como frase-*-anterior.mp3)
-  frase2: 'assets/fotos-vivo/frase-2.mp3',          // «¡Felicidades! Ya eres un niño de nuestra lista de los buenos…»
-  frase2Nina: '',                                   // si grabas la versión «una niña», pon aquí su archivo (después del nombre)
+  frase1: 'assets/fotos-vivo/frase-1.mp3',          // niño: «¿Quién acaba de ingresar es…?»
+  frase2: 'assets/fotos-vivo/frase-2.mp3',          // niño: «¡Felicidades! Ya eres un niño de nuestra lista de los buenos.»
+  frase1Nina: 'assets/fotos-vivo/frase-1-nina.mp3', // niña: «¿Quién acaba de ingresar es…?»
+  frase2Nina: 'assets/fotos-vivo/frase-2-nina.mp3', // niña: «¡Felicidades! Ya eres una niña de nuestra lista de los buenos.»
   // Antes de cada foto, Estelvia (la guardiana que narra) anuncia y da pase a Santa. Si grabas este aviso, pon su archivo en avisoAudio.
   avisoTexto: '¡Hemos recibido un nuevo nombre! Le doy pase a Santa Claus para la bienvenida.',
   avisoAudio: '',
-  // Invitación de Santa («¿Quieres saber si tu nombre ya está en mi lista…?»): suena cada 6 minutos entre frase y frase.
+  // Invitación de Santa («¿Quieres saber si tu nombre ya está en mi lista…? Este domingo 29 a las 6 de la tarde, hora de Perú…»):
+  // suena cada 6 minutos entre frase y frase, solo hasta la hora del evento (invitaHasta). Para otro evento, cambia el audio y la fecha.
   invita: 'assets/fotos-vivo/santa-invita.mp3',
   invitaCada: 360000,
+  invitaHasta: '2026-11-29T18:00:00-05:00',
   // Plantillas de pantalla verde. Vertical: solo las verticales. Horizontal: las horizontales a pantalla completa
   // y las verticales al centro con los paneles de la aldea a los lados.
   vertical: ['portal-vertical', 'portal2-vertical', 'navidad-vertical', 'navidad-santa-vertical', 'holograma-vertical'],

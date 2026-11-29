@@ -224,7 +224,7 @@ function fotoVoiceInfo(){const el=fotoForm.querySelector('.ad-foto-voice'),n=fot
 fotoForm.nombre.addEventListener('input',fotoVoiceInfo);
 fotoForm.foto.addEventListener('change',()=>{const f=fotoForm.foto.files[0];if(!f)return;fotoFile=f;const p=fotoForm.querySelector('.ad-portal-prev');p.src=URL.createObjectURL(f);p.hidden=false;});
 $('#ad-foto-listen').addEventListener('click',async()=>{for(const a of fotoAudio)a.pause();const r=fotoVoice(),girl=fotoForm.genero.value==='girl';
-  const list=[FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
+  const list=[girl&&FOTOS.frase1Nina?FOTOS.frase1Nina:FOTOS.frase1,r?.src,girl&&FOTOS.frase2Nina?FOTOS.frase2Nina:FOTOS.frase2].filter(Boolean);fotoAudio=list.map(s=>new Audio(s));
   for(const a of fotoAudio){await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});if(!fotoAudio.includes(a))return;}});
 fotoForm.addEventListener('submit',async e=>{
   e.preventDefault();const f=fotoForm,st=$('#ad-foto-status'),btn=f.querySelector('[type=submit]');
