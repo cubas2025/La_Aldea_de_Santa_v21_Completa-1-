@@ -619,3 +619,17 @@ body.embed .yt-controls{display:none}
   filter:drop-shadow(0 0 10px #ffd65c99) drop-shadow(0 3px 4px #0009);animation:aldea-twinkle 3.5s ease-in-out infinite}
 @keyframes aldea-twinkle{0%,100%{opacity:1}50%{opacity:.78}}
 .yt-stage.vertical .aldea-border{--bw:18px;--st:96px}
+
+/* ---------- Modo estudio (?estudio=1): la transmisión limpia ocupa la izquierda; los botones van en una columna a la derecha ----------
+   En TikTok Studio / OBS se recorta solo la transmisión (borde dorado incluido). Los botones nunca la tapan. */
+body.estudio{background:#000}
+body.estudio:not(.obs):not(.embed) .yt-controls{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:20;width:clamp(150px,19vw,230px);max-width:none;transform:none;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:6px;overflow-y:auto;padding:10px;border-radius:0;background:#1b0e14;color:#fff;box-shadow:-6px 0 20px #000a}
+body.estudio:not(.obs):not(.embed) .yt-controls.hide{opacity:1;pointer-events:auto}
+body.estudio .yt-row{flex-direction:column;align-items:stretch;gap:5px;font-size:12px}
+body.estudio .yt-row>span{color:#ffe7b0;margin-top:4px}
+body.estudio .yt-controls button,body.estudio .yt-controls select,body.estudio .yt-controls input{width:100%;min-height:34px;padding:5px 10px;border-radius:10px;font-size:12.5px;text-align:left;background:#2c1820;color:#fff;border:1px solid #ffffff33}
+body.estudio .yt-controls button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+body.estudio .yt-controls button.primary{text-align:center;background:var(--red);font-size:13px}
+body.estudio .yt-controls .yt-note{color:#ffe7b0;font-size:11px}
+body.estudio .yt-controls::before{content:'🎥 Modo estudio · recorta solo la pantalla de la izquierda';display:block;padding:6px 4px;font-size:11px;font-weight:800;color:#bfe9ff}
+body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
