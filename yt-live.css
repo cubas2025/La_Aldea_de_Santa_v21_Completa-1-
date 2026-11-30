@@ -878,3 +878,48 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage.vertical .ys-pase-tag{left:50%;top:1400px;transform:translateX(-50%);width:auto;max-width:1000px;flex-direction:row;padding:12px 30px;border-radius:999px;gap:14px}
 .yt-stage.vertical .ys-pase-tag span{font-size:46px}
 .yt-stage.vertical .ys-pase-tag b{font-size:50px;white-space:nowrap}
+/* ===== En vivo «Colores»: páginas de los libros para colorear + frases de promoción ===== */
+.yt-stage.show-colores .ys-colores{position:absolute;inset:0;z-index:6;background:radial-gradient(ellipse at 50% 30%,#fff7e6 0%,#ffe6cc 45%,#f7c9a8 100%);overflow:hidden}
+.ys-colores::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff22 0 22px,transparent 22px 44px);pointer-events:none}
+.ys-col-head{position:absolute;left:0;right:0;top:96px;text-align:center;z-index:2}
+.ys-col-head .ys-chip{font-size:28px}
+.ys-col-title{margin:10px 0 4px;font:700 62px/1.05 'Cormorant Garamond',serif;color:#7a1630;text-shadow:0 2px 0 #fff}
+.ys-col-badge{display:inline-block;margin:4px 0 0;padding:8px 22px;border-radius:999px;background:linear-gradient(90deg,#ffd65c,#ffb84d);color:#5a2a00;font:800 28px/1.2 'DM Sans',sans-serif;box-shadow:0 4px 14px #c9902b66}
+.ys-col-badge[hidden]{display:none}
+.ys-col-stage{position:absolute;left:50%;transform:translateX(-50%);top:330px;height:880px;width:1000px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ys-col-page{position:relative;max-height:820px;max-width:960px;height:820px;aspect-ratio:3/4;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #7a163044,0 0 0 10px #fff,0 0 0 13px #e8b4a0;opacity:0;transform:rotate(-2deg) scale(.92);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.ys-col-page.in{opacity:1;transform:rotate(-1deg) scale(1)}
+.ys-col-page img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ys-col-tint{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(115deg,#ff9aa2,#ffb7b2 18%,#ffdac1 32%,#e2f0cb 48%,#b5ead7 62%,#c7ceea 78%,#f3c4fb);clip-path:inset(0 100% 0 0);opacity:.85}
+.ys-col-page.in .ys-col-tint{animation:ysc-paint 6.5s ease-in-out .6s forwards}
+@keyframes ysc-paint{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+.ys-col-name{position:absolute;display:flex;align-items:center;justify-content:center;font:700 clamp(18px,2.4vw,40px)/1 'Cormorant Garamond',serif;color:#c2185b;background:#fff3f8e6;border:3px dashed #e91e63;border-radius:10px;animation:ysc-name 1.6s ease-in-out infinite alternate}
+.ys-col-name[hidden]{display:none}
+@keyframes ysc-name{from{box-shadow:0 0 0 #e91e6300}to{box-shadow:0 0 22px #e91e6399}}
+.ys-col-count{margin:16px 0 0;font:800 28px/1 'DM Sans',sans-serif;color:#7a1630}
+.ys-col-promo{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;width:980px;padding:22px 30px;border-radius:28px;background:linear-gradient(160deg,#ffffff,#fff4e0);box-shadow:0 12px 34px #7a163033,0 0 0 4px #ffd65c inset;text-align:center;z-index:3}
+.ys-col-promo.pop{animation:ysc-pop .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes ysc-pop{0%{opacity:0;transform:translateX(-50%) translateY(20px) scale(.95)}100%{opacity:1;transform:translateX(-50%)}}
+.ys-col-pkind{display:inline-block;padding:6px 18px;border-radius:999px;background:#7a1630;color:#fff;font:800 24px/1.2 'DM Sans',sans-serif}
+.ys-col-ptext{margin:12px 0 8px;font:700 38px/1.25 'DM Sans',sans-serif;color:#3a1020}
+.ys-col-pcta{margin:0;font:800 26px/1.2 'DM Sans',sans-serif;color:#c2185b}
+.ys-col-promo.admin{background:linear-gradient(160deg,#b3122e,#7a0c1f);box-shadow:0 0 40px #ffd65caa,0 0 0 5px #ffd65c inset}
+.ys-col-promo.admin .ys-col-pkind{background:#ffd65c;color:#5a2a00}
+.ys-col-promo.admin .ys-col-ptext{color:#fff;font-size:44px;text-shadow:0 2px 6px #0008}
+.ys-col-promo.admin .ys-col-pcta{color:#ffe7b0}
+/* horizontal: página a la izquierda, promoción a la derecha */
+.yt-stage:not(.vertical) .ys-col-head{top:92px;left:0;right:auto;width:1150px}
+.yt-stage:not(.vertical) .ys-col-title{font-size:52px}
+.yt-stage:not(.vertical) .ys-col-stage{left:575px;top:250px;height:680px;width:1050px}
+.yt-stage:not(.vertical) .ys-col-page{height:620px;max-height:620px}
+.yt-stage:not(.vertical) .ys-col-count{margin-top:10px;font-size:24px}
+.yt-stage:not(.vertical) .ys-col-promo{left:auto;right:60px;transform:none;top:180px;bottom:auto;width:640px}
+.yt-stage:not(.vertical) .ys-col-promo.pop{animation:ysc-pop2 .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes ysc-pop2{0%{opacity:0;transform:translateY(20px) scale(.95)}100%{opacity:1;transform:none}}
+.yt-stage:not(.vertical) .ys-col-ptext{font-size:40px}/* vertical: el título del libro baja para no quedar bajo la barra de arriba */
+.yt-stage.vertical .ys-col-head{top:175px}
+.yt-stage.vertical .ys-col-stage{top:420px;height:800px}
+.yt-stage.vertical .ys-col-page{height:740px;max-height:740px}.ys-col-tint{background:linear-gradient(115deg,#ff6b81,#ffa94d 17%,#ffd43b 33%,#69db7c 50%,#4dabf7 67%,#9775fa 83%,#f783ac);opacity:.62}
+.yt-stage:not(.vertical) .ys-col-head{top:150px}
+.yt-stage:not(.vertical) .ys-col-stage{top:310px;height:620px}
+.yt-stage:not(.vertical) .ys-col-page{height:570px;max-height:570px}

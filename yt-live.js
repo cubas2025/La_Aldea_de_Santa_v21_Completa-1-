@@ -245,7 +245,7 @@ function quizPos(now){
   let qn=r.qs.findIndex(x=>p>=x.s&&p<x.s+x.d);if(qn<0)qn=PER-1;const x=r.qs[qn];
   return {host:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
 }
-let quizIdx=-1,quizQ=null,quizOpts=[],hostKey='',hostSaid=-1;
+let quizIdx=-1,quizQ=null,quizOpts=[],hostKey='',hostSaid=-1,adminPlan=null;
 function partidaDelDia(now,round){const d=new Date(now),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return round-quizPos(m).round+1;}
 let champs=[],champSeen=new Set(),champPending=[],scoreWatch=false;
 let champT=null;
@@ -261,7 +261,12 @@ function popNext(){const it=popQ.shift();if(!it){popBusy=false;return;}popBusy=t
   el.innerHTML=`<div class="ys-pop-card"><span class="ys-chip">${esc(it.title)}</span>${it.html}${it.foot?`<p class="ys-pop-foot">${esc(it.foot)}</p>`:''}</div>`;
   stage.append(el);say(it.speech);const ms=Math.max(9000,speakMs(it.speech)+(it.extra||3000));
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();popNext();},600);},ms);}
+/* Desde /admin: 'animacion' = frases para la animación entre partidas (en fila, salen en la siguiente animación;
+   si no hay, salen las del sistema) · 'promo' = promoción de libros (sale en grande en el en vivo «Colores»). */
+const animQ=[],promoQ=[];
 function msgRow(r){const preg=r.tipo==='pregunta',t=String(r.texto||'').trim();if(!t)return;
+  if(r.tipo==='animacion'){animQ.push(t);return;}
+  if(r.tipo==='promo'){promoQ.push(t);return;}
   popShow(preg?{cls:'preg',title:'❓ Pregunta para el público',html:`<p class="ys-pop-text">${esc(t)}</p>`,foot:'¡Respondan en los comentarios!',speech:`Pregunta para el público: ${t} ¡Respondan en los comentarios!`,extra:12000}
     :{cls:'frase',title:'💬 Mensaje de la aldea',html:`<p class="ys-pop-text">${esc(t)}</p>`,speech:t});}
 function startMsgWatch(){if(!msgWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchMessages){msgWatch=true;window.ALDEA_DB.watchMessages(msgRow).catch(()=>{msgWatch=false;});}}
@@ -460,16 +465,21 @@ function quizTick(){
   if(P.host&&P.world){if(P.pos<MUNDO){worldTick(P,num);return;}worldClose();P={...P,pos:P.pos-MUNDO,h:P.h-MUNDO};}   // cada 10: Portal del mundo
   if(P.host&&HOSTS&&SEGS.length&&P.seg){segTick(P,num);return;}   // cada 5 partidas: especial de 3 minutos
   if(P.host&&HOSTS){
-    const cp=HOSTS.corta?HOSTS.corta(P.round,num):null,plan=cp?cp.plan:HOSTS.build(P.round,num,false),HL=P.h,key='h'+P.round,pos=P.pos;
+    const cp=HOSTS.corta?HOSTS.corta(P.round,num):null,HL=P.h,key='h'+P.round,pos=P.pos;
     if(hostKey!==key){
-      hostKey=key;quizIdx=-1;hostSaid=-1;
+      hostKey=key;quizIdx=-1;hostSaid=-1;adminPlan=null;
+      // frases escritas en /admin: reemplazan a las del sistema (las que no caben, quedan para la siguiente animación)
+      if(animQ.length&&cp){const fin=cp.plan.at(-1),dF=HOSTS.dur(fin.texto),lim=HL-600-dF,pl=[];let t=1200;
+        while(animQ.length){const d=HOSTS.dur(animQ[0]);if(pl.length&&t+d>lim)break;pl.push({t,tipo:'admin',texto:animQ.shift()});t+=d;}
+        pl.push({t:Math.max(Math.min(t,HL-dF-300),pl.at(-1).t+1500),tipo:'final',texto:fin.texto});adminPlan=pl;}
       show.innerHTML=`<div class="ys-quiz ys-host"><span class="ys-chip">🎅 Sabelín · ${esc(L.quiz)} · Partida ${num}</span><p class="ys-kind"></p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><div class="ys-champs" hidden></div><p class="ys-chat ys-start"></p></div>`;
     }
+    const plan=adminPlan||(cp?cp.plan:HOSTS.build(P.round,num,false));
     let idx=-1;for(let i=0;i<plan.length;i++)if(pos>=plan[i].t)idx=i;
     const line=show.querySelector('.ys-line');
     if(line&&idx>=0&&line.dataset.i!==String(idx)){
       const it=plan[idx],slot=(plan[idx+1]?.t??HL)-it.t,champNow=false&&slot,text=champNow?champText(champPending.splice(0),Math.max(1,Math.floor((slot/1000-7)/4.5))):typeof it.texto==='function'?it.texto():it.texto;
-      line.dataset.i=idx;line.textContent=text;show.querySelector('.ys-kind').textContent=champNow?'🏆 Campeones de la partida':HOSTS.tipos[it.tipo]||'';
+      line.dataset.i=idx;line.textContent=text;show.querySelector('.ys-kind').textContent=champNow?'🏆 Campeones de la partida':it.tipo==='admin'?'💬 Mensaje de la aldea':HOSTS.tipos[it.tipo]||'';
       line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
       if(pos-it.t<1500&&hostSaid!==idx){hostSaid=idx;say(text);}
     }
@@ -952,7 +962,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -960,15 +970,55 @@ function startShow(kind,arg){
   if(kind==='quiz'){refreshTicker(true);current=-1;act=video;idle=video2;video.dataset.src='';base=.45;vol();syncLista();quizTick();}
   else if(kind!=='musica'){video.pause();video2.pause();}
   if(kind==='tarjetas'){base=.85;vol();musicTick();}
+  if(kind==='colores'){base=.55;vol();colorTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();},250);
+setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
   const s=show.querySelector('.ys-song'),txt=bgLoaded>=0&&seq[bgI]?seq[bgI].title:'';if(s&&s.textContent!==txt)s.textContent=txt;
+}
+/* ---------- Colores: pasan las páginas de los libros para colorear (y los cuentos con el nombre del niño) ----------
+   Cada página se «pinta» con un barrido de color. Cada 24 s Sabelín lee una frase de promoción (libros para colorear y
+   cuentos con nombre, alternadas). Las frases enviadas desde /admin («📚 Promocionar libros», con el precio que pongas)
+   salen primero, en grande. Igual en todas las pantallas (va con el reloj). */
+const PROMO=window.ALDEA_LIBROS_PROMO||{colorear:[],cuentos:[]};
+const COLOR_SLIDES=(()=>{const out=[];for(const b of (window.SANTA_BOOKS||[])){
+  if(b.pages?.length)b.pages.forEach((p,i)=>out.push({src:p,title:b.title,box:b.nameBox||null,page:i+1,pages:b.pages.length}));
+  else out.push({src:`assets/colorear/libro-${b.id}.webp`,title:b.title,box:null,page:0,pages:0});}return out;})();
+const COLOR_SLIDE=8000,COLOR_PROMO=24000;
+const promoDeck=(list,seed)=>{const r=rng(seed),a=list.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const PD={colorear:promoDeck(PROMO.colorear,2026120),cuentos:promoDeck(PROMO.cuentos,2026121)};
+let colorSlide=-1,colorPromoK=-1,colorAdmin=null;
+function colorTick(){
+  if(!show.querySelector('.ys-colores')){colorSlide=-1;colorPromoK=-1;
+    show.innerHTML=`<div class="ys-colores"><div class="ys-col-head"><span class="ys-chip">🖍 Libros para colorear de la Aldea de Santa</span><h2 class="ys-col-title"></h2><p class="ys-col-badge" hidden>✨ Este cuento lleva el nombre de tu niño o niña</p></div>
+      <div class="ys-col-stage"><div class="ys-col-page"><img alt=""><div class="ys-col-tint"></div><span class="ys-col-name" hidden>Aquí va el nombre de tu niño</span></div><p class="ys-col-count"></p></div>
+      <div class="ys-col-promo"><span class="ys-col-pkind"></span><p class="ys-col-ptext"></p><p class="ys-col-pcta">💬 Escribe «quiero mi libro» en los comentarios</p></div></div>`;}
+  const now=Date.now();
+  if(COLOR_SLIDES.length){const i=Math.floor(now/COLOR_SLIDE)%COLOR_SLIDES.length;
+    if(i!==colorSlide){colorSlide=i;const s=COLOR_SLIDES[i],pg=show.querySelector('.ys-col-page'),img=pg.querySelector('img'),nm=pg.querySelector('.ys-col-name');
+      show.querySelector('.ys-col-title').textContent=s.title;show.querySelector('.ys-col-badge').hidden=!s.box;
+      show.querySelector('.ys-col-count').textContent=s.pages?`Página ${s.page} de ${s.pages}`:'Libro para colorear';
+      pg.classList.remove('in');nm.hidden=true;
+      img.onload=()=>{pg.style.aspectRatio=`${img.naturalWidth} / ${img.naturalHeight}`;void pg.offsetWidth;pg.classList.add('in');
+        if(s.box){Object.assign(nm.style,{left:s.box.x*100+'%',top:s.box.y*100+'%',width:s.box.w*100+'%',height:Math.max(s.box.h*100,4)+'%'});nm.hidden=false;}};
+      img.src=s.src;
+      const nx=COLOR_SLIDES[(i+1)%COLOR_SLIDES.length];if(nx)new Image().src=nx.src;}}   // precarga la siguiente página
+  // promoción: primero las enviadas desde /admin; si no hay, las del sistema cada 24 s
+  const box=show.querySelector('.ys-col-promo'),kind=box.querySelector('.ys-col-pkind'),txt=box.querySelector('.ys-col-ptext');
+  if(colorAdmin&&now>colorAdmin.until)colorAdmin=null;
+  if(!colorAdmin&&promoQ.length){const t=promoQ.shift();colorAdmin={t,until:now+Math.max(16000,speakMs(t)+5000)};
+    box.classList.add('admin');kind.textContent='📣 ¡Mensaje especial!';txt.textContent=t;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');say(t);chime();colorPromoK=-1;}
+  if(colorAdmin)return;
+  const k=Math.floor(now/COLOR_PROMO);
+  if(k!==colorPromoK){colorPromoK=k;const cuentos=k%2===1,list=cuentos?PROMO.cuentos:PROMO.colorear,deck=cuentos?PD.cuentos:PD.colorear;if(!list.length)return;
+    const t=list[deck[Math.floor(k/2)%deck.length]];box.classList.remove('admin');
+    kind.textContent=cuentos?'📖 Cuentos con su nombre':'🖍 Libros para colorear';txt.textContent=t;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+    if(now%COLOR_PROMO<3000)say(t);}
 }
 /* Nochebuena: Santa vuela y dice nombres; cada 4 minutos cuenta su secreto (los nombres siguen escritos en el cielo). */
 const phrase=all.nochebuena?.frase?new Audio(all.nochebuena.frase):null;let phraseSlot=-1,phraseT=0;
@@ -981,7 +1031,7 @@ function nocheTick(){
 function route(m,arg,fromPase){
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
 }
@@ -1129,7 +1179,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','musica','tarjetas','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
@@ -1140,7 +1190,7 @@ $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">�
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');});
 
 /* ---------- Arranque ---------- */
 setInterval(tick,1000);setInterval(syncLista,250);

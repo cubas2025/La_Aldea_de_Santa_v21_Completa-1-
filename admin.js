@@ -140,12 +140,27 @@ function loadAir(){if(savedMounted||!window.SAVED_LIVE_PANEL)return;savedMounted
 
 /* Frases y preguntas para el público: salen al instante y se leen en voz alta. */
 $('#ad-msg-form').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,st=$('#ad-msg-status'),texto=f.texto.value.trim().slice(0,300),tipo=f.tipo.value==='pregunta'?'pregunta':'frase';
+  e.preventDefault();const f=e.target,st=$('#ad-msg-status'),texto=f.texto.value.trim().slice(0,300),tipo=['pregunta','animacion'].includes(f.tipo.value)?f.tipo.value:'frase';
   if(!texto){st.textContent='Escribe la frase o la pregunta.';return;}
   st.textContent='Enviando…';const {error}=await sb.from('mensajes_aire').insert({texto,tipo});
-  if(error){st.textContent='No se pudo enviar. ¿Ejecutaste supabase/actualizacion-mensajes.sql?';return;}
-  f.texto.value='';st.textContent=`✓ ${tipo==='pregunta'?'Pregunta enviada':'Frase enviada'}: ya está saliendo en la transmisión.`;toast('Enviado al aire.');
+  if(error){st.textContent=tipo==='animacion'?'No se pudo enviar. Ejecuta una vez supabase/actualizacion-animacion-promo.sql en Supabase.':'No se pudo enviar. ¿Ejecutaste supabase/actualizacion-mensajes.sql?';return;}
+  f.texto.value='';st.textContent=tipo==='animacion'?'✓ Guardada: Sabelín la dirá en la siguiente animación entre partidas.':`✓ ${tipo==='pregunta'?'Pregunta enviada':'Frase enviada'}: ya está saliendo en la transmisión.`;toast(tipo==='animacion'?'Frase en fila para la animación.':'Enviado al aire.');
 });
+
+/* Promocionar libros: frases listas (libros-promo.js) para el en vivo «Colores»; el creador agrega el precio. */
+(()=>{const form=$('#ad-promo-form');if(!form)return;const P=window.ALDEA_LIBROS_PROMO||{colorear:[],cuentos:[]},pick=$('#ad-promo-pick');
+  const list=()=>P[form.libro.value]||[],fill=()=>{pick.innerHTML=list().map((t,i)=>`<option value="${i}">${i+1}. ${t.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;').slice(0,90)}${t.length>90?'…':''}</option>`).join('');put();};
+  const put=()=>{form.texto.value=list()[+pick.value]||'';};
+  for(const r of form.querySelectorAll('[name="libro"]'))r.addEventListener('change',fill);
+  pick.addEventListener('change',put);
+  $('#ad-promo-rand').addEventListener('click',()=>{const n=list().length;if(!n)return;pick.value=String(Math.floor(Math.random()*n));put();});
+  fill();
+  form.addEventListener('submit',async e=>{e.preventDefault();const st=$('#ad-promo-status'),texto=form.texto.value.trim().slice(0,300);
+    if(!texto){st.textContent='Elige o escribe la frase.';return;}
+    st.textContent='Enviando…';const {error}=await sb.from('mensajes_aire').insert({texto,tipo:'promo'});
+    if(error){st.textContent='No se pudo enviar. Ejecuta una vez supabase/actualizacion-animacion-promo.sql en Supabase.';return;}
+    st.textContent='✓ Promoción enviada: ya sale en el en vivo «Colores».';toast('Promoción enviada.');});
+})();
 
 /* Campeones de la partida: «Nombre — puntaje» o «Nombre — puntaje — lugar», uno por línea. */
 $('#ad-score-form').addEventListener('submit',async e=>{

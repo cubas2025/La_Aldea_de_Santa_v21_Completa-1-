@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
 <script defer src="name-audio-data.js"></script>
-<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="admin.js"></script>
+<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="libros-promo.js"></script><script defer src="admin.js"></script>
 <link rel="stylesheet" href="saved-live-panel.css">
 </head>
 <body class="admin-body">
@@ -69,7 +69,7 @@
     </div>
     <div class="admin-pane" data-pane="transmision" hidden>
       <nav class="ad-jump" aria-label="Ir a una tarjeta">
-        <a href="#ad-portal-form">✨ Portal mágico</a><a href="#ad-elf-form">📜 Nombres</a><a href="#ad-foto-form">📷 Fotos</a><a href="#ad-fgracias-form">💝 Gracias</a><a href="#ad-msg-form">💬 Frases</a><a href="#ad-score-form">🏆 Campeones</a><a href="#ad-saved">⭐ Lista de los buenos</a><a href="#ad-live-form">🔴 Estoy en vivo</a>
+        <a href="#ad-portal-form">✨ Portal mágico</a><a href="#ad-elf-form">📜 Nombres</a><a href="#ad-foto-form">📷 Fotos</a><a href="#ad-fgracias-form">💝 Gracias</a><a href="#ad-msg-form">💬 Frases</a><a href="#ad-promo-form">📚 Promocionar libros</a><a href="#ad-score-form">🏆 Campeones</a><a href="#ad-saved">⭐ Lista de los buenos</a><a href="#ad-live-form">🔴 Estoy en vivo</a>
       </nav>
       <form id="ad-portal-form" class="panel admin-card ad-portal"><h2>✨ Portal mágico · enviar al en vivo</h2>
         <p class="ad-note">👉 Para la transmisión <b>«✨ Portal mágico»</b>. Lo que envíes sale <b>antes</b> que los nombres automáticos: Santa dice «¿Quién acaba de ingresar es…?», el nombre (con su voz si está grabado) y «¡Felicidades!». En el portal sale la <b>foto</b> (si la pones) o un paisaje de la aldea, con el nombre dorado y la bandera del lugar.</p>
@@ -122,9 +122,18 @@
       <form id="ad-msg-form" class="panel admin-card"><h2>💬 Frases y preguntas para el público</h2>
         <p>Escribe una frase o una pregunta completa. Sale al instante en la transmisión (en cualquier modo), en grande, y el narrador la lee en voz alta.</p>
         <label>Mensaje<textarea name="texto" rows="3" maxlength="300" placeholder="¡Gracias a todos los que nos acompañan desde México! ¿Qué le pedirían a Santa este año?"></textarea></label>
-        <div class="ad-msg-tipo"><label><input type="radio" name="tipo" value="frase" checked> 💬 Frase</label><label><input type="radio" name="tipo" value="pregunta"> ❓ Pregunta (pide responder en los comentarios)</label></div>
+        <div class="ad-msg-tipo"><label><input type="radio" name="tipo" value="frase" checked> 💬 Frase (sale al instante)</label><label><input type="radio" name="tipo" value="pregunta"> ❓ Pregunta (pide responder en los comentarios)</label><label><input type="radio" name="tipo" value="animacion"> 🎅 Para la animación entre partidas del quiz</label></div>
+        <p class="fine">🎅 <b>Animación entre partidas:</b> Sabelín la dice en la siguiente animación antes de una partida (en lugar de sus frases). Puedes enviar varias: salen en orden. Si no envías ninguna, salen las frases del sistema.</p>
         <button type="submit" class="button">Enviar al aire</button><p id="ad-msg-status" class="fine" role="status"></p>
-        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-mensajes.sql</code> en el SQL Editor de Supabase.</p>
+        <p class="fine">Si al enviar sale un error, ejecuta una vez <code>supabase/actualizacion-mensajes.sql</code> y <code>supabase/actualizacion-animacion-promo.sql</code> en el SQL Editor de Supabase.</p>
+      </form>
+      <form id="ad-promo-form" class="panel admin-card"><h2>📚 Promocionar libros (en vivo «🖍 Colores»)</h2>
+        <p>Elige una frase, agrégale el precio o la forma de pedirlo y envíala. Sale en grande en el en vivo <b>Colores</b> y Sabelín la lee en voz alta. Mientras no envíes nada, el en vivo pasa solo sus frases de promoción.</p>
+        <div class="ad-msg-tipo"><label><input type="radio" name="libro" value="colorear" checked> 🖍 Libros para colorear</label><label><input type="radio" name="libro" value="cuentos"> 📖 Cuentos con su nombre</label></div>
+        <label>Frase<select id="ad-promo-pick"></select></label>
+        <div class="cr-row"><button type="button" class="button outline small" id="ad-promo-rand">🎲 Otra frase al azar</button></div>
+        <label>Mensaje a enviar (agrega aquí el precio)<textarea name="texto" rows="4" maxlength="300"></textarea></label>
+        <button type="submit" class="button">📣 Enviar promoción</button><p id="ad-promo-status" class="fine" role="status"></p>
       </form>
       <form id="ad-score-form" class="panel admin-card"><h2>🏆 Campeones de la partida</h2>
         <p>Al terminar cada partida del quiz, escribe quiénes acertaron, uno por línea: <code>María López — 9</code> (también puedes añadir el lugar: <code>María López — 9 — Lima, Perú</code>). Salen al instante en la transmisión y el narrador los felicita en voz alta.</p>
