@@ -989,22 +989,36 @@ const PROMO=window.ALDEA_LIBROS_PROMO||{colorear:[],cuentos:[]};
 const COLOR_SLIDES=(()=>{const out=[];for(const b of (window.SANTA_BOOKS||[])){
   if(b.pages?.length)b.pages.forEach((p,i)=>out.push({src:p,title:b.title,box:b.nameBox||null,page:i+1,pages:b.pages.length}));
   else out.push({src:`assets/colorear/libro-${b.id}.webp`,title:b.title,box:null,page:0,pages:0});}return out;})();
-const COLOR_SLIDE=8000,COLOR_PROMO=24000;
+const COLOR_SLIDE=5000,COLOR_PROMO=25000;   // una hoja cada 5 s (la mano la pasa); una frase cada 5 hojas
+/* Guante de Santa que pasa las hojas (dibujado aquí para que se vea igual en OBS, TikTok y celulares). */
+const COLOR_HAND=`<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#a8876f" stroke-width="4" stroke-linejoin="round">
+<rect x="150" y="38" width="62" height="96" rx="14" fill="#c8102e"/><rect x="136" y="30" width="28" height="112" rx="14" fill="#fff" stroke="#d8cfc4"/>
+<rect x="62" y="46" width="86" height="82" rx="32" fill="#fffaf2"/>
+<rect x="8" y="50" width="84" height="22" rx="11" fill="#fffaf2"/><rect x="18" y="74" width="72" height="21" rx="10.5" fill="#fffaf2"/>
+<rect x="28" y="97" width="62" height="20" rx="10" fill="#fffaf2"/><rect x="42" y="119" width="48" height="18" rx="9" fill="#fffaf2"/>
+<ellipse cx="104" cy="40" rx="30" ry="13" transform="rotate(-28 104 40)" fill="#fffaf2"/></g>
+<path d="M150 52v68M206 52v68" stroke="#ffffff55" stroke-width="5" stroke-linecap="round"/></svg>`;
 const promoDeck=(list,seed)=>{const r=rng(seed),a=list.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const PD={colorear:promoDeck(PROMO.colorear,2026120),cuentos:promoDeck(PROMO.cuentos,2026121)};
 let colorSlide=-1,colorPromoK=-1,colorAdmin=null;
 function colorTick(){
   if(!show.querySelector('.ys-colores')){colorSlide=-1;colorPromoK=-1;
     show.innerHTML=`<div class="ys-colores"><div class="ys-col-head"><span class="ys-chip">🖍 Libros para colorear de la Aldea de Santa</span><h2 class="ys-col-title"></h2><p class="ys-col-badge" hidden>✨ Este cuento lleva el nombre de tu niño o niña</p></div>
-      <div class="ys-col-stage"><div class="ys-col-page"><img alt=""><div class="ys-col-tint"></div><span class="ys-col-name" hidden>Aquí va el nombre de tu niño</span></div><p class="ys-col-count"></p></div>
+      <div class="ys-col-stage"><div class="ys-col-book"><div class="ys-col-page"><img alt=""><div class="ys-col-tint"></div><span class="ys-col-name" hidden>Aquí va el nombre de tu niño</span></div>
+        <div class="ys-col-turn" hidden><div class="ys-col-front"><img alt=""><div class="ys-col-tint full"></div></div><div class="ys-col-back"></div></div>
+        <div class="ys-col-hand">${COLOR_HAND}</div></div><p class="ys-col-count"></p></div>
       <div class="ys-col-promo"><span class="ys-col-pkind"></span><p class="ys-col-ptext"></p><p class="ys-col-pcta">💬 Escribe «quiero mi libro» en los comentarios</p></div></div>`;}
   const now=Date.now();
   if(COLOR_SLIDES.length){const i=Math.floor(now/COLOR_SLIDE)%COLOR_SLIDES.length;
-    if(i!==colorSlide){colorSlide=i;const s=COLOR_SLIDES[i],pg=show.querySelector('.ys-col-page'),img=pg.querySelector('img'),nm=pg.querySelector('.ys-col-name');
+    if(i!==colorSlide){const first=colorSlide<0;colorSlide=i;const s=COLOR_SLIDES[i],book=show.querySelector('.ys-col-book'),pg=book.querySelector('.ys-col-page'),img=pg.querySelector('img'),nm=pg.querySelector('.ys-col-name');
+      const turn=book.querySelector('.ys-col-turn'),hand=book.querySelector('.ys-col-hand');
       show.querySelector('.ys-col-title').textContent=s.title;show.querySelector('.ys-col-badge').hidden=!s.box;
       show.querySelector('.ys-col-count').textContent=s.pages?`Página ${s.page} de ${s.pages}`:'Libro para colorear';
-      pg.classList.remove('in');nm.hidden=true;
-      img.onload=()=>{pg.style.aspectRatio=`${img.naturalWidth} / ${img.naturalHeight}`;void pg.offsetWidth;pg.classList.add('in');
+      // la hoja anterior queda encima (ya pintada) y la mano la pasa cuando la nueva está lista
+      if(!first&&img.getAttribute('src')){turn.querySelector('img').src=img.getAttribute('src');turn.classList.remove('go');hand.classList.remove('go');turn.hidden=false;}
+      pg.classList.remove('paint');nm.hidden=true;
+      img.onload=()=>{book.style.aspectRatio=`${img.naturalWidth} / ${img.naturalHeight}`;pg.classList.add('in');void pg.offsetWidth;pg.classList.add('paint');
+        if(!turn.hidden){turn.classList.add('go');hand.classList.add('go');turn.onanimationend=e=>{if(e.target===turn){turn.hidden=true;turn.classList.remove('go');}};}
         if(s.box){Object.assign(nm.style,{left:s.box.x*100+'%',top:s.box.y*100+'%',width:s.box.w*100+'%',height:Math.max(s.box.h*100,4)+'%'});nm.hidden=false;}};
       img.src=s.src;
       const nx=COLOR_SLIDES[(i+1)%COLOR_SLIDES.length];if(nx)new Image().src=nx.src;}}   // precarga la siguiente página

@@ -886,15 +886,34 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .ys-col-title{margin:10px 0 4px;font:700 62px/1.05 'Cormorant Garamond',serif;color:#7a1630;text-shadow:0 2px 0 #fff}
 .ys-col-badge{display:inline-block;margin:4px 0 0;padding:8px 22px;border-radius:999px;background:linear-gradient(90deg,#ffd65c,#ffb84d);color:#5a2a00;font:800 28px/1.2 'DM Sans',sans-serif;box-shadow:0 4px 14px #c9902b66}
 .ys-col-badge[hidden]{display:none}
-.ys-col-stage{position:absolute;left:50%;transform:translateX(-50%);top:330px;height:880px;width:1000px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ys-col-page{position:relative;max-height:820px;max-width:960px;height:820px;aspect-ratio:3/4;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #7a163044,0 0 0 10px #fff,0 0 0 13px #e8b4a0;opacity:0;transform:rotate(-2deg) scale(.92);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
-.ys-col-page.in{opacity:1;transform:rotate(-1deg) scale(1)}
-.ys-col-page img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ys-col-stage{position:absolute;left:50%;transform:translateX(-50%);top:330px;height:880px;width:1040px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* el libro: la página actual abajo, la hoja anterior encima (gira hacia la izquierda) y el guante de Santa que la pasa */
+.ys-col-book{position:relative;height:820px;max-width:1020px;aspect-ratio:3/4;perspective:3000px;transform:rotate(-1deg)}
+.ys-col-page{position:absolute;inset:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #7a163044,0 0 0 10px #fff,0 0 0 13px #e8b4a0;opacity:0;transition:opacity .6s}
+.ys-col-page.in{opacity:1}
+.ys-col-page img,.ys-col-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ys-col-tint{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(115deg,#ff9aa2,#ffb7b2 18%,#ffdac1 32%,#e2f0cb 48%,#b5ead7 62%,#c7ceea 78%,#f3c4fb);clip-path:inset(0 100% 0 0);opacity:.85}
-.ys-col-page.in .ys-col-tint{animation:ysc-paint 6.5s ease-in-out .6s forwards}
+.ys-col-page.paint .ys-col-tint{animation:ysc-paint 3s ease-in-out 1.3s forwards}
+.ys-col-tint.full{clip-path:none}
+.ys-col-turn{position:absolute;inset:0;z-index:2;transform-origin:left center;transform-style:preserve-3d}
+.ys-col-turn[hidden]{display:none}
+.ys-col-front,.ys-col-back{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ys-col-front{background:#fff;box-shadow:0 0 0 10px #fff,0 0 0 13px #e8b4a0}
+.ys-col-front::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 55%,#0000001f);opacity:0}
+.ys-col-back{transform:rotateY(180deg);background:linear-gradient(90deg,#fffaf0,#f3e7d3);box-shadow:0 0 0 10px #fffaf0}
+.ys-col-turn.go{animation:ysc-flip 1.35s cubic-bezier(.45,.05,.35,1) forwards}
+.ys-col-turn.go .ys-col-front::after{animation:ysc-shade 1.35s ease-in forwards}
+@keyframes ysc-flip{0%{transform:rotateY(0)}16%{transform:rotateY(-10deg)}82%{opacity:1}100%{transform:rotateY(-178deg);opacity:0}}
+@keyframes ysc-shade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+.ys-col-hand{position:absolute;z-index:4;left:104%;top:66%;width:240px;opacity:0;pointer-events:none;filter:drop-shadow(0 10px 14px #5a1a1055)}
+.ys-col-hand svg{display:block;width:100%;height:auto}
+.ys-col-hand.go{animation:ysc-hand 1.6s cubic-bezier(.45,.05,.35,1) forwards}
+@keyframes ysc-hand{0%{left:104%;top:70%;opacity:0;transform:rotate(10deg)}12%{left:84%;top:66%;opacity:1;transform:rotate(4deg)}24%{left:82%;top:62%;transform:rotate(0)}80%{opacity:1}100%{left:-62%;top:44%;opacity:0;transform:rotate(-16deg)}}
 @keyframes ysc-paint{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
 .ys-col-name{position:absolute;display:flex;align-items:center;justify-content:center;font:700 clamp(18px,2.4vw,40px)/1 'Cormorant Garamond',serif;color:#c2185b;background:#fff3f8e6;border:3px dashed #e91e63;border-radius:10px;animation:ysc-name 1.6s ease-in-out infinite alternate}
 .ys-col-name[hidden]{display:none}
+.ys-col-name{font-size:26px;white-space:nowrap;overflow:hidden}
+.yt-stage.vertical .ys-col-name{font-size:32px}
 @keyframes ysc-name{from{box-shadow:0 0 0 #e91e6300}to{box-shadow:0 0 22px #e91e6399}}
 .ys-col-count{margin:16px 0 0;font:800 28px/1 'DM Sans',sans-serif;color:#7a1630}
 .ys-col-promo{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;width:980px;padding:22px 30px;border-radius:28px;background:linear-gradient(160deg,#ffffff,#fff4e0);box-shadow:0 12px 34px #7a163033,0 0 0 4px #ffd65c inset;text-align:center;z-index:3}
@@ -911,15 +930,24 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage:not(.vertical) .ys-col-head{top:92px;left:0;right:auto;width:1150px}
 .yt-stage:not(.vertical) .ys-col-title{font-size:52px}
 .yt-stage:not(.vertical) .ys-col-stage{left:575px;top:250px;height:680px;width:1050px}
-.yt-stage:not(.vertical) .ys-col-page{height:620px;max-height:620px}
 .yt-stage:not(.vertical) .ys-col-count{margin-top:10px;font-size:24px}
 .yt-stage:not(.vertical) .ys-col-promo{left:auto;right:60px;transform:none;top:180px;bottom:auto;width:640px}
 .yt-stage:not(.vertical) .ys-col-promo.pop{animation:ysc-pop2 .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes ysc-pop2{0%{opacity:0;transform:translateY(20px) scale(.95)}100%{opacity:1;transform:none}}
 .yt-stage:not(.vertical) .ys-col-ptext{font-size:40px}/* vertical: el título del libro baja para no quedar bajo la barra de arriba */
 .yt-stage.vertical .ys-col-head{top:175px}
-.yt-stage.vertical .ys-col-stage{top:420px;height:800px}
-.yt-stage.vertical .ys-col-page{height:740px;max-height:740px}.ys-col-tint{background:linear-gradient(115deg,#ff6b81,#ffa94d 17%,#ffd43b 33%,#69db7c 50%,#4dabf7 67%,#9775fa 83%,#f783ac);opacity:.62}
-.yt-stage:not(.vertical) .ys-col-head{top:150px}
-.yt-stage:not(.vertical) .ys-col-stage{top:310px;height:620px}
-.yt-stage:not(.vertical) .ys-col-page{height:570px;max-height:570px}
+.yt-stage.vertical .ys-col-stage{top:368px;height:1090px}
+.yt-stage.vertical .ys-col-book{height:990px}
+.yt-stage.vertical .ys-col-count{margin-top:34px;font-size:26px}
+.yt-stage.vertical .ys-col-hand{width:290px}
+.yt-stage.vertical .ys-col-promo{padding:14px 26px;bottom:250px}
+.yt-stage.vertical .ys-col-ptext{margin:8px 0 6px;font-size:34px}
+.yt-stage.vertical .ys-col-promo.admin .ys-col-ptext{font-size:40px}
+.ys-col-tint{background:linear-gradient(115deg,#ff6b81,#ffa94d 17%,#ffd43b 33%,#69db7c 50%,#4dabf7 67%,#9775fa 83%,#f783ac);opacity:.62}
+/* horizontal: la página ocupa toda la altura a la izquierda; título y frase van a la derecha */
+.yt-stage:not(.vertical) .ys-col-head{top:118px;left:1190px;width:690px}
+.yt-stage:not(.vertical) .ys-col-title{font-size:56px}
+.yt-stage:not(.vertical) .ys-col-stage{left:600px;top:128px;height:820px}
+.yt-stage:not(.vertical) .ys-col-book{height:750px;perspective:4200px}
+.yt-stage:not(.vertical) .ys-col-count{margin-top:26px}
+.yt-stage:not(.vertical) .ys-col-promo{top:400px;width:690px;right:40px}

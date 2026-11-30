@@ -106,6 +106,9 @@ for(const ev of ['pointerdown','focusin','click'])document.addEventListener(ev,e
 /* Accesos */
 const EMPTY=()=>({features:[],plans:[],creator:false});
 let access=store.get('aldea-access');if(!access||!Array.isArray(access.features))access=EMPTY();
+/* Si en este dispositivo hay una sesión abierta del panel /admin, el administrador tiene acceso total sin códigos. */
+const adminSession=()=>{try{const s=JSON.parse(localStorage.getItem('aldea-admin')||'null');return !!(s&&(s.access_token||s.currentSession?.access_token));}catch{return false;}};
+if(adminSession()&&!access.creator){access={features:[...ALL],plans:[...new Set([...(access.plans||[]),'Administrador de La aldea de Santa'])],creator:true,admin:true};store.set('aldea-access',access);}
 const hasAccess=f=>access.creator||access.features.includes(f);
 const isCreator=()=>!!access.creator;
 async function fingerprint(code){
@@ -288,6 +291,7 @@ function renderAccessList(){
   const list=$('#ap-access-list');if(!list)return;
   list.innerHTML=Object.entries(FEATURES).map(([f,name])=>`<li class="${hasAccess(f)?'on':''}">${hasAccess(f)?'✓ Descarga activada:':'🔒 Ver gratis · descargar con código:'} ${esc(name)}</li>`).join('')+'<li class="on">✓ Gratis: quiz con certificado y las 25 tarjetas de Navidad</li>';
   $('#ap-logout').hidden=!access.features.length&&!isCreator();
+  if(access.admin){$('#ap-plans').textContent='🔓 Administrador: acceso total a toda la app en este dispositivo, sin códigos.';return;}
   $('#ap-plans').textContent=access.plans?.length?`Activado en este dispositivo: ${access.plans.join(' · ')}`:'Todavía no activaste ningún código en este dispositivo.';
 }
 function buildPackages(){

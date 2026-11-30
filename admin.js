@@ -14,7 +14,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const date=v=>v?new Date(v).toLocaleString('es-PE',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 let sb=null,toastTimer=0;
 function toast(t){const el=$('#ad-toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},4000);}
-const show=id=>{for(const s of ['#ad-setup','#ad-login','#ad-app'])$(s).hidden=s!==id;$('#ad-logout').hidden=id!=='#ad-app';};
+const show=id=>{for(const s of ['#ad-setup','#ad-login','#ad-app'])$(s).hidden=s!==id;$('#ad-logout').hidden=id!=='#ad-app';const o=$('#ad-open-app');if(o)o.hidden=id!=='#ad-app';};
+/* El administrador tiene acceso total a la app en este dispositivo: crear, descargar y compartir
+   todas las plantillas sin pedir códigos (modo creador, el mismo que da el código de creador). */
+function grantAdminAccess(){
+  try{const a=JSON.parse(localStorage.getItem('aldea-access')||'null')||{};
+    localStorage.setItem('aldea-access',JSON.stringify({features:['videos','cuentos','tarjetas','colorear'],plans:[...new Set([...(a.plans||[]),'Administrador de La aldea de Santa'])],creator:true,admin:true}));}catch{}
+}
 
 function loadLib(){return new Promise((res,rej)=>{if(window.supabase?.createClient)return res();const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar Supabase.'));document.head.append(s);});}
 
@@ -28,7 +34,7 @@ async function start(){
 async function enter(user){
   const {data,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(error||!data){await sb.auth.signOut();show('#ad-login');$('#ad-login-status').textContent='Esta cuenta no es administradora. Revisa el último paso de supabase/esquema.sql.';return;}
-  show('#ad-app');setTimeout(stickyVars,50);let last='';try{last=localStorage.getItem('aldea-admin-tab')||'';}catch{}
+  grantAdminAccess();show('#ad-app');setTimeout(stickyVars,50);let last='';try{last=localStorage.getItem('aldea-admin-tab')||'';}catch{}
   openTab(location.hash==='#transmision'?'transmision':$(`[data-tab="${last}"]`)?last:'resumen');refreshUnread();   // abre en la última pestaña usada
 }
 $('#ad-login-form').addEventListener('submit',async e=>{
