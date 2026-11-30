@@ -125,7 +125,10 @@ function drawName(ctx,T,nombre,lugar,flag,t){
 }
 
 /* Crea la escena: devuelve {canvas, video, play(), stop(), done} — «done» se cumple al terminar el video (+hold ms con la última imagen). */
-async function create({template='portal-vertical',photo,nombre='',lugar='',flag='',canvas,volume=.8,muted=false,hold=800,holdUntil=null,nameAt=null}={}){
+/* endAt: segundos (desde que empieza el video) en que Santa termina de hablar. Las plantillas duran ~7,9 s y la voz
+   («…es [nombre]. ¡Felicidades!…») dura más: desde el nombre, el video va en cámara lenta suave para durar lo mismo
+   que la voz, y así Santa no se queda congelado. Si aun así sobra voz, el último cuadro se acerca despacio. */
+async function create({template='portal-vertical',photo,nombre='',lugar='',flag='',canvas,volume=.8,muted=false,hold=800,holdUntil=null,nameAt=null,endAt=null}={}){
   let T=TEMPLATES[template]||TEMPLATES['portal-vertical'];
   const [img,flagImg]=await Promise.all([loadImg(photo),loadImg(flag).catch(()=>null)]);
   const out=canvas||document.createElement('canvas');out.width=T.w;out.height=T.h;const ctx=out.getContext('2d');
@@ -145,18 +148,32 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
     gl.uniform1f(U('uZoom'),1+.08*Math.max(0,1-(t-T.from)/5));gl.viewport(0,0,T.w,T.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     ctx.drawImage(G.cv,0,0);drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
   }
+  let playWall=0,paceT=0;
+  /* cámara lenta: el ritmo pasa en ~0,4 s al necesario para que lo que falta del video dure lo que falta de la voz (mínimo 0,4×) */
+  function pace(t){
+    const now=performance.now(),dt=paceT?(now-paceT)/1000:0;paceT=now;
+    if(!endAt||!playWall||video.ended||video.paused||t<T.from+.6)return;
+    const remV=(video.duration||T.dur)-t,remW=endAt-(now-playWall)/1000;
+    const target=remW>.1?Math.max(.4,Math.min(1,remV/remW)):1,r=video.playbackRate+(target-video.playbackRate)*Math.min(1,dt/.4);
+    if(Math.abs(r-video.playbackRate)>.004)video.playbackRate=r;
+  }
+  const paceTimer=endAt?setInterval(()=>{if(stopped||video.ended)clearInterval(paceTimer);else pace(video.currentTime);},100):0;   // también si el navegador frena los cuadros
   function frame(){
     if(stopped)return;
-    const t=video.currentTime;
+    const t=video.currentTime;pace(t);
+    if(video.ended&&!endT)endT=performance.now();
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
     gl.uniform1f(U('uZoom'),1+.08*Math.max(0,1-(t-T.from)/5));gl.viewport(0,0,T.w,T.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    ctx.drawImage(G.cv,0,0);drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
-    if(video.ended){if(!endT)endT=performance.now();if(performance.now()-endT>=hold&&holdOk){resolveDone();return;}}
+    // si el video ya terminó y Santa sigue hablando, el último cuadro se acerca despacio (no queda congelado)
+    const z=endT?1+.05*Math.min(1,(performance.now()-endT)/4000):1;
+    if(z>1){const w=T.w*z,h=T.h*z;ctx.drawImage(G.cv,(T.w-w)/2,(T.h-h)*.4,w,h);}else ctx.drawImage(G.cv,0,0);
+    drawName(ctx,T,nombre,lugar,flagImg,video.ended?video.duration+(performance.now()-endT)/1000:t);
+    if(video.ended){if(performance.now()-endT>=hold&&holdOk){resolveDone();return;}}
     raf=requestAnimationFrame(frame);
   }
   return {canvas:out,video,template:T,done,paint,
-    play(){stopped=false;const p=video.play();cancelAnimationFrame(raf);frame();return p;},
-    stop(){stopped=true;cancelAnimationFrame(raf);video.pause();video.removeAttribute('src');video.load();resolveDone();}};
+    play(){stopped=false;if(!playWall)playWall=performance.now();const p=video.play();cancelAnimationFrame(raf);frame();return p;},
+    stop(){stopped=true;clearInterval(paceTimer);cancelAnimationFrame(raf);video.pause();video.removeAttribute('src');video.load();resolveDone();}};
 }
 
 /* Graba la escena como video para descargar (MP4 si el navegador lo permite; si no, WebM). Tarda lo mismo que dura la plantilla. */
@@ -190,7 +207,7 @@ async function felicitacion({template='portal-vertical',photo,nombre='',lugar=''
   const nameOff=bn?Math.min(bn.duration-.05,Math.max(0,voice.lead||0)):0,nameDur=bn?bn.duration-nameOff:1;
   const t2=P+lead+nameDur+.15,end=Math.max(t2+b2.duration+1,Vd+(T0.dur||8)+.3);
   let holdRes;const holdP=new Promise(r=>{holdRes=r;});
-  const scene=await create({template,photo,nombre,lugar,flag,canvas,muted:false,volume:1,hold:150,holdUntil:holdP,nameAt:from+.05});
+  const scene=await create({template,photo,nombre,lugar,flag,canvas,muted:false,volume:1,hold:150,holdUntil:holdP,nameAt:from+.05,endAt:t2+b2.duration-Vd+.2});
   const out=actx.createGain(),dst=rec?actx.createMediaStreamDestination():null;out.connect(dst||actx.destination);
   const srcs=[],play=(buf,at,off=0)=>{const s=actx.createBufferSource();s.buffer=buf;s.connect(out);s.start(at,off);srcs.push(s);};
   let recorder=null,chunks=[],recStopped=null,mime='';

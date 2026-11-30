@@ -827,6 +827,9 @@ async function fotoNext(){
   fotoBusy=false;fotoNextAt=Date.now()+1200;fotoAddRecent(r);
   {const lim=(FT.rachaMinutos||6)*60000,k=FT.rachaFotos||3;fotoRachaT.push(Date.now());fotoRachaT=fotoRachaT.filter(t=>Date.now()-t<lim);if(fotoRachaT.length>=k){fotoRachaT=[];fotoRachaParty=true;}}const now=show.querySelector('.ys-fx-now');if(now){now.textContent='🛷 Esperando la próxima foto…';show.querySelector('.ys-fx-place').textContent='';}
 }
+/* Cuándo termina de hablar Santa, contado desde que empieza el video: el nombre suena en el segundo «from» del video,
+   luego 0,15 s de pausa y «¡Felicidades!…». La plantilla usa este dato para ir en cámara lenta y no congelarse. */
+const voiceEnd=(from,an,a2)=>{const d=a=>a&&Number.isFinite(a.duration)?a.duration:0;return from+(an?d(an)||1:1.3)+.15+(d(a2)||7)+.25;};
 const audReady=a=>new Promise(res=>{if(a.readyState>=3)return res();const t=setTimeout(res,5000);a.addEventListener('canplaythrough',()=>{clearTimeout(t);res();},{once:true});a.addEventListener('error',()=>{clearTimeout(t);res();},{once:true});a.load();});
 const audEnd=a=>new Promise(res=>{const d=(Number.isFinite(a.duration)?a.duration:4)*1000+1500,t=setTimeout(res,d);a.addEventListener('ended',()=>{clearTimeout(t);res();},{once:true});a.play().catch(()=>{clearTimeout(t);setTimeout(res,1500);});});
 function findVoice(nombre){const cat=window.SANTA_NAME_AUDIO||[];if(!SPEECH||!cat.length||!nombre)return null;const w=nombre.split(/\s+/);
@@ -851,7 +854,7 @@ async function fotoPlay(r){
   let audioDone;const audioP=new Promise(res=>{audioDone=res;});
   const box=show.querySelector('.ys-fx-tpl');
   let scene=null;
-  if(C?.supported()&&T){try{scene=await C.create({template:id,photo:r.foto,nombre,lugar,flag:PAIS?.flag(code)||'',muted:!soundOn,volume:.45,hold:700,holdUntil:audioP,nameAt:from+.05});}catch{scene=null;}}
+  if(C?.supported()&&T){try{scene=await C.create({template:id,photo:r.foto,nombre,lugar,flag:PAIS?.flag(code)||'',muted:!soundOn,volume:.45,hold:700,holdUntil:audioP,nameAt:from+.05,endAt:voiceEnd(from,an,a2)});}catch{scene=null;}}
   if(mode!=='fotos'){scene?.stop();return;}
   if(!scene){// sin WebGL o sin plantilla: la foto en un marco dorado
     const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(r.foto)}" alt=""><b>${esc(nombre)}</b>${lugar?`<small>📍 ${esc(lugar)}</small>`:''}`;
@@ -946,7 +949,7 @@ async function ptPlay(it){
   const lead=(Number.isFinite(a1.duration)?a1.duration:2.4)+.05,from=T?.from??1,phraseDelay=Math.max(0,from-lead),videoDelay=Math.max(0,lead-from);
   let audioDone;const audioP=new Promise(res=>{audioDone=res;});
   let scene=null;const photo=it.foto||PORTAL_IMGS[ptImg++%PORTAL_IMGS.length],flag=it.pais&&PAIS?PAIS.flag(it.pais):'';
-  if(C?.supported()&&T){try{scene=await C.create({template:id,photo,nombre,lugar:it.lugar,flag,hold:600,holdUntil:audioP,nameAt:from+.05});}catch{scene=null;}}
+  if(C?.supported()&&T){try{scene=await C.create({template:id,photo,nombre,lugar:it.lugar,flag,hold:600,holdUntil:audioP,nameAt:from+.05,endAt:voiceEnd(from,an,a2)});}catch{scene=null;}}
   if(mode!=='portal'){scene?.stop();return;}
   if(!scene){const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(photo)}" alt=""><b>${esc(nombre)}</b>${it.lugar?`<small>📍 ${esc(it.lugar)}</small>`:''}`;
     scene={canvas:el,template:{vertical:true},play(){return Promise.resolve();},stop(){},done:audioP.then(()=>new Promise(res=>setTimeout(res,900)))};}
