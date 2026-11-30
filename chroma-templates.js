@@ -38,6 +38,47 @@ void main(){
   vec3 ph=texture2D(uP,clamp(q,0.,1.)).rgb;
   gl_FragColor=vec4(mix(c,ph,k),1.);
 }`;
+/* ---------- Videos guardados en memoria ----------
+   Los videos cortos que se repiten (plantillas de Santa, pase del quiz, portales) se descargan UNA sola vez al abrir el
+   en vivo y se guardan en la memoria. Así cada bienvenida sale al instante y no se traba si el internet baja mientras
+   se transmite. Si algo falla, se usa la dirección normal. */
+const VCACHE=(()=>{
+  const urls=new Map(),jobs=new Map();let bytes=0;const LIMIT=220*1024*1024;
+  const abs=src=>{try{return new URL(src,location.href).href;}catch{return src;}};
+  /* Descarga el archivo completo. Si el servidor lo entrega por partes (206), pide las que faltan y las une. */
+  async function whole(src){
+    const r=await fetch(src);if(!r.ok)throw new Error(r.status);
+    const parts=[await r.blob()];if(r.status!==206)return parts[0];
+    const m=/\/(\d+)\s*$/.exec(r.headers.get('content-range')||'');if(!m)throw new Error('partial');
+    const total=+m[1],type=r.headers.get('content-type')||'video/mp4';let got=parts[0].size;
+    for(let i=0;got<total&&i<400;i++){const p=await fetch(src,{headers:{Range:`bytes=${got}-`}});if(p.status!==206)throw new Error('partial');
+      const b=await p.blob();if(!b.size)throw new Error('partial');parts.push(b);got+=b.size;}
+    if(got!==total)throw new Error('partial');return new Blob(parts,{type});
+  }
+  function get(src){
+    if(!src)return Promise.resolve(src);const k=abs(src);
+    if(urls.has(k))return Promise.resolve(urls.get(k));
+    if(jobs.has(k))return jobs.get(k);
+    const job=whole(src).then(b=>{
+      if(bytes+b.size>LIMIT)return src;bytes+=b.size;const u=URL.createObjectURL(b);urls.set(k,u);return u;
+    }).catch(()=>src).finally(()=>jobs.delete(k));
+    jobs.set(k,job);return job;
+  }
+  const ready=src=>src?urls.get(abs(src))||null:null;   // la copia en memoria si ya está lista; si no, null
+  /* Descarga en segundo plano, de a uno, para no quitarle internet a la transmisión. */
+  let queue=Promise.resolve();
+  function warm(list){for(const s of list.filter(Boolean))queue=queue.then(()=>get(s)).catch(()=>{});return queue;}
+  return {get,ready,warm};
+})();
+window.ALDEA_VCACHE=VCACHE;
+/* Espera a que el video pueda reproducirse sin cortes (desde la memoria es casi inmediato). */
+function videoReady(video){return new Promise((res,rej)=>{
+  if(video.readyState>=4)return res();let t=0;
+  const ok=()=>{clearTimeout(t);video.removeEventListener('canplaythrough',ok);res();};
+  video.addEventListener('canplaythrough',ok);
+  video.addEventListener('loadeddata',()=>{t=setTimeout(ok,6000);},{once:true});   // con internet muy lento no espera más de 6 s
+  video.addEventListener('error',()=>{clearTimeout(t);rej(new Error('No se pudo cargar la plantilla.'));},{once:true});
+  video.load();});}
 let glOk=null;
 function supported(){
   if(glOk!==null)return glOk;
@@ -92,9 +133,10 @@ async function create({template='portal-vertical',photo,nombre='',lugar='',flag=
   const bw=(T.box[2]-T.box[0])*T.w,bh=(T.box[3]-T.box[1])*T.h;
   gl.uniform4f(U('uBox'),...T.box);gl.uniform1f(U('uBA'),bw/bh);gl.uniform1f(U('uPA'),img?img.naturalWidth/img.naturalHeight:1);gl.uniform1f(U('uHas'),img?1:0);
   if(img){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tP);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);}
-  const video=document.createElement('video');video.src=T.src;video.playsInline=true;video.preload='auto';video.muted=true;video.defaultMuted=true;video.volume=0;   // las plantillas siempre mudas: solo suenan la voz grabada de Santa y la música
+  const video=document.createElement('video');video.playsInline=true;video.preload='auto';video.muted=true;video.defaultMuted=true;video.volume=0;   // las plantillas siempre mudas: solo suenan la voz grabada de Santa y la música
   void muted;void volume;video.crossOrigin='anonymous';
-  await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('No se pudo cargar la plantilla.')),{once:true});video.load();});
+  video.src=await VCACHE.get(T.src);   // desde la memoria (se descarga una sola vez)
+  try{await videoReady(video);}catch(err){if(!video.src.startsWith('blob:'))throw err;video.src=T.src;await videoReady(video);}   // si la copia falla, la dirección normal
   let raf=0,stopped=false,endT=0,resolveDone,holdOk=!holdUntil;const done=new Promise(r=>{resolveDone=r;});holdUntil?.then(()=>{holdOk=true;},()=>{holdOk=true;});
   if(nameAt!=null)T={...T,from:nameAt-.6};   // el nombre aparece cuando Santa lo dice
   function paint(){
@@ -173,5 +215,7 @@ async function felicitacion({template='portal-vertical',photo,nombre='',lugar=''
   return {canvas:scene.canvas,duration:end,done,stop(){clean();holdRes();scene.stop();}};
 }
 
-window.ALDEA_CHROMA={TEMPLATES,supported,create,record,felicitacion};
+/* Descarga en segundo plano las plantillas de una orientación (o todas) para que salgan al instante. */
+function preload(vertical){return VCACHE.warm(Object.values(TEMPLATES).filter(t=>vertical==null||!!t.vertical===!!vertical).map(t=>t.src));}
+window.ALDEA_CHROMA={TEMPLATES,supported,create,record,felicitacion,preload};
 })();

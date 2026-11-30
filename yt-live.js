@@ -357,7 +357,7 @@ function bagRise(name){
   ['bx','by','nx','ny'].forEach(k=>el.style.setProperty('--'+k,BAG[k]+'px'));el.style.setProperty('--fs',fs+'px');el.style.setProperty('--rise',BAG_RISE+'s');
   let sp='';for(let i=0;i<22;i++)sp+=`<i style="--a:${(i*360/22)|0}deg;--d:${(60+(i*37)%90)}px;--t:${((i*.07)%.6).toFixed(2)}s;--z:${12+(i%4)*7}px">✦</i>`;
   let tr='';for(let i=0;i<10;i++)tr+=`<i style="--f:${(i/10).toFixed(2)};--t:${(i*BAG_RISE/12).toFixed(2)}s">✧</i>`;
-  el.innerHTML=`${PORTAL_FX?`<video class="ys-bag-fx" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}<div class="ys-bag-glow"></div><div class="ys-bag-sparks">${sp}</div><div class="ys-bag-trail">${tr}</div><p class="ys-bag-name">${esc(n)}</p>`;
+  el.innerHTML=`${PORTAL_FX?`<video class="ys-bag-fx" src="${esc(vcSrc(PORTAL_FX))}" muted playsinline autoplay></video>`:''}<div class="ys-bag-glow"></div><div class="ys-bag-sparks">${sp}</div><div class="ys-bag-trail">${tr}</div><p class="ys-bag-name">${esc(n)}</p>`;
   stage.append(el);el.querySelector('.ys-bag-fx')?.play().catch(()=>{});
   setTimeout(()=>el.remove(),BAG_RISE*1000+1400);
 }function paseVideo(posMs){
@@ -365,7 +365,8 @@ function bagRise(name){
   let t=(((posMs-PT.lista)/1000)%total+total)%total,it=PASE_VIDS[0];
   for(const v of PASE_VIDS){if(t<v.dur*v.rep){it=v;break;}t-=v.dur*v.rep;}
   const off=t%it.dur,el=act;
-  if(el.dataset.src!==it.src){el.src=it.src;el.dataset.src=it.src;el.loop=true;el.muted=true;
+  if(el.dataset.src!==it.src){el.src=vcSrc(it.src);el.dataset.src=it.src;el.loop=true;el.muted=true;   // desde la memoria si ya se descargó
+    if(el.src.startsWith('blob:'))el.addEventListener('error',()=>{if(el.dataset.src===it.src&&el.src.startsWith('blob:')){el.src=it.src;el.play().catch(()=>{});}},{once:true});   // si falla, la dirección normal
     const go=()=>{el.currentTime=off;el.play().catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
     showVid(el);idle.pause();current=-1;$('#yt-title').textContent='🎅 Santa saluda a los niños del mundo';}
   else softSync(el,off,it.dur);
@@ -437,7 +438,7 @@ function worldTick(P,num){
   if(worldKey!==key||!m){worldKey=key;worldSaid=new Set();m?.remove();worldFetch();
     m=document.createElement('div');m.id='ys-world';m.className='ys-world';
     let sp='';for(let i=0;i<36;i++)sp+=`<i style="--a:${i*10}deg;--r:${(36+(i*7)%30)}%;--t:${((i*.13)%1.4).toFixed(2)}s;--z:${16+(i%5)*8}px">✦</i>`;
-    m.innerHTML=`<div class="ys-world-portal"><div class="ys-world-swirl"></div><div class="ys-world-ring"></div><div class="ys-world-sparks">${sp}</div>${PORTAL_FX?`<video class="ys-world-fx" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}</div>
+    m.innerHTML=`<div class="ys-world-portal"><div class="ys-world-swirl"></div><div class="ys-world-ring"></div><div class="ys-world-sparks">${sp}</div>${PORTAL_FX?`<video class="ys-world-fx" src="${esc(vcSrc(PORTAL_FX))}" muted playsinline autoplay></video>`:''}</div>
       <div class="ys-world-in"><p class="ys-world-kicker">✨ Portal del mundo ✨</p><h2 class="ys-world-title">🌍 La hora y el clima en el mundo, ahora</h2>
       <p class="ys-world-xmas">🎄 ${d.xmas?'¡Hoy es Navidad!':`Faltan <b>${dias}</b> ${dias===1?'día':'días'} para Navidad`} 🎁</p>
       <div class="ys-world-grid"></div><p class="ys-world-foot"></p></div>`;
@@ -584,6 +585,7 @@ function nextStory(){
 const ELF=all.duende||{},PAIS=window.ALDEA_PAISES||null;
 /* Efectos en video sobre el portal (fondo negro, se mezclan en modo «pantalla»): la espiral dorada estalla justo cuando
    se abre la ventana, y el polvo de estrellas se deshace al cerrarse. Se pueden cambiar en live-data.js → duende:{portal,portalCierre}. */
+const vcSrc=s=>window.ALDEA_VCACHE?.ready(s)||s;   // la copia en memoria del video si ya se descargó
 const PORTAL_FX=ELF.portal??'assets/efectos/portal-abrir.mp4',PORTAL_FX_OUT=ELF.portalCierre??'assets/efectos/portal-cerrar.mp4';
 const PORTAL_OPEN=1300,PORTAL_HOLD=5000,PORTAL_TAIL=1800,PORTAL_ALL=PORTAL_OPEN+PORTAL_HOLD+PORTAL_TAIL;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -630,7 +632,7 @@ function playLetter(r){
     if(!V){el.classList.add('side');el.style.left=colL+'px';el.style.right='auto';el.style.width=colW+'px';}
     /* el video va directo en el escenario (fuera de .ys-letter) para que el modo «pantalla» se mezcle con lo que hay detrás */
     const fx=PORTAL_FX?document.createElement('video'):null;
-    if(fx){fx.className='ys-letter-fx'+(V?' v':' side');fx.src=PORTAL_FX;fx.muted=true;fx.playsInline=true;stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
+    if(fx){fx.className='ys-letter-fx'+(V?' v':' side');fx.src=vcSrc(PORTAL_FX);fx.muted=true;fx.playsInline=true;stage.append(fx);fx.play().catch(()=>{});setTimeout(()=>fx.remove(),10000);}
     el.innerHTML=`<div class="ys-sparks">${stars}</div><div class="ys-halo"></div><p class="ys-letter-name">${esc(nombre)}</p>${lugar?`<p class="ys-letter-place">${flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:''}${trail}<div class="ys-fly"><div class="ys-env"><span class="ys-paper">${esc(nombre)}</span><span class="ys-env-front"></span><span class="ys-env-flap"></span><span class="ys-env-seal">✦</span><span class="ys-ring"></span></div></div>`;
     stage.append(el);destello(.55);
     try{
@@ -684,7 +686,7 @@ function portalShow(it){
   let sparks='';for(let i=0;i<26;i++)sparks+=`<i style="--a:${(Math.random()*360)|0}deg;--r:${(48+Math.random()*30)|0}%;--t:${(Math.random()*1.1).toFixed(2)}s;--z:${(14+Math.random()*26)|0}px">✦</i>`;
   const place=lugar?`<p class="ys-portal-place">${kind!=='flag'&&flag?`<img src="${esc(flag)}" alt="">`:'📍'} ${esc(lugar)}</p>`:'';
   box.className='ys-portal k-'+kind;box.style.setProperty('--fs',fs);box.hidden=false;
-  box.innerHTML=`<div class="ys-portal-stage"><div class="ys-portal-swirl"></div><div class="ys-portal-win">${inner}<div class="ys-portal-shine"></div></div><div class="ys-portal-ring"></div><div class="ys-portal-sparks">${sparks}</div></div><p class="ys-portal-name">${letters}</p>${place}${PORTAL_FX?`<video class="ys-portal-fx fx-in" src="${esc(PORTAL_FX)}" muted playsinline autoplay></video>`:''}${PORTAL_FX_OUT?`<video class="ys-portal-fx fx-out" src="${esc(PORTAL_FX_OUT)}" muted playsinline preload="auto"></video>`:''}`;
+  box.innerHTML=`<div class="ys-portal-stage"><div class="ys-portal-swirl"></div><div class="ys-portal-win">${inner}<div class="ys-portal-shine"></div></div><div class="ys-portal-ring"></div><div class="ys-portal-sparks">${sparks}</div></div><p class="ys-portal-name">${letters}</p>${place}${PORTAL_FX?`<video class="ys-portal-fx fx-in" src="${esc(vcSrc(PORTAL_FX))}" muted playsinline autoplay></video>`:''}${PORTAL_FX_OUT?`<video class="ys-portal-fx fx-out" src="${esc(vcSrc(PORTAL_FX_OUT))}" muted playsinline preload="auto"></video>`:''}`;
   void box.offsetWidth;box.classList.add('open');chime();
   const fin=box.querySelector('.fx-in'),fout=box.querySelector('.fx-out');fin?.play().catch(()=>{});
   portalT.push(setTimeout(()=>{box.classList.add('close');if(fout){fout.currentTime=0;fout.play().catch(()=>{});}},PORTAL_OPEN+PORTAL_HOLD));
@@ -855,6 +857,10 @@ async function fotoPlay(r){
     const el=document.createElement('div');el.className='ys-fx-plain';el.innerHTML=`<img src="${esc(r.foto)}" alt=""><b>${esc(nombre)}</b>${lugar?`<small>📍 ${esc(lugar)}</small>`:''}`;
     scene={canvas:el,template:{vertical:true},play(){return Promise.resolve();},stop(){},done:audioP.then(()=>new Promise(res=>setTimeout(res,900)))};}
   fotoScene=scene;
+  // si el video se traba, la voz espera con él (y sigue cuando el video sigue): así no se desincronizan
+  if(scene.video){const held=[];
+    scene.video.addEventListener('waiting',()=>{for(const a of fotoAud)if(!a.paused&&!a.ended){a.pause();held.push(a);}});
+    scene.video.addEventListener('playing',()=>{while(held.length)held.shift().play().catch(()=>{});});}
   const wrap=document.createElement('div');wrap.className='ys-fx-layer'+(scene.template.vertical?'':' wide');wrap.append(scene.canvas);
   const total=lead+(an?an.duration||1:1.2)+(a2.duration||7)+.4;duckFor(total+1);
   // 1) «Quién acaba de ingresar es…»  2) el nombre (voz grabada; si no hay, el narrador)  3) «¡Felicidades! …»
@@ -1207,6 +1213,11 @@ $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(e
 addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');});
 
 /* ---------- Arranque ---------- */
+/* Videos cortos que se repiten: se guardan en memoria al abrir (de a uno, en segundo plano), primero los del pase
+   del quiz y luego las plantillas de las bienvenidas. Así no se traban aunque el internet baje durante la transmisión. */
+setTimeout(()=>{const VC=window.ALDEA_VCACHE,C=window.ALDEA_CHROMA;if(!VC)return;
+  const tpl=[...new Set([...(V?FT.vertical:FT.horizontal)||['portal-vertical'],...(V?PORTAL_TPL.v:PORTAL_TPL.h),ELF.plantillaFoto,...(V?[]:['puerta-horizontal','cuadro-horizontal'])].filter(Boolean))];
+  VC.warm([...PASE_VIDS.map(v=>v.src),PORTAL_FX,PORTAL_FX_OUT,...tpl.map(id=>C?.TEMPLATES[id]?.src)]);},4000);
 setInterval(tick,1000);setInterval(syncLista,250);
 setInterval(()=>refreshTicker(),60000);
 texts();
