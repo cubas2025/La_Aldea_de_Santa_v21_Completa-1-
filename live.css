@@ -191,3 +191,6 @@
   .live-v-frame{max-width:min(440px,calc((100dvh - 120px)*9/16))}
   .live-h .live-h-frame{width:min(100%,calc((100dvh - 120px)*16/9))}
 }
+
+/* segundo reproductor (precarga del siguiente video): oculto hasta el cambio */
+.live-player video.lv-off{opacity:0;pointer-events:none}

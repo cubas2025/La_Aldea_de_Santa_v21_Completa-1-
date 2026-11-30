@@ -92,6 +92,14 @@ const titleOf=it=>it['title_'+lang]||it.title;
 /* Dos videos: mientras uno se ve, el siguiente ya se carga, y el cambio cae justo al empezar cada nombre. */
 const video2=$('#yt-video2');let act=video,idle=video2;
 function showVid(el){video.classList.toggle('off',el!==video);video2.classList.toggle('off',el!==video2);}
+/* Corrección suave del desfase: acelera o frena un poco el video (no se nota) y solo salta si se fue más de 3 s. */
+function softSync(el,target,dur){
+  if(!el||el.seeking||el.readyState<3){if(el)el.playbackRate=1;return;}
+  let d=target-el.currentTime;if(el.loop&&dur){if(d>dur/2)d-=dur;else if(d<-dur/2)d+=dur;}
+  const now=performance.now();
+  if(Math.abs(d)>3&&now-(el._seekAt||0)>8000&&target>.3&&target<dur-.6){el._seekAt=now;el.playbackRate=1;el.currentTime=target;return;}
+  el.playbackRate=Math.abs(d)<.12?1:Math.max(.92,Math.min(1.08,1+d*.12));
+}
 function syncLista(){
   if(paseOn&&PASE_VIDS.length)return;   // durante el pase a Santa mandan los videos del pase (paseVideo)
   const list=mode==='musica'?LAP:mode==='nochebuena'?NB:items;   // en el quiz, Santa sigue de fondo
@@ -107,7 +115,7 @@ function syncLista(){
     if(el!==act){idle=act;act=el;}
     showVid(act);idle.pause();
     $('#yt-title').textContent=titleOf(pos.item);
-  }else if(act.readyState>=2&&Math.abs(act.currentTime-pos.offset)>.3&&pos.offset>.3&&pos.offset<pos.item.duration-.3)act.currentTime=pos.offset;
+  }else softSync(act,pos.offset,pos.item.duration);   // antes saltaba con 0,3 s de desfase y eso congelaba el video
   if(pos.left<3){const nx=list[(pos.index+1)%list.length];if(nx.src!==act.dataset.src&&idle.dataset.src!==nx.src){idle.src=nx.src;idle.dataset.src=nx.src;idle.muted=true;idle.load();}}
   if(act.paused&&act.readyState>=2&&!act.ended)act.play().catch(()=>{});
 }
@@ -350,7 +358,7 @@ function bagRise(name){
   if(el.dataset.src!==it.src){el.src=it.src;el.dataset.src=it.src;el.loop=true;el.muted=true;
     const go=()=>{el.currentTime=off;el.play().catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
     showVid(el);idle.pause();current=-1;$('#yt-title').textContent='🎅 Santa saluda a los niños del mundo';}
-  else if(el.readyState>=2&&Math.abs(el.currentTime-off)>.4&&off>.3&&off<it.dur-.3)el.currentTime=off;
+  else softSync(el,off,it.dur);
   el.muted=true;el.loop=true;if(el.paused&&el.readyState>=2)el.play().catch(()=>{});
 }
 const paseAt=(P,i,list)=>list[(P.round*7+i)%list.length];

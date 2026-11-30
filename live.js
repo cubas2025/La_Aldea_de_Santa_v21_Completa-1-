@@ -147,7 +147,7 @@ function buildChannel(){
 <div class="live-h" id="live-h" hidden><div class="live-modes" role="tablist" aria-label="Qué ver"><button type="button" role="tab" data-hcmd="lista" aria-selected="true" data-s="hList"></button><button type="button" role="tab" data-hcmd="nochebuena">🎄 Nochebuena</button><button type="button" role="tab" data-hcmd="quiz">🎯 Quiz</button><button type="button" role="tab" data-hcmd="cuentos">📖 Cuentos</button><select class="live-pick" data-hpick="cuento" aria-label="Elegir el cuento"></select><button type="button" role="tab" data-hcmd="musica">🎵 Música</button><button type="button" role="tab" data-hcmd="duende">📜 Nombres</button><button type="button" role="tab" data-hcmd="fotos">📷 Fotos</button><button type="button" role="tab" data-hcmd="portal">✨ Portal mágico</button><button type="button" role="tab" data-hcmd="episodio" data-s="hEp"></button><select class="live-pick" data-hpick="episodio" aria-label="Elegir el episodio"></select></div><div class="live-h-frame"><iframe id="live-h-frame" title="Santa en vivo · horizontal" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div><div class="live-h-bar"><button type="button" class="button small" id="live-h-sound" data-s="hSound"></button><span class="live-h-lang" role="group" aria-label="Idioma"><button type="button" data-hlang="es">ES</button><button type="button" data-hlang="en">EN</button><button type="button" data-hlang="pt">PT</button></span><button type="button" class="button outline small" id="live-h-full" data-s="hFull"></button><a class="button outline small" id="live-h-open" target="_blank" rel="noopener" data-s="hOpen"></a></div></div>
 <div class="live-v" id="live-v"><div class="live-modes" role="tablist" aria-label="Canal"><button type="button" role="tab" data-mode="lista" data-s="tabLista"></button><button type="button" role="tab" data-mode="retrans" data-s="tabRetrans"></button><button type="button" role="tab" data-show="nochebuena">🎄 Nochebuena</button><button type="button" role="tab" data-show="quiz">🎯 Quiz</button><button type="button" role="tab" data-show="cuentos">📖 Cuentos</button><select class="live-pick" data-vpick="cuento" aria-label="Elegir el cuento"></select><select class="live-pick" data-vpick="episodio" aria-label="Elegir el episodio"></select><button type="button" role="tab" data-show="musica">🎵 Música</button><button type="button" role="tab" data-show="duende">📜 Nombres</button><button type="button" role="tab" data-show="fotos">📷 Fotos</button><button type="button" role="tab" data-show="portal">✨ Portal mágico</button></div>
 <div class="live-vshow" id="live-vshow" hidden><div class="live-v-frame"><iframe id="live-v-frame" title="Santa en vivo · vertical" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div><div class="live-h-bar"><button type="button" class="button small" id="live-v-sound">🔇 Silenciar</button><button type="button" class="button outline small" id="live-v-full">⛶ Pantalla completa</button></div></div>
-<div class="live-layout"><div class="live-player" id="live-player"><div class="aldea-border" aria-hidden="true"></div><video id="live-video" muted playsinline autoplay loop preload="auto" aria-label="Canal en vivo de Santa"></video><canvas id="live-sky" class="live-sky" width="1080" height="1920" aria-hidden="true"></canvas><p class="sr-only" id="live-name-said" aria-live="polite"></p><span class="live-badge" id="live-badge"><i></i><b></b></span><span class="live-clock" id="live-clock"></span><div class="live-lower"><small id="live-kicker"></small><strong id="live-now"></strong></div></div>
+<div class="live-layout"><div class="live-player" id="live-player"><div class="aldea-border" aria-hidden="true"></div><video id="live-video" muted playsinline autoplay loop preload="auto" aria-label="Canal en vivo de Santa"></video><video id="live-video2" class="lv-off" muted playsinline preload="auto" aria-hidden="true"></video><canvas id="live-sky" class="live-sky" width="1080" height="1920" aria-hidden="true"></canvas><p class="sr-only" id="live-name-said" aria-live="polite"></p><span class="live-badge" id="live-badge"><i></i><b></b></span><span class="live-clock" id="live-clock"></span><div class="live-lower"><small id="live-kicker"></small><strong id="live-now"></strong></div></div>
 <div class="live-side panel"><div class="live-lang" id="live-lang" role="group" aria-label="Idioma de la lista"><span data-s="langLabel"></span><button type="button" data-lang="es">🇪🇸 Español · voz de Santa</button><button type="button" data-lang="en">🇺🇸 English</button><button type="button" data-lang="pt">🇧🇷 Português</button></div><p class="fine" id="live-lang-note"></p><div class="live-tiktok" id="live-tiktok" hidden><span class="live-badge static"><i></i><b data-s="tiktokBadge"></b></span><p data-s="tiktokText"></p><a class="button" id="live-tiktok-link" target="_blank" rel="noopener noreferrer" data-s="tiktokBtn"></a></div>
 <div class="live-buttons"><button type="button" class="button" id="live-sound"></button><button type="button" class="button outline" id="live-full" data-s="full"></button></div>
 <div class="live-list"><strong id="live-list-count"></strong><span id="live-list-source"></span><button type="button" class="button green small" id="live-add-name" data-s="addName"></button></div>
@@ -231,9 +231,9 @@ function renderTexts(){
 /* Audio: en la lista, SOLO la voz de la lista (el video de Santa va siempre sin sonido, para no
    cruzarse con su audio en inglés). En la retransmisión, solo el audio propio de cada saludo grabado. */
 function applyAudio(){
-  const v=$('#live-video');if(!v)return;
+  vids();const v=vA;if(!v)return;
   const lista=mode==='lista',T=STR[lang];
-  v.muted=lista?true:!soundOn;
+  v.muted=lista?true:!soundOn;if(vB)vB.muted=true;
   namer?.setSound(lista&&soundOn);
   if(lista&&soundOn)playBg();else bgStop();
   $('#live-sound').textContent=soundOn?T.soundOff:lista?T.soundLista:T.soundRetrans;
@@ -250,7 +250,6 @@ function renderMode(){
   $('#live-badge b').textContent=lista?T.live:T.replay;
   $('#live-badge').classList.toggle('replay',!lista);
   $('#live-kicker').textContent=lista?T.kickerLista:T.kickerRetrans;
-  $('#live-video').loop=lista;
   current=-1;syncChannel();updateListInfo();
 }
 function setMode(next){
@@ -264,29 +263,50 @@ function setLang(next){
   if(!STR[next]||next===lang)return;
   lang=next;pref.set('aldea-live-lang',lang);namer?.setLang(lang);renderTexts();renderMode();applyAudio();overlay?.relang();if(fmt==='h'&&pageOn){$('#live-h-frame').src=hUrl(false);hSound=false;}$('#live-h-open').href=hUrl(false,false);hSoundBtn();
 }
+/* Dos reproductores: mientras uno se ve, el siguiente video ya se descarga; el cambio es instantáneo (sin congelarse).
+   El desfase con la hora se corrige suave (acelerando o frenando un poco), y solo se salta si se fue muy lejos. */
+let vA=null,vB=null;
+function vids(){if(!vA){vA=$('#live-video');vB=$('#live-video2');}}
+function softSync(el,target,dur){
+  if(!el||el.seeking||el.readyState<3){if(el)el.playbackRate=1;return;}
+  let d=target-el.currentTime;if(el.loop&&dur){if(d>dur/2)d-=dur;else if(d<-dur/2)d+=dur;}
+  const now=performance.now();
+  if(Math.abs(d)>3&&now-(el._seekAt||0)>8000&&target>.3&&target<dur-.6){el._seekAt=now;el.playbackRate=1;el.currentTime=target;return;}
+  const k=el.muted?.08:.05;el.playbackRate=Math.abs(d)<.12?1:Math.max(1-k,Math.min(1+k,1+d*.12));
+}
 function syncChannel(){
-  const v=$('#live-video'),list=CHANNELS[mode];if(!v||!list.length)return;
-  const pos=channelAt(list),key=mode+':'+pos.index+':'+lang;
+  vids();const list=CHANNELS[mode];if(!vA||!list.length)return;
+  const pos=channelAt(list),key=mode+':'+pos.index+':'+lang,lista=mode==='lista';
   if(key!==current){
-    if(!current||String(current).split(':').slice(0,2).join(':')!==mode+':'+pos.index){v.src=pos.item.src;v.addEventListener('loadedmetadata',()=>{v.currentTime=channelAt(CHANNELS[mode]).offset;v.play().catch(()=>{});},{once:true});}
-    current=key;
+    const sameItem=String(current).split(':').slice(0,2).join(':')===mode+':'+pos.index;current=key;
+    if(!sameItem){
+      const ready=vB&&vB.dataset.src===pos.item.src&&vB.readyState>=2,el=ready?vB:vA;
+      if(!ready&&el.dataset.src!==pos.item.src){el.src=pos.item.src;el.dataset.src=pos.item.src;}
+      el.loop=lista&&pos.item.repeat>1;
+      const go=()=>{const p=channelAt(CHANNELS[mode]);if(el.dataset.src===p.item.src&&Math.abs(el.currentTime-p.offset)>.25)el.currentTime=p.offset;el.play().catch(()=>{});};
+      if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
+      if(el!==vA){vB=vA;vA=el;}
+      vA.classList.remove('lv-off');vB?.classList.add('lv-off');vB?.pause();
+      vA.muted=lista?true:!soundOn;if(vB)vB.muted=true;
+    }
     $('#live-now').textContent=titleOf(pos.item,lang);
     const next=[];for(let k=1;k<=4;k++)next.push(titleOf(list[(pos.index+k)%list.length],lang));
     $('#live-next').innerHTML=next.map(t=>`<li>${esc(t)}</li>`).join('');
-  }else if(v.readyState>=2&&Math.abs(v.currentTime-pos.offset)>1.5&&pos.offset>.5&&pos.offset<pos.item.duration-.5){v.currentTime=pos.offset;}
-  if(v.paused&&v.readyState>=2&&!v.ended)v.play().catch(()=>{});
-  $('#live-clock').textContent=new Date().toLocaleTimeString(STR[lang].loc,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  overlay?.tick();
-}
-function updateListInfo(){
+  }else softSync(vA,pos.offset,pos.item.duration);
+  // precarga el siguiente video en el reproductor de reserva unos segundos antes del cambio
+  if(vB&&pos.left<5){const nx=list[(pos.index+1)%list.length];if(nx.src!==vA.dataset.src&&vB.dataset.src!==nx.src){vB.src=nx.src;vB.dataset.src=nx.src;vB.muted=true;vB.preload='auto';vB.load();}}
+  if(vA.paused&&vA.readyState>=2&&!vA.ended)vA.play().catch(()=>{});
+  const clk=new Date().toLocaleTimeString(STR[lang].loc,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if($('#live-clock').textContent!==clk){$('#live-clock').textContent=clk;overlay?.tick();}
+}function updateListInfo(){
   const n=window.ALDEA_LIVE_NAMES;if(!n)return;
   const T=STR[lang],c=$('#live-list-count'),s=$('#live-list-source');
   if(c)c.textContent=T.readToday(fmtN(n.namesToday(),T.loc));
   if(s)s.textContent=n.count?(n.source==='aprobados'?T.approved(fmtN(n.count,T.loc)):T.recorded(fmtN(n.count,T.loc))):'';
 }
 window.addEventListener('aldea:live-names',updateListInfo);
-function startChannel(){if(channelTimer||!items.length)return;current=-1;syncChannel();channelTimer=setInterval(syncChannel,1000);if(mode==='lista')namer?.start();applyAudio();updateListInfo();}
-function stopChannel(){clearInterval(channelTimer);channelTimer=0;const v=$('#live-video');if(v){v.pause();}bgStop();namer?.stop();}
+function startChannel(){if(channelTimer||!items.length)return;current=-1;syncChannel();channelTimer=setInterval(syncChannel,250);if(mode==='lista')namer?.start();applyAudio();updateListInfo();}
+function stopChannel(){clearInterval(channelTimer);channelTimer=0;for(const v of [$('#live-video'),$('#live-video2')])v?.pause();bgStop();namer?.stop();}
 
 /* Cartel global y botones cuando Santa está en vivo en TikTok y/o YouTube */
 let ytShown='';
