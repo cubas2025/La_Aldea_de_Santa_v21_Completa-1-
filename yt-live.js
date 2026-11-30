@@ -226,17 +226,22 @@ const ANS=q=>Math.max(7,(wc(q.answer)+wc(q.explanation)+7)*.42+4)*1000;
 /* Antes de cada partida hay animación de Sabelín. Cada 5 partidas, ese tiempo es el «pase a Santa» (lee 20 nombres en
    Niños Buenos); cada 10, el pase empieza con el «Portal del mundo» (hora y temperatura de los países y días para Navidad).
    Cada 8 partidas (si no toca pase) hay especial: biografías, culturas, obras y cuentos. */
-const PASE_CADA=5,PASE=285000,MUNDO_CADA=10,MUNDO=90000,SEG_CADA=8;
+/* Entre partidas: animación corta de Sabelín (3 frases al azar). Cada 3 partidas, el «pase a Santa»; cada 5, el especial
+   de 3 minutos; cada 10, el «Portal del mundo» antes de lo que toque. Si coinciden pase y especial, va el pase.
+   Todo se calcula de antemano: cada bloque dura lo justo y el en vivo de Santa empieza siempre a su hora. */
+const PASE_CADA=3,PASE=285000,MUNDO_CADA=10,MUNDO=90000,SEG_CADA=5;
+const CORTA=r=>HOSTS?.corta?HOSTS.corta(r,0).total:HOST;
 const SCHED=(()=>{const rounds=[];let t=0;const n=Math.floor(QUIZ.length/PER);
-  for(let r=0;r<n;r++){const st=t,pase=r%PASE_CADA===PASE_CADA-1,world=pase&&r%MUNDO_CADA===MUNDO_CADA-1,h=pase?PASE+(world?MUNDO:0):HOST;t+=h;const qs=[];
+  for(let r=0;r<n;r++){const st=t,pase=r%PASE_CADA===PASE_CADA-1,world=r%MUNDO_CADA===MUNDO_CADA-1,seg=!pase&&r%SEG_CADA===SEG_CADA-1;
+    const h=(world?MUNDO:0)+(pase?PASE:seg?HOST:CORTA(r));t+=h;const qs=[];
     for(let i=0;i<PER;i++){const q=QUIZ[quizOrder[r*PER+i]],sh=READ(q)+THINK,d=sh+ANS(q);qs.push({s:t,show:sh,d});t+=d;}
-    rounds.push({s:st,h,pase,world,qs});}
+    rounds.push({s:st,h,pase,world,seg,qs});}
   return {rounds,total:t};})();
 function quizPos(now){
   const R=SCHED.rounds,c=Math.floor(now/SCHED.total),p=now%SCHED.total;let lo=0,hi=R.length-1;
   while(lo<hi){const m=(lo+hi+1)>>1;if(R[m].s<=p)lo=m;else hi=m-1;}
   const r=R[lo],round=c*R.length+lo,startAbs=c*SCHED.total+r.s,prevAbs=lo>0?c*SCHED.total+R[lo-1].s:(c-1)*SCHED.total+R[R.length-1].s;
-  if(p-r.s<r.h)return {host:true,round,pos:p-r.s,startAbs,prevAbs,pase:r.pase,world:r.world,h:r.h};
+  if(p-r.s<r.h)return {host:true,round,pos:p-r.s,startAbs,prevAbs,pase:r.pase,world:r.world,seg:r.seg,h:r.h};
   let qn=r.qs.findIndex(x=>p>=x.s&&p<x.s+x.d);if(qn<0)qn=PER-1;const x=r.qs[qn];
   return {host:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
 }
@@ -284,13 +289,13 @@ function renderBand(){
   track.innerHTML=`<div class="ys-names-move ys-gifts">${one}${one}</div>`;const mv=track.querySelector('.ys-gifts');
   requestAnimationFrame(()=>{mv.style.animationDuration=Math.max(40,mv.scrollWidth/2/70)+'s';});
 }
-/* Especial de la Academia Mágica (cada 8 partidas, en lugar de la animación de 3 minutos):
+/* Especial de la Academia Mágica (cada 5 partidas, en lugar de la animación de 3 minutos):
    biografías, culturas del mundo, obras literarias y cuentos cortos (segmentos-data.js).
    Orden al azar pero igual en todas las pantallas; no se repite ninguno hasta pasar por todos. */
 const SEGS=window.SANTA_SEGMENTS||[];
 const SEG_T={bio:'📜 Biografía',cultura:'🌍 Culturas del mundo',obra:'📚 Obra literaria',cuento:'📖 Cuento corto'};
 const segOrder=(()=>{const r=rng(20261130),a=SEGS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
-function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia Mágica! Cada ocho partidas, Sabelín les cuenta algo distinto. Hoy conoceremos la vida de ${s.titulo}.`
+function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia Mágica! Cada cinco partidas, Sabelín les cuenta algo distinto. Hoy conoceremos la vida de ${s.titulo}.`
   :s.tipo==='cultura'?`¡Llegó el especial de la Academia Mágica! Hoy viajamos por el mundo para conocer ${s.titulo}.`
   :s.tipo==='obra'?`¡Llegó el especial de la Academia Mágica! Hoy les cuento de qué trata una obra muy famosa: ${s.titulo}.`
   :`¡Llegó el especial de la Academia Mágica! Pónganse cómodos, que Sabelín les cuenta un cuento: ${s.titulo}.`;}
@@ -317,7 +322,7 @@ function segTick(P,num){
   const left=Math.ceil((HOST-pos)/1000),st=show.querySelector('.ys-start');
   if(st)st.textContent=`⏱ La partida ${num} empieza en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
 }
-/* ---------- Pase a Santa (cada 5 partidas, en lugar de la animación antes de la partida) ----------
+/* ---------- Pase a Santa (cada 3 partidas, en lugar de la animación antes de la partida) ----------
    0–7 s: anuncio mágico en toda la pantalla · 7–25 s: Sabelín da el pase · 25 s: Niños Buenos y Santa saluda (audio)
    · 20 nombres (10 s cada uno) · Santa se despide (audio) · vuelve el quiz: Sabelín agradece y empieza la partida. */
 const PASE_SRC='assets/en-vivo/pase-santa/',PASE_INI=['santa-inicio-1.mp3','santa-inicio-2.mp3'],PASE_FIN=['santa-cierre-1.mp3','santa-cierre-2.mp3'];
@@ -404,7 +409,7 @@ function paseTick(P,num){
 /* Prueba: con ?pase=1 el pase empieza al abrir la página (para ensayarlo sin esperar). */
 const PASE_TEST=params.get('pase')==='1'||params.get('mundo')==='1'?Date.now():0,MUNDO_TEST=params.get('mundo')==='1';
 function pasePos(now){const P=quizPos(now),h=PASE+(MUNDO_TEST?MUNDO:0);if(PASE_TEST&&now-PASE_TEST<h)return {...P,host:true,pase:true,world:MUNDO_TEST,pos:now-PASE_TEST,h,round:P.round};return P;}
-/* ---------- Portal del mundo (cada 10 partidas, antes del pase): hora y temperatura de los países y días para Navidad ----------
+/* ---------- Portal del mundo (cada 10 partidas, antes del pase o del especial): hora y temperatura de los países y días para Navidad ----------
    La hora se calcula aquí con la zona horaria de cada capital; la temperatura viene de Open-Meteo (sin clave), una vez por portal. */
 const MUNDO_P=window.ALDEA_MUNDO||[],MUNDO_INTRO=7000,MUNDO_OUT=6000,MUNDO_PAGE=V?12:16;
 const MUNDO_PAGES=Math.max(1,Math.ceil(MUNDO_P.length/MUNDO_PAGE)),MUNDO_PT=(MUNDO-MUNDO_INTRO-MUNDO_OUT)/MUNDO_PAGES;
@@ -450,11 +455,12 @@ setInterval(()=>{if(!paseOn)return;const now=Date.now(),P=pasePos(now);if(P.host
 function quizTick(){
   if(!QUIZ.length||!SCHED.rounds.length)return;
   startElfWatch();startScoreWatch();renderBand();
-  const now=Date.now(),P=pasePos(now),L=Y[lang],num=partidaDelDia(now,P.round);
-  if(P.host&&P.pase){paseTick(P,num);return;}   // cada 5 partidas: pase a Santa con los Niños Buenos
-  if(P.host&&HOSTS&&SEGS.length&&P.round%SEG_CADA===SEG_CADA-1){segTick(P,num);return;}   // cada 8 partidas: especial de 3 minutos
+  const now=Date.now(),L=Y[lang];let P=pasePos(now);const num=partidaDelDia(now,P.round);
+  if(P.host&&P.pase){paseTick(P,num);return;}   // cada 3 partidas: pase a Santa con los Niños Buenos (el portal va dentro)
+  if(P.host&&P.world){if(P.pos<MUNDO){worldTick(P,num);return;}worldClose();P={...P,pos:P.pos-MUNDO,h:P.h-MUNDO};}   // cada 10: Portal del mundo
+  if(P.host&&HOSTS&&SEGS.length&&P.seg){segTick(P,num);return;}   // cada 5 partidas: especial de 3 minutos
   if(P.host&&HOSTS){
-    const conHora=Math.floor(P.startAbs/3600000)!==Math.floor(P.prevAbs/3600000),plan=HOSTS.build(P.round,num,conHora),key='h'+P.round,pos=P.pos;
+    const cp=HOSTS.corta?HOSTS.corta(P.round,num):null,plan=cp?cp.plan:HOSTS.build(P.round,num,false),HL=P.h,key='h'+P.round,pos=P.pos;
     if(hostKey!==key){
       hostKey=key;quizIdx=-1;hostSaid=-1;
       show.innerHTML=`<div class="ys-quiz ys-host"><span class="ys-chip">🎅 Sabelín · ${esc(L.quiz)} · Partida ${num}</span><p class="ys-kind"></p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><div class="ys-champs" hidden></div><p class="ys-chat ys-start"></p></div>`;
@@ -462,7 +468,7 @@ function quizTick(){
     let idx=-1;for(let i=0;i<plan.length;i++)if(pos>=plan[i].t)idx=i;
     const line=show.querySelector('.ys-line');
     if(line&&idx>=0&&line.dataset.i!==String(idx)){
-      const it=plan[idx],slot=(plan[idx+1]?.t??HOST)-it.t,champNow=false&&slot,text=champNow?champText(champPending.splice(0),Math.max(1,Math.floor((slot/1000-7)/4.5))):typeof it.texto==='function'?it.texto():it.texto;
+      const it=plan[idx],slot=(plan[idx+1]?.t??HL)-it.t,champNow=false&&slot,text=champNow?champText(champPending.splice(0),Math.max(1,Math.floor((slot/1000-7)/4.5))):typeof it.texto==='function'?it.texto():it.texto;
       line.dataset.i=idx;line.textContent=text;show.querySelector('.ys-kind').textContent=champNow?'🏆 Campeones de la partida':HOSTS.tipos[it.tipo]||'';
       line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
       if(pos-it.t<1500&&hostSaid!==idx){hostSaid=idx;say(text);}
@@ -470,7 +476,7 @@ function quizTick(){
     const ch=show.querySelector('.ys-champs'),sc=show.querySelector('.ys-score');
     if(ch){const recent=champs.filter(r=>Date.now()-new Date(r.creado).getTime()<15*60000),k=recent.map(r=>r.id).join(',');
       if(ch.dataset.k!==k){ch.dataset.k=k;ch.hidden=!recent.length;sc.hidden=!!recent.length;ch.innerHTML=`<strong>🏆 Campeones de la partida</strong>${recent.map(r=>`<span>${esc(r.nombre)} <b>${r.puntaje}/10</b>${r.lugar?` <small>${esc(r.lugar)}</small>`:''}</span>`).join('')}`;}}
-    const left=Math.ceil((HOST-pos)/1000),st=show.querySelector('.ys-start');
+    const left=Math.max(0,Math.ceil((HL-pos)/1000)),st=show.querySelector('.ys-start');
     if(st)st.textContent=`⏱ La partida ${num} empieza en ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
     return;
   }

@@ -626,5 +626,19 @@ const cintillo = ['👋 ¡Bienvenidos a los que se van uniendo al Quiz Navideño
   '❤️ ¡Que no pare la lluvia de corazones!', '🤗 Gracias a todos los que ya abrazaron mi cuenta',
   '🏆 Al final de la partida escribe tu puntaje: ¿cuántas de 10?', '❤️ Toca la pantalla y haz brillar la Academia Mágica'];
 const total = Object.values(pools).reduce((a, p) => a + p.length, 0);
-window.SANTA_QUIZ_HOST = { duracion: DURACION, dur, build, tipos: TIPOS, horaEnVivo, cintillo, frases: total };
+/* Animación corta entre partidas: 3 frases al azar de las que ya existen (2 de temas variados + la del «¡A jugar!»).
+   Igual en todas las pantallas (semilla = número de partida). corta(round) devuelve también su duración total. */
+const CORTA_TIPOS = ['apertura', 'bienvenida', 'puntaje', 'saludo', 'compartir', 'curioso', 'corazones', 'nombres', 'regalos', 'metas', 'animo'];
+function corta(round, num) {
+  const r = rng((round * 2654435761 ^ 0x5bd1e995) >>> 0), plan = [], used = new Set();
+  const take = tipo => { let t, k = 0; do { t = pick(r, pools[tipo]); } while (used.has(t) && k++ < 12); used.add(t); return t; };
+  const lugar = () => pick(r, lugares);
+  const texto = tipo => tipo === 'saludo' ? (() => { const a = lugar(), b = lugar(); return take('saludo').replace('{p1}', a[0]).replace('{c1}', a[1]).replace('{p2}', b[0]).replace('{c2}', b[1]); })() : take(tipo);
+  const t1 = CORTA_TIPOS[Math.floor(r() * CORTA_TIPOS.length)]; let t2; do { t2 = CORTA_TIPOS[Math.floor(r() * CORTA_TIPOS.length)]; } while (t2 === t1);
+  let t = 1200;
+  for (const tipo of [t1, t2]) { const tx = texto(tipo); plan.push({ t, tipo, texto: tx }); t += dur(tx); }
+  const fin = take('final').replace('{n}', num ?? ''); plan.push({ t, tipo: 'final', texto: fin }); t += dur(fin) + 800;
+  return { plan, total: t };
+}
+window.SANTA_QUIZ_HOST = { duracion: DURACION, dur, build, corta, tipos: TIPOS, horaEnVivo, cintillo, frases: total };
 })();

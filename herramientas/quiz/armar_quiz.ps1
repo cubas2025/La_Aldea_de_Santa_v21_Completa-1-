@@ -80,7 +80,27 @@ foreach ($f in Get-ChildItem (Join-Path $here 'nuevas') -Filter *.json | Sort-Ob
   }
 }
 
+# Preguntas que preguntan LO MISMO con otras palabras (misma respuesta y casi las mismas palabras clave):
+# se deja solo la primera, para que en el en vivo no parezca que se repiten.
+$stop = @('que','de','la','el','en','los','las','un','una','es','se','del','al','por','con','para','cual','como','quien','cuantos','cuantas','cuanto','donde','fue','son','su','sus','lo','le','mas','muy','esta','este','tiene','hay','llama','nombre','recibe','palabra','estos','estas','esto')
+function Get-Toks($s) {
+  $n = ($s.ToLowerInvariant().Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '' -replace '[^a-z ]', ' ')
+  return @($n -split '\s+' | Where-Object { $_.Length -gt 2 -and $stop -notcontains $_ } | Select-Object -Unique)
+}
+$byAns = @{}; $final = New-Object System.Collections.Generic.List[object]; $similar = 0
+foreach ($q in $kept) {
+  $k = ($q.answer.ToLowerInvariant() -replace '[^\p{L}\p{N}]', ''); $t = Get-Toks $q.question; $dup = $false
+  if (-not $byAns.ContainsKey($k)) { $byAns[$k] = New-Object System.Collections.Generic.List[object] }
+  if ($t.Count -gt 0) {
+    foreach ($o in $byAns[$k]) { $inter = @($t | Where-Object { $o -contains $_ }).Count; if ($inter / [math]::Min($t.Count, $o.Count) -ge 0.6) { $dup = $true; break } }
+  }
+  if ($dup) { $similar++; continue }
+  if ($t.Count -gt 0) { $byAns[$k].Add($t) }
+  $final.Add($q)
+}
+$kept = $final
+
 $json = $kept | ConvertTo-Json -Compress -Depth 4
 [IO.File]::WriteAllText((Join-Path $root 'quiz-data.js'), "window.SANTA_QUIZ = $json;", $utf8)
-"Banco original: $($base.Count) · quitadas: $removed · nuevas: $added · repetidas descartadas: $dups · TOTAL: $($kept.Count)"
+"Banco original: $($base.Count) · quitadas: $removed · nuevas: $added · repetidas descartadas: $dups · parecidas descartadas: $similar · TOTAL: $($kept.Count)"
 $kept | Group-Object category | Sort-Object Count -Descending | ForEach-Object { "  {0,-14} {1}" -f $_.Name, $_.Count }
