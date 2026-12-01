@@ -1,21 +1,22 @@
 IMÁGENES DEL QUIZ BÍBLICO
 
-Guarda aquí una imagen por tema. El nombre del archivo debe ser exactamente el del tema,
-en minúsculas, sin tildes ni espacios. Sirve .webp, .jpg o .png. Por ejemplo:
+Las 40 escenas que usa el en vivo «📖 Quiz Bíblico» están aquí, ya optimizadas en JPG (~400 KB cada una):
 
-  creacion.jpg   eden.jpg   noe.jpg   babel.jpg   abraham.jpg   jacob.jpg   jose.jpg
-  moises.jpg   exodo.jpg   desierto.jpg   sinai.jpg   tabernaculo.jpg   josue.jpg
-  jueces.jpg   sanson.jpg   rut.jpg   samuel.jpg   david.jpg   salomon.jpg   templo.jpg
-  reyes.jpg   elias.jpg   eliseo.jpg   exilio.jpg   jerusalen.jpg   ester.jpg   job.jpg
-  salmos.jpg   sabiduria.jpg   profeta.jpg   jeremias.jpg   ezequiel.jpg   daniel.jpg
-  jonas.jpg
+  v/01.jpg … v/20.jpg   verticales 9:16   (escenas 01 a 20)
+  h/21.jpg … h/40.jpg   horizontales 16:9 (escenas 21 a 40)
 
-La descripción para generar cada imagen está en:
-  herramientas/quiz-biblia/imagenes-prompts.json
+Los PNG originales (más pesados) están en:
+  videos/Santa_Biblia_Quiz_40_Imagenes/
 
-Recomendaciones:
-- Formato horizontal 16:9 (por ejemplo 1920 × 1080). En el en vivo vertical se recortan los lados,
-  así que lo importante de la escena debe quedar en el centro.
-- Sin texto ni letras dentro de la imagen.
-- Si falta alguna imagen, el quiz muestra un fondo de pergamino y cielo nocturno.
-- La imagen de «jerusalen» también sale en la presentación entre partidas.
+Cómo se usan (yt-live.js, BIB_TEMA y BIB_SC):
+- Cada pregunta tiene un tema (david, moises, profeta…) y cada tema tiene una o varias escenas que le
+  corresponden. Por ejemplo: david → 08 David y Goliat / 17 David toca el arpa.
+- Si la escena tiene la misma forma que la pantalla, ocupa todo el fondo. Si no, se muestra como un cuadro
+  con marco dorado sobre la misma imagen difuminada, con el nombre de la escena debajo.
+- En la presentación entre partidas van pasando las 40 escenas, una por partida.
+- Las escenas del Nuevo Testamento (10, 24-30, 36-40) solo salen entre partidas, porque las preguntas
+  son de la Biblia hebrea.
+
+Para cambiar una imagen: reemplaza el JPG con el mismo número (mismo formato vertical u horizontal).
+Para agregar escenas nuevas: añade el título en BIB_SC y el número en los temas de BIB_TEMA.
+Si falta algún archivo, el quiz muestra un fondo de pergamino y cielo nocturno.

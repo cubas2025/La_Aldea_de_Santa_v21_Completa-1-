@@ -954,8 +954,21 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 /* ===== En vivo «Quiz Bíblico»: misma ventana del quiz, estilo pergamino, sin nada de Santa ===== */
 .yt-stage.show-biblia .ys-biblia{position:absolute;inset:0;z-index:6;background:#0b0805;overflow:hidden}
 .ys-bib-bgs,.ys-bib-bg{position:absolute;inset:0}
-.ys-bib-bg{background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s ease;animation:ysb-zoom 26s ease-in-out infinite alternate}
+.ys-bib-bg{background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s ease;overflow:hidden}
+.ys-bib-bg.none{animation:ysb-zoom 26s ease-in-out infinite alternate}
 .ys-bib-bg.on{opacity:1}
+/* escena a pantalla completa (misma forma que la pantalla) */
+.ys-bib-full,.ys-bib-blur{position:absolute;inset:0;background-size:cover;background-position:center}
+.ys-bib-full{animation:ysb-zoom 26s ease-in-out infinite alternate}
+.ys-bib-blur{inset:-60px;filter:blur(30px) brightness(.7) saturate(1.25);transform:scale(1.1)}
+.ys-bib-cap{position:absolute;z-index:2;margin:0;padding:8px 20px;border-radius:999px;background:#1a1108cc;border:2px solid #d8b25a;color:#ffe7a8;font:700 26px/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:.02em;box-shadow:0 8px 24px #0009;white-space:nowrap}
+/* escena como cuadro con marco dorado (la forma no coincide con la pantalla) */
+.ys-bib-pic{position:absolute;z-index:2;margin:0;padding:12px 12px 0;border-radius:10px;background:linear-gradient(145deg,#f7dc8e,#b07a22 40%,#f3d27c 60%,#8a5a16);box-shadow:0 30px 80px #000d,0 0 0 2px #3a2a12,0 0 60px #ffd76a33;animation:ysb-float 9s ease-in-out infinite alternate}
+.ys-bib-pic img{display:block;box-sizing:border-box;width:100%;height:calc(100% - 52px);object-fit:cover;border-radius:4px;border:2px solid #3a2a12}
+.ys-bib-pic::before{content:'';position:absolute;inset:12px 12px 52px;z-index:1;border-radius:4px;box-shadow:inset 0 0 60px #0007;pointer-events:none}
+.ys-bib-pic figcaption{height:52px;display:flex;align-items:center;justify-content:center;color:#2b1608;font:700 26px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-bib-pic{box-sizing:border-box}
+@keyframes ysb-float{from{transform:translateY(-6px) rotate(-.4deg)}to{transform:translateY(6px) rotate(.4deg)}}
 .ys-bib-bg.none{background:radial-gradient(ellipse at 50% 18%,#e9c77a55 0%,#0000 38%),radial-gradient(ellipse at 50% 30%,#4a3417 0%,#21170b 55%,#0b0805 100%)}
 .ys-bib-bg.none::after{content:'';position:absolute;inset:0;background-image:radial-gradient(#fff8 1px,#0000 1.5px),radial-gradient(#ffe9b0aa 1px,#0000 1.6px);background-size:140px 140px,230px 230px;background-position:20px 30px,90px 110px;opacity:.5}
 @keyframes ysb-zoom{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
@@ -974,17 +987,27 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .ys-biblia .ys-bib-card .ys-kind{color:#7a4a12}
 .ys-biblia .ys-bib-card .ys-line{color:#2b1608}
 .yt-stage.show-biblia .yt-big,.yt-stage.show-biblia .yt-mini,.yt-stage.show-biblia .yt-music,.yt-stage.show-biblia .yt-polo{display:none!important}   /* nada navideño a la vista (la música sigue sonando) */
-/* horizontal: título arriba y la ventana debajo */
-.yt-stage:not(.vertical) .ys-bib-brand{top:92px}
+/* horizontal: la escena a la izquierda, título y ventana en la columna derecha */
+.yt-stage:not(.vertical) .ys-bib-veil{background:linear-gradient(90deg,#0000 0%,#0001 35%,#0007 62%,#000b 100%),linear-gradient(180deg,#0007 0%,#0000 22%,#0000 75%,#0008 100%)}
+.yt-stage:not(.vertical) .ys-bib-brand{top:84px;left:auto;right:60px;width:1000px}
 .yt-stage:not(.vertical) .ys-bib-brand b{font-size:62px}
 .yt-stage:not(.vertical) .ys-bib-brand span{display:none}
-.yt-stage:not(.vertical) .ys-biblia .ys-quiz{top:236px}
-.yt-stage:not(.vertical) .ys-biblia .ys-quiz h2{font-size:44px}
-/* vertical */
+.yt-stage:not(.vertical) .ys-biblia .ys-quiz{top:220px;left:auto;right:60px;width:1000px;transform:none}
+.yt-stage:not(.vertical) .ys-biblia .ys-quiz h2{font-size:42px}
+.yt-stage:not(.vertical) .ys-bib-cap{left:44px;bottom:150px}
+.yt-stage:not(.vertical) .ys-bib-pic.ys-bib-pic{left:170px;top:136px;width:432px;height:784px}
+.yt-stage:not(.vertical) .ys-bib-pic img{object-position:center 30%}
+/* vertical: la escena arriba y la ventana abajo */
+.yt-stage.vertical .ys-bib-veil{background:linear-gradient(180deg,#0009 0%,#0000 16%,#0000 36%,#0009 52%,#000c 100%)}
 .yt-stage.vertical .ys-bib-brand{top:150px}
 .yt-stage.vertical .ys-bib-brand b{font-size:96px}
 .yt-stage.vertical .ys-bib-brand small{font-size:28px}
-.yt-stage.vertical .ys-biblia .ys-quiz{top:400px;padding:38px 38px 34px}
+.yt-stage.vertical .ys-bib-cap{left:50%;top:auto;bottom:calc(100% - 778px);transform:translateX(-50%);font-size:32px}
+.yt-stage.vertical .ys-bib-pic{left:50%;top:232px;width:870px;height:540px;margin-left:-435px}
+.yt-stage.vertical.bib-fit-land .ys-bib-brand{top:112px}
+.yt-stage.vertical.bib-fit-land .ys-bib-brand b{font-size:76px}
+.yt-stage.vertical.bib-fit-land .ys-bib-brand span,.yt-stage.vertical.bib-fit-land .ys-bib-brand small{display:none}
+.yt-stage.vertical .ys-biblia .ys-quiz{top:800px;padding:38px 38px 34px}
 .yt-stage.vertical .ys-biblia .ys-quiz h2{font-size:60px;margin:20px 0 28px}
 .yt-stage.vertical .ys-biblia .ys-opts li{font-size:42px;padding-top:22px;padding-bottom:22px}
 .yt-stage.vertical .ys-biblia .ys-expl{font-size:34px}

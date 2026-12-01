@@ -536,19 +536,33 @@ const BIB_FRASES=['¡Bienvenidos al Quiz Bíblico! Preguntas de la Biblia hebrea
   'Comparte este en vivo con tu familia, tus amigos y tu grupo de la iglesia.',
   'Cada respuesta trae su cita bíblica para que la busques y la leas en casa.',
   'Hay preguntas fáciles y difíciles: patriarcas, reyes, profetas, salmos y sabiduría.'];
-const bibImgOk=new Map();   // tema → dirección de la imagen que cargó / '' (todavía no existe)
-function bibBg(tema){
+/* Las 40 escenas (assets/biblia/v/01-20.jpg verticales 9:16 · assets/biblia/h/21-40.jpg horizontales 16:9; los PNG
+   originales están en videos/Santa_Biblia_Quiz_40_Imagenes). Cada tema de pregunta tiene sus escenas; si la escena
+   tiene la misma forma que la pantalla llena todo el fondo, si no se muestra como cuadro con marco dorado sobre la
+   misma imagen difuminada. Entre partidas van pasando las 40. */
+const BIB_SC=['','El paraíso del Edén','La creación de Adán','Moisés abre el mar Rojo','Josué y el sol detenido','Abraham e Isaac en Moriah','El sueño de Jacob','El rey Saúl','David y Goliat','El rey Salomón','Jesús calma la tormenta',
+  'Elías y el fuego del cielo','Jonás y el gran pez','El arca de Noé','Ester ante el rey','Sansón y las columnas del templo','Daniel en el foso de los leones','David toca el arpa','Moisés y las tablas de la ley','La caída de Jericó','Abraham y el cielo estrellado',
+  'Moisés y la zarza ardiente','José interpreta el sueño del faraón','Elías y el carro de fuego','El nacimiento de Jesús','Jesús camina sobre el agua','La transfiguración de Jesús','La multiplicación de los panes y peces','La resurrección de Lázaro','La tumba vacía de Jesús','Pentecostés',
+  'Los tres jóvenes en el horno de fuego','Gedeón y sus trescientos hombres','Balaam y su asna ante el ángel','Ezequiel y el valle de huesos secos','Débora y Barac','El bautismo de Jesús','El sermón del monte','La entrada triunfal en Jerusalén','La última cena','La conversión de Saulo'];
+const BIB_TEMA={creacion:[2,1],eden:[1,2],noe:[13],babel:[20,13],abraham:[5,20],jacob:[6],jose:[22],moises:[21,18,3],exodo:[3,21],
+  desierto:[33,18,3],sinai:[18,21],tabernaculo:[18,9],josue:[19,4],jueces:[32,35,15],sanson:[15],rut:[20,6],samuel:[7],david:[8,17],
+  salomon:[9],templo:[9],reyes:[7,9,11],elias:[11,23],eliseo:[23],exilio:[31,16],jerusalen:[9,19],ester:[14],job:[20,6],salmos:[17],
+  sabiduria:[9,17],profeta:[34,11,23,12,16,31],jeremias:[31,34],ezequiel:[34],daniel:[16,31],jonas:[12]};
+const bibSrc=n=>`assets/biblia/${n<=20?'v':'h'}/${String(n).padStart(2,'0')}.jpg`;
+const bibPick=(tema,k)=>{const c=BIB_TEMA[tema]||BIB_TEMA.profeta;return c[k%c.length];};
+const bibImgOk=new Map();   // número → true (cargó) / false (falta el archivo)
+function bibBg(n){
   const box=show.querySelector('.ys-bib-bgs');if(!box)return;
-  const put=src=>{if(!show.contains(box)||box.dataset.tema===tema)return;box.dataset.tema=tema;
-    const el=document.createElement('div');el.className='ys-bib-bg'+(src?'':' none');if(src)el.style.backgroundImage=`url('${src}')`;
+  const put=ok=>{if(!show.contains(box)||box.dataset.n===String(n))return;box.dataset.n=n;
+    const el=document.createElement('div'),src=bibSrc(n),fit=ok&&(n<=20)!==V;   // fit: la forma de la escena no es la de la pantalla
+    el.className='ys-bib-bg'+(ok?'':' none')+(fit?' fit '+(n<=20?'port':'land'):'');
+    if(ok)el.innerHTML=fit?`<div class="ys-bib-blur" style="background-image:url('${src}')"></div><figure class="ys-bib-pic"><img src="${src}" alt=""><figcaption>🎨 ${esc(BIB_SC[n])}</figcaption></figure>`
+      :`<div class="ys-bib-full" style="background-image:url('${src}')"></div><p class="ys-bib-cap">🎨 ${esc(BIB_SC[n])}</p>`;
+    stage.classList.toggle('bib-fit-port',fit&&n<=20);stage.classList.toggle('bib-fit-land',fit&&n>20);
     box.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
     const old=[...box.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1600);};
-  if(bibImgOk.has(tema))return put(bibImgOk.get(tema));
-  // acepta la imagen como salga del generador: .webp, .jpg, .jpeg o .png
-  const tries=['webp','jpg','jpeg','png'].map(x=>`assets/biblia/${tema}.${x}`);
-  const next=i=>{if(i>=tries.length){bibImgOk.set(tema,'');put('');return;}
-    const im=new Image();im.onload=()=>{bibImgOk.set(tema,tries[i]);put(tries[i]);};im.onerror=()=>next(i+1);im.src=tries[i];};
-  next(0);
+  if(bibImgOk.has(n))return put(bibImgOk.get(n));
+  const im=new Image();im.onload=()=>{bibImgOk.set(n,true);put(true);};im.onerror=()=>{bibImgOk.set(n,false);put(false);};im.src=bibSrc(n);
 }
 let bibIdx=-1,bibQ=null,bibOpts=[],bibKey='',bibSaid=-1;
 function bibliaTick(){
@@ -558,7 +572,7 @@ function bibliaTick(){
   const now=Date.now(),P=bibPos(now),num=bibNum(now,P.round),L=Y[lang],box=show.querySelector('.ys-bib-box');
   if(P.intro){
     const key='i'+P.round;
-    if(bibKey!==key){bibKey=key;bibIdx=-1;bibSaid=-1;bibBg('jerusalen');
+    if(bibKey!==key){bibKey=key;bibIdx=-1;bibSaid=-1;bibBg(P.round%40+1);
       box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">📖 Quiz Bíblico · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><p class="ys-chat ys-start"></p></div>`;}
     const per=BIB_INTRO/2,i=Math.min(1,Math.floor(P.pos/per)),line=box.querySelector('.ys-line');
     if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=BIB_FRASES[(P.round*2+i)%BIB_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
@@ -568,7 +582,8 @@ function bibliaTick(){
   }
   const {qn,t,show:QSHOW}=P;
   if(P.k!==bibIdx){bibIdx=P.k;bibKey='';const q=BIB[bibOrder[P.k]],r=rng(P.k*7919+101);
-    const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(q.tema||'jerusalen');
+    const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(bibPick(q.tema,P.k));
+    const nq=BIB[bibOrder[(P.k+1)%BIB.length]];if(nq){const n2=bibPick(nq.tema,P.k+1);if(!bibImgOk.has(n2)){const im=new Image();im.onload=()=>bibImgOk.set(n2,true);im.src=bibSrc(n2);}}   // precarga la escena de la siguiente pregunta
     if(t<4000)say(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
@@ -1040,7 +1055,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','bib-fit-port','bib-fit-land');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
