@@ -1,0 +1,21 @@
+IMÁGENES DEL QUIZ BÍBLICO
+
+Guarda aquí una imagen por tema. El nombre del archivo debe ser exactamente el del tema,
+en minúsculas, sin tildes ni espacios. Sirve .webp, .jpg o .png. Por ejemplo:
+
+  creacion.jpg   eden.jpg   noe.jpg   babel.jpg   abraham.jpg   jacob.jpg   jose.jpg
+  moises.jpg   exodo.jpg   desierto.jpg   sinai.jpg   tabernaculo.jpg   josue.jpg
+  jueces.jpg   sanson.jpg   rut.jpg   samuel.jpg   david.jpg   salomon.jpg   templo.jpg
+  reyes.jpg   elias.jpg   eliseo.jpg   exilio.jpg   jerusalen.jpg   ester.jpg   job.jpg
+  salmos.jpg   sabiduria.jpg   profeta.jpg   jeremias.jpg   ezequiel.jpg   daniel.jpg
+  jonas.jpg
+
+La descripción para generar cada imagen está en:
+  herramientas/quiz-biblia/imagenes-prompts.json
+
+Recomendaciones:
+- Formato horizontal 16:9 (por ejemplo 1920 × 1080). En el en vivo vertical se recortan los lados,
+  así que lo importante de la escena debe quedar en el centro.
+- Sin texto ni letras dentro de la imagen.
+- Si falta alguna imagen, el quiz muestra un fondo de pergamino y cielo nocturno.
+- La imagen de «jerusalen» también sale en la presentación entre partidas.

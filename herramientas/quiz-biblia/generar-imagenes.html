@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imágenes Quiz Bíblico</title>
+<style>
+:root{--bg:#f6efe1;--card:#fffaf0;--ink:#3b2a17;--muted:#7a6448;--line:#e2d3b5;--gold:#a8741a;--ok:#2e7d32;--no:#b23b2a}
+@media (prefers-color-scheme:dark){:root{--bg:#1b150e;--card:#251d13;--ink:#f1e6d2;--muted:#b9a585;--line:#3d3020;--gold:#e0b04f;--ok:#7bc47f;--no:#e57a68}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:28px}
+.sub{color:var(--muted);margin:0 0 20px}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px}
+.steps ol{margin:6px 0 0;padding-left:20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.prog{font-weight:bold}
+button{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:8px;padding:6px 12px}
+button:hover{background:var(--gold);color:var(--card)}
+button.done{border-color:var(--ok);color:var(--ok)}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:160px 1fr;gap:14px}
+.thumb{width:160px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(160deg,#20263f,#6b4d2a);display:flex;align-items:center;justify-content:center;color:#e8d9b8;font-size:12px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.name{font-size:18px;font-weight:bold}
+.file{font-family:Consolas,monospace;font-size:13px;color:var(--muted)}
+.st{font-size:13px;font-weight:bold}
+.st.ok{color:var(--ok)}.st.no{color:var(--no)}
+.prompt{margin:8px 0;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:600px){.card{grid-template-columns:1fr}.thumb{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Imágenes del Quiz Bíblico</h1>
+<p class="sub">34 fondos, uno por tema. Todos con el mismo estilo: sin Santa, sin Navidad, sin texto.</p>
+
+<div class="steps"><strong>Cómo hacerlo</strong>
+<ol>
+<li>Pulsa <em>Copiar prompt</em> y pégalo en tu generador (ChatGPT/DALL·E, Ideogram, Midjourney, Leonardo, Gemini…). Pide formato horizontal 16:9.</li>
+<li>Descarga la imagen y guárdala en <code>assets/biblia/</code> con el nombre que se muestra (sirve <code>.webp</code>, <code>.jpg</code> o <code>.png</code>).</li>
+<li>Vuelve a abrir esta página: las que ya existen se marcan en verde con su miniatura.</li>
+</ol></div>
+
+<div class="bar"><span class="prog" id="prog">Revisando…</span><button id="all">Copiar todos los prompts</button></div>
+<div class="grid" id="grid"></div>
+</div>
+
+<script>
+const ESTILO="Fotografía cinematográfica hiperrealista, luz natural cálida de atardecer o de lámparas de aceite, ambiente del antiguo Medio Oriente, vestimenta y arquitectura históricas de la época bíblica, colores terrosos y dorados, profundidad de campo, formato horizontal 16:9, sujeto principal en el centro, sin texto, sin letras, sin marcas de agua, sin elementos navideños.";
+const IMGS=[
+["creacion","La Creación","La creación del mundo: rayos de luz atravesando nubes sobre un océano primitivo y montañas recién formadas, aves y vegetación naciendo, amanecer majestuoso."],
+["eden","El Edén","El jardín del Edén: un jardín exuberante con ríos cristalinos, árboles frutales, flores y animales pacíficos, un gran árbol central con frutos, neblina dorada de la mañana."],
+["noe","Noé","El arca de Noé de madera, enorme, reposando sobre un monte después del diluvio, un arcoíris en el cielo, animales saliendo en parejas, una paloma volando con una rama de olivo."],
+["babel","Babel","La torre de Babel en construcción en la antigua Mesopotamia, una torre escalonada de ladrillos que sube hacia las nubes, cientos de obreros, atardecer polvoriento."],
+["abraham","Abraham","Abraham anciano con barba blanca, de pie frente a sus tiendas en el desierto de Canaán por la noche, mirando un cielo lleno de estrellas, camellos y ovejas cerca."],
+["jacob","Jacob","El sueño de Jacob en Betel: un hombre dormido sobre una piedra en el desierto, y una escalera de luz que sube hasta el cielo con figuras luminosas subiendo y bajando."],
+["jose","José","José, joven hebreo, vestido como gobernador de Egipto, en un palacio egipcio con columnas y jeroglíficos, junto a graneros llenos de trigo."],
+["moises","Moisés","Moisés como pastor descalzo ante una zarza que arde sin consumirse en una ladera rocosa del monte Horeb, al atardecer, ovejas al fondo."],
+["exodo","Éxodo","El cruce del mar Rojo: dos enormes muros de agua abiertos y una multitud de israelitas con sus animales caminando por el fondo seco del mar, cielo dramático."],
+["desierto","El desierto","El campamento de Israel en el desierto del Sinaí al amanecer, cientos de tiendas, una columna de nube luminosa sobre el campamento, maná blanco sobre la arena."],
+["sinai","Sinaí","Moisés bajando del monte Sinaí con dos tablas de piedra en los brazos, nubes oscuras y relámpagos en la cima, luz dorada sobre su rostro."],
+["tabernaculo","Tabernáculo","El tabernáculo en el desierto: una gran tienda sagrada rodeada de cortinas de lino, el candelero de oro de siete lámparas encendido, sacerdotes con vestiduras blancas, humo de incienso."],
+["josue","Josué","Las murallas de Jericó derrumbándose, sacerdotes tocando trompetas de cuerno de carnero, el pueblo de Israel alrededor, polvo y luz del sol."],
+["jueces","Jueces","Débora, jueza y profetisa de Israel, sentada bajo una palmera en los montes de Efraín, aconsejando a un grupo de personas, luz cálida de la tarde."],
+["sanson","Sansón","Sansón, hombre muy fuerte de cabello largo, empujando dos columnas de piedra de un templo filisteo antiguo, polvo cayendo, iluminación dramática."],
+["rut","Rut","Rut, joven mujer, recogiendo espigas en un campo dorado de cebada cerca de Belén, segadores al fondo, atardecer suave."],
+["samuel","Samuel","El niño Samuel despierto de noche en el santuario de Silo, una lámpara de aceite encendida, junto al arca cubierta, ambiente sereno y sagrado."],
+["david","David","El joven pastor David con una honda en la mano frente al gigante Goliat con armadura de bronce en el valle de Ela, ejércitos en las colinas."],
+["salomon","Salomón","El rey Salomón sentado en un trono de marfil y oro en un gran salón con columnas de cedro, recibiendo a la reina de Sabá con regalos y especias."],
+["templo","El Templo","El templo de Salomón en Jerusalén, de piedra blanca y oro, con dos grandes columnas de bronce en la entrada, sacerdotes y humo de incienso, sol de la mañana."],
+["reyes","Reyes","Un rey de Judá antiguo con corona sencilla y manto púrpura, leyendo un rollo de la ley en el templo, ancianos y sacerdotes alrededor."],
+["elias","Elías","El profeta Elías en la cima del monte Carmelo con los brazos levantados, fuego descendiendo del cielo sobre un altar de doce piedras, multitud asombrada."],
+["eliseo","Eliseo","El profeta Eliseo junto al río Jordán sosteniendo un manto, un carro de fuego subiendo en un torbellino en el cielo, atardecer intenso."],
+["exilio","El exilio","Desterrados judíos sentados junto a los ríos de Babilonia, arpas colgadas de los sauces, la gran ciudad de Babilonia con la puerta de Ishtar azul al fondo."],
+["jerusalen","Jerusalén","Vista panorámica de la antigua Jerusalén amurallada al amanecer, el templo sobre el monte, colinas de olivos, luz dorada y cielo despejado."],
+["ester","Ester","La reina Ester con vestidura real persa entrando al salón del trono del rey Asuero, el rey extendiendo su cetro de oro, palacio de Susa con columnas."],
+["job","Job","Job, hombre anciano y paciente, sentado en la tierra mirando al cielo durante una tormenta en el desierto, rayos de luz abriéndose entre las nubes."],
+["salmos","Salmos","Un joven pastor tocando un arpa antigua de madera sobre una colina verde al atardecer, ovejas pastando, cielo cálido y tranquilo."],
+["sabiduria","Sabiduría","Un escriba anciano escribiendo con pluma en un rollo de pergamino a la luz de una lámpara de aceite, estantes con rollos antiguos, ambiente de sabiduría."],
+["profeta","Profetas","Un profeta hebreo con manto de lana sobre una colina, sosteniendo un rollo, mirando una ciudad antigua al amanecer, viento en su manto."],
+["jeremias","Jeremías","El profeta Jeremías en el taller de un alfarero, viendo cómo el alfarero da forma a una vasija de barro en el torno, luz que entra por una ventana."],
+["ezequiel","Ezequiel","El profeta Ezequiel en un valle lleno de huesos secos que comienzan a unirse y a cubrirse de vida, viento poderoso y luz dorada que cae del cielo."],
+["daniel","Daniel","Daniel orando tranquilo en el foso de los leones, los leones echados en calma a su alrededor, un rayo de luz que entra desde arriba."],
+["jonas","Jonás","Un gran pez emergiendo de un mar tormentoso cerca de un antiguo barco de madera, el profeta Jonás en el agua, nubes dramáticas y relámpagos."]
+];
+const full=p=>p+" "+ESTILO;
+const grid=document.getElementById('grid'),prog=document.getElementById('prog');
+let found=0,checked=0;
+function copy(text,btn,label){
+  const ok=()=>{btn.textContent='¡Copiado!';btn.classList.add('done');setTimeout(()=>{btn.textContent=label;btn.classList.remove('done')},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,()=>fallback(text,ok))}else fallback(text,ok);
+}
+function fallback(text,ok){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+function update(){prog.textContent=checked<IMGS.length?'Revisando…':`${found} de ${IMGS.length} imágenes listas`}
+function probe(tema,thumb,st){
+  const exts=['webp','jpg','jpeg','png'];let i=0;
+  const tryNext=()=>{
+    if(i>=exts.length){st.textContent='Falta';st.className='st no';thumb.textContent='sin imagen';checked++;update();return}
+    const img=new Image(),src=`../../assets/biblia/${tema}.${exts[i++]}`;
+    img.onload=()=>{thumb.textContent='';thumb.appendChild(img);st.textContent='✔ Lista ('+src.split('.').pop()+')';st.className='st ok';found++;checked++;update()};
+    img.onerror=tryNext;img.src=src;
+  };tryNext();
+}
+IMGS.forEach(([tema,nombre,p])=>{
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<div class="thumb">…</div><div><div class="top"><span class="name">${nombre}</span><span class="st">…</span></div>
+  <div class="file">assets/biblia/${tema}.webp</div><p class="prompt">${p}</p>
+  <div class="acts"><button class="cp">Copiar prompt</button><button class="fn">Copiar nombre</button></div></div>`;
+  const b1=c.querySelector('.cp'),b2=c.querySelector('.fn');
+  b1.onclick=()=>copy(full(p),b1,'Copiar prompt');
+  b2.onclick=()=>copy(tema,b2,'Copiar nombre');
+  grid.appendChild(c);probe(tema,c.querySelector('.thumb'),c.querySelector('.st'));
+});
+const ba=document.getElementById('all');
+ba.onclick=()=>copy(IMGS.map(([t,n,p])=>`${t}.webp — ${n}\n${full(p)}`).join('\n\n'),ba,'Copiar todos los prompts');
+</script>
+</body>
+</html>

@@ -508,6 +508,75 @@ function quizTick(){
   if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();
     if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>say(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`),600);}}
 }
+/* ---------- Quiz Bíblico: 500 preguntas de la Biblia hebrea (de Génesis a Malaquías) ----------
+   Misma ventana que el quiz, pero sin nada de Santa: fondo de imagen bíblica según el tema de cada pregunta
+   (assets/biblia/<tema>.webp; si aún no existe, un fondo de pergamino y cielo nocturno). Partidas de 10 preguntas con
+   una presentación corta entre partidas. Va con el reloj: todas las pantallas ven la misma pregunta al mismo tiempo. */
+const BIB=window.ALDEA_QUIZ_BIBLIA||[],BIBL=window.ALDEA_LIBROS_BIBLIA||{},BIB_INTRO=22000;
+const bibOrder=(()=>{const r=rng(20261201),a=BIB.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  for(let i=1;i<a.length;i++)if(BIB[a[i]].category===BIB[a[i-1]].category){const j=a.findIndex((x,k)=>k>i&&BIB[x].category!==BIB[a[i-1]].category);if(j>0)[a[i],a[j]]=[a[j],a[i]];}   // nunca dos seguidas del mismo libro
+  return a;})();
+const BSCHED=(()=>{const rounds=[];let t=0;const n=Math.floor(BIB.length/PER);
+  for(let r=0;r<n;r++){const st=t;t+=BIB_INTRO;const qs=[];
+    for(let i=0;i<PER;i++){const q=BIB[bibOrder[r*PER+i]],sh=READ(q)+THINK,d=sh+ANS(q);qs.push({s:t,show:sh,d});t+=d;}
+    rounds.push({s:st,qs});}
+  return {rounds,total:t||1};})();
+function bibPos(now){
+  const R=BSCHED.rounds,c=Math.floor(now/BSCHED.total),p=now%BSCHED.total;let lo=0,hi=R.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(R[m].s<=p)lo=m;else hi=m-1;}
+  const r=R[lo],round=c*R.length+lo;
+  if(p-r.s<BIB_INTRO)return {intro:true,round,pos:p-r.s};
+  let qn=r.qs.findIndex(x=>p>=x.s&&p<x.s+x.d);if(qn<0)qn=PER-1;const x=r.qs[qn];
+  return {intro:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
+}
+const bibNum=(now,round)=>{const d=new Date(now);return round-bibPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).round+1;};
+const BIB_FRASES=['¡Bienvenidos al Quiz Bíblico! Preguntas de la Biblia hebrea, de Génesis a Malaquías.',
+  'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
+  'Al final de la partida, escribe en los comentarios cuántas acertaste de diez.',
+  'Comparte este en vivo con tu familia, tus amigos y tu grupo de la iglesia.',
+  'Cada respuesta trae su cita bíblica para que la busques y la leas en casa.',
+  'Hay preguntas fáciles y difíciles: patriarcas, reyes, profetas, salmos y sabiduría.'];
+const bibImgOk=new Map();   // tema → dirección de la imagen que cargó / '' (todavía no existe)
+function bibBg(tema){
+  const box=show.querySelector('.ys-bib-bgs');if(!box)return;
+  const put=src=>{if(!show.contains(box)||box.dataset.tema===tema)return;box.dataset.tema=tema;
+    const el=document.createElement('div');el.className='ys-bib-bg'+(src?'':' none');if(src)el.style.backgroundImage=`url('${src}')`;
+    box.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+    const old=[...box.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1600);};
+  if(bibImgOk.has(tema))return put(bibImgOk.get(tema));
+  // acepta la imagen como salga del generador: .webp, .jpg, .jpeg o .png
+  const tries=['webp','jpg','jpeg','png'].map(x=>`assets/biblia/${tema}.${x}`);
+  const next=i=>{if(i>=tries.length){bibImgOk.set(tema,'');put('');return;}
+    const im=new Image();im.onload=()=>{bibImgOk.set(tema,tries[i]);put(tries[i]);};im.onerror=()=>next(i+1);im.src=tries[i];};
+  next(0);
+}
+let bibIdx=-1,bibQ=null,bibOpts=[],bibKey='',bibSaid=-1;
+function bibliaTick(){
+  if(!BIB.length)return;
+  if(!show.querySelector('.ys-biblia')){bibIdx=-1;bibKey='';
+    show.innerHTML=`<div class="ys-biblia"><div class="ys-bib-bgs"></div><div class="ys-bib-veil"></div><div class="ys-bib-brand"><span aria-hidden="true">📖</span><b>QUIZ BÍBLICO</b><small>Biblia hebrea · de Génesis a Malaquías</small></div><div class="ys-bib-box"></div></div>`;}
+  const now=Date.now(),P=bibPos(now),num=bibNum(now,P.round),L=Y[lang],box=show.querySelector('.ys-bib-box');
+  if(P.intro){
+    const key='i'+P.round;
+    if(bibKey!==key){bibKey=key;bibIdx=-1;bibSaid=-1;bibBg('jerusalen');
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">📖 Quiz Bíblico · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><p class="ys-chat ys-start"></p></div>`;}
+    const per=BIB_INTRO/2,i=Math.min(1,Math.floor(P.pos/per)),line=box.querySelector('.ys-line');
+    if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=BIB_FRASES[(P.round*2+i)%BIB_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
+      if(P.pos-i*per<1500&&bibSaid!==i){bibSaid=i;say(t);}}
+    const left=Math.max(0,Math.ceil((BIB_INTRO-P.pos)/1000)),st=box.querySelector('.ys-start');if(st)st.textContent=`⏱ La partida ${num} empieza en 0:${String(left).padStart(2,'0')}`;
+    return;
+  }
+  const {qn,t,show:QSHOW}=P;
+  if(P.k!==bibIdx){bibIdx=P.k;bibKey='';const q=BIB[bibOrder[P.k]],r=rng(P.k*7919+101);
+    const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(q.tema||'jerusalen');
+    if(t<4000)say(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
+    box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
+  const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
+  card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
+  card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
+  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
+    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>say(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`),600);}}
+}
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
 let slideIdx=-1;
 function musicTick(){
@@ -971,7 +1040,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -980,11 +1049,12 @@ function startShow(kind,arg){
   else if(kind!=='musica'){video.pause();video2.pause();}
   if(kind==='tarjetas'){base=.85;vol();musicTick();}
   if(kind==='colores'){base=.55;vol();colorTick();}
+  if(kind==='biblia'){base=.35;vol();refreshTicker(true);bibliaTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();},250);
+setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -1054,9 +1124,10 @@ function nocheTick(){
 function route(m,arg,fromPase){
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
+  refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
 }
 
 /* ---------- Modos ---------- */
@@ -1170,7 +1241,8 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
+function tickerText(){if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
+  const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
 function applyTicker(t){move.innerHTML=`<span>${esc(t)}</span><span>${esc(t)}</span>`;move.style.animationDuration=Math.max(36,Math.round(t.length*.24))+'s';}
 move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending);pending=null;}});
 function refreshTicker(force){const t=tickerText();if(force||!move.childElementCount)applyTicker(t);else pending=t;}
@@ -1202,7 +1274,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','biblia','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
@@ -1213,7 +1285,7 @@ $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">�
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
 
 /* ---------- Arranque ---------- */
 /* Videos cortos que se repiten: se guardan en memoria al abrir (de a uno, en segundo plano), primero los del pase
