@@ -496,7 +496,7 @@ function quizTick(){
   if(k!==quizIdx){
     quizIdx=k;hostKey='';const q=QUIZ[quizOrder[P.k]],r=rng(P.k*7919+13);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);quizQ=q;quizOpts=opts;
-    if(t<4000)say(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`);
+    if(t<4000)say(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
     show.innerHTML=`<div class="ys-quiz"><span class="ys-chip">🎯 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(CAT[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;
   }
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
@@ -506,7 +506,7 @@ function quizTick(){
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();
-    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>say(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`),600);}}
+    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>say(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
 }
 /* ---------- Quiz Bíblico: 500 preguntas de la Biblia hebrea (de Génesis a Malaquías) ----------
    Misma ventana que el quiz, pero sin nada de Santa: fondo de imagen bíblica según el tema de cada pregunta
@@ -564,6 +564,19 @@ function bibBg(n){
   if(bibImgOk.has(n))return put(bibImgOk.get(n));
   const im=new Image();im.onload=()=>{bibImgOk.set(n,true);put(true);};im.onerror=()=>{bibImgOk.set(n,false);put(false);};im.src=bibSrc(n);
 }
+/* Voz del narrador: las citas se leen como capítulo y versículo, no como hora.
+   «Esdras 5:1» → «Esdras capítulo 5, versículo 1» · «1:3-5» → «capítulo 1, versículos 3 al 5» ·
+   «1 Reyes» → «Primero de Reyes». Solo para la voz; en pantalla la cita queda escrita igual. */
+const bibVoz=t=>String(t||'')
+  .replace(/\b1 y 2 (Samuel|Reyes|Crónicas)\b/g,'primero y segundo de $1')
+  .replace(/\b([12]) (Samuel|Reyes|Crónicas)\b/g,(_,n,l)=>(n==='1'?'Primero':'Segundo')+' de '+l)
+  .replace(/(\d+):(\d+)\s*[-–]\s*(\d+)(?![\d:])/g,'capítulo $1, versículos $2 al $3')
+  .replace(/(\d+):(\d+) y (\d+)(?![\d:])/g,'capítulo $1, versículos $2 y $3')
+  .replace(/(\d+):(\d+)/g,'capítulo $1, versículo $2');
+/* En el quiz normal también hay horas («las 8:00»): ahí solo se convierte lo que va detrás del nombre de un libro bíblico. */
+const LIBROS_VOZ=[...Object.values(BIBL),'Salmo','Mateo','Marcos','Lucas','Juan','Hechos','Romanos','Corintios','Gálatas','Efesios','Filipenses','Colosenses','Tesalonicenses','Timoteo','Tito','Filemón','Hebreos','Santiago','Pedro','Judas','Apocalipsis'];
+const CITA_RE=new RegExp(`((?:${LIBROS_VOZ.join('|')})\\s)(\\d+:\\d+(?:\\s*[-–]\\s*\\d+)?(?:\\s+y\\s+\\d+(?::\\d+)?)?)`,'g');
+const citaVoz=t=>String(t||'').replace(CITA_RE,(_,l,r)=>bibVoz(l+r));
 let bibIdx=-1,bibQ=null,bibOpts=[],bibKey='',bibSaid=-1;
 function bibliaTick(){
   if(!BIB.length)return;
@@ -584,13 +597,13 @@ function bibliaTick(){
   if(P.k!==bibIdx){bibIdx=P.k;bibKey='';const q=BIB[bibOrder[P.k]],r=rng(P.k*7919+101);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(bibPick(q.tema,P.k));
     const nq=BIB[bibOrder[(P.k+1)%BIB.length]];if(nq){const n2=bibPick(nq.tema,P.k+1);if(!bibImgOk.has(n2)){const im=new Image();im.onload=()=>bibImgOk.set(n2,true);im.src=bibSrc(n2);}}   // precarga la escena de la siguiente pregunta
-    if(t<4000)say(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
+    if(t<4000)say(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
   card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
-    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>say(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`),600);}}
+    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>say(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
 }
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
 let slideIdx=-1;
