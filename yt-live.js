@@ -205,14 +205,28 @@ function say(text,pitch=.95){
   const gen=sayGen,p=sayChain.then(()=>gen===sayGen?speakNow(text,pitch):null);
   sayChain=p.catch(()=>{});return p;
 }
+/* Vigilante de la voz: en transmisiones largas Chrome/Edge a veces se «atascan» (dicen que siguen hablando pero no
+   suena nada) y todas las frases siguientes quedan en cola para siempre. Si una frase no empieza a sonar en 6 s, o
+   no termina a tiempo, se cancela la voz para destrabarla y se vuelve a intentar. */
+let speakStuck=0;
 function speakNow(text,pitch){return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
-  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);sayWait.delete(id);res();};
-  const t=setTimeout(fin,est*1.6+2500);sayWait.set(id,fin);
-  if(EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
-  const s=window.speechSynthesis;if(!s){clearTimeout(t);setTimeout(fin,est);return;}
-  const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;u.onend=u.onerror=fin;s.speak(u);
+  const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
+  let done=false,started=false,kick=0;
+  const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(kick);sayWait.delete(id);res();};
+  const t=setTimeout(()=>{if(local&&!done){speakStuck++;try{s.cancel();}catch{}}fin();},est*1.6+2500);sayWait.set(id,fin);
+  if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
+  if(!s){clearTimeout(t);setTimeout(fin,est);return;}
+  const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
+  u.onstart=()=>{started=true;};u.onend=fin;u.onerror=fin;
+  try{s.resume();}catch{}s.speak(u);
+  // si no empieza a sonar, se destraba la voz y se intenta una vez más
+  kick=setTimeout(()=>{if(done||started)return;speakStuck++;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}
+    const u2=new SpeechSynthesisUtterance(text);if(v)u2.voice=v;u2.lang=u.lang;u2.rate=1;u2.pitch=pitch;u2.onend=fin;u2.onerror=fin;
+    setTimeout(()=>{if(!done){try{s.resume();}catch{}s.speak(u2);}},150);},6000);
 });}
+// Chrome corta las frases largas de sus voces en línea a los ~15 s: un pausa/sigue cada 10 s lo evita.
+setInterval(()=>{const s=window.speechSynthesis;if(s?.speaking&&!s.paused&&/google/i.test(bestVoice()?.name||'')){s.pause();s.resume();}},10000);
 addEventListener('message',e=>{if(e.source===parent&&e.data?.yt==='speak-end')sayWait.get(e.data.id)?.();});
 function hush(){sayGen++;sayChain=Promise.resolve();for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
 window.speechSynthesis?.getVoices?.();

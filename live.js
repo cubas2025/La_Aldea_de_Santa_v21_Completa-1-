@@ -197,7 +197,10 @@ function hSoundBtn(){const b=$('#live-h-sound');if(b)b.textContent=STR[lang][hSo
 function narrVoice(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^es([-_]|$)/i.test(v.lang));const sc=v=>(/natural|online|neural/i.test(v.name)?6:0)+(/google/i.test(v.name)?3:0)+(/mx|us|419/i.test(v.lang)?2:/es[-_]es/i.test(v.lang)?1:0)+(/jorge|pablo|alvaro|álvaro|raul|raúl|diego|gerardo|male|hombre/i.test(v.name)?1:0);return vs.sort((a,b)=>sc(b)-sc(a))[0]||null;}
 window.speechSynthesis?.getVoices?.();
 window.addEventListener('message',e=>{if(!e.data?.yt||(e.source!==$('#live-h-frame')?.contentWindow&&e.source!==$('#live-v-frame')?.contentWindow))return;
-  if(e.data.yt==='speak'&&typeof e.data.text==='string'){const s=window.speechSynthesis,src=e.source,id=e.data.id,end=()=>src?.postMessage({yt:'speak-end',id},'*');if(!s){end();return;}const u=new SpeechSynthesisUtterance(e.data.text.slice(0,600)),v=narrVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.pitch=Math.min(2,Math.max(.5,Number(e.data.pitch)||.95));u.onend=u.onerror=end;s.speak(u);return;}   // en cola: no corta la frase anterior; avisa al terminar
+  if(e.data.yt==='speak'&&typeof e.data.text==='string'){const s=window.speechSynthesis,src=e.source,id=e.data.id,end=()=>src?.postMessage({yt:'speak-end',id},'*');if(!s){end();return;}const mk=()=>{const u=new SpeechSynthesisUtterance(e.data.text.slice(0,600)),v=narrVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.pitch=Math.min(2,Math.max(.5,Number(e.data.pitch)||.95));u.onend=u.onerror=end;return u;};
+    // vigilante: si la voz del navegador se atascó y la frase no empieza en 6 s, se destraba y se intenta otra vez
+    const u=mk();let ok=false;u.onstart=()=>{ok=true;};try{s.resume();}catch{}s.speak(u);
+    setTimeout(()=>{if(ok)return;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}setTimeout(()=>{try{s.resume();}catch{}s.speak(mk());},150);},6000);return;}   // en cola: no corta la frase anterior; avisa al terminar
   if(e.data.yt==='speak-stop'){window.speechSynthesis?.cancel();return;}hSound=e.data.yt==='sound-on';hSoundBtn();});
 let vShow=null,vSound=true;
 const vSend=msg=>$('#live-v-frame')?.contentWindow?.postMessage(msg,'*');
