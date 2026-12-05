@@ -50,7 +50,7 @@ $('#ad-logout').addEventListener('click',async()=>{await sb.auth.signOut();show(
 function openTab(name){
   for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===name));
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
-  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),transmision:()=>{loadLive();loadAir();}})[name]?.();
+  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,transmision:()=>{loadLive();loadAir();}})[name]?.();
 }
 for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
 /* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
@@ -405,6 +405,46 @@ $('#ad-names-approve-all').addEventListener('click',async()=>{
 });
 $('#ad-names-refresh').addEventListener('click',loadNames);
 $('#ad-names-copy').addEventListener('click',async()=>{const text=lastNames.map(n=>n.nombre).join('\n');try{await navigator.clipboard.writeText(text);toast(`${lastNames.length} nombres copiados.`);}catch{toast('No se pudo copiar.');}});
+
+/* Pases Mágicos (correo del cliente → 12 meses). Ver supabase/actualizacion-pase-magico.sql */
+const fechaLarga=d=>new Date(d).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
+const siteUrl=()=>new URL('./',location.href).href;
+function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.\n\n¡Disfruta toda la aldea! ✨`;}
+async function loadPases(){
+  const box=$('#ad-pases');box.innerHTML='<p class="fine">Cargando…</p>';
+  let q=sb.from('pases').select('*').order('actualizado_en',{ascending:false}).limit(200);
+  const term=$('#ad-pase-search').value.trim().replace(/[%,()]/g,'');if(term)q=q.or(`email.ilike.%${term}%,nota.ilike.%${term}%`);
+  const {data,error}=await q;
+  if(error){box.innerHTML='<p class="fine">No se pudieron cargar los pases. ¿Ejecutaste <code>supabase/actualizacion-pase-magico.sql</code>?</p>';return;}
+  if(!data.length){box.innerHTML='<p class="admin-empty">Todavía no hay pases activados.</p>';return;}
+  box.innerHTML='<table class="admin-table"><thead><tr><th>Correo</th><th>Vence</th><th>Pago</th><th>Nota</th><th>Acciones</th></tr></thead><tbody></tbody></table>';
+  const tb=box.querySelector('tbody');for(const p of data)tb.append(paseRow(p));
+}
+function paseRow(p){
+  const tr=document.createElement('tr'),on=Date.parse(p.vence)>Date.now();
+  tr.innerHTML=`<td>${esc(p.email)}</td><td>${on?'✅':'⛔'} ${esc(fechaLarga(p.vence))}</td><td>${esc([p.monto,p.metodo].filter(Boolean).join(' · ')||'—')}</td><td>${esc(p.nota||'—')}</td><td class="admin-row-actions"><button type="button" class="button outline small" data-a="msg">Mensaje</button><button type="button" class="button outline small" data-a="renew">+12 meses</button><button type="button" class="button outline small" data-a="off">Quitar</button></td>`;
+  tr.addEventListener('click',async e=>{
+    const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a==='msg'){try{await navigator.clipboard.writeText(paseMensaje(p));toast('Mensaje copiado. Pégalo en el WhatsApp del cliente.');}catch{prompt('Copia el mensaje:',paseMensaje(p));}}
+    if(a==='renew'){if(!confirm(`¿Sumar 12 meses al pase de ${p.email}?`))return;const {data,error}=await sb.rpc('activar_pase',{p_email:p.email,p_meses:12,p_monto:p.monto,p_metodo:p.metodo,p_nota:''});if(error)return toast('No se pudo renovar.');tr.replaceWith(paseRow(data));toast('Pase renovado 12 meses.');}
+    if(a==='off'){if(!confirm(`¿Quitar el pase de ${p.email}? Dejará de tener acceso.`))return;const {error}=await sb.from('pases').delete().eq('email',p.email);if(error)return toast('No se pudo quitar.');tr.remove();toast('Pase quitado.');}
+  });
+  return tr;
+}
+$('#ad-pase-form').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,st=$('#ad-pase-status'),btn=f.querySelector('button[type="submit"]');
+  const email=f.email.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.textContent='Revisa el correo.';return;}
+  btn.disabled=true;st.textContent='Activando…';
+  const {data,error}=await sb.rpc('activar_pase',{p_email:email,p_meses:Number(f.meses.value)||12,p_monto:f.monto.value.trim(),p_metodo:f.metodo.value,p_nota:f.nota.value.trim()});
+  btn.disabled=false;
+  if(error){st.textContent='No se pudo activar: '+(error.message||'revisa la conexión')+'.';return;}
+  st.textContent=`✅ Pase activo para ${data.email} hasta el ${fechaLarga(data.vence)}.`;
+  $('#ad-pase-text').value=paseMensaje(data);$('#ad-pase-msg').hidden=false;
+  f.email.value='';f.monto.value='';f.nota.value='';loadPases();
+});
+$('#ad-pase-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ad-pase-text').value);toast('Mensaje copiado.');}catch{$('#ad-pase-text').select();}});
+$('#ad-pases-refresh').addEventListener('click',loadPases);
+let paseTimer=0;$('#ad-pase-search').addEventListener('input',()=>{clearTimeout(paseTimer);paseTimer=setTimeout(loadPases,350);});
 
 /* Códigos */
 let codePage=0;

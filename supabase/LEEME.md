@@ -20,6 +20,8 @@
 
 12. **Envíos al en vivo «✨ Portal mágico»:** ejecuta una vez `supabase/actualizacion-portal-magico.sql` (tabla `portal_aire`). En `/admin` → «✨ Portal mágico · enviar al en vivo» envías nombres con lugar y una foto opcional; salen antes que los nombres automáticos.
 
+13. **Pase Mágico Anual (entrar con correo, prueba de 2 horas):** ejecuta una vez `supabase/actualizacion-pase-magico.sql` y sigue los pasos de `documentacion/PASE_MAGICO_CONFIGURACION.md` (correo SMTP propio, plantillas con `{{ .Token }}` y dirección de la web). En `/admin` → **Pases** activas el correo de cada cliente que paga.
+
 ## B. Llamadas reales (Cloudflare + Twilio)
 
 1. La web en Cloudflare ya incluye la API `/api/llamadas` (`worker/index.mjs`).

@@ -27,6 +27,7 @@
       <button type="button" role="tab" data-tab="cartas" aria-selected="false">Cartas <span class="admin-badge" id="ad-unread" hidden></span></button>
       <button type="button" role="tab" data-tab="lista" aria-selected="false">Lista de Santa</button>
       <button type="button" role="tab" data-tab="nombres" aria-selected="false">Nombres nuevos</button>
+      <button type="button" role="tab" data-tab="pases" aria-selected="false">Pases</button>
       <button type="button" role="tab" data-tab="codigos" aria-selected="false">Códigos</button>
       <button type="button" role="tab" data-tab="transmision" aria-selected="false">Transmisión</button>
     </nav>
@@ -58,6 +59,14 @@
       <div class="admin-tools"><div class="admin-chips" role="group" aria-label="Filtrar nombres"><button type="button" data-names="pending" aria-pressed="true">Por aprobar</button><button type="button" data-names="approved" aria-pressed="false">Aprobados</button><button type="button" data-names="missing" aria-pressed="false">Sin grabar</button><button type="button" data-names="all" aria-pressed="false">Todos</button></div><button type="button" class="button small" id="ad-names-approve-all" hidden>Aprobar todos los de la lista</button><button type="button" class="button outline small" id="ad-names-copy">Copiar lista</button><button type="button" class="button outline small" id="ad-names-refresh">Actualizar</button></div>
       <p class="fine">Nombres que las familias escribieron en la web. Solo salen en «Santa en vivo» los que tú apruebas: revisa que no haya groserías ni apellidos. «Sin grabar» son los que Santa todavía no tiene en su voz (se escriben en el cielo, sin decirlos).</p>
       <div id="ad-names" class="admin-table-wrap"></div>
+    </div>
+    <div class="admin-pane" data-pane="pases" hidden>
+      <div class="admin-grid">
+        <form id="ad-pase-form" class="panel admin-card"><h2>✨ Activar Pase Mágico</h2><p class="fine">Cuando el cliente te envíe su comprobante y su correo, actívalo aquí. Entra en la web con ese correo y tiene todo por 12 meses. Si ya tenía un pase vigente, se suman los meses.</p><label>Correo del cliente<input name="email" type="email" required maxlength="120" autocomplete="off" placeholder="cliente@correo.com"></label><div class="two-fields"><label>Meses<input name="meses" type="number" min="1" max="60" value="12"></label><label>Monto <span class="optional">Opcional</span><input name="monto" maxlength="40" placeholder="S/ 19.90"></label></div><label>Método de pago<select name="metodo"><option>Yape</option><option>Plin</option><option>PayPal</option><option>Binance</option><option>Zinli</option><option>Otro</option></select></label><label>Nota <span class="optional">Opcional: nombre o WhatsApp</span><input name="nota" maxlength="200"></label><button type="submit" class="button">Activar pase</button><p id="ad-pase-status" class="fine" role="status"></p><div id="ad-pase-msg" hidden><label>Mensaje para el cliente<textarea id="ad-pase-text" rows="5" readonly></textarea></label><button type="button" class="button outline small" id="ad-pase-copy">Copiar mensaje</button></div></form>
+        <div class="panel admin-card"><h2>Cómo entra el cliente</h2><ol class="fine"><li>Abre la web y toca <strong>Entrar</strong>.</li><li>Escribe el mismo correo que activaste aquí.</li><li>Le llega un código de 6 números a su correo y lo escribe.</li><li>Listo: tiene el Pase Mágico en ese celular o computadora. Puede entrar en todos los que quiera con su correo.</li></ol><p class="fine">Al registrarse por primera vez, cualquier persona tiene 2 horas de prueba gratis.</p></div>
+      </div>
+      <div class="admin-tools"><input type="search" id="ad-pase-search" placeholder="Buscar correo o nota" aria-label="Buscar pases"><button type="button" class="button outline small" id="ad-pases-refresh">Actualizar</button></div>
+      <div id="ad-pases" class="admin-table-wrap"></div>
     </div>
     <div class="admin-pane" data-pane="codigos" hidden>
       <div class="admin-grid">
