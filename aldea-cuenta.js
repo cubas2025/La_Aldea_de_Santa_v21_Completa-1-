@@ -9,7 +9,7 @@
      se puede crear 1 video con nombre y 1 con foto para verlos (descargar pide el pase).
    Base de datos: supabase/actualizacion-pase-magico.sql */
 const TRIAL_MS=2*60*60*1000;
-const FREE=new Set(['inicio','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador']);
+const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador']);
 const LIMITED=new Set(['lista-buenos']);
 const ONE_FREE={lv:{name:'#lv-name',label:'video con nombre'},pt:{name:'#pt-name',label:'video con foto'}};
 

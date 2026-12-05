@@ -43,7 +43,7 @@ const GATES=[
   ['cuentos','#story-stage button']
 ];
 const GATE_TEXT={
-  videos:'Puedes crear y ver tu video. Para descargarlo o compartirlo necesitas el Pase Mágico Anual.',
+  videos:'Puedes crear y ver tu video. Para descargarlo o compartirlo, activa el Pase Mágico Anual o gana la descarga jugando el reto.',
   cuentos:'Para descargar o imprimir los cuentos necesitas el Pase Mágico Anual.',
   tarjetas:'Para descargar o enviar tus tarjetas necesitas el Pase Mágico Anual.',
   colorear:'Para descargar los 30 libros para colorear en PDF necesitas el Pase Mágico Anual.'
@@ -109,7 +109,10 @@ if(adminSession()&&!access.creator){access={features:[...ALL],plans:[...new Set(
 /* Con la cuenta (correo): pase activo o creador = acceso total. Ver aldea-cuenta.js. */
 const passActive=()=>!!window.ALDEA_CUENTA?.hasPass?.();
 const isCreator=()=>!!access.creator||!!window.ALDEA_CUENTA?.isAdmin?.();
-const hasAccess=f=>isCreator()||passActive()||access.features.includes(f);
+/* Descargas liberadas con el reto del quiz (8 de 10): valen 15 minutos para esa función. */
+const tempUnlock={};
+const tempOk=f=>(tempUnlock[f]||0)>Date.now();
+const hasAccess=f=>isCreator()||passActive()||access.features.includes(f)||tempOk(f);
 const unlocked=()=>isCreator()||passActive()||access.features.length>0;
 async function fingerprint(code){
   const cfg=window.ALDEA_CODES,enc=new TextEncoder();
@@ -208,6 +211,7 @@ let gateDialog=null,pending=null,bypass=false;
 function buildGate(){
   gateDialog=document.createElement('dialog');gateDialog.className='ap-gate';gateDialog.setAttribute('aria-labelledby','ap-gate-title');
   gateDialog.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">✨</span><p class="eyebrow">PASE MÁGICO ANUAL</p><h2 id="ap-gate-title">Toda la aldea por 12 meses</h2><p id="ap-gate-text"></p><p class="ap-gate-price" id="ap-gate-price"></p>
+<div class="ap-quiz-unlock" data-quiz-box><p><strong>🎯 ¿Sin pase? Gana tu descarga jugando.</strong> Responde 10 preguntas: con 8 aciertos o más se libera.</p><button type="button" class="button green" data-quiz>Jugar el reto y descargar</button></div>
 <div class="paywall-actions"><button type="button" class="button" data-login>Ya pagué: entrar con mi correo</button><a class="button gold" href="#paquetes" data-close>Ver el Pase Mágico y pagar</a></div>
 <details class="ap-old-code"><summary>¿Tienes un código de acceso antiguo?</summary><form class="paywall-form" id="ap-gate-form"><label>Código de 6 caracteres<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Ej. K7Q2M9"></label><button type="submit" class="button">Activar</button></form></details><p class="paywall-status fine" id="ap-gate-status" role="status"></p>
 <p class="fine">Gratis siempre: buzón de cartas a Santa, las 25 tarjetas de Navidad y el juego de regalos.</p>`;
@@ -215,6 +219,14 @@ function buildGate(){
   gateDialog.querySelector('.ap-gate-close').addEventListener('click',()=>gateDialog.close());
   gateDialog.querySelector('[data-close]').addEventListener('click',()=>gateDialog.close());
   gateDialog.querySelector('[data-login]').addEventListener('click',()=>{gateDialog.close();window.ALDEA_CUENTA?.open();});
+  gateDialog.querySelector('[data-quiz]').addEventListener('click',()=>{
+    const p=pending;if(!p?.feature||!window.ALDEA_RANKING)return;gateDialog.close();
+    window.ALDEA_RANKING.playForDownload(()=>{
+      tempUnlock[p.feature]=Date.now()+15*60000;pending=null;refreshLocks();
+      toast('¡Descarga liberada! Tienes 15 minutos para descargar y compartir.');
+      if(p.el&&document.contains(p.el)){bypass=true;try{p.el.click();}finally{bypass=false;}}
+    });
+  });
   gateDialog.addEventListener('click',e=>{if(e.target===gateDialog)gateDialog.close();});
   gateDialog.querySelector('form').addEventListener('submit',async e=>{
     e.preventDefault();const status=$('#ap-gate-status'),btn=e.target.querySelector('button');btn.disabled=true;status.textContent='Comprobando…';
@@ -230,6 +242,7 @@ function buildGate(){
 function openGate(feature,el,text){
   if(!gateDialog)buildGate();pending={feature,el};
   $('#ap-gate-text').textContent=text||GATE_TEXT[feature]||'';$('#ap-gate-status').textContent='';
+  gateDialog.querySelector('[data-quiz-box]').hidden=!feature||!window.ALDEA_RANKING;
   $('#ap-gate-price').textContent=`${fmt(passPrice())} por 12 meses${currency()==='PEN'?` · Internacional: ${fmt(PASS.usd,'USD')}`:` · En Perú: ${fmt(PASS.pen,'PEN')}`}`;
   if(!gateDialog.open)gateDialog.showModal();gateDialog.querySelector('[data-login]').focus();
 }

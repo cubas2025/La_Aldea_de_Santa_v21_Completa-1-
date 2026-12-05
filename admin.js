@@ -50,7 +50,7 @@ $('#ad-logout').addEventListener('click',async()=>{await sb.auth.signOut();show(
 function openTab(name){
   for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===name));
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
-  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,transmision:()=>{loadLive();loadAir();}})[name]?.();
+  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
 }
 for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
 /* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
@@ -445,6 +445,30 @@ $('#ad-pase-form').addEventListener('submit',async e=>{
 $('#ad-pase-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ad-pase-text').value);toast('Mensaje copiado.');}catch{$('#ad-pase-text').select();}});
 $('#ad-pases-refresh').addEventListener('click',loadPases);
 let paseTimer=0;$('#ad-pase-search').addEventListener('input',()=>{clearTimeout(paseTimer);paseTimer=setTimeout(loadPases,350);});
+
+/* Ranking del gran reto: revisar y moderar apodos. Ver supabase/actualizacion-ranking-quiz.sql */
+async function loadRk(){
+  const box=$('#ad-rk');box.innerHTML='<p class="fine">Cargando…</p>';
+  let q=sb.from('jugadores_quiz').select('id,apodo,pais,puntos,partidas,actualizado').order('puntos',{ascending:false}).limit(200);
+  const term=$('#ad-rk-search').value.trim().replace(/[%,()]/g,'');if(term)q=q.ilike('apodo',`%${term}%`);
+  const {data,error}=await q;
+  if(error){box.innerHTML='<p class="fine">No se pudo cargar. ¿Ejecutaste <code>supabase/actualizacion-ranking-quiz.sql</code>?</p>';return;}
+  if(!data.length){box.innerHTML='<p class="admin-empty">Todavía no hay jugadores.</p>';return;}
+  box.innerHTML='<table class="admin-table"><thead><tr><th>#</th><th>Apodo</th><th>País</th><th>Puntos</th><th>Partidas</th><th>Acciones</th></tr></thead><tbody></tbody></table>';
+  const tb=box.querySelector('tbody');
+  data.forEach((j,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td><td>${esc(j.apodo)}</td><td>${esc(j.pais.toUpperCase())}</td><td>${esc(j.puntos)}</td><td>${esc(j.partidas)}</td><td class="admin-row-actions"><button type="button" class="button outline small" data-a="edit">Cambiar apodo</button><button type="button" class="button outline small" data-a="del">Borrar</button></td>`;
+    tr.addEventListener('click',async e=>{
+      const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+      if(a==='edit'){const n=prompt('Nuevo apodo (2 a 20 letras):',j.apodo);if(!n||n.trim().length<2)return;const {error}=await sb.from('jugadores_quiz').update({apodo:n.trim().slice(0,20)}).eq('id',j.id);if(error)return toast('No se pudo cambiar.');toast('Apodo cambiado.');loadRk();}
+      if(a==='del'){if(!confirm(`¿Borrar a «${j.apodo}» y todos sus puntos?`))return;const {error}=await sb.from('jugadores_quiz').delete().eq('id',j.id);if(error)return toast('No se pudo borrar.');tr.remove();toast('Jugador borrado.');}
+    });
+    tb.append(tr);
+  });
+}
+$('#ad-rk-refresh').addEventListener('click',loadRk);
+let rkTimer=0;$('#ad-rk-search').addEventListener('input',()=>{clearTimeout(rkTimer);rkTimer=setTimeout(loadRk,350);});
 
 /* Códigos */
 let codePage=0;

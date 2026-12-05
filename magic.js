@@ -96,6 +96,7 @@ function renderQuiz(){
       const again=document.createElement('button');again.type='button';again.className='button';again.textContent='Continuar con 10 preguntas más';again.addEventListener('click',()=>{stopQuizClock();quizRunId++;quizRound=window.SANTA_QUIZ_FLOW.round(quizSettings.level,quizSettings.category,true);quizIndex=0;quizScore=0;outputs.certificate=false;$('#quiz-certificate').hidden=true;document.querySelector('[data-output="certificate"]').hidden=true;setQuizRunning(true);renderQuiz();$('#quiz-stage').scrollIntoView({block:'start',behavior:'instant'});});parent.append(tally,again);
     }
     generateQuizCertificate(quizRunId);
+    window.dispatchEvent(new CustomEvent('aldea:quiz-round',{detail:{score:quizScore,total:quizRound.length,name:quizSettings.name}}));
     return;
   }
   const q=quizRound[quizIndex];

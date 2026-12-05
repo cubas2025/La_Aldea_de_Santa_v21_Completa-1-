@@ -28,6 +28,7 @@
       <button type="button" role="tab" data-tab="lista" aria-selected="false">Lista de Santa</button>
       <button type="button" role="tab" data-tab="nombres" aria-selected="false">Nombres nuevos</button>
       <button type="button" role="tab" data-tab="pases" aria-selected="false">Pases</button>
+      <button type="button" role="tab" data-tab="ranking" aria-selected="false">Ranking</button>
       <button type="button" role="tab" data-tab="codigos" aria-selected="false">Códigos</button>
       <button type="button" role="tab" data-tab="transmision" aria-selected="false">Transmisión</button>
     </nav>
@@ -67,6 +68,11 @@
       </div>
       <div class="admin-tools"><input type="search" id="ad-pase-search" placeholder="Buscar correo o nota" aria-label="Buscar pases"><button type="button" class="button outline small" id="ad-pases-refresh">Actualizar</button></div>
       <div id="ad-pases" class="admin-table-wrap"></div>
+    </div>
+    <div class="admin-pane" data-pane="ranking" hidden>
+      <p class="fine">Jugadores del ranking del gran reto. Si alguien usa un apodo inapropiado, cámbialo o bórralo (se borran también sus partidas).</p>
+      <div class="admin-tools"><input type="search" id="ad-rk-search" placeholder="Buscar apodo" aria-label="Buscar jugadores"><button type="button" class="button outline small" id="ad-rk-refresh">Actualizar</button></div>
+      <div id="ad-rk" class="admin-table-wrap"></div>
     </div>
     <div class="admin-pane" data-pane="codigos" hidden>
       <div class="admin-grid">

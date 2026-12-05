@@ -22,6 +22,8 @@
 
 13. **Pase Mágico Anual (entrar con correo, prueba de 2 horas):** ejecuta una vez `supabase/actualizacion-pase-magico.sql` y sigue los pasos de `documentacion/PASE_MAGICO_CONFIGURACION.md` (correo SMTP propio, plantillas con `{{ .Token }}` y dirección de la web). En `/admin` → **Pases** activas el correo de cada cliente que paga.
 
+14. **Ranking del gran reto:** ejecuta una vez `supabase/actualizacion-ranking-quiz.sql`. Cada partida de 10 preguntas suma sus aciertos al ranking (apodo + país con bandera, semanal y de todos los tiempos). También lo usa el «reto para descargar» (8 de 10 libera una descarga). En `/admin` → **Ranking** puedes cambiar o borrar apodos inapropiados.
+
 ## B. Llamadas reales (Cloudflare + Twilio)
 
 1. La web en Cloudflare ya incluye la API `/api/llamadas` (`worker/index.mjs`).
