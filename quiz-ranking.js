@@ -93,6 +93,8 @@ function dialog(){
 }
 function playForDownload(onWin){
   const d=dialog(),body=d.querySelector('[data-rk-body]');
+  /* Las preguntas se descargan mientras el niño escribe su apodo: así el reto empieza al instante. */
+  window.ALDEA_LAZY?.quiz?.().catch(()=>{});
   const usados=Number(window.ALDEA_CUENTA?.state?.().gratis?.reto)||0,quedan=Math.max(0,RETO_MAX-usados);
   let round=[],i=0,score=0;
   const intro=()=>{
@@ -107,7 +109,7 @@ function playForDownload(onWin){
     });
   };
   const ask=()=>{
-    const q=round[i],opts=shuffle([q.answer,...(q.wrong||[])]);
+    const q=round[i],opts=shuffle([q.answer,...(q.wrong||[])]);d.scrollTop=0;
     body.innerHTML=`<p class="eyebrow">PREGUNTA ${i+1} DE ${round.length} · ${score} acierto${score===1?'':'s'}</p><progress max="${round.length}" value="${i}" class="rk-progress"></progress><h2 id="rk-title" class="rk-q">${esc(q.question)}</h2><div class="rk-options">${opts.map(o=>`<button type="button" class="button outline" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><p class="rk-feedback" role="status"></p>`;
     body.querySelector('.rk-options').addEventListener('click',e=>{
       const b=e.target.closest('[data-o]');if(!b||body.querySelector('.rk-options').dataset.done)return;body.querySelector('.rk-options').dataset.done='1';
@@ -115,7 +117,7 @@ function playForDownload(onWin){
       for(const x of body.querySelectorAll('[data-o]')){x.disabled=true;if(x.dataset.o===String(q.answer))x.classList.add('rk-right');else if(x===b)x.classList.add('rk-wrong');}
       body.querySelector('.rk-feedback').textContent=(ok?'¡Correcto! ':'Era: '+q.answer+'. ')+(q.explanation||'');
       const next=document.createElement('button');next.type='button';next.className='button';next.textContent=i===round.length-1?'Ver mi resultado':'Siguiente pregunta';
-      next.addEventListener('click',()=>{i++;if(i<round.length)ask();else finish();});body.append(next);next.focus();
+      next.addEventListener('click',()=>{i++;if(i<round.length)ask();else finish();});body.append(next);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',behavior:'smooth'});
     });
   };
   const finish=async()=>{
