@@ -13,5 +13,6 @@ window.ALDEA_CONTACTO = {
   yape: '917823560',
   titular: 'Rolando Bautista Cubas',
   binancePayId: '',
+  binanceLink: 'https://app.binance.com/uni-qr/YVeeSgDa',  // el enlace de tu QR de Binance (abre la app para pagarte)
   ejemplosUrl: ''
 };

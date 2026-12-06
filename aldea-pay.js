@@ -3,7 +3,7 @@
 /* Paquetes, países, métodos de pago, códigos de acceso y botones para compartir. */
 /* Tus datos de cobro y contacto están en pagos-config.js. */
 const CFG=window.ALDEA_CONTACTO||{};
-const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'', BINANCE=CFG.binancePayId||'';
+const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'', BINANCE=CFG.binancePayId||'', BINANCE_LINK=CFG.binanceLink||'';
 const PAYPAL_URL='https://www.paypal.com/myaccount/transfer/homepage/pay';
 const EJEMPLOS_URL=CFG.ejemplosUrl||'';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -12,16 +12,16 @@ const siteUrl=(hash='')=>location.origin+location.pathname+hash;
 
 const COUNTRIES=[
   ['pe','🇵🇪','Perú','PEN','yape'],['ve','🇻🇪','Venezuela','USD','crypto'],['us','🇺🇸','EE. UU.','USD','paypal'],
-  ['es','🇪🇸','Europa / España','USD','paypal'],['mx','🇲🇽','México','USD','crypto'],['co','🇨🇴','Colombia','USD','crypto'],
+  ['es','🇪🇸','Europa / España','EUR','paypal'],['mx','🇲🇽','México','USD','crypto'],['co','🇨🇴','Colombia','USD','crypto'],
   ['ar','🇦🇷','Argentina','USD','crypto'],['cl','🇨🇱','Chile','USD','crypto'],['br','🇧🇷','Brasil','USD','crypto'],
   ['bo','🇧🇴','Bolivia','USD','crypto'],['ec','🇪🇨','Ecuador','USD','crypto'],['otros','🌐','Otros países','USD','paypal']
 ].map(([id,flag,name,currency,pay])=>({id,flag,name,currency,pay}));
 const EURO_REGIONS=['ES','FR','DE','IT','PT','NL','BE','AT','IE','FI','GR','LU'];
 
 /* Pase Mágico Anual: toda la aldea por 12 meses. */
-const PASS={name:'Pase Mágico Anual',pen:19.90,usd:5.99,months:12};
+const PASS={name:'Pase Mágico Anual',pen:19.90,usd:5.99,eur:5.99,months:12};
 /* Pase Destello: 24 horas de toda la aldea + descargas (lo activa el cliente con su número de operación). */
-const DESTELLO={name:'Pase Destello',pen:2,usd:1.5,hours:24,video:5,colorear:5,cuento:1};
+const DESTELLO={name:'Pase Destello',pen:2,usd:1.5,eur:1.5,hours:24,video:5,colorear:5,cuento:1};
 const DESTELLO_INCLUDES=['24 horas de Santa en vivo y toda la aldea','Descarga hasta 5 videos de Santa','Descarga 5 libros para colorear','Descarga 1 cuento personalizado','Se activa al instante con tu número de operación'];
 const PASS_INCLUDES=['Descargar y compartir todos tus videos de Santa','Santa en vivo, sin límite de tiempo','El gran reto de aprender: quiz y certificado','30 cuentos con su nombre para leer, escuchar y descargar','30 libros para colorear en PDF','Tarjetas mágicas, invitaciones, tarjetas con QR y editor de videos','Acceso a todo desde el primer momento, sin pasos','Todas las novedades y actualizaciones de la aldea durante tus 12 meses','Funciona en todos tus dispositivos: entras con tu correo'];
 const FEATURES={videos:'Videos de Santa',cuentos:'Cuentos personalizados',tarjetas:'Tarjetas de felicitación',colorear:'30 libros para colorear'};
@@ -72,9 +72,9 @@ let countryId=store.get('aldea-country');if(!COUNTRIES.some(c=>c.id===countryId)
 const country=()=>COUNTRIES.find(c=>c.id===countryId);
 const currency=()=>country().currency;
 function setCountry(id){if(id===countryId||!COUNTRIES.some(c=>c.id===id))return;countryId=id;store.set('aldea-country',id);window.dispatchEvent(new CustomEvent('aldea:country',{detail:{country:country()}}));}
-const fmt=(n,cur=currency())=>cur==='PEN'?`S/ ${n.toFixed(2)}`:`US$ ${n.toFixed(2)}`;
-const passPrice=(cur=currency())=>cur==='PEN'?PASS.pen:PASS.usd;
-const destelloPrice=(cur=currency())=>cur==='PEN'?DESTELLO.pen:DESTELLO.usd;
+const fmt=(n,cur=currency())=>cur==='PEN'?`S/ ${n.toFixed(2)}`:cur==='EUR'?`${n.toFixed(2).replace('.',',')} €`:`US$ ${n.toFixed(2)}`;
+const passPrice=(cur=currency())=>cur==='PEN'?PASS.pen:cur==='EUR'?PASS.eur:PASS.usd;
+const destelloPrice=(cur=currency())=>cur==='PEN'?DESTELLO.pen:cur==='EUR'?DESTELLO.eur:DESTELLO.usd;
 const planOf=k=>k==='destello'?DESTELLO:PASS;
 const planPrice=(k,cur=currency())=>k==='destello'?destelloPrice(cur):passPrice(cur);
 const payName=c=>c.pay==='yape'?'Yape o Plin':c.pay==='crypto'?'Binance Pay, Airtm o Takenos':'PayPal';
@@ -372,32 +372,50 @@ new MutationObserver(()=>{protectMedia();clearTimeout(markTimer);markTimer=setTi
 /* Sección «Pase Mágico Anual» */
 function renderFlags(){
   for(const b of $$('[data-country]')){const on=b.dataset.country===countryId;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;}
-  const c=country();const note=$('#ap-currency');if(note)note.textContent=`${c.flag} ${c.name}: precio en ${c.currency==='PEN'?'soles (S/)':'dólares (US$)'} · pago con ${payName(c)}`;
+  const c=country();const note=$('#ap-currency');if(note)note.textContent=`${c.flag} ${c.name}: precio en ${c.currency==='PEN'?'soles (S/)':c.currency==='EUR'?'euros (€)':'dólares (US$)'} · pago con ${payName(c)}`;
+}
+function altPrices(pl){
+  const cur=currency(),parts=[];
+  if(cur!=='PEN')parts.push(`Perú: ${fmt(pl.pen,'PEN')}`);
+  if(cur!=='USD')parts.push(`otros países: ${fmt(pl.usd,'USD')}`);
+  if(cur!=='EUR')parts.push(`Europa: ${fmt(pl.eur,'EUR')}`);
+  return parts.join(' · ');
 }
 function renderPrices(){
   const p=$('#ap-pass-price');if(p)p.textContent=fmt(passPrice());
-  const alt=$('#ap-pass-alt');if(alt)alt.textContent=currency()==='PEN'?`Desde otros países: ${fmt(PASS.usd,'USD')}`:`En Perú: ${fmt(PASS.pen,'PEN')}`;
+  const alt=$('#ap-pass-alt');if(alt)alt.textContent=altPrices(PASS);
   const d=$('#ap-destello-price');if(d)d.textContent=fmt(destelloPrice());
-  const da=$('#ap-destello-alt');if(da)da.textContent=currency()==='PEN'?`Desde otros países: ${fmt(DESTELLO.usd,'USD')}`:`En Perú: ${fmt(DESTELLO.pen,'PEN')}`;
+  const da=$('#ap-destello-alt');if(da)da.textContent=altPrices(DESTELLO);
 }
 
 /* ---------- Ventana «Pagar»: todas las formas de pago ----------
    Se abre con cualquier botón data-pagar="destello" o data-pagar="anual".
-   Yape y Plin cobran en soles; Binance, PayPal, Airtm y Takenos en dólares. */
+   Yape y Plin cobran en soles; Binance, Airtm y Takenos en dólares; PayPal en dólares, o en euros desde Europa.
+   Cada método tiene su botón para descargar la app (Play Store o App Store) a quien no la tiene. */
 const METHODS=[
   {id:'yape',name:'Yape',cur:'PEN',icon:'💜'},{id:'plin',name:'Plin',cur:'PEN',icon:'💙'},
   {id:'binance',name:'Binance Pay',cur:'USD',icon:'🟡'},{id:'paypal',name:'PayPal',cur:'USD',icon:'🅿️'},
   {id:'airtm',name:'Airtm',cur:'USD',icon:'🌐'},{id:'takenos',name:'Takenos',cur:'USD',icon:'💸'}
 ];
-const qr=(file,w,h,label)=>`<figure class="ap-qr-one"><img class="ap-qr" src="assets/pagos/${file}" width="${w}" height="${h}" alt="Código QR de ${esc(label)} de ${esc(HOLDER)}" loading="lazy"><figcaption>Escanéalo desde tu app de ${esc(label)}</figcaption></figure>`;
+const mcur=m=>m.id==='paypal'&&currency()==='EUR'?'EUR':m.cur;
+const mAmount=(m,plan)=>fmt(planPrice(plan,mcur(m)),mcur(m));
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const APPS={yape:{name:'Yape',play:'com.bcp.innovacxion.yapeapp'},binance:{name:'Binance',play:'com.binance.dev'},paypal:{name:'PayPal',play:'com.paypal.android.p2pmobile'},airtm:{name:'Airtm'},takenos:{name:'Takenos'}};
+function storeUrl(id){
+  const a=APPS[id];if(!a)return '';
+  if(IOS)return `itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?media=software&term=${encodeURIComponent(a.name)}`;
+  return a.play?`https://play.google.com/store/apps/details?id=${a.play}`:`https://play.google.com/store/search?q=${encodeURIComponent(a.name)}&c=apps`;
+}
+const storeBtn=id=>APPS[id]?`<a class="ap-store" href="${storeUrl(id)}" target="_blank" rel="noopener noreferrer">📲 ¿No tienes ${esc(APPS[id].name)}? Descárgala gratis en ${IOS?'App Store':'Play Store'}</a>`:'';
+const qr=(file,w,h,label)=>`<figure class="ap-qr-one"><img class="ap-qr" src="assets/pagos/${file}" width="${w}" height="${h}" alt="Código QR de ${esc(label)} de ${esc(HOLDER)}" loading="lazy"><figcaption>Escanéalo desde tu app de ${esc(label)}</figcaption><a class="ap-qr-save" href="assets/pagos/${file}" download="QR-${esc(label)}-La-aldea-de-Santa.jpg">⬇ Guardar el QR en mi celular</a><small class="fine">¿Estás en el mismo celular? Guarda el QR y, en tu app, toca escanear → elegir desde la galería.</small></figure>`;
 function methodBody(m,plan){
-  const amount=fmt(planPrice(plan,m.cur),m.cur);
+  const amount=mAmount(m,plan);
   switch(m.id){
-    case 'yape':return `${methodRow('Yape',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-yape.jpg',640,806,'Yape')}`;
-    case 'plin':return `${methodRow('Plin',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-plin.jpg',640,697,'Plin')}`;
-    case 'binance':return (BINANCE?methodRow('Binance Pay ID',BINANCE,`En Binance: Pagar → Enviar → Pay ID · ${amount} en USDT`):'')+methodRow('Binance Pay (correo)',EMAIL,`En Binance: Pagar → Enviar → Correo · ${amount} en USDT o USDC`);
-    case 'paypal':return `${methodRow('PayPal',EMAIL,`Elige «Enviar dinero» y pega este correo · ${amount}`)}<a class="button ap-paypal" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Abrir PayPal y pagar ${esc(amount)}</a>`;
-    default:return methodRow(m.name,EMAIL,`Correo de ${m.name} · ${amount}`);
+    case 'yape':return `${methodRow('Yape',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-yape.jpg',640,806,'Yape')}${storeBtn('yape')}`;
+    case 'plin':return `${methodRow('Plin',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-plin.jpg',640,697,'Plin')}<p class="fine">Plin está dentro de la app de tu banco (Interbank, BBVA, Scotiabank y otros).</p>`;
+    case 'binance':return `${BINANCE_LINK?`<a class="button ap-binance" href="${esc(BINANCE_LINK)}" target="_blank" rel="noopener noreferrer">Abrir Binance y pagar ${esc(amount)}</a>`:''}${qr('qr-binance.jpg',640,812,'Binance')}${BINANCE?methodRow('Binance Pay ID',BINANCE,`En Binance: Pagar → Enviar → Pay ID · ${amount} en USDT`):''}${methodRow('Binance Pay (correo)',EMAIL,`En Binance: Pagar → Enviar → Correo · ${amount} en USDT o USDC`)}${storeBtn('binance')}`;
+    case 'paypal':return `${methodRow('PayPal',EMAIL,`Elige «Enviar dinero» y pega este correo · ${amount}`)}<a class="button ap-paypal" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Abrir PayPal y pagar ${esc(amount)}</a>${storeBtn('paypal')}`;
+    default:return `${methodRow(m.name,EMAIL,`Correo de ${m.name} · ${amount}`)}${storeBtn(m.id)}`;
   }
 }
 function methodOrder(){
@@ -414,7 +432,7 @@ const CAPTURA_KEY='aldea-captura-enviada';
 const capturaSent=()=>{const v=store.get(CAPTURA_KEY);return !!(v&&Date.now()-v.at<2*864e5);};
 function receiptText(){
   const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value||payMethod;
-  const m=METHODS.find(x=>x.id===method),amount=m?fmt(planPrice(payPlan,m.cur),m.cur):fmt(planPrice(payPlan));
+  const m=METHODS.find(x=>x.id===method),amount=m?mAmount(m,payPlan):fmt(planPrice(payPlan));
   return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
 }
 function payHtml(){
@@ -422,10 +440,10 @@ function payHtml(){
   const includes=(isD?DESTELLO_INCLUDES:PASS_INCLUDES).map(t=>`<li>✓ ${esc(t)}</li>`).join('');
   const order=methodOrder();
   if(!payMethod||!order.some(m=>m.id===payMethod))payMethod=order[0].id;
-  const methods=order.map(m=>`<details class="ap-pm" ${m.id===payMethod?'open':''} data-pm="${m.id}"><summary><span class="ap-pm-icon" aria-hidden="true">${m.icon}</span><strong>${esc(m.name)}</strong><span class="ap-pm-amount">${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</span></summary><div class="ap-pm-body">${methodBody(m,payPlan)}</div></details>`).join('');
+  const methods=order.map(m=>`<details class="ap-pm" ${m.id===payMethod?'open':''} data-pm="${m.id}"><summary><span class="ap-pm-icon" aria-hidden="true">${m.icon}</span><strong>${esc(m.name)}</strong><span class="ap-pm-amount">${esc(mAmount(m,payPlan))}</span></summary><div class="ap-pm-body">${methodBody(m,payPlan)}</div></details>`).join('');
   const head=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><p class="eyebrow">PAGAR</p><h2 id="ap-pay-title">${esc(plan.name)}</h2>
 <div class="ap-plan-tabs" role="tablist" aria-label="Elige tu pase"><button type="button" role="tab" data-plan="destello" aria-selected="${isD}">⚡ Destello · 24 h</button><button type="button" role="tab" data-plan="anual" aria-selected="${!isD}">✨ Anual · 12 meses</button></div>
-<div class="ap-pay-summary"><p class="ap-pay-price"><strong>${esc(fmt(planPrice(payPlan,'PEN'),'PEN'))}</strong> en Perú · <strong>${esc(fmt(planPrice(payPlan,'USD'),'USD'))}</strong> otros países</p><ul class="ap-includes">${includes}</ul></div>`;
+<div class="ap-pay-summary"><p class="ap-pay-price"><strong>${esc(fmt(planPrice(payPlan,'PEN'),'PEN'))}</strong> en Perú · <strong>${esc(fmt(planPrice(payPlan,'USD'),'USD'))}</strong> otros países · <strong>${esc(fmt(planPrice(payPlan,'EUR'),'EUR'))}</strong> Europa</p><ul class="ap-includes">${includes}</ul></div>`;
   const waBtn=label=>`<a class="button green ap-wa" data-pay-wa href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>${label}</span></a>`;
   if(!isD){
     return `${head}<h3 class="ap-step">1. Elige cómo pagar</h3><div class="ap-pms">${methods}</div>
@@ -437,7 +455,7 @@ function payHtml(){
   if(!sent)step3=`<p class="fine ap-step-locked">🔒 Primero envía tu captura (paso 2). Después vuelve aquí para escribir tu número de operación. <button type="button" class="ap-linkbtn" data-captura-ya>Ya la envié</button></p>`;
   else if(!c?.configured)step3=`<p class="fine">La activación automática se encenderá pronto: activaremos tu pase cuando veamos tu captura.</p>`;
   else if(!logged())step3=`<p><strong>Entra con tu correo</strong> (te llega un código de 6 números). Así tu pase queda guardado en tu cuenta.</p><div class="ac-panel" data-pay-login></div>`;
-  else step3=`<form class="ap-op-form" data-op><p>Entraste como <strong>${esc(account().email)}</strong></p><label>¿Cómo pagaste?<select id="ap-op-metodo" required>${order.map(m=>`<option value="${m.id}"${m.id===payMethod?' selected':''}>${esc(m.name)} · ${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</option>`).join('')}</select></label><label>Número de operación<input id="ap-op-num" required maxlength="40" autocomplete="off" inputmode="text" placeholder="Ej. 12345678"></label><p class="fine">Lo ves en tu comprobante: en Yape es el «Nº de operación»; en Binance, el «ID de la orden»; en PayPal, el «ID de transacción».</p><button type="submit" class="button gold">⚡ Activar mi Pase Destello</button><p class="fine" data-op-msg role="status"></p></form>`;
+  else step3=`<form class="ap-op-form" data-op><p>Entraste como <strong>${esc(account().email)}</strong></p><label>¿Cómo pagaste?<select id="ap-op-metodo" required>${order.map(m=>`<option value="${m.id}"${m.id===payMethod?' selected':''}>${esc(m.name)} · ${esc(mAmount(m,payPlan))}</option>`).join('')}</select></label><label>Número de operación<input id="ap-op-num" required maxlength="40" autocomplete="off" inputmode="text" placeholder="Ej. 12345678"></label><p class="fine">Lo ves en tu comprobante: en Yape es el «Nº de operación»; en Binance, el «ID de la orden»; en PayPal, el «ID de transacción».</p><button type="submit" class="button gold">⚡ Activar mi Pase Destello</button><p class="fine" data-op-msg role="status"></p></form>`;
   return `${head}<ol class="ap-3steps" aria-label="Tres pasos"><li class="on">Paga</li><li class="${sent?'on':''}">Envía tu captura</li><li class="${sent?'now':''}">Número de operación</li></ol>
 <h3 class="ap-step">1. Haz el pago</h3><div class="ap-pms">${methods}</div>
 <h3 class="ap-step">2. Envía la captura de tu pago</h3><p class="fine">Toma una captura de pantalla de tu comprobante y envíala por WhatsApp. El mensaje ya va escrito.</p>${waBtn(sent?'✓ Captura enviada · enviar otra vez':'Adjuntar comprobante por WhatsApp')}
@@ -477,7 +495,7 @@ function openPay(plan){
       if(!/^[A-Za-z0-9-]{4,40}$/.test(op)){msg.textContent='Escribe el número de operación tal como sale en tu comprobante (solo letras y números).';return;}
       btn.disabled=true;msg.textContent='Activando…';
       try{
-        await cuenta().activateDestello(op,metodo,fmt(planPrice('destello',m.cur),m.cur),country().name);
+        await cuenta().activateDestello(op,metodo,mAmount(m,'destello'),country().name);
         store.del(CAPTURA_KEY);payDlg.close();toast('⚡ ¡Pase Destello activo! Ya puedes descargar.');
         if(pending?.el&&document.contains(pending.el)&&Date.now()-(pending.at||0)<15*60000)retryPending();else showRuta();
       }catch(err){msg.textContent=err.message;btn.disabled=false;}

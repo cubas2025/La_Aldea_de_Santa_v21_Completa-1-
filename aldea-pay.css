@@ -228,3 +228,10 @@ body.sin-marca .cubas-marca{display:none}
 .ap-ruta-bar strong{color:#f3cf6b;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
 .ap-ruta-bar:hover{background:#3a1529}
 @media (max-width:760px){.ap-ruta-bar{bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* Descargar la app, guardar el QR y abrir Binance */
+.ap-store{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;padding:8px 12px;border:1px dashed #cdb8a5;border-radius:10px;font-size:.9rem;font-weight:600;color:var(--red-dark);text-decoration:none;background:#fffaf4;text-align:center}
+.ap-store:hover{background:#fff1e3}
+.ap-binance{display:flex;justify-content:center;width:100%;margin:4px 0 8px;background:#f0b90b;color:#1e2026}
+.ap-binance:hover{background:#e3ad06}
+.ap-qr-save{display:inline-block;margin-top:6px;font-size:.88rem;font-weight:700;color:var(--red)}
+.ap-qr-one small{display:block;margin-top:4px}
