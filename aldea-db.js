@@ -135,6 +135,22 @@ async function watchPortal(onRow){
   sb.channel('portal-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'portal_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
 }
 
+/* Cuentos creados por los niños para el en vivo (supabase/actualizacion-cuentos-en-vivo.sql): los de la última hora y los nuevos al instante. */
+async function watchCuentos(onRow){
+  const sb=await client();
+  const desde=new Date(Date.now()-60*60000).toISOString();
+  const {data,error}=await sb.from('cuentos_aire').select('id,nombre,lugar,edad,genero,cuento,eleccion,creado').gte('creado',desde).order('creado');
+  if(error)throw error;
+  for(const r of data||[])onRow(r,true);
+  sb.channel('cuentos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'cuentos_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+}
+async function sendCuento(st){
+  const sb=await client();
+  const {data,error}=await sb.rpc('enviar_cuento_aire',{p_nombre:st.nombre,p_lugar:st.lugar||'',p_edad:Number(st.edad)||null,p_genero:st.genero||'neutral',p_cuento:Number(st.cuento)||0,p_eleccion:st.eleccion?1:0});
+  if(error)throw new Error(error.message||'No se pudo enviar el cuento.');
+  return data;
+}
+
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */
 async function watchScores(onRow){
   const sb=await client();
@@ -175,7 +191,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

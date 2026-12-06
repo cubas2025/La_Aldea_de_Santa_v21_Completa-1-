@@ -360,8 +360,8 @@ function placeMarks(){
 window.ALDEA_MARCA={text:MARK,on:markOn,draw(c,w,h){
   if(!markOn())return;
   c.save();
-  c.textAlign='center';c.textBaseline='middle';c.font=`600 ${Math.round(w*.034)}px "DM Sans",Arial,sans-serif`;
-  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=w*.008;c.fillStyle='rgba(255,255,255,.62)';c.fillText(MARK,w/2,h/2);c.restore();
+  c.textAlign='center';c.textBaseline='middle';c.font=`500 ${Math.round(w*.03)}px "DM Sans",Arial,sans-serif`;
+  c.shadowColor='rgba(0,0,0,.15)';c.shadowBlur=w*.004;c.fillStyle='rgba(255,255,255,.24)';   // muy tenue: apenas se notac.fillText(MARK,w/2,h/2);c.restore();
 }};
 function refreshLocks(){
   document.body.classList.toggle('sin-marca',!markOn());placeMarks();
