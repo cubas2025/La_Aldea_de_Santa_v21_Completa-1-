@@ -1012,3 +1012,36 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage.vertical .ys-biblia .ys-opts li{font-size:42px;padding-top:22px;padding-bottom:22px}
 .yt-stage.vertical .ys-biblia .ys-expl{font-size:34px}
 .yt-stage.vertical .ys-biblia .ys-host .ys-line{font-size:52px}
+
+/* ---------- Quiz Niños: misma ventana del Quiz Bíblico, con colores navideños alegres ---------- */
+.yt-stage.show-ninos .ys-biblia{position:absolute;inset:0;z-index:6;background:#0b1a12;overflow:hidden}
+.yt-stage.show-ninos .yt-big,.yt-stage.show-ninos .yt-mini,.yt-stage.show-ninos .yt-music,.yt-stage.show-ninos .yt-polo{display:none!important}
+.ys-ninos .ys-bib-brand b{font-family:'DM Sans',sans-serif;font-weight:900;letter-spacing:.08em;background:linear-gradient(180deg,#fff 0%,#ffe27a 45%,#ff9a3c 100%);-webkit-background-clip:text;background-clip:text}
+.ys-ninos .ys-bib-brand small{color:#fff3c4}
+.ys-ninos .ys-bib-card{background:linear-gradient(160deg,#fffdf6f8,#fff3dcf5);border:4px solid #ffcf3f;box-shadow:0 26px 70px #000b,0 0 0 8px #c4162a55;color:#1e2a1a}
+.ys-ninos .ys-bib-card h2{color:#14301e;font-family:'DM Sans',sans-serif;font-weight:800}
+.ys-ninos .ys-bib-card .ys-chip{background:linear-gradient(90deg,#c4162a,#e2412f);color:#fff;border-color:#ffcf3f}
+.ys-ninos .ys-bib-card .ys-opts li{border-color:#9fd3a8}
+.ys-ninos .ys-bib-card .ys-opts li:nth-child(1) b{background:#1f8a4c;color:#fff}
+.ys-ninos .ys-bib-card .ys-opts li:nth-child(2) b{background:#1c6dd0;color:#fff}
+.ys-ninos .ys-bib-card .ys-opts li:nth-child(3) b{background:#d9372b;color:#fff}
+.ys-ninos .ys-bib-card .ys-timer i{background:linear-gradient(90deg,#1f8a4c,#ffcf3f)}
+.ys-ninos .ys-bib-card .ys-kind{color:#c4162a}
+.ys-ninos .ys-bib-card .ys-line{color:#14301e}
+.ys-nin-rank{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:8px}
+.ys-nin-rank li{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:8px 18px;border-radius:14px;background:#fff;border:2px solid #ffe08a;font:700 30px/1.2 'DM Sans',sans-serif}
+.ys-nin-rank li:first-child{background:linear-gradient(90deg,#fff4c2,#fff)}
+.ys-nin-rank b{font-size:34px;text-align:center}.ys-nin-rank em{font-style:normal;color:#1f8a4c;font-weight:900}
+.ys-nin-rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ys-nin-rank-empty{margin:4px 0 14px;font:700 28px/1.3 'DM Sans',sans-serif;color:#7a4a12}
+.ys-nin-page{margin:18px 0 4px;font:600 40px/1.45 'DM Sans',sans-serif;color:#1e2a1a;animation:ysn-in .9s ease both}
+.ys-nin-ana{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin:20px 0 6px;font:600 32px/1.3 'DM Sans',sans-serif}
+.ys-nin-ana dt{font-weight:900;color:#c4162a;white-space:nowrap}.ys-nin-ana dd{margin:0;color:#14301e}
+.ys-nin-story h2{font-size:64px}
+@keyframes ysn-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.yt-stage.vertical .ys-nin-page{font-size:46px}
+.yt-stage.vertical .ys-nin-ana{grid-template-columns:1fr;gap:4px;font-size:36px}
+.yt-stage.vertical .ys-nin-ana dd{margin-bottom:14px}
+.yt-stage.vertical .ys-nin-rank li{font-size:36px}
+.yt-stage.vertical .ys-ninos .ys-quiz{top:560px}
+.yt-stage.vertical .ys-ninos .ys-bib-veil{background:linear-gradient(180deg,#0009 0%,#0002 20%,#0006 40%,#000a 100%)}

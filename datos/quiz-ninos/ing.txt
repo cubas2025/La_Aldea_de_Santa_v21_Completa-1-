@@ -1,0 +1,113 @@
+# Inglés
+¿Cómo se dice «perro» en inglés?|Dog|Cat|Bird|Dog = perro.
+¿Cómo se dice «gato» en inglés?|Cat|Cow|Fish|Cat = gato.
+¿Qué significa «red»?|Rojo|Verde|Azul|Red = rojo.
+¿Qué significa «blue»?|Azul|Amarillo|Negro|Blue = azul.
+¿Cómo se dice «verde» en inglés?|Green|Brown|Pink|Green = verde.
+¿Cómo se dice «amarillo» en inglés?|Yellow|White|Purple|Yellow = amarillo.
+¿Qué número es «three»?|3|13|30|Three = tres.
+¿Qué número es «ten»?|10|2|100|Ten = diez.
+¿Cómo se dice «uno» en inglés?|One|Two|Nine|One = uno.
+¿Cómo se dice «cinco» en inglés?|Five|Four|Fifty|Five = cinco.
+¿Qué significa «Hello»?|Hola|Adiós|Gracias|Hello = hola.
+¿Qué significa «Goodbye»?|Adiós|Buenos días|Por favor|Goodbye = adiós.
+¿Qué significa «Thank you»?|Gracias|Lo siento|Hola|Thank you = gracias.
+¿Cómo se dice «por favor» en inglés?|Please|Sorry|Yes|Please = por favor.
+¿Qué significa «Good morning»?|Buenos días|Buenas noches|Buenas tardes|Morning = mañana.
+¿Qué significa «Good night»?|Buenas noches|Buenos días|Hasta luego|Night = noche.
+¿Qué significa «Merry Christmas»?|Feliz Navidad|Feliz cumpleaños|Feliz año nuevo|Christmas = Navidad.
+¿Qué significa «Happy New Year»?|Feliz Año Nuevo|Feliz Navidad|Felices vacaciones|Year = año.
+¿Qué es un «tree»?|Un árbol|Una estrella|Un regalo|Christmas tree = árbol de Navidad.
+¿Qué es un «gift» o «present»?|Un regalo|Un gorro|Un dulce|Gift = regalo.
+¿Qué es «snow»?|Nieve|Sol|Lluvia|Snow = nieve.
+¿Qué es un «star»?|Una estrella|Un sol|Una luna|Star = estrella.
+¿Cómo se dice «mamá» en inglés?|Mother o Mom|Father|Sister|Mom = mamá.
+¿Cómo se dice «papá» en inglés?|Father o Dad|Brother|Uncle|Dad = papá.
+¿Qué significa «brother»?|Hermano|Hermana|Abuelo|Brother = hermano.
+¿Qué significa «sister»?|Hermana|Prima|Tía|Sister = hermana.
+¿Qué significa «grandmother»?|Abuela|Mamá|Tía|Grand = abuela/o.
+¿Qué parte del cuerpo es «head»?|Cabeza|Mano|Pie|Head = cabeza.
+¿Qué parte del cuerpo es «hand»?|Mano|Ojo|Nariz|Hand = mano.
+¿Qué son los «eyes»?|Ojos|Orejas|Dientes|Eyes = ojos.
+¿Qué significa «nose»?|Nariz|Boca|Rodilla|Nose = nariz.
+¿Qué fruta es «apple»?|Manzana|Plátano|Uva|Apple = manzana.
+¿Qué fruta es «banana»?|Plátano|Naranja|Fresa|Banana = plátano.
+¿Qué es «milk»?|Leche|Agua|Pan|Milk = leche.
+¿Qué es «water»?|Agua|Jugo|Café|Water = agua.
+¿Qué es «bread»?|Pan|Queso|Arroz|Bread = pan.
+¿Qué día es «Monday»?|Lunes|Domingo|Viernes|Monday = lunes.
+¿Qué día es «Sunday»?|Domingo|Sábado|Martes|Sunday = domingo.
+¿Cómo se dice «sábado» en inglés?|Saturday|Thursday|Tuesday|Saturday = sábado.
+¿Qué mes es «December»?|Diciembre|Noviembre|Septiembre|December = diciembre.
+¿Qué mes es «January»?|Enero|Junio|Julio|January = enero.
+¿Qué animal es «bird»?|Pájaro|Ballena|Oveja|Bird = pájaro.
+¿Qué animal es «fish»?|Pez|Pato|Gallina|Fish = pez.
+¿Qué animal es «horse»?|Caballo|Cerdo|Conejo|Horse = caballo.
+¿Qué animal es «rabbit»?|Conejo|Ratón|Oso|Rabbit = conejo.
+¿Qué animal es «reindeer»?|Reno|Ciervo de juguete|Burro|Los reindeer tiran del trineo.
+¿Qué significa «big»?|Grande|Pequeño|Rápido|Big = grande.
+¿Qué significa «small»?|Pequeño|Alto|Gordo|Small = pequeño.
+¿Qué significa «happy»?|Feliz|Triste|Cansado|Happy = feliz.
+¿Qué significa «sad»?|Triste|Feliz|Enojado|Sad = triste.
+¿Qué significa «hot»?|Caliente|Frío|Mojado|Hot = caliente.
+¿Qué significa «cold»?|Frío|Caliente|Seco|Cold = frío.
+¿Qué es «school»?|Escuela|Casa|Parque|School = escuela.
+¿Qué es «house»?|Casa|Árbol|Carro|House = casa.
+¿Qué es «book»?|Libro|Lápiz|Mesa|Book = libro.
+¿Qué es «pencil»?|Lápiz|Borrador|Cuaderno|Pencil = lápiz.
+¿Qué es «chair»?|Silla|Puerta|Ventana|Chair = silla.
+¿Qué es «table»?|Mesa|Cama|Techo|Table = mesa.
+¿Qué es «car»?|Carro|Avión|Barco|Car = carro o auto.
+¿Qué es «ball»?|Pelota|Muñeca|Cometa|Ball = pelota.
+¿Qué es «sun»?|Sol|Luna|Nube|Sun = sol.
+¿Qué es «moon»?|Luna|Estrella|Cielo|Moon = luna.
+¿Qué es «rain»?|Lluvia|Viento|Nieve|Rain = lluvia.
+¿Cómo respondes a «How are you?»?|I'm fine, thank you|My name is Ana|I'm seven|Significa «¿Cómo estás?».
+¿Qué pregunta «What's your name?»?|¿Cómo te llamas?|¿Cuántos años tienes?|¿Dónde vives?|Name = nombre.
+¿Cómo se dice «Me llamo Luis»?|My name is Luis|I am six|I like Luis|My name is… = me llamo…
+¿Qué pregunta «How old are you?»?|¿Cuántos años tienes?|¿Cómo estás?|¿Qué hora es?|Old = edad.
+¿Cómo dices «Tengo 8 años»?|I am eight years old|My name is eight|I have eight|En inglés se usa «I am».
+¿Qué significa «yes»?|Sí|No|Tal vez|Yes = sí.
+¿Qué significa «sorry»?|Lo siento|Gracias|Hola|Sorry = lo siento o perdón.
+¿Cómo se dice «blanco» en inglés?|White|Black|Gray|White = blanco.
+¿Cómo se dice «negro» en inglés?|Black|Brown|Orange|Black = negro.
+¿Qué color es «orange»?|Naranja|Morado|Rosado|Orange es naranja (color y fruta).
+¿Qué color es «pink»?|Rosado|Celeste|Gris|Pink = rosado.
+¿Qué color es «purple»?|Morado|Marrón|Verde|Purple = morado.
+¿Qué número es «twenty»?|20|12|2|Twenty = veinte.
+¿Qué número es «eleven»?|11|7|17|Eleven = once.
+¿Qué número es «seven»?|7|6|70|Seven = siete.
+¿Qué significa «Santa Claus»?|Papá Noel|Un reno|Un duende|Santa Claus es Papá Noel.
+¿Qué es un «elf»?|Un duende|Un gigante|Un pingüino|Los elves ayudan a Santa.
+¿Qué es un «sleigh»?|Un trineo|Un tren|Un barco|Santa viaja en su sleigh.
+¿Qué es una «bell»?|Una campana|Una vela|Una bota|Jingle bells = campanas que suenan.
+¿Qué es una «candle»?|Una vela|Una corona|Una caja|Candle = vela.
+¿Qué es un «cookie»?|Una galleta|Un pastel grande|Un caramelo|Cookies for Santa: galletas para Santa.
+¿Qué significa «run»?|Correr|Comer|Dormir|Run = correr.
+¿Qué significa «jump»?|Saltar|Nadar|Cantar|Jump = saltar.
+¿Qué significa «swim»?|Nadar|Volar|Leer|Swim = nadar.
+¿Qué significa «sing»?|Cantar|Bailar|Escribir|Sing = cantar.
+¿Qué significa «dance»?|Bailar|Pintar|Saltar|Dance = bailar.
+¿Qué significa «eat»?|Comer|Beber|Jugar|Eat = comer.
+¿Qué significa «sleep»?|Dormir|Despertar|Caminar|Sleep = dormir.
+¿Qué significa «read»?|Leer|Reír|Correr|Read = leer.
+¿Qué significa «write»?|Escribir|Borrar|Dibujar|Write = escribir.
+¿Qué significa «play»?|Jugar|Trabajar|Estudiar|Play = jugar.
+¿Qué significa «friend»?|Amigo|Enemigo|Maestro|Friend = amigo.
+¿Qué significa «teacher»?|Profesor o profesora|Doctor|Alumno|Teacher = profesor.
+¿Qué significa «love»?|Amor|Miedo|Frío|Love = amor.
+¿Cómo se dice «Te quiero» en inglés?|I love you|I like pizza|I see you|Love = amor, querer.
+¿Qué es «door»?|Puerta|Pared|Piso|Door = puerta.
+¿Qué es «window»?|Ventana|Escalera|Lámpara|Window = ventana.
+¿Qué es «flower»?|Flor|Hoja|Raíz|Flower = flor.
+¿Qué significa «up»?|Arriba|Abajo|Al lado|Up = arriba.
+¿Qué significa «down»?|Abajo|Arriba|Adelante|Down = abajo.
+¿Qué significa «open the door»?|Abre la puerta|Cierra la ventana|Siéntate|Open = abrir.
+¿Qué significa «sit down»?|Siéntate|Levántate|Corre|Es una orden de la clase.
+¿Qué significa «stand up»?|Ponte de pie|Siéntate|Duerme|Stand up = levantarse.
+¿Qué significa «listen»?|Escuchar|Mirar|Tocar|Listen = escuchar.
+¿Qué significa «look»?|Mirar|Escuchar|Oler|Look = mirar.
+¿Qué significa «winter»?|Invierno|Verano|Primavera|Winter = invierno.
+¿Qué significa «summer»?|Verano|Otoño|Invierno|Summer = verano.
+¿Qué es «Christmas Eve»?|Nochebuena|Año Nuevo|Día de Reyes|Eve = víspera: 24 de diciembre.
+¿Qué significa «Christmas tree»?|Árbol de Navidad|Regalo de Navidad|Estrella|Tree = árbol.

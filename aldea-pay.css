@@ -255,3 +255,17 @@ body.sin-marca .cubas-marca{display:none}
 .ap-pack-cta .button{flex:none}
 @media (max-width:640px){.ap-pack-cta{flex-direction:column;align-items:stretch;text-align:center}}
 .ap-pack-note{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#fff4df}
+
+/* ---------- Quiz Niños (quiz-ninos.js) ---------- */
+.qn-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin:0 0 24px;border:3px solid #ffcf3f;background:linear-gradient(135deg,#fffdf4,#eefbf1)}
+.qn-card h3{margin:2px 0 6px;font-size:clamp(1.5rem,4vw,2rem)}
+.qn-card-text{flex:1 1 420px}.qn-card-text p:last-child{margin:0}
+.qn-card-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.qn-options .button b{display:inline-grid;place-items:center;width:1.8em;height:1.8em;margin-right:8px;border-radius:50%;background:#1f8a4c;color:#fff;flex:none}
+.qn-options .button:nth-child(2) b{background:#1c6dd0}.qn-options .button:nth-child(3) b{background:#d9372b}
+.qn-voice{display:flex;align-items:center;gap:8px;font-weight:600}
+.qn-story-img{margin:6px 0 10px}.qn-story-img img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+.qn-page{font-size:1.15rem;line-height:1.6}
+.qn-ana{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0}
+.qn-ana dt{font-weight:800;color:#b9142b;white-space:nowrap}.qn-ana dd{margin:0}
+@media (max-width:520px){.qn-ana{grid-template-columns:1fr}.qn-ana dd{margin-bottom:8px}}

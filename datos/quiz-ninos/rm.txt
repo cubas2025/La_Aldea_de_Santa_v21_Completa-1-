@@ -1,0 +1,112 @@
+# Razonamiento Matemático
+¿Qué número sigue? 1, 3, 5, 7, __|9|8|10|Son los números impares: suma 2.
+¿Qué número sigue? 2, 4, 8, 16, __|32|18|24|Cada número es el doble del anterior.
+¿Qué número sigue? 100, 90, 80, __|70|60|75|Resta 10 cada vez.
+¿Qué número sigue? 1, 4, 9, 16, __|25|20|24|Son 1×1, 2×2, 3×3, 4×4, 5×5.
+¿Qué número sigue? 3, 6, 9, 12, __|15|14|16|Va de 3 en 3.
+¿Qué número sigue? 50, 45, 40, __|35|30|38|Resta 5.
+¿Qué número sigue? 1, 1, 2, 3, 5, 8, __|13|11|10|Cada número es la suma de los dos anteriores.
+¿Qué letra sigue? A, C, E, G, __|I|H|J|Salta una letra cada vez.
+¿Qué figura sigue? ○ △ ○ △ ○ __|△|○|□|Se alternan círculo y triángulo.
+¿Qué sigue? lunes, miércoles, viernes, __|Domingo|Sábado|Jueves|Salta un día cada vez.
+Si 3 gatos comen 3 ratones en 3 minutos, ¿cuántos ratones comen 6 gatos en 3 minutos?|6|3|9|El doble de gatos come el doble.
+Tengo 5 manzanas y me como 2. Luego compro 4. ¿Cuántas tengo?|7|11|3|5 − 2 + 4 = 7.
+En una carrera, pasas al segundo. ¿En qué lugar quedas?|Segundo|Primero|Tercero|Ocupas el lugar de quien pasaste.
+¿Cuántos dedos hay en 3 manos?|15|10|20|Cada mano tiene 5 dedos.
+Un ladrillo pesa 1 kilo más medio ladrillo. ¿Cuánto pesa un ladrillo?|2 kilos|1,5 kilos|1 kilo|Si medio ladrillo pesa 1 kilo, el entero pesa 2.
+¿Qué pesa más: 1 kilo de algodón o 1 kilo de hierro?|Pesan lo mismo|El hierro|El algodón|Los dos pesan 1 kilo.
+María es mayor que Juan. Juan es mayor que Pedro. ¿Quién es el menor?|Pedro|Juan|María|Pedro es menor que Juan.
+Si ayer fue lunes, ¿qué día será pasado mañana?|Jueves|Miércoles|Viernes|Hoy es martes; pasado mañana es jueves.
+Un granjero tiene 6 ovejas; se escapan todas menos 2. ¿Cuántas le quedan?|2|4|6|«Todas menos 2» quiere decir que quedan 2.
+¿Cuántos triángulos forman una estrella de seis puntas hecha con dos triángulos grandes cruzados?|2|1|6|Son dos triángulos grandes entrecruzados.
+¿Cuántos cuadrados pequeños tiene un tablero de 3 por 3?|9|6|12|3 filas × 3 columnas = 9.
+Hay 4 esquinas en un cuarto y en cada esquina un gato. Frente a cada gato hay 3 gatos. ¿Cuántos gatos hay?|4|12|16|Cada gato ve a los otros 3.
+¿Qué número falta? 2 + __ = 9|7|6|11|9 − 2 = 7.
+¿Qué número falta? __ − 5 = 10|15|5|50|10 + 5 = 15.
+¿Qué número falta? 4 × __ = 20|5|4|16|20 ÷ 4 = 5.
+Si ★ + ★ = 10, ¿cuánto vale ★?|5|10|2|5 + 5 = 10.
+Si ▲ + 3 = 8, ¿cuánto vale ▲?|5|11|3|8 − 3 = 5.
+Una vela tarda 1 hora en consumirse. ¿Cuánto tardan 3 velas encendidas a la vez?|1 hora|3 horas|30 minutos|Si arden al mismo tiempo, tardan igual.
+Si un árbol tiene 3 ramas y cada rama 2 nidos con 2 huevos, ¿cuántos huevos hay?|12|7|6|3 × 2 × 2 = 12.
+¿Cuántas patas tienen 2 gallinas y 1 perro?|8|6|10|2 + 2 + 4 = 8.
+Ana tiene el doble de años que Luis. Luis tiene 4. ¿Cuántos tiene Ana?|8|6|2|El doble de 4 es 8.
+¿Qué número es la mitad de la mitad de 20?|5|10|2|La mitad de 20 es 10; la mitad de 10 es 5.
+¿Qué número es par y está entre 5 y 7?|6|5|8|Entre 5 y 7 solo está el 6.
+Si giras una figura media vuelta, ¿cuántos grados giraste?|180|90|360|Una vuelta completa son 360°.
+Si un reloj marca las 3:00, ¿qué ángulo forman sus agujas?|Un ángulo recto|Una línea recta|Ningún ángulo|Forman 90°: una esquina.
+¿Cuántos lados tienen en total 2 triángulos y 1 cuadrado?|10|9|12|3 + 3 + 4 = 10.
+¿Qué número sigue? 10, 11, 13, 16, __|20|19|18|Suma 1, 2, 3, 4…
+¿Qué número sigue? 64, 32, 16, __|8|12|4|Cada vez la mitad.
+Luis tiene 3 camisas y 2 pantalones. ¿Cuántas combinaciones puede formar?|6|5|3|3 × 2 = 6 formas de vestirse.
+En una fila, Rosa es la 4.ª desde adelante y la 4.ª desde atrás. ¿Cuántos niños hay?|7|8|6|3 delante + Rosa + 3 detrás = 7.
+¿Cuántos meses tienen 28 días?|Todos|Uno|Ninguno|Todos los meses tienen al menos 28 días.
+Si cortas una torta en 4 cortes rectos que pasan por el centro, ¿cuántos pedazos obtienes como máximo así?|8|4|6|Cada corte por el centro suma 2 pedazos.
+Un caracol sube 3 m de día y baja 2 m de noche. ¿Cuánto avanza en un día completo?|1 m|3 m|5 m|3 − 2 = 1 metro.
+¿Qué número completa? 5, 10, __, 20, 25|15|12|18|Va de 5 en 5.
+¿Qué número completa? 9, 7, 5, __, 1|3|4|2|Resta 2.
+Si A=1, B=2, C=3, ¿cuánto vale la palabra «CAB»?|6|5|9|3 + 1 + 2 = 6.
+¿Cuál es el número que, sumado a sí mismo, da 16?|8|4|6|8 + 8 = 16.
+¿Cuál número no pertenece? 2, 4, 6, 9, 10|9|2|10|9 es impar; los otros son pares.
+¿Cuál no pertenece? manzana, pera, zanahoria, uva|Zanahoria|Pera|Uva|La zanahoria es una verdura.
+¿Cuál no pertenece? círculo, cuadrado, triángulo, cubo|Cubo|Círculo|Triángulo|El cubo es un cuerpo, no una figura plana.
+¿Cuántos cuadrados hay en total en una cuadrícula de 2 por 2?|5|4|6|4 pequeños + 1 grande = 5.
+Si dos niños comen 2 panes en 2 minutos, ¿cuántos panes come un niño en 2 minutos?|1|2|4|Cada niño come un pan.
+Ana nació 3 años antes que su hermano de 5 años. ¿Cuántos años tiene Ana?|8|2|15|5 + 3 = 8.
+Tienes 10 caramelos y los repartes igual entre tú y 4 amigos. ¿Cuántos recibe cada uno?|2|5|4|Son 5 personas: 10 ÷ 5 = 2.
+¿Qué hora será 30 minutos después de las 10:45?|11:15|11:00|11:45|10:45 + 15 = 11:00, + 15 = 11:15.
+¿Cuál es el número mayor que puedes formar con 3, 9 y 1?|931|139|913|Pon primero el más grande.
+¿Cuál es el número menor que puedes formar con 5, 2 y 8?|258|528|852|Pon primero el más pequeño.
+Un rectángulo mide 4 cm de largo y 2 cm de ancho. ¿Cuál es su área?|8 cm²|6 cm²|12 cm²|Largo × ancho = 8.
+¿Cuántas veces cabe 5 en 25?|5|20|4|5 × 5 = 25.
+Si una semana tiene 7 días, ¿cuántos días hay en 3 semanas?|21|10|14|3 × 7 = 21.
+Pedro está delante de Ana, y Ana delante de Luis. ¿Quién está al final?|Luis|Pedro|Ana|El orden es Pedro, Ana, Luis.
+¿Cuántas naranjas hay en 2 docenas y media?|30|25|24|12 + 12 + 6 = 30.
+¿Qué número sigue? 2, 5, 11, 23, __|47|35|46|Cada número es el doble del anterior más 1.
+Si hoy es 30 de diciembre, ¿qué fecha será en 2 días?|1 de enero|31 de diciembre|2 de enero|Después del 31 empieza enero.
+Un tren sale a las 9:00 y llega a las 11:30. ¿Cuánto dura el viaje?|2 horas y media|2 horas|3 horas|De 9 a 11:30 son 2 h 30 min.
+Hay 3 cajas con 4 pelotas cada una. Sacas 5 pelotas. ¿Cuántas quedan?|7|12|9|12 − 5 = 7.
+¿Qué número es 10 más que 45?|55|46|35|45 + 10 = 55.
+¿Qué número es 100 menos que 350?|250|340|450|350 − 100 = 250.
+Si ○ = 2 y □ = 3, ¿cuánto es ○ + □ + □?|8|7|5|2 + 3 + 3 = 8.
+Un número multiplicado por 3 da 21. ¿Cuál es?|7|18|24|21 ÷ 3 = 7.
+¿Cuántos días hay desde el lunes hasta el viernes, contando ambos?|5|4|6|Lunes, martes, miércoles, jueves y viernes.
+¿Qué sigue? 🍎🍎🍌, 🍎🍎🍌, 🍎🍎, __|🍌|🍎|🍇|El patrón es manzana, manzana, plátano.
+¿Qué sigue? AB, CD, EF, __|GH|FG|HI|Van letras en pares seguidos.
+¿Cuántas veces aparece el número 1 del 1 al 12?|5|4|3|1, 10, 11 (dos), 12: cinco unos.
+¿Qué figura tiene más lados: un pentágono o un hexágono?|El hexágono|El pentágono|Igual|6 es más que 5.
+Si un auto tiene 4 ruedas, ¿cuántas ruedas tienen 5 autos?|20|9|25|5 × 4 = 20.
+Tengo monedas de S/ 2. ¿Cuántas necesito para S/ 12?|6|10|24|12 ÷ 2 = 6.
+Juan corre más rápido que Leo, y Leo más rápido que Pepe. ¿Quién es el más rápido?|Juan|Leo|Pepe|Juan le gana a los dos.
+¿Qué número es el sucesor de 299?|300|298|209|El sucesor es el siguiente.
+¿Qué número es el antecesor de 500?|499|501|400|El antecesor es el anterior.
+Si doblas una hoja por la mitad dos veces, ¿en cuántas partes queda dividida?|4|2|3|Cada doblez duplica las partes.
+¿Cuántos centímetros son 2 metros y medio?|250|25|205|200 + 50 = 250.
+Hay 7 niños y cada uno tiene 2 orejas. ¿Cuántas orejas hay?|14|9|7|7 × 2 = 14.
+¿Qué número es mayor: 0,5 o 0,25?|0,5|0,25|Son iguales|0,5 es la mitad; 0,25 es un cuarto.
+Un ascensor está en el piso 3, sube 4 y baja 2. ¿En qué piso está?|5|9|1|3 + 4 − 2 = 5.
+¿Qué número sigue? 1, 2, 4, 7, 11, __|16|15|14|Suma 1, 2, 3, 4, 5…
+¿Cuál es la suma de los números del 1 al 5?|15|10|12|1 + 2 + 3 + 4 + 5 = 15.
+Si tengo 4 pares de medias, ¿cuántas medias tengo?|8|4|6|Cada par son 2.
+Una araña tiene 8 patas. ¿Cuántas patas tienen 3 arañas?|24|11|16|3 × 8 = 24.
+Si mañana es sábado, ¿qué día fue ayer?|Jueves|Viernes|Domingo|Hoy es viernes; ayer, jueves.
+¿Qué número sigue? 7, 14, 21, __|28|24|35|La tabla del 7.
+¿Qué número sigue? 1000, 100, 10, __|1|0|5|Cada vez se divide entre 10.
+¿Cuántas esquinas tienen 3 cuadrados separados?|12|9|8|3 × 4 = 12.
+Si papá tiene 40 años y su hijo 10, ¿cuántas veces es mayor la edad del papá?|4 veces|30 veces|2 veces|40 ÷ 10 = 4.
+Una botella llena pesa 1 kilo. El agua pesa 900 gramos. ¿Cuánto pesa la botella vacía?|100 gramos|900 gramos|1 kilo|1000 − 900 = 100.
+¿Cuántos cuartos de hora hay en una hora?|4|2|15|60 ÷ 15 = 4.
+En una bolsa hay 3 bolas rojas y 1 azul. Si sacas una sin mirar, ¿qué color es más probable?|Rojo|Azul|Los dos igual|Hay más rojas.
+¿Qué número sigue? 0, 5, 10, 15, __|20|16|25|Suma 5.
+Si 2 lápices cuestan S/ 4, ¿cuánto cuestan 5 lápices?|S/ 10|S/ 8|S/ 20|Cada lápiz cuesta S/ 2.
+¿Cuál es el resultado de 10 + 10 − 5 + 5?|20|15|10|20 − 5 + 5 = 20.
+Si caminas 3 pasos al norte y 3 al sur, ¿dónde quedas?|En el mismo lugar|3 pasos al norte|6 pasos al sur|Vuelves al inicio.
+Un cubo tiene 6 caras. ¿Cuántas caras tienen 2 cubos?|12|8|6|2 × 6 = 12.
+¿Cuántas horas son 120 minutos?|2|12|1|60 + 60 = 120.
+Tengo 3 hermanas y cada una tiene 1 hermano (que soy yo). ¿Cuántos hermanos varones somos?|1|3|4|El hermano de todas soy yo.
+¿Qué número sigue? 12, 10, 8, 6, __|4|5|2|Resta 2.
+¿Cuál de estos números es múltiplo de 5?|35|33|41|Termina en 5.
+Si un mes tiene 4 semanas y 2 días, ¿cuántos días tiene?|30|28|32|4 × 7 + 2 = 30.
+¿Cuántos palitos necesitas para formar 2 triángulos separados?|6|5|4|Cada triángulo usa 3 palitos.
+¿Qué número es el doble de 25?|50|27|75|25 + 25 = 50.
+Un perro y un gato juntos pesan 15 kg. El gato pesa 3 kg. ¿Cuánto pesa el perro?|12 kg|18 kg|5 kg|15 − 3 = 12.
+¿Qué número sigue? 81, 27, 9, 3, __|1|0|2|Se divide entre 3.
