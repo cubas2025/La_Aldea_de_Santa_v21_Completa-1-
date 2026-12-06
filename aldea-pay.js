@@ -103,7 +103,7 @@ function waMessage(kind='general',paid=false){
     `Plan: ${PASS.name} (12 meses)`,
     `${paid?'Monto pagado':'Monto'}: ${fmt(passPrice())}`,
     `País: ${c.flag} ${c.name} · pago con ${payName(c)}`,
-    `Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`].join('\n');
+    `Correo o celular para activar mi pase: ${mail||'(lo escribo aquí)'}`].join('\n');
 }
 function refreshWaLinks(){for(const a of document.querySelectorAll('a[data-wa]'))a.href=whatsappUrl(waMessage(a.dataset.wa,a.dataset.wa==='pago'));}
 /* Se recalcula justo antes de abrir (clic, toque largo o teclado) para usar siempre los datos actuales. */
@@ -424,7 +424,7 @@ function methodOrder(){
   return [...METHODS].sort((a,b)=>(first.includes(b.id)?1:0)-(first.includes(a.id)?1:0));
 }
 let payDlg=null,payPlan='destello';
-const validMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v||'');
+const validMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v||'')||/^\+?[\d\s()-]{8,20}$/.test(v||'');
 function payEmail(){return (($('#ap-email')?.value)||account().email||'').trim();}
 /* Pase Destello en 3 pasos: 1) pagar, 2) enviar la captura por WhatsApp, 3) escribir el número de operación.
    El paso 2 queda guardado en este dispositivo 2 días, para que el cliente pueda volver y seguir en el paso 3. */
@@ -434,7 +434,7 @@ const capturaSent=()=>{const v=store.get(CAPTURA_KEY);return !!(v&&Date.now()-v.
 function receiptText(){
   const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value||payMethod;
   const m=METHODS.find(x=>x.id===method),amount=m?mAmount(m,payPlan):fmt(planPrice(payPlan));
-  return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
+  return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo o celular para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
 }
 function payHtml(){
   const plan=planOf(payPlan),c=cuenta(),isD=payPlan==='destello';
@@ -448,7 +448,7 @@ function payHtml(){
   const waBtn=label=>`<a class="button green ap-wa" data-pay-wa href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>${label}</span></a>`;
   if(!isD){
     return `${head}<h3 class="ap-step">1. Elige cómo pagar</h3><div class="ap-pms">${methods}</div>
-<h3 class="ap-step">2. Envía tu comprobante</h3><label>Tu correo electrónico<input id="ap-email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Con este correo entrarás a la aldea" value="${esc(account().email||'')}"></label><p class="fine">Envíanos la captura de tu pago: activamos tu Pase Mágico Anual en ese correo y te avisamos. Desde ese momento tienes acceso a todo, sin pasos, y a todas las novedades del año.</p>${waBtn('Enviar comprobante por WhatsApp')}
+<h3 class="ap-step">2. Envía tu comprobante</h3><label>Tu correo o celular<input id="ap-email" type="text" maxlength="120" autocomplete="email" placeholder="Con él entrarás a la aldea" value="${esc(account().email||'')}"></label><p class="fine">Envíanos la captura de tu pago: activamos tu Pase Mágico Anual en ese correo o celular y te avisamos. Desde ese momento tienes acceso a todo, sin pasos, y a todas las novedades del año.</p>${waBtn('Enviar comprobante por WhatsApp')}
 <p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p>`;
   }
   const sent=capturaSent();
@@ -481,7 +481,7 @@ function openPay(plan){
       if(e.target.closest('[data-captura-ya]')){store.set(CAPTURA_KEY,{at:Date.now(),metodo:payMethod});renderPayDialog();payDlg.querySelector('[data-op],[data-pay-login]')?.scrollIntoView({block:'center'});return;}
       const wa=e.target.closest('[data-pay-wa]');
       if(wa){
-        if(payPlan==='anual'&&!validMail(payEmail())){e.preventDefault();toast('Escribe tu correo: con él activamos tu Pase Mágico.');$('#ap-email')?.focus();return;}
+        if(payPlan==='anual'&&!validMail(payEmail())){e.preventDefault();toast('Escribe tu correo o celular: con él activamos tu Pase Mágico.');$('#ap-email')?.focus();return;}
         wa.href=whatsappUrl(receiptText());
         if(payPlan==='destello'&&!capturaSent()){store.set(CAPTURA_KEY,{at:Date.now(),metodo:payMethod});setTimeout(()=>{renderPayDialog();toast('Cuando envíes tu captura, vuelve aquí y escribe tu número de operación (paso 3).');},400);}
       }

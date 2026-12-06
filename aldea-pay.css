@@ -105,6 +105,12 @@ body.ap-creator .ap-creator-only{display:revert!important}
 .ac-form{display:grid;gap:10px}
 .ac-form p{margin:0}
 .ac-form input{font-size:1.1rem}
+.ac-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(0,0,0,.06)}
+.ac-tabs button{border:0;border-radius:10px;padding:10px 8px;background:transparent;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.ac-tabs button[aria-selected="true"]{background:#fff;color:#a3122a;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.ac-phone{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+.ac-phone select{width:100%}
+@media (max-width:420px){.ac-phone{grid-template-columns:1fr}}
 .ac-form input[name="code"]{letter-spacing:.35em;text-align:center;font-weight:700}
 .ac-who{margin:0 0 6px}
 .ac-status{padding:12px 14px;border-radius:12px;margin:8px 0;line-height:1.45}
