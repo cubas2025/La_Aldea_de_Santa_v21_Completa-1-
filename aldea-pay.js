@@ -3,7 +3,7 @@
 /* Paquetes, países, métodos de pago, códigos de acceso y botones para compartir. */
 /* Tus datos de cobro y contacto están en pagos-config.js. */
 const CFG=window.ALDEA_CONTACTO||{};
-const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'', BINANCE=CFG.binancePayId||'', BINANCE_LINK=CFG.binanceLink||'';
+const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'', BINANCE=CFG.binancePayId||'', BINANCE_LINK=CFG.binanceLink||'', AIRTM_LINK=CFG.airtmLink||'';
 const PAYPAL_URL='https://www.paypal.com/myaccount/transfer/homepage/pay';
 const EJEMPLOS_URL=CFG.ejemplosUrl||'';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -415,6 +415,7 @@ function methodBody(m,plan){
     case 'plin':return `${methodRow('Plin',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-plin.jpg',640,697,'Plin')}<p class="fine">Plin está dentro de la app de tu banco (Interbank, BBVA, Scotiabank y otros).</p>`;
     case 'binance':return `${BINANCE_LINK?`<a class="button ap-binance" href="${esc(BINANCE_LINK)}" target="_blank" rel="noopener noreferrer">Abrir Binance y pagar ${esc(amount)}</a>`:''}${qr('qr-binance.jpg',640,812,'Binance')}${BINANCE?methodRow('Binance Pay ID',BINANCE,`En Binance: Pagar → Enviar → Pay ID · ${amount} en USDT`):''}${methodRow('Binance Pay (correo)',EMAIL,`En Binance: Pagar → Enviar → Correo · ${amount} en USDT o USDC`)}${storeBtn('binance')}`;
     case 'paypal':return `${methodRow('PayPal',EMAIL,`Elige «Enviar dinero» y pega este correo · ${amount}`)}<a class="button ap-paypal" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Abrir PayPal y pagar ${esc(amount)}</a>${storeBtn('paypal')}`;
+    case 'airtm':return `${AIRTM_LINK?`<a class="button ap-airtm" href="${esc(AIRTM_LINK)}" target="_blank" rel="noopener noreferrer">Abrir Airtm y pagar ${esc(amount)}</a>`:''}${qr('qr-airtm.jpg',640,843,'Airtm')}${methodRow('Airtm (correo)',EMAIL,`Correo de Airtm · ${amount}`)}${storeBtn('airtm')}`;
     default:return `${methodRow(m.name,EMAIL,`Correo de ${m.name} · ${amount}`)}${storeBtn(m.id)}`;
   }
 }
