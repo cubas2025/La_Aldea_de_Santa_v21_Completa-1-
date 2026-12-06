@@ -1075,3 +1075,4 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .ys-mq-mine{margin:0 0 4px;font:900 26px/1.2 system-ui,sans-serif;color:#fff6d6;text-shadow:0 0 14px #ffcf5a;animation:kpMine 1.4s ease-in-out infinite alternate}
 @keyframes kpMine{to{transform:scale(1.05)}}
 .yt-stage.vertical .ys-mq{left:40px;right:40px;top:auto;bottom:150px;max-width:none}
+.ys-mq-total{margin-top:4px;padding-top:6px;border-top:1px solid #ffffff33;color:#ffe9a8;font-weight:800}

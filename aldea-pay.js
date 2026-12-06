@@ -293,7 +293,7 @@ function buildGate(){
   gateDialog.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">✨</span><p class="eyebrow">DESCARGAR Y COMPARTIR</p><h2 id="ap-gate-title">Llévate tu magia</h2><p id="ap-gate-text"></p><div class="ap-opts" data-opts></div>
 <div class="paywall-actions"><button type="button" class="button outline small" data-login>Ya pagué: entrar con mi correo</button></div>
 <details class="ap-old-code"><summary>¿Tienes un código de acceso antiguo?</summary><form class="paywall-form" id="ap-gate-form"><label>Código de 6 caracteres<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Ej. K7Q2M9"></label><button type="submit" class="button">Activar</button></form></details><p class="paywall-status fine" id="ap-gate-status" role="status"></p>
-<p class="fine">Gratis siempre: buzón de cartas a Santa, las 25 tarjetas de Navidad, el juego de regalos y el quiz.</p>`;
+<p class="fine">Gratis siempre: buzón de cartas a Santa, las 25 tarjetas de Navidad, el juego de regalos, el quiz y el en vivo «🌍 Cuentos del mundo» (con tu cuenta).</p>`;
   document.body.append(gateDialog);
   gateDialog.querySelector('.ap-gate-close').addEventListener('click',()=>gateDialog.close());
   gateDialog.addEventListener('click',e=>{

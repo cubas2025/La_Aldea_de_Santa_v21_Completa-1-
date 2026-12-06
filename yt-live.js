@@ -800,7 +800,7 @@ function audioStory(a){
    Entre turno y turno se cuentan los cuentos clásicos (cuentos-mundo-data.js), también por reloj.
    Solo llegan nombre, lugar, edad, cuento y elección (nunca fotos). */
 const CMUNDO=window.CUENTOS_MUNDO||[],MINE=Number(params.get('mio'))||0;
-let kidRows=[],mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
+let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
 const mNow=()=>Date.now()+mOff;
 const KID_INTRO=22000,KID_PAGE=26000,KID_END=17000;   // = 195 s, igual que el turno del servidor
 const CL_INTRO=11000,CL_END=9000,clPage=t=>Math.round(Math.max(18,wc(t)*.44+6))*1000;
@@ -808,7 +808,7 @@ const CL_TL=(()=>{let t=0;return CMUNDO.map((c,i)=>{const pages=c.paginas.map(cl
 const CL_TOTAL=CL_TL.reduce((a,b)=>a+b.dur,0)||1,CL_EPOCH=Date.UTC(2026,0,1);
 async function mundoPoll(){
   if(mBusy||!window.ALDEA_DB?.configured||!window.ALDEA_DB.mundo)return;mBusy=true;
-  try{const r=await window.ALDEA_DB.mundo();mOff=r.offset||0;
+  try{const r=await window.ALDEA_DB.mundo();mOff=r.offset||0;if(r.cuentos&&r.cuentos!==kidTotal){kidTotal=r.cuentos;refreshTicker(true);}
     const before=new Set(kidRows.map(x=>x.id));kidRows=r.filas.map(x=>({...x,t0:new Date(x.inicio).getTime(),t1:new Date(x.fin).getTime()}));
     if(kidRows.some(x=>!before.has(x.id)))refreshTicker(true);
     if(!mWatch&&window.ALDEA_DB.watchMundo){mWatch=true;window.ALDEA_DB.watchMundo(()=>setTimeout(mundoPoll,600)).catch(()=>{mWatch=false;});}
@@ -819,7 +819,7 @@ function kidTicker(){
   const now=mNow(),rows=kidRows.filter(r=>r.t1>now-3600000&&r.t0<now+3600000);
   const live=rows.find(r=>r.t0<=now&&now<r.t1),next=rows.filter(r=>r.t0>now).slice(0,3),past=rows.filter(r=>r.t1<=now).slice(-2).reverse();
   const T=r=>`${r.nombre}${r.lugar?` desde ${r.lugar}`:''}`;
-  return [...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
+  return [...(kidTotal?[`📚 ¡Ya son ${kidTotal.toLocaleString('es-PE')} ${kidTotal===1?'niño o niña que creó':'niños y niñas que crearon'} su cuento de Navidad en La aldea de Santa! Crea el tuyo y míralo en 🌍 Cuentos del mundo`]:[]),...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
 }
 const fmtWait=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')} s`:`${s} s`;};
 /* Dónde estamos ahora: un cuento de un niño (por su turno) o un clásico (por el reloj). */
@@ -861,6 +861,7 @@ function mundoQueue(now,P){
   else if(mine&&mine.t0<=now&&now<mine.t1)h+=`<p class="ys-mq-mine">⭐ ¡Este es tu cuento!</p>`;
   h+=next.length?`<b>🌍 En la fila</b>${next.map(r=>`<span>${esc(r.nombre)}${r.lugar?` · ${esc(r.lugar)}`:''} <i>en ${fmtWait(r.t0-now)}</i></span>`).join('')}`
     :`<b>🌍 Cuentos del mundo</b><span>Crea tu cuento en la web y toca «📡 Transmitir»</span>`;
+  if(kidTotal)h+=`<span class="ys-mq-total">📚 ${kidTotal.toLocaleString('es-PE')} cuentos creados por niños</span>`;
   if(box.innerHTML!==h)box.innerHTML=h;
 }
 function kidPortal(r,s){const name=String(r.nombre||''),place=String(r.lugar||'');
