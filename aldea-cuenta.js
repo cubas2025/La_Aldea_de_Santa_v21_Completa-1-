@@ -131,11 +131,12 @@ function statusHtml(){
 /* ---------- Panel de cuenta (en el diálogo y en «Pase Mágico» paso 4) ---------- */
 let pendingEmail=store.get('aldea-cuenta-correo')||'';
 let codeSent=false;
-let loginMode=store.get('aldea-cuenta-modo')==='celular'?'celular':'correo';
+const PHONE_ON=cfg.celular===true;
+let loginMode=PHONE_ON&&store.get('aldea-cuenta-modo')==='celular'?'celular':'correo';
 let dial=store.get('aldea-cuenta-pais')||'51';
 let linkMsg='';
 function sendFormHtml(){
-  const tabs=`<div class="ac-tabs" role="tablist" aria-label="Cómo quieres entrar"><button type="button" role="tab" data-ac-mode="correo" aria-selected="${loginMode==='correo'}">✉️ Con mi correo</button><button type="button" role="tab" data-ac-mode="celular" aria-selected="${loginMode==='celular'}">📱 Con mi celular</button></div>`;
+  const tabs=!PHONE_ON?'':`<div class="ac-tabs" role="tablist" aria-label="Cómo quieres entrar"><button type="button" role="tab" data-ac-mode="correo" aria-selected="${loginMode==='correo'}">✉️ Con mi correo</button><button type="button" role="tab" data-ac-mode="celular" aria-selected="${loginMode==='celular'}">📱 Con mi celular</button></div>`;
   const note=`<p class="fine">Al registrarte tienes <strong>5 horas gratis</strong> para probar toda la aldea, y 1 libro para colorear y 1 cuento para descargar. Si ya pagaste tu pase, entra con el mismo ${loginMode==='celular'?'celular':'correo'}.</p>`;
   const warn=linkMsg?`<p class="ac-status ac-off">${esc(linkMsg)}</p>`:'';
   if(loginMode==='celular'){
@@ -205,14 +206,14 @@ function headerButton(){
   if(!b){const head=$('.site-header');if(!head)return;b=document.createElement('button');b.type='button';b.id='ac-btn';b.className='button small ac-btn';b.addEventListener('click',open);const cta=head.querySelector(':scope > a.button.small');if(cta)cta.before(b);else head.append(b);}
   const t=trialLeft();
   b.textContent=!st.email?'Entrar':isAdmin()?'👑 Creador':hasPass()?'✨ Mi pase':destelloActive()?`⚡ ${left(destelloLeft())}`:t>0?`⏳ ${left(t)}`:'Mi cuenta';
-  b.setAttribute('aria-label',!st.email?'Entrar con tu correo o celular':'Mi cuenta');
+  b.setAttribute('aria-label',!st.email?`Entrar con tu correo${PHONE_ON?' o celular':''}`:'Mi cuenta');
 }
 
 /* ---------- Candado de páginas: prueba de 5 horas ---------- */
 let currentPage=document.body.dataset.page||'inicio';
 function lockHtml(){
   const p=pay();const price=p?`${p.fmt(p.passPrice())} por 12 meses`:'',dp=destelloPrice();
-  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo o tu celular y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo o celular.</p></div>`;
+  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo${PHONE_ON?' o tu celular':''} y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo${PHONE_ON?' o celular':''}.</p></div>`;
   return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">✨</span><p class="eyebrow">SIGUE LA MAGIA</p><h2>${st.vence?'Tu pase venció.':'Tu prueba gratis terminó.'}<br><em>Elige tu pase.</em></h2><div class="ac-lock-plans"><div><strong>⚡ Pase Destello · ${esc(dp)}</strong><span>24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. Se activa al instante.</span><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div><div><strong>✨ Pase Mágico Anual · ${esc(price)}</strong><span>Toda la aldea durante 12 meses y descargas sin límite.</span><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div></div><div class="ac-actions"><button type="button" class="button outline small" data-ac-open>Ya pagué: actualizar mi cuenta</button></div></div>`;
 }
 function pauseIn(section){for(const m of section.querySelectorAll('audio,video'))try{m.pause();}catch{}}
