@@ -409,7 +409,7 @@ $('#ad-names-copy').addEventListener('click',async()=>{const text=lastNames.map(
 /* Pases Mágicos (correo del cliente → 12 meses). Ver supabase/actualizacion-pase-magico.sql */
 const fechaLarga=d=>new Date(d).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
 const siteUrl=()=>new URL('./',location.href).href;
-function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.\n\n¡Disfruta toda la aldea! ✨`;}
+function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n${p.email.startsWith('+')?`2. Toca «Entrar» → «Con mi celular» y escribe tu número: ${p.email}\n3. Escribe el código de 6 números que te llega por SMS.`:`2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.`}\n\n¡Disfruta toda la aldea! ✨`;}
 async function loadPases(){
   const box=$('#ad-pases');box.innerHTML='<p class="fine">Cargando…</p>';
   let q=sb.from('pases').select('*').order('actualizado_en',{ascending:false}).limit(200);
@@ -433,7 +433,7 @@ function paseRow(p){
 }
 $('#ad-pase-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,st=$('#ad-pase-status'),btn=f.querySelector('button[type="submit"]');
-  const email=f.email.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.textContent='Revisa el correo.';return;}
+  const email=f.email.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!/^\+?[\d\s()-]{8,20}$/.test(email)){st.textContent='Revisa el correo o el celular (con código de país, ej. +51917823560).';return;}
   btn.disabled=true;st.textContent='Activando…';
   const {data,error}=await sb.rpc('activar_pase',{p_email:email,p_meses:Number(f.meses.value)||12,p_monto:f.monto.value.trim(),p_metodo:f.metodo.value,p_nota:f.nota.value.trim()});
   btn.disabled=false;

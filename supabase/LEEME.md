@@ -24,6 +24,7 @@
 
 14. **Ranking del gran reto:** ejecuta una vez `supabase/actualizacion-ranking-quiz.sql`. Cada partida de 10 preguntas suma sus aciertos al ranking (apodo + país con bandera, semanal y de todos los tiempos). También lo usa el «reto para descargar» (8 de 10 libera una descarga). En `/admin` → **Ranking** puedes cambiar o borrar apodos inapropiados.
 15. **Pase Destello y descargas por correo:** ejecuta una vez `supabase/actualizacion-pase-destello.sql` (después del paso 13). El cliente paga S/ 2 o US$ 1.50, escribe su número de operación y tiene 24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. También cuenta las descargas gratis (1 libro, 1 cuento y 3 videos «El primer destello» en total con el reto). En `/admin` → **Destello** revisas o anulas cada pago.
+16. **Entrar con celular (SMS) y código por correo:** ejecuta una vez `supabase/actualizacion-celular.sql` (después del paso 15). Debe salir `celular_ok = true`. Los pasos en Supabase (plantillas del correo, dirección de la web y proveedor de SMS) están en `documentacion/CODIGO_CORREO_Y_SMS.md`.
 
 ## B. Llamadas reales (Cloudflare + Twilio)
 

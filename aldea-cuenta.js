@@ -1,7 +1,8 @@
 (() => {
 'use strict';
-/* Cuenta con correo electrónico (como una app de suscripción):
-   - El cliente entra con su correo y un código de 6 números que le llega por correo (Supabase Auth).
+/* Cuenta con correo electrónico o número de celular (como una app de suscripción):
+   - El cliente entra con su correo (código por correo) o con su celular (código por SMS) (Supabase Auth).
+     Su cuenta es su correo o su número con código de país (+51…).
    - Al registrarse tiene 5 horas para probar toda la aldea (cuenta desde su registro, guardado en Supabase).
    - Pase Destello (S/ 2 · US$ 1.50): 24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar.
      El cliente lo activa solo con el número de operación de su pago; tú lo revisas en /admin → Destello.
@@ -10,7 +11,7 @@
    - Siempre gratis: buzón, 25 tarjetas de Navidad, el juego de regalos y el quiz (el gran reto).
      Cada video se puede crear 1 vez para verlo (descargar o compartir pide pago). «El primer destello»
      se puede crear con cualquier nombre: se descarga ganando el reto (3 descargas en total por cuenta).
-   Base de datos: supabase/actualizacion-pase-magico.sql y supabase/actualizacion-pase-destello.sql */
+   Base de datos: supabase/actualizacion-pase-magico.sql, actualizacion-pase-destello.sql y actualizacion-celular.sql */
 const TRIAL_MS=5*60*60*1000;
 const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador','juegos','quiz-certificate']);
 /* Se pueden abrir siempre (crear y ver); descargar lo controla aldea-pay.js. */
@@ -25,6 +26,10 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pay=()=>window.ALDEA_PAY;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}},del(k){try{localStorage.removeItem(k);}catch{}}};
 const validEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+const isPhone=id=>/^\+\d{8,15}$/.test(id||'');
+/* Códigos de país para entrar con el celular. */
+const DIAL=[['51','🇵🇪 Perú +51'],['52','🇲🇽 México +52'],['57','🇨🇴 Colombia +57'],['56','🇨🇱 Chile +56'],['54','🇦🇷 Argentina +54'],['593','🇪🇨 Ecuador +593'],['591','🇧🇴 Bolivia +591'],['58','🇻🇪 Venezuela +58'],['595','🇵🇾 Paraguay +595'],['598','🇺🇾 Uruguay +598'],['506','🇨🇷 Costa Rica +506'],['507','🇵🇦 Panamá +507'],['502','🇬🇹 Guatemala +502'],['503','🇸🇻 El Salvador +503'],['504','🇭🇳 Honduras +504'],['505','🇳🇮 Nicaragua +505'],['1809','🇩🇴 Rep. Dominicana +1 809'],['1','🇺🇸 EE. UU. / Canadá +1'],['34','🇪🇸 España +34'],['39','🇮🇹 Italia +39']];
+const PHONE_OFF='El ingreso con celular todavía no está activo. Por ahora entra con tu correo.';
 
 /* Estado guardado: {email, creado, admin, vence, destello, gratis, bloqueado, offset}.
    offset = hora del servidor - hora de este equipo. */
@@ -61,8 +66,9 @@ async function refresh(){
   if(!session){if(st.email)setState({});return;}
   const u=session.user;
   const {data,error}=await sb.rpc('mi_acceso');
-  if(error||!data){setState({email:u.email,creado:u.created_at,admin:false,vence:null,offset:0});return;}
-  setState({email:data.email||u.email,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  const who=(u.email||'').toLowerCase()||(u.phone?'+'+String(u.phone).replace(/\D/g,''):'');
+  if(error||!data){setState({email:who,creado:u.created_at,admin:false,vence:null,offset:0});return;}
+  setState({email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
 }
 /* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
 async function useDownload(tipo,reto=false){
@@ -80,14 +86,22 @@ async function activateDestello(operacion,metodo,monto,pais){
   if(error)throw new Error(/fetch|network/i.test(error.message||'')?'Sin conexión. Revisa tu internet e inténtalo otra vez.':(error.message||'No se pudo activar. Escríbenos por WhatsApp.'));
   await refresh();
 }
-async function sendCode(email){
-  const sb=await client();
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
-  if(error)throw new Error(/rate|seconds|too many/i.test(error.message)?'Espera un minuto antes de pedir otro código.':'No pudimos enviar el código. Revisa el correo e inténtalo otra vez.');
+/* id: un correo o un celular con código de país (+51917823560). */
+async function sendCode(id){
+  const sb=await client(),phone=isPhone(id);
+  const {error}=phone
+    ?await sb.auth.signInWithOtp({phone:id,options:{shouldCreateUser:true,channel:'sms'}})
+    :await sb.auth.signInWithOtp({email:id,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  if(!error)return;
+  const m=`${error.code||''} ${error.message||''}`;
+  if(/rate|seconds|too many/i.test(m))throw new Error('Espera un minuto antes de pedir otro código.');
+  if(phone&&/provider|disabled|unsupported|not enabled|sms/i.test(m))throw new Error(PHONE_OFF);
+  if(phone&&/invalid|phone/i.test(m))throw new Error('Revisa tu número: elige tu país y escribe tu celular sin el código.');
+  throw new Error(phone?'No pudimos enviar el SMS. Revisa el número e inténtalo otra vez.':'No pudimos enviar el código. Revisa el correo e inténtalo otra vez.');
 }
-async function verifyCode(email,token){
+async function verifyCode(id,token){
   const sb=await client();
-  const {error}=await sb.auth.verifyOtp({email,token,type:'email'});
+  const {error}=isPhone(id)?await sb.auth.verifyOtp({phone:id,token,type:'sms'}):await sb.auth.verifyOtp({email:id,token,type:'email'});
   if(error)throw new Error('El código no es correcto o ya venció. Pide uno nuevo.');
   await refresh();
 }
@@ -106,7 +120,7 @@ function destelloHtml(){
 function statusHtml(){
   if(isAdmin())return `<p class="ac-status ac-ok">👑 <strong>Creador</strong>: acceso total, sin vencimiento.</p>`;
   if(hasPass())return `<p class="ac-status ac-ok">✨ <strong>Pase Mágico activo</strong> hasta el ${esc(dateFmt(st.vence))}.</p>`;
-  const free=`<p class="fine">Gratis con tu correo: libro para colorear ${freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
+  const free=`<p class="fine">Gratis con tu cuenta: libro para colorear ${freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
   if(destelloActive())return destelloHtml()+free;
   const t=trialLeft();
   if(t>0)return `<p class="ac-status ac-trial">⏳ <strong>Prueba gratis:</strong> te quedan ${esc(left(t))} para probar toda la aldea.</p>${free}<p class="fine">Para descargar tus videos: Pase Destello ${esc(destelloPrice())} (24 horas) o Pase Mágico Anual (${esc(priceLine())}).</p>`;
@@ -117,20 +131,50 @@ function statusHtml(){
 /* ---------- Panel de cuenta (en el diálogo y en «Pase Mágico» paso 4) ---------- */
 let pendingEmail=store.get('aldea-cuenta-correo')||'';
 let codeSent=false;
+let loginMode=store.get('aldea-cuenta-modo')==='celular'?'celular':'correo';
+let dial=store.get('aldea-cuenta-pais')||'51';
+let linkMsg='';
+function sendFormHtml(){
+  const tabs=`<div class="ac-tabs" role="tablist" aria-label="Cómo quieres entrar"><button type="button" role="tab" data-ac-mode="correo" aria-selected="${loginMode==='correo'}">✉️ Con mi correo</button><button type="button" role="tab" data-ac-mode="celular" aria-selected="${loginMode==='celular'}">📱 Con mi celular</button></div>`;
+  const note=`<p class="fine">Al registrarte tienes <strong>5 horas gratis</strong> para probar toda la aldea, y 1 libro para colorear y 1 cuento para descargar. Si ya pagaste tu pase, entra con el mismo ${loginMode==='celular'?'celular':'correo'}.</p>`;
+  const warn=linkMsg?`<p class="ac-status ac-off">${esc(linkMsg)}</p>`:'';
+  if(loginMode==='celular'){
+    const num=isPhone(pendingEmail)&&pendingEmail.startsWith('+'+dial)?pendingEmail.slice(dial.length+1):'';
+    return `${tabs}<form class="ac-form" data-ac-send data-mode="celular">${warn}<p>Escribe tu celular: te enviamos un SMS con un código de 6 números para entrar. Sin contraseñas.</p><div class="ac-phone"><label>País<select name="dial">${DIAL.map(([c,l])=>`<option value="${c}"${c===dial?' selected':''}>${l}</option>`).join('')}</select></label><label>Tu celular<input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required value="${esc(num)}" placeholder="917 823 560"></label></div><button type="submit" class="button">Enviarme el código por SMS</button>${note}<p class="fine" data-ac-msg role="status"></p></form>`;
+  }
+  return `${tabs}<form class="ac-form" data-ac-send data-mode="correo">${warn}<p>Escribe tu correo: te enviamos un código de 6 números para entrar. Sin contraseñas.</p><label>Tu correo electrónico<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="${esc(isPhone(pendingEmail)?'':pendingEmail)}" placeholder="tucorreo@ejemplo.com"></label><button type="submit" class="button">Enviarme el código</button>${note}<p class="fine" data-ac-msg role="status"></p></form>`;
+}
 function panelHtml(){
   if(!configured)return '<p class="fine">El inicio de sesión con correo se activará pronto.</p>';
   if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
-  if(codeSent)return `<form class="ac-form" data-ac-verify><p>Te enviamos un código a <strong>${esc(pendingEmail)}</strong>. Revisa también la carpeta de spam o promociones.</p><label>Código del correo<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" required placeholder="123456"></label><button type="submit" class="button">Entrar</button><button type="button" class="button outline small" data-ac-back>Cambiar de correo</button><p class="fine" data-ac-msg role="status"></p></form>`;
-  return `<form class="ac-form" data-ac-send><p>Escribe tu correo: te enviamos un código de 6 números para entrar. Sin contraseñas.</p><label>Tu correo electrónico<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="${esc(pendingEmail)}" placeholder="tucorreo@ejemplo.com"></label><button type="submit" class="button">Enviarme el código</button><p class="fine">Al registrarte tienes <strong>5 horas gratis</strong> para probar toda la aldea, y 1 libro para colorear y 1 cuento para descargar. Si ya pagaste tu pase, entra con el mismo correo.</p><p class="fine" data-ac-msg role="status"></p></form>`;
+  if(codeSent){
+    const phone=isPhone(pendingEmail);
+    const help=phone?'<p class="fine">El SMS puede tardar hasta un minuto.</p>':'<p class="fine">Revisa también la carpeta de spam o promociones. ¿Te llegó un botón «Confirmar» en vez de números? Ábrelo <strong>en este mismo celular o computadora</strong> y entrarás igual.</p>';
+    return `<form class="ac-form" data-ac-verify><p>Te enviamos un código ${phone?'por SMS al':'a'} <strong>${esc(pendingEmail)}</strong>.</p>${help}<label>Código ${phone?'del SMS':'del correo'}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" required placeholder="123456"></label><button type="submit" class="button">Entrar</button><div class="ac-actions"><button type="button" class="button outline small" data-ac-resend>Enviar otro código</button><button type="button" class="button outline small" data-ac-back>${phone?'Cambiar de número':'Cambiar de correo'}</button></div><p class="fine" data-ac-msg role="status"></p></form>`;
+  }
+  return sendFormHtml();
 }
 function bindPanel(root){
   root.innerHTML=panelHtml();
   const msg=t=>{const m=root.querySelector('[data-ac-msg]');if(m)m.textContent=t;};
+  for(const t of root.querySelectorAll('[data-ac-mode]'))t.addEventListener('click',()=>{loginMode=t.dataset.acMode;store.set('aldea-cuenta-modo',loginMode);render();root.querySelector('[data-ac-send] input')?.focus();});
   root.querySelector('[data-ac-send]')?.addEventListener('submit',async e=>{
-    e.preventDefault();const email=e.target.email.value.trim().toLowerCase();if(!validEmail(email)){msg('Revisa tu correo.');return;}
-    const b=e.target.querySelector('button');b.disabled=true;msg('Enviando…');
-    try{await sendCode(email);pendingEmail=email;store.set('aldea-cuenta-correo',email);codeSent=true;render();root.querySelector('input[name="code"]')?.focus();}
+    e.preventDefault();const f=e.target;let id;
+    if(f.dataset.mode==='celular'){
+      dial=f.dial.value;store.set('aldea-cuenta-pais',dial);
+      let n=f.phone.value.replace(/\D/g,'');
+      if(n.startsWith(dial)&&n.length>dial.length+6)n=n.slice(dial.length);
+      n=n.replace(/^0+/,'');id='+'+dial+n;
+      if(n.length<6||!isPhone(id)){msg('Revisa tu número: elige tu país y escribe tu celular sin el código.');return;}
+    }else{id=f.email.value.trim().toLowerCase();if(!validEmail(id)){msg('Revisa tu correo.');return;}}
+    const b=f.querySelector('button[type="submit"]');b.disabled=true;msg('Enviando…');
+    try{await sendCode(id);pendingEmail=id;store.set('aldea-cuenta-correo',id);codeSent=true;linkMsg='';render();root.querySelector('input[name="code"]')?.focus();}
     catch(err){msg(err.message);b.disabled=false;}
+  });
+  root.querySelector('[data-ac-resend]')?.addEventListener('click',async e=>{
+    e.target.disabled=true;msg('Enviando…');
+    try{await sendCode(pendingEmail);msg(isPhone(pendingEmail)?'Te enviamos otro SMS.':'Te enviamos otro correo.');}catch(err){msg(err.message);}
+    setTimeout(()=>{e.target.disabled=false;},30000);
   });
   root.querySelector('[data-ac-verify]')?.addEventListener('submit',async e=>{
     e.preventDefault();const code=e.target.code.value.replace(/\D/g,'');if(code.length<6){msg('Escribe el código completo.');return;}
@@ -161,14 +205,14 @@ function headerButton(){
   if(!b){const head=$('.site-header');if(!head)return;b=document.createElement('button');b.type='button';b.id='ac-btn';b.className='button small ac-btn';b.addEventListener('click',open);const cta=head.querySelector(':scope > a.button.small');if(cta)cta.before(b);else head.append(b);}
   const t=trialLeft();
   b.textContent=!st.email?'Entrar':isAdmin()?'👑 Creador':hasPass()?'✨ Mi pase':destelloActive()?`⚡ ${left(destelloLeft())}`:t>0?`⏳ ${left(t)}`:'Mi cuenta';
-  b.setAttribute('aria-label',!st.email?'Entrar con tu correo':'Mi cuenta');
+  b.setAttribute('aria-label',!st.email?'Entrar con tu correo o celular':'Mi cuenta');
 }
 
 /* ---------- Candado de páginas: prueba de 5 horas ---------- */
 let currentPage=document.body.dataset.page||'inicio';
 function lockHtml(){
   const p=pay();const price=p?`${p.fmt(p.passPrice())} por 12 meses`:'',dp=destelloPrice();
-  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis con mi correo</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo.</p></div>`;
+  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo o tu celular y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo o celular.</p></div>`;
   return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">✨</span><p class="eyebrow">SIGUE LA MAGIA</p><h2>${st.vence?'Tu pase venció.':'Tu prueba gratis terminó.'}<br><em>Elige tu pase.</em></h2><div class="ac-lock-plans"><div><strong>⚡ Pase Destello · ${esc(dp)}</strong><span>24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. Se activa al instante.</span><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div><div><strong>✨ Pase Mágico Anual · ${esc(price)}</strong><span>Toda la aldea durante 12 meses y descargas sin límite.</span><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div></div><div class="ac-actions"><button type="button" class="button outline small" data-ac-open>Ya pagué: actualizar mi cuenta</button></div></div>`;
 }
 function pauseIn(section){for(const m of section.querySelectorAll('audio,video'))try{m.pause();}catch{}}
@@ -211,6 +255,12 @@ render();
 if(st.email)window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));
 /* Sesión guardada o regreso desde el enlace del correo: confirmamos con el servidor. */
 const fromEmailLink=/access_token=|[?&]code=|error_description=/.test(location.hash+location.search);
+/* El enlace del correo venció o ya se usó (por ejemplo, lo abrió el revisor de correo): pedimos el código otra vez. */
+if(/error_code=|error_description=/.test(location.hash+location.search)){
+  linkMsg='Ese enlace del correo ya venció o ya se usó. Pide un código nuevo y escríbelo aquí.';
+  try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,''));}catch{}
+  if(configured)setTimeout(open,300);
+}
 if(configured&&(fromEmailLink||localStorage.getItem(STORAGE_KEY)))refresh().catch(()=>{});
 else if(st.email&&configured)refresh().catch(()=>{});
 /* Cada 30 segundos: el contador de la prueba y el candado. */
