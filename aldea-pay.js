@@ -3,7 +3,7 @@
 /* Paquetes, países, métodos de pago, códigos de acceso y botones para compartir. */
 /* Tus datos de cobro y contacto están en pagos-config.js. */
 const CFG=window.ALDEA_CONTACTO||{};
-const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'';
+const WA_NUMBER=CFG.whatsapp||'', EMAIL=CFG.correoPagos||'', YAPE=CFG.yape||'', HOLDER=CFG.titular||'', BINANCE=CFG.binancePayId||'';
 const PAYPAL_URL='https://www.paypal.com/myaccount/transfer/homepage/pay';
 const EJEMPLOS_URL=CFG.ejemplosUrl||'';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -20,6 +20,9 @@ const EURO_REGIONS=['ES','FR','DE','IT','PT','NL','BE','AT','IE','FI','GR','LU']
 
 /* Pase Mágico Anual: toda la aldea por 12 meses. */
 const PASS={name:'Pase Mágico Anual',pen:19.90,usd:5.99,months:12};
+/* Pase Destello: 24 horas de toda la aldea + descargas (lo activa el cliente con su número de operación). */
+const DESTELLO={name:'Pase Destello',pen:2,usd:1.5,hours:24,video:5,colorear:5,cuento:1};
+const DESTELLO_INCLUDES=['24 horas de Santa en vivo y toda la aldea','Descarga hasta 5 videos de Santa','Descarga 5 libros para colorear','Descarga 1 cuento personalizado','Se activa al instante con tu número de operación'];
 const PASS_INCLUDES=['Descargar y compartir todos tus videos de Santa','Santa en vivo, sin límite de tiempo','El gran reto de aprender: quiz y certificado','30 cuentos con su nombre para leer, escuchar y descargar','30 libros para colorear en PDF','Tarjetas mágicas, invitaciones, tarjetas con QR y editor de videos','Funciona en todos tus dispositivos: entras con tu correo'];
 const FEATURES={videos:'Videos de Santa',cuentos:'Cuentos personalizados',tarjetas:'Tarjetas de felicitación',colorear:'30 libros para colorear'};
 const BASE=['videos','cuentos','tarjetas'], ALL=[...BASE,'colorear'];
@@ -35,7 +38,7 @@ const TYPES={
   9:{plan:'Creador de La aldea de Santa',features:ALL,creator:true}
 };
 /* Descargar y compartir pide el Pase Mágico (o un código antiguo que incluya esa función).
-   Ver y probar lo controla aldea-cuenta.js (2 horas de prueba al registrarse con el correo). */
+   Ver y probar lo controla aldea-cuenta.js (5 horas de prueba al registrarse con el correo). */
 const GATES=[
   ['videos','#pt-export,[data-video-sharing="pt"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
   ['tarjetas','[data-download="card"],[data-pdf="card"],[data-share="card"],[data-download="invite"],[data-pdf="invite"],[data-share="invite"]'],
@@ -43,11 +46,14 @@ const GATES=[
   ['cuentos','#story-stage button']
 ];
 const GATE_TEXT={
-  videos:'Puedes crear y ver tu video. Para descargarlo o compartirlo, activa el Pase Mágico Anual o gana la descarga jugando el reto.',
-  cuentos:'Para descargar o imprimir los cuentos necesitas el Pase Mágico Anual.',
+  videos:'Ya puedes ver tu video. Para descargarlo o compartirlo, elige una opción:',
+  cuentos:'Para descargar tu cuento personalizado, elige una opción:',
   tarjetas:'Para descargar o enviar tus tarjetas necesitas el Pase Mágico Anual.',
-  colorear:'Para descargar los 30 libros para colorear en PDF necesitas el Pase Mágico Anual.'
+  colorear:'Para descargar este libro para colorear, elige una opción:'
 };
+/* Qué descarga gasta cada función en el servidor (supabase/actualizacion-pase-destello.sql). */
+const TIPO={videos:'video',colorear:'colorear',cuentos:'cuento'};
+const RETO_DIA=3;
 const isEditButton=b=>/Editar este video|Escuchar|Siguiente|Anterior|Volver|Elegir|Empezar|Leer/i.test(b.textContent)&&!/Descargar|Compartir|PDF/i.test(b.textContent);
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}},del(k){try{localStorage.removeItem(k);}catch{}}};
@@ -68,6 +74,9 @@ const currency=()=>country().currency;
 function setCountry(id){if(id===countryId||!COUNTRIES.some(c=>c.id===id))return;countryId=id;store.set('aldea-country',id);window.dispatchEvent(new CustomEvent('aldea:country',{detail:{country:country()}}));}
 const fmt=(n,cur=currency())=>cur==='PEN'?`S/ ${n.toFixed(2)}`:`US$ ${n.toFixed(2)}`;
 const passPrice=(cur=currency())=>cur==='PEN'?PASS.pen:PASS.usd;
+const destelloPrice=(cur=currency())=>cur==='PEN'?DESTELLO.pen:DESTELLO.usd;
+const planOf=k=>k==='destello'?DESTELLO:PASS;
+const planPrice=(k,cur=currency())=>k==='destello'?destelloPrice(cur):passPrice(cur);
 const payName=c=>c.pay==='yape'?'Yape o Plin':c.pay==='crypto'?'Binance Pay, Airtm o Takenos':'PayPal';
 const whatsappUrl=text=>`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
@@ -109,10 +118,12 @@ if(adminSession()&&!access.creator){access={features:[...ALL],plans:[...new Set(
 /* Con la cuenta (correo): pase activo o creador = acceso total. Ver aldea-cuenta.js. */
 const passActive=()=>!!window.ALDEA_CUENTA?.hasPass?.();
 const isCreator=()=>!!access.creator||!!window.ALDEA_CUENTA?.isAdmin?.();
-/* Descargas liberadas con el reto del quiz (8 de 10): valen 15 minutos para esa función. */
+/* Descargas liberadas (reto del quiz, Pase Destello o libro gratis): valen 15 minutos para ESE video,
+   libro o cuento (mismo nombre y escena), para descargarlo y compartirlo sin gastar otra descarga. */
 const tempUnlock={};
-const tempOk=f=>(tempUnlock[f]||0)>Date.now();
-const hasAccess=f=>isCreator()||passActive()||access.features.includes(f)||tempOk(f);
+const norm=s=>String(s||'').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
+const tempOk=k=>(tempUnlock[k]||0)>Date.now();
+const hasAccess=f=>isCreator()||passActive()||access.features.includes(f);
 const unlocked=()=>isCreator()||passActive()||access.features.length>0;
 async function fingerprint(code){
   const cfg=window.ALDEA_CODES,enc=new TextEncoder();
@@ -207,48 +218,104 @@ function gateFor(el){
   }
   return null;
 }
-let gateDialog=null,pending=null,bypass=false;
+let gateDialog=null,pending=null,bypass=false,creditBusy=false;
+const cuenta=()=>window.ALDEA_CUENTA;
+const logged=()=>!!cuenta()?.state?.().email;
+/* Clave de lo que se quiere descargar: función + sección + nombre/escena/libro. */
+function unlockKey(g){
+  const own=g.el.closest('[data-video-sharing]')?.dataset.videoSharing||(g.el.id||'').split('-')[0]||g.el.closest('main > section')?.id||'';
+  const val=sel=>norm(document.querySelector(sel)?.value);
+  let extra='';
+  if(g.feature==='colorear')extra=val('#color-book')+'|'+val('#color-name');
+  else if(g.feature==='cuentos')extra=norm($('#story-stage .story-progress')?.textContent);
+  else if(['lv','pt','sl','ed'].includes(own))extra=val(`#${own}-name`)+(own==='lv'?'|'+val('#lv-scene'):'');
+  return `${g.feature}:${own}:${extra}`;
+}
+/* El video «El primer destello» de la lista de los buenos se puede ganar con el reto del quiz. */
+const retoEligible=g=>g.feature==='videos'&&!!g.el.closest('#lv-export,#lv-image,[data-video-sharing="lv"]')&&$('#lv-scene')?.value==='original';
+const retoLeft=()=>Math.max(0,RETO_DIA-(Number(cuenta()?.state?.().gratis?.reto)||0));
+function replay(el){if(el&&document.contains(el)){bypass=true;try{el.click();}finally{bypass=false;}}}
+function grantKey(g,r){
+  tempUnlock[unlockKey(g)]=Date.now()+15*60000;
+  const c=cuenta(),tipo=TIPO[g.feature];
+  const msg=r.via==='reto'?`¡Descarga ganada! Te quedan ${Math.max(0,RETO_DIA-(r.usadas||0))} de ${RETO_DIA} descargas con el reto en estas 24 horas.`
+    :r.via==='destello'?`Pase Destello: te quedan ${Math.max(0,(r.limite||0)-(r.usadas||0))} descarga${(r.limite||0)-(r.usadas||0)===1?'':'s'} de ${tipo==='video'?'videos':tipo==='colorear'?'libros para colorear':'cuento'}.`
+    :r.via==='gratis'?`¡Tu ${tipo==='cuento'?'cuento':'libro para colorear'} gratis! Es tu descarga gratis de ${tipo==='cuento'?'cuento':'libro'}.`:'¡Descarga liberada!';
+  toast(msg);void c;replay(g.el);
+}
+/* Intenta gastar una descarga del Pase Destello o la gratis; si no hay, abre el candado. */
+async function tryCredit(g){
+  const tipo=TIPO[g.feature],c=cuenta();
+  if(tipo&&logged()&&(c.destelloCredits(tipo)>0||c.freeCredits(tipo)>0)){
+    if(creditBusy)return;creditBusy=true;
+    try{const r=await c.useDownload(tipo,false);if(r.ok){grantKey(g,r);return;}}
+    catch(err){toast(err.message);}
+    finally{creditBusy=false;}
+  }
+  openGate(g.feature,g.el);
+}
+function gateOptions(feature,el){
+  const g=el?{feature,el}:null,c=cuenta(),tipo=TIPO[feature],dp=fmt(destelloPrice()),ap=fmt(passPrice());
+  let html='';
+  if(g&&retoEligible(g)){
+    const left=logged()?retoLeft():RETO_DIA;
+    html+=`<div class="ap-opt ap-opt-quiz"><p><strong>🎯 Gratis: gana tu descarga jugando.</strong> Responde 10 preguntas: con 6 aciertos o más se descarga. ${logged()?`Te quedan <strong>${left} de ${RETO_DIA}</strong> en estas 24 horas.`:`Hasta ${RETO_DIA} cada 24 horas, con tu correo.`}</p>${!logged()?'<button type="button" class="button green" data-login>Registrarme gratis para jugar</button>':left>0?'<button type="button" class="button green" data-quiz>Jugar el reto y descargar</button>':'<p class="fine">Ya usaste tus 3 descargas con el reto de hoy. Vuelve mañana o activa un pase.</p>'}</div>`;
+  }else if(feature==='videos'){
+    html+=`<p class="fine ap-opt-hint">🎯 ¿Sin pase? El video <strong>«El primer destello»</strong> de la Lista de los buenos se descarga gratis ganando el reto (hasta ${RETO_DIA} al día).</p>`;
+  }
+  if((tipo==='colorear'||tipo==='cuento')&&!logged())html+=`<div class="ap-opt ap-opt-quiz"><p><strong>🎁 Gratis con tu correo:</strong> 1 libro para colorear y 1 cuento personalizado.</p><button type="button" class="button green" data-login>Registrarme gratis</button></div>`;
+  if(tipo&&c?.destelloActive?.()&&!c.destelloCredits(tipo))html+=`<p class="fine ap-opt-hint">Ya usaste las descargas de ${tipo==='video'?'videos':tipo==='colorear'?'libros para colorear':'cuento'} de tu Pase Destello.</p>`;
+  if(tipo)html+=`<div class="ap-opt ap-opt-plan"><div><strong>⚡ ${esc(DESTELLO.name)} · ${esc(dp)}</strong><span>24 horas: 5 videos, 5 libros para colorear, 1 cuento y Santa en vivo. Se activa al instante.</span></div><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div>`;
+  html+=`<div class="ap-opt ap-opt-plan"><div><strong>✨ ${esc(PASS.name)} · ${esc(ap)}</strong><span>Toda la aldea por 12 meses y descargas sin límite.</span></div><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div>`;
+  return html;
+}
 function buildGate(){
   gateDialog=document.createElement('dialog');gateDialog.className='ap-gate';gateDialog.setAttribute('aria-labelledby','ap-gate-title');
-  gateDialog.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">✨</span><p class="eyebrow">PASE MÁGICO ANUAL</p><h2 id="ap-gate-title">Toda la aldea por 12 meses</h2><p id="ap-gate-text"></p><p class="ap-gate-price" id="ap-gate-price"></p>
-<div class="ap-quiz-unlock" data-quiz-box><p><strong>🎯 ¿Sin pase? Gana tu descarga jugando.</strong> Responde 10 preguntas: con 8 aciertos o más se libera.</p><button type="button" class="button green" data-quiz>Jugar el reto y descargar</button></div>
-<div class="paywall-actions"><button type="button" class="button" data-login>Ya pagué: entrar con mi correo</button><a class="button gold" href="#paquetes" data-close>Ver el Pase Mágico y pagar</a></div>
+  gateDialog.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">✨</span><p class="eyebrow">DESCARGAR Y COMPARTIR</p><h2 id="ap-gate-title">Llévate tu magia</h2><p id="ap-gate-text"></p><div class="ap-opts" data-opts></div>
+<div class="paywall-actions"><button type="button" class="button outline small" data-login>Ya pagué: entrar con mi correo</button></div>
 <details class="ap-old-code"><summary>¿Tienes un código de acceso antiguo?</summary><form class="paywall-form" id="ap-gate-form"><label>Código de 6 caracteres<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Ej. K7Q2M9"></label><button type="submit" class="button">Activar</button></form></details><p class="paywall-status fine" id="ap-gate-status" role="status"></p>
-<p class="fine">Gratis siempre: buzón de cartas a Santa, las 25 tarjetas de Navidad y el juego de regalos.</p>`;
+<p class="fine">Gratis siempre: buzón de cartas a Santa, las 25 tarjetas de Navidad, el juego de regalos y el quiz.</p>`;
   document.body.append(gateDialog);
   gateDialog.querySelector('.ap-gate-close').addEventListener('click',()=>gateDialog.close());
-  gateDialog.querySelector('[data-close]').addEventListener('click',()=>gateDialog.close());
-  gateDialog.querySelector('[data-login]').addEventListener('click',()=>{gateDialog.close();window.ALDEA_CUENTA?.open();});
-  gateDialog.querySelector('[data-quiz]').addEventListener('click',()=>{
+  gateDialog.addEventListener('click',e=>{
+    if(e.target===gateDialog){gateDialog.close();return;}
+    if(e.target.closest('[data-login]')){gateDialog.close();window.ALDEA_CUENTA?.open();return;}
+    if(!e.target.closest('[data-quiz]'))return;
     const p=pending;if(!p?.feature||!window.ALDEA_RANKING)return;gateDialog.close();
-    window.ALDEA_RANKING.playForDownload(()=>{
-      tempUnlock[p.feature]=Date.now()+15*60000;pending=null;refreshLocks();
-      toast('¡Descarga liberada! Tienes 15 minutos para descargar y compartir.');
-      if(p.el&&document.contains(p.el)){bypass=true;try{p.el.click();}finally{bypass=false;}}
+    window.ALDEA_RANKING.playForDownload(async()=>{
+      try{
+        const r=await cuenta().useDownload('video',true);
+        if(r.ok){pending=null;grantKey(p,r);}
+        else toast(r.motivo==='reto_limite'?'Ya usaste tus 3 descargas con el reto de hoy. Vuelve mañana o activa el Pase Destello.':'Entra con tu correo para descargar.');
+      }catch(err){toast(err.message);}
     });
   });
-  gateDialog.addEventListener('click',e=>{if(e.target===gateDialog)gateDialog.close();});
   gateDialog.querySelector('form').addEventListener('submit',async e=>{
     e.preventDefault();const status=$('#ap-gate-status'),btn=e.target.querySelector('button');btn.disabled=true;status.textContent='Comprobando…';
     const r=await redeem(e.target.code.value);btn.disabled=false;
     if(!r.ok){status.textContent=r.message;return;}
-    if(pending?.feature&&!hasAccess(pending.feature)){status.textContent=`Tu código se activó, pero no incluye: ${FEATURES[pending.feature].toLowerCase()}. Para tener todo, activa el Pase Mágico Anual.`;return;}
+    if(pending?.feature&&!hasAccess(pending.feature)){status.textContent=`Tu código se activó, pero no incluye: ${FEATURES[pending.feature].toLowerCase()}. Para tener todo, activa un pase.`;return;}
     toast(r.message);gateDialog.close();e.target.code.value='';
-    const target=pending?.el;pending=null;
-    if(target&&document.contains(target)){bypass=true;try{target.click();}finally{bypass=false;}}
+    const target=pending?.el;pending=null;replay(target);
   });
 }
 /* feature: una de GATE_TEXT, o null con un texto propio (lo usa aldea-cuenta.js). */
 function openGate(feature,el,text){
-  if(!gateDialog)buildGate();pending={feature,el};
+  if(!gateDialog)buildGate();pending={feature,el,at:Date.now()};
   $('#ap-gate-text').textContent=text||GATE_TEXT[feature]||'';$('#ap-gate-status').textContent='';
-  gateDialog.querySelector('[data-quiz-box]').hidden=!feature||!window.ALDEA_RANKING;
-  $('#ap-gate-price').textContent=`${fmt(passPrice())} por 12 meses${currency()==='PEN'?` · Internacional: ${fmt(PASS.usd,'USD')}`:` · En Perú: ${fmt(PASS.pen,'PEN')}`}`;
-  if(!gateDialog.open)gateDialog.showModal();gateDialog.querySelector('[data-login]').focus();
+  gateDialog.querySelector('[data-opts]').innerHTML=gateOptions(feature,el);
+  if(!gateDialog.open)gateDialog.showModal();(gateDialog.querySelector('[data-quiz],[data-pagar]')||gateDialog.querySelector('[data-login]')).focus();
+}
+/* Al pagar o entrar con el correo, si había una descarga pendiente, se intenta otra vez sola. */
+function retryPending(){
+  const p=pending;if(!p?.el||!document.contains(p.el)||Date.now()-(p.at||0)>15*60000)return;
+  if(hasAccess(p.feature)){pending=null;replay(p.el);return;}
+  const tipo=TIPO[p.feature],c=cuenta();
+  if(tipo&&logged()&&(c.destelloCredits(tipo)>0||c.freeCredits(tipo)>0)){pending=null;tryCredit(p);}
 }
 document.addEventListener('click',e=>{
-  if(bypass)return;const g=gateFor(e.target);if(!g||hasAccess(g.feature))return;
-  e.preventDefault();e.stopImmediatePropagation();openGate(g.feature,g.el);
+  if(bypass)return;const g=gateFor(e.target);if(!g||hasAccess(g.feature)||tempOk(unlockKey(g)))return;
+  e.preventDefault();e.stopImmediatePropagation();tryCredit(g);
 },true);
 /* Sin código: los videos no muestran el menú de descarga del navegador y no se pueden guardar con clic derecho. */
 const PROTECTED='#lista-buenos,#buenos,#ninos-buenos,#editor,#cuentos,#colorear,#tarjetas,#cumpleanos,#tarjeta-qr';
@@ -259,14 +326,35 @@ function protectMedia(){
     if(open){v.removeAttribute('controlslist');v.disablePictureInPicture=false;}else{v.setAttribute('controlslist','nodownload noplaybackrate');v.disablePictureInPicture=true;}
   }
 }
+/* ---------- Marca de agua «Producción original de cubas.ai» ----------
+   Sale pequeña en el centro de las vistas previas y del en vivo mientras no haya un pase pagado,
+   para que grabar la pantalla no sirva como descarga. El video de «La lista de los buenos» la lleva
+   dibujada en el propio video (list-video.js), también en la descarga ganada con el reto. */
+const MARK='Producción original de cubas.ai';
+const markOn=()=>!(unlocked()||cuenta()?.destelloActive?.());
+const MARK_TARGETS='#pt-canvas,#pt-result,#sl-result,#ed-preview,#ed-result,#nc-result,.nb-media video,#lp-video,#live-h-frame,#live-v-frame';
+function placeMarks(){
+  const hosts=new Set([...$$(MARK_TARGETS)].map(el=>el.parentElement).filter(Boolean));
+  const live=$('#live-player');if(live)hosts.add(live);
+  for(const h of hosts){if(h.querySelector(':scope > .cubas-marca'))continue;h.classList.add('marca-host');const m=document.createElement('span');m.className='cubas-marca';m.setAttribute('aria-hidden','true');m.textContent=MARK;h.append(m);}
+}
+window.ALDEA_MARCA={text:MARK,on:markOn,draw(c,w,h){
+  if(!markOn())return;
+  c.save();
+  c.textAlign='center';c.textBaseline='middle';c.font=`600 ${Math.round(w*.034)}px "DM Sans",Arial,sans-serif`;
+  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=w*.008;c.fillStyle='rgba(255,255,255,.62)';c.fillText(MARK,w/2,h/2);c.restore();
+}};
 function refreshLocks(){
+  document.body.classList.toggle('sin-marca',!markOn());placeMarks();
   document.body.classList.toggle('ap-unlocked',unlocked());
   document.body.classList.toggle('ap-creator',isCreator());
   for(const a of $$('.magic-links a, .site-header nav a'))a.classList.toggle('ap-free-link',['#buzon','#tarjeta-navidad','#juego-santa'].includes(a.hash));
   protectMedia();renderAccessList();
   window.dispatchEvent(new CustomEvent('aldea:creator',{detail:{creator:isCreator()}}));
 }
-new MutationObserver(()=>protectMedia()).observe(document.querySelector('main')||document.body,{subtree:true,childList:true});
+let markTimer=0;
+setInterval(()=>document.body.classList.toggle('sin-marca',!markOn()),30000);
+new MutationObserver(()=>{protectMedia();clearTimeout(markTimer);markTimer=setTimeout(placeMarks,300);}).observe(document.querySelector('main')||document.body,{subtree:true,childList:true});
 
 /* Sección «Pase Mágico Anual» */
 function renderFlags(){
@@ -276,18 +364,100 @@ function renderFlags(){
 function renderPrices(){
   const p=$('#ap-pass-price');if(p)p.textContent=fmt(passPrice());
   const alt=$('#ap-pass-alt');if(alt)alt.textContent=currency()==='PEN'?`Desde otros países: ${fmt(PASS.usd,'USD')}`:`En Perú: ${fmt(PASS.pen,'PEN')}`;
+  const d=$('#ap-destello-price');if(d)d.textContent=fmt(destelloPrice());
+  const da=$('#ap-destello-alt');if(da)da.textContent=currency()==='PEN'?`Desde otros países: ${fmt(DESTELLO.usd,'USD')}`:`En Perú: ${fmt(DESTELLO.pen,'PEN')}`;
 }
+
+/* ---------- Ventana «Pagar»: todas las formas de pago ----------
+   Se abre con cualquier botón data-pagar="destello" o data-pagar="anual".
+   Yape y Plin cobran en soles; Binance, PayPal, Airtm y Takenos en dólares. */
+const METHODS=[
+  {id:'yape',name:'Yape',cur:'PEN',icon:'💜'},{id:'plin',name:'Plin',cur:'PEN',icon:'💙'},
+  {id:'binance',name:'Binance Pay',cur:'USD',icon:'🟡'},{id:'paypal',name:'PayPal',cur:'USD',icon:'🅿️'},
+  {id:'airtm',name:'Airtm',cur:'USD',icon:'🌐'},{id:'takenos',name:'Takenos',cur:'USD',icon:'💸'}
+];
+const qr=(file,w,h,label)=>`<figure class="ap-qr-one"><img class="ap-qr" src="assets/pagos/${file}" width="${w}" height="${h}" alt="Código QR de ${esc(label)} de ${esc(HOLDER)}" loading="lazy"><figcaption>Escanéalo desde tu app de ${esc(label)}</figcaption></figure>`;
+function methodBody(m,plan){
+  const amount=fmt(planPrice(plan,m.cur),m.cur);
+  switch(m.id){
+    case 'yape':return `${methodRow('Yape',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-yape.jpg',640,806,'Yape')}`;
+    case 'plin':return `${methodRow('Plin',YAPE,`A nombre de ${HOLDER} · Monto: ${amount}`)}${qr('qr-plin.jpg',640,697,'Plin')}`;
+    case 'binance':return (BINANCE?methodRow('Binance Pay ID',BINANCE,`En Binance: Pagar → Enviar → Pay ID · ${amount} en USDT`):'')+methodRow('Binance Pay (correo)',EMAIL,`En Binance: Pagar → Enviar → Correo · ${amount} en USDT o USDC`);
+    case 'paypal':return `${methodRow('PayPal',EMAIL,`Elige «Enviar dinero» y pega este correo · ${amount}`)}<a class="button ap-paypal" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Abrir PayPal y pagar ${esc(amount)}</a>`;
+    default:return methodRow(m.name,EMAIL,`Correo de ${m.name} · ${amount}`);
+  }
+}
+function methodOrder(){
+  const first=country().pay==='yape'?['yape','plin']:country().pay==='crypto'?['binance']:['paypal'];
+  return [...METHODS].sort((a,b)=>(first.includes(b.id)?1:0)-(first.includes(a.id)?1:0));
+}
+let payDlg=null,payPlan='destello';
+const validMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v||'');
 function payEmail(){return (($('#ap-email')?.value)||account().email||'').trim();}
 function receiptText(){
-  const c=country(),mail=payEmail();
-  return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${PASS.name} (12 meses)`,`Monto pagado: ${fmt(passPrice())}`,`Método de pago: ${payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
+  const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value;
+  const m=METHODS.find(x=>x.id===method),amount=m?fmt(planPrice(payPlan,m.cur),m.cur):fmt(planPrice(payPlan));
+  return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
 }
-function renderPay(){
-  const box=$('#ap-summary');if(!box)return;
-  box.innerHTML=`<div><span>Plan</span><strong>${esc(PASS.name)}</strong></div><div><span>Duración</span><strong>12 meses desde la activación</strong></div><div class="ap-total"><span>Total a pagar</span><strong>${esc(fmt(passPrice()))}</strong></div>`;
-  renderMethods($('#ap-methods'));
-  $('#ap-wa').href=whatsappUrl(receiptText());
+function payHtml(){
+  const plan=planOf(payPlan),c=cuenta(),isD=payPlan==='destello';
+  const includes=(isD?DESTELLO_INCLUDES:PASS_INCLUDES).map(t=>`<li>✓ ${esc(t)}</li>`).join('');
+  const order=methodOrder();
+  const methods=order.map((m,i)=>`<details class="ap-pm" ${i===0?'open':''} data-pm="${m.id}"><summary><span class="ap-pm-icon" aria-hidden="true">${m.icon}</span><strong>${esc(m.name)}</strong><span class="ap-pm-amount">${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</span></summary><div class="ap-pm-body">${methodBody(m,payPlan)}</div></details>`).join('');
+  let step2;
+  if(isD){
+    if(!c?.configured)step2=`<p class="fine">La activación automática se encenderá pronto. Mientras tanto, envíanos tu comprobante por WhatsApp.</p>`;
+    else if(!logged())step2=`<p><strong>Entra con tu correo</strong> (te llega un código de 6 números). Así tu pase queda guardado en tu cuenta.</p><div class="ac-panel" data-pay-login></div>`;
+    else step2=`<form class="ap-op-form" data-op><p>Entraste como <strong>${esc(account().email)}</strong></p><label>¿Cómo pagaste?<select id="ap-op-metodo" required>${order.map(m=>`<option value="${m.id}">${esc(m.name)} · ${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</option>`).join('')}</select></label><label>Número de operación<input id="ap-op-num" required maxlength="40" autocomplete="off" inputmode="text" placeholder="Ej. 12345678"></label><p class="fine">Lo ves en tu comprobante: en Yape es el «Nº de operación»; en Binance, el «ID de la orden»; en PayPal, el «ID de transacción».</p><button type="submit" class="button gold">⚡ Activar mi Pase Destello</button><p class="fine" data-op-msg role="status"></p></form>`;
+  }else{
+    step2=`<label>Tu correo electrónico<input id="ap-email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Con este correo entrarás a la aldea" value="${esc(account().email||'')}"></label><p class="fine">Envíanos la captura de tu pago: activamos tu Pase Mágico Anual en ese correo y te avisamos.</p>`;
+  }
+  return `<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><p class="eyebrow">PAGAR</p><h2 id="ap-pay-title">${esc(plan.name)}</h2>
+<div class="ap-plan-tabs" role="tablist" aria-label="Elige tu pase"><button type="button" role="tab" data-plan="destello" aria-selected="${isD}">⚡ Destello · 24 h</button><button type="button" role="tab" data-plan="anual" aria-selected="${!isD}">✨ Anual · 12 meses</button></div>
+<div class="ap-pay-summary"><p class="ap-pay-price"><strong>${esc(fmt(planPrice(payPlan,'PEN'),'PEN'))}</strong> en Perú · <strong>${esc(fmt(planPrice(payPlan,'USD'),'USD'))}</strong> otros países</p><ul class="ap-includes">${includes}</ul></div>
+<h3 class="ap-step">1. Elige cómo pagar</h3><div class="ap-pms">${methods}</div>
+<h3 class="ap-step">2. ${isD?'Activa tu pase al instante':'Envía tu comprobante'}</h3>${step2}
+<a class="button green ap-wa${isD?' outline-wa':''}" data-pay-wa href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>${isD?'¿Algún problema? Envía tu comprobante por WhatsApp':'Enviar comprobante por WhatsApp'}</span></a>
+<p class="fine">${isD?'El Pase Destello dura 24 horas desde que lo activas y no se renueva solo. Revisamos cada pago: si un número de operación no existe, el pase se anula.':'Pago único por 12 meses. No se cobra solo al terminar.'}</p>`;
 }
+function renderPayDialog(){
+  if(!payDlg)return;
+  payDlg.innerHTML=payHtml();
+  const login=payDlg.querySelector('[data-pay-login]');if(login)cuenta()?.bindPanel?.(login);
+  const wa=payDlg.querySelector('[data-pay-wa]');wa.href=whatsappUrl(receiptText());
+}
+function openPay(plan){
+  payPlan=plan==='anual'?'anual':'destello';
+  if(gateDialog?.open)gateDialog.close();
+  for(const d of document.querySelectorAll('dialog[open]'))if(d!==payDlg)d.close();
+  if(!payDlg){
+    payDlg=document.createElement('dialog');payDlg.className='ap-gate ap-paydlg';payDlg.setAttribute('aria-labelledby','ap-pay-title');document.body.append(payDlg);
+    payDlg.addEventListener('click',async e=>{
+      if(e.target===payDlg||e.target.closest('.ap-gate-close')){payDlg.close();return;}
+      const tab=e.target.closest('[data-plan]');if(tab){payPlan=tab.dataset.plan;renderPayDialog();return;}
+      const wa=e.target.closest('[data-pay-wa]');
+      if(wa){if(payPlan==='anual'&&!validMail(payEmail())){e.preventDefault();toast('Escribe tu correo: con él activamos tu Pase Mágico.');$('#ap-email')?.focus();return;}wa.href=whatsappUrl(receiptText());}
+    });
+    payDlg.addEventListener('input',e=>{if(e.target.matches('#ap-email,#ap-op-metodo'))payDlg.querySelector('[data-pay-wa]').href=whatsappUrl(receiptText());});
+    payDlg.addEventListener('change',e=>{if(e.target.matches('#ap-op-metodo'))payDlg.querySelector('[data-pay-wa]').href=whatsappUrl(receiptText());});
+    payDlg.addEventListener('submit',async e=>{
+      if(!e.target.matches('[data-op]'))return;e.preventDefault();
+      const msg=e.target.querySelector('[data-op-msg]'),btn=e.target.querySelector('button[type="submit"]');
+      const metodo=$('#ap-op-metodo').value,m=METHODS.find(x=>x.id===metodo),op=$('#ap-op-num').value.replace(/\s+/g,'');
+      if(!/^[A-Za-z0-9-]{4,40}$/.test(op)){msg.textContent='Escribe el número de operación tal como sale en tu comprobante (solo letras y números).';return;}
+      btn.disabled=true;msg.textContent='Activando…';
+      try{
+        await cuenta().activateDestello(op,metodo,fmt(planPrice('destello',m.cur),m.cur),country().name);
+        payDlg.close();toast('⚡ ¡Pase Destello activo por 24 horas! Ya puedes descargar.');retryPending();
+      }catch(err){msg.textContent=err.message;btn.disabled=false;}
+    });
+  }
+  renderPayDialog();
+  if(!payDlg.open)payDlg.showModal();
+  payDlg.querySelector('[aria-selected="true"]')?.focus();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pagar]');if(!b)return;e.preventDefault();openPay(b.dataset.pagar);});
+
 function renderAccessList(){
   const list=$('#ap-access-list');if(!list)return;
   list.innerHTML=access.features.length?Object.entries(FEATURES).map(([f,name])=>`<li class="${access.features.includes(f)?'on':''}">${access.features.includes(f)?'✓ Activado con tu código:':'🔒 No incluido en tu código:'} ${esc(name)}</li>`).join(''):'';
@@ -297,24 +467,21 @@ function renderAccessList(){
 }
 function buildPackages(){
   const root=$('#paquetes');if(!root)return;
-  root.innerHTML=`<div class="wrap"><div class="section-heading"><div><p class="eyebrow">PASE MÁGICO ANUAL</p><h2 id="ap-heading">Toda la aldea.<br><em>Todo el año.</em></h2></div><p>Un solo pago y disfrutas de La aldea de Santa durante 12 meses, en todos tus dispositivos. Entras con tu correo.</p></div>
-<a class="ap-free" href="#gratis"><span>🎁 GRATIS SIEMPRE</span><strong>Buzón de cartas a Santa, 25 tarjetas de Navidad y el juego de regalos</strong><small>Y al registrarte con tu correo, tienes 2 horas para probar toda la aldea →</small></a>
+  root.innerHTML=`<div class="wrap"><div class="section-heading"><div><p class="eyebrow">PASES DE LA ALDEA</p><h2 id="ap-heading">Elige tu pase.<br><em>Descarga tu magia.</em></h2></div><p>Paga con Yape, Plin, Binance, PayPal, Airtm o Takenos. Entras con tu correo y funciona en todos tus dispositivos.</p></div>
+<a class="ap-free" href="#gratis"><span>🎁 GRATIS SIEMPRE</span><strong>Buzón de cartas a Santa, 25 tarjetas de Navidad, el juego de regalos y el quiz</strong><small>Al registrarte con tu correo: 5 horas para probar toda la aldea, 1 libro para colorear y 1 cuento gratis →</small></a>
 <h3 class="ap-step">1. ¿Desde dónde pagas?</h3><div class="ap-flags" role="radiogroup" aria-label="País o región de pago">${COUNTRIES.map(c=>`<button type="button" role="radio" data-country="${c.id}" aria-checked="false"><span class="ap-flag" aria-hidden="true">${c.flag}</span>${esc(c.name)}</button>`).join('')}</div><p class="fine" id="ap-currency" aria-live="polite"></p>
-<h3 class="ap-step">2. Tu Pase Mágico</h3><div class="ap-packages ap-packages-one"><article class="ap-card ap-pass selected"><span class="ap-badge">⭐ Más elegido</span><h4>${esc(PASS.name)}</h4><p class="ap-price" id="ap-pass-price"></p><p class="ap-was fine" id="ap-pass-alt"></p><ul class="ap-includes">${PASS_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p><a class="button" href="#ap-pay" id="ap-go-pay">Quiero mi Pase Mágico</a></article></div>
+<h3 class="ap-step">2. Tu pase</h3><div class="ap-packages ap-packages-two">
+<article class="ap-card ap-destello"><span class="ap-badge">⚡ Al instante</span><h4>${esc(DESTELLO.name)}</h4><p class="ap-price" id="ap-destello-price"></p><p class="ap-was fine" id="ap-destello-alt"></p><ul class="ap-includes">${DESTELLO_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Dura 24 horas desde que lo activas.</p><button type="button" class="button gold" data-pagar="destello">Pagar Pase Destello</button></article>
+<article class="ap-card ap-pass selected"><span class="ap-badge">⭐ Más elegido</span><h4>${esc(PASS.name)}</h4><p class="ap-price" id="ap-pass-price"></p><p class="ap-was fine" id="ap-pass-alt"></p><ul class="ap-includes">${PASS_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p><button type="button" class="button" data-pagar="anual">Quiero mi Pase Mágico</button></article></div>
 <p class="ap-more-wrap"><a class="ap-more" href="#catalogo">¿Quieres un video personalizado hecho por nosotros, con su nombre y su foto? Mira los videos de ejemplo →</a></p>
-<div class="ap-bottom"><div class="panel ap-pay" id="ap-pay"><h3 class="ap-step">3. Paga y envía tu comprobante</h3><div class="ap-summary" id="ap-summary" aria-live="polite"></div><label>Tu correo electrónico<input id="ap-email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Con este correo entrarás a la aldea"></label><div class="ap-methods" id="ap-methods"></div><a class="button green ap-wa" id="ap-wa" href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>Enviar comprobante por WhatsApp</span></a><p class="fine">Se abre WhatsApp con el plan, el monto y tu correo. Adjunta la captura de tu pago: activamos tu pase en ese correo y te avisamos.</p></div>
-<div class="panel ap-unlock" id="ap-unlock"><h3 class="ap-step">4. Entra con tu correo</h3><div id="ac-panel" class="ac-panel"></div><details class="ap-old-code"><summary>¿Compraste antes y tienes un código de 6 caracteres?</summary><form id="ap-code-form" class="ap-code-form"><input id="ap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Tu código" aria-label="Código de acceso"><button type="submit" class="button">Activar</button></form><p id="ap-code-status" class="fine" role="status"></p><ul class="ap-access" id="ap-access-list"></ul><p class="fine" id="ap-plans"></p><button type="button" class="button outline small" id="ap-logout" hidden>Quitar el código de este dispositivo</button></details></div></div></div>`;
+<div class="ap-bottom"><div class="panel ap-unlock" id="ap-unlock"><h3 class="ap-step">3. Entra con tu correo</h3><div id="ac-panel" class="ac-panel"></div><details class="ap-old-code"><summary>¿Compraste antes y tienes un código de 6 caracteres?</summary><form id="ap-code-form" class="ap-code-form"><input id="ap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Tu código" aria-label="Código de acceso"><button type="submit" class="button">Activar</button></form><p id="ap-code-status" class="fine" role="status"></p><ul class="ap-access" id="ap-access-list"></ul><p class="fine" id="ap-plans"></p><button type="button" class="button outline small" id="ap-logout" hidden>Quitar el código de este dispositivo</button></details></div></div></div>`;
   root.querySelector('.wrap').append(shareBar({heading:'Comparte La aldea de Santa con tu familia',text:'🎅 Mira La aldea de Santa: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}));
   const flags=root.querySelector('.ap-flags');
   flags.addEventListener('click',e=>{const b=e.target.closest('[data-country]');if(b)setCountry(b.dataset.country);});
   flags.addEventListener('keydown',e=>{const keys={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1};if(!keys[e.key])return;e.preventDefault();const i=COUNTRIES.findIndex(c=>c.id===countryId),next=COUNTRIES[(i+keys[e.key]+COUNTRIES.length)%COUNTRIES.length];setCountry(next.id);flags.querySelector(`[data-country="${next.id}"]`).focus();});
-  $('#ap-go-pay').addEventListener('click',e=>{e.preventDefault();$('#ap-pay').scrollIntoView({behavior:'smooth',block:'start'});$('#ap-email').focus({preventScroll:true});});
-  const mail=account().email;if(mail)$('#ap-email').value=mail;
-  $('#ap-email').addEventListener('input',()=>{$('#ap-wa').href=whatsappUrl(receiptText());});
-  $('#ap-wa').addEventListener('click',e=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payEmail())){e.preventDefault();toast('Escribe tu correo: con él activamos tu Pase Mágico.');$('#ap-email').focus();return;}$('#ap-wa').href=whatsappUrl(receiptText());});
   $('#ap-code-form').addEventListener('submit',async e=>{e.preventDefault();const r=await redeem($('#ap-code').value);$('#ap-code-status').textContent=r.message;if(r.ok){$('#ap-code').value='';toast(r.message);}});
   $('#ap-logout').addEventListener('click',()=>{clearAccess();$('#ap-code-status').textContent='Quitamos el código de este dispositivo.';});
-  renderFlags();renderPrices();renderPay();
+  renderFlags();renderPrices();
 }
 
 /* Compartir tarjetas, certificado y la web */
@@ -338,9 +505,9 @@ function flagFont(){
 (window.ALDEA_WHEN_SHOWN||((i,f)=>f()))(['paquetes','pedido','catalogo','buzon'],flagFont);
 
 /* Cuando cambia la cuenta (entrar, salir, pase activado), aldea-cuenta.js avisa con «aldea:cuenta». */
-window.addEventListener('aldea:cuenta',()=>{refreshLocks();const mail=account().email,box=$('#ap-email');if(mail&&box&&!box.value){box.value=mail;renderPay();}refreshWaLinks();window.dispatchEvent(new CustomEvent('aldea:access',{detail:access}));});
+window.addEventListener('aldea:cuenta',()=>{refreshLocks();if(payDlg?.open)renderPayDialog();refreshWaLinks();window.dispatchEvent(new CustomEvent('aldea:access',{detail:access}));setTimeout(retryPending,0);});
 
-window.ALDEA_PAY={COUNTRIES,PASS,TYPES,EJEMPLOS_URL,country,setCountry,currency,fmt,passPrice,payName,whatsappUrl,waMessage,refreshWaLinks,renderMethods,hasAccess,isCreator,unlocked,openGate,lookup,redeem,clearAccess,toast,copy,shareBar};
+window.ALDEA_PAY={COUNTRIES,PASS,DESTELLO,TYPES,EJEMPLOS_URL,country,setCountry,currency,fmt,passPrice,destelloPrice,openPay,payName,whatsappUrl,waMessage,refreshWaLinks,renderMethods,hasAccess,isCreator,unlocked,openGate,lookup,redeem,clearAccess,toast,copy,shareBar};
 
 /* Enlace secreto de creador: ?creador=TOKEN (se borra de la barra de direcciones). */
 (async()=>{
@@ -352,7 +519,7 @@ window.ALDEA_PAY={COUNTRIES,PASS,TYPES,EJEMPLOS_URL,country,setCountry,currency,
 })();
 
 buildPackages();addShareBars();refreshLocks();
-window.addEventListener('aldea:country',()=>{renderFlags();renderPrices();renderPay();refreshWaLinks();});
+window.addEventListener('aldea:country',()=>{renderFlags();renderPrices();if(payDlg?.open)renderPayDialog();refreshWaLinks();});
 window.addEventListener('aldea:kid-name',refreshWaLinks);
 refreshWaLinks();
 window.addEventListener('storage',e=>{if(e.key==='aldea-access'){access=store.get('aldea-access')||{features:[],plans:[]};refreshLocks();}});

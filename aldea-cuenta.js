@@ -2,15 +2,19 @@
 'use strict';
 /* Cuenta con correo electrónico (como una app de suscripción):
    - El cliente entra con su correo y un código de 6 números que le llega por correo (Supabase Auth).
-   - Al registrarse tiene 2 horas para probar toda la aldea (cuenta desde su registro, guardado en Supabase).
+   - Al registrarse tiene 5 horas para probar toda la aldea (cuenta desde su registro, guardado en Supabase).
+   - Pase Destello (S/ 2 · US$ 1.50): 24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar.
+     El cliente lo activa solo con el número de operación de su pago; tú lo revisas en /admin → Destello.
    - Con el Pase Mágico Anual (lo activas en /admin → Pases) tiene acceso a todo por 12 meses.
    - Los administradores tienen acceso total sin vencimiento.
-   - Sin cuenta: buzón, 25 tarjetas de Navidad y el juego de regalos son libres, y en «La lista de los buenos»
-     se puede crear 1 video con nombre y 1 con foto para verlos (descargar pide el pase).
-   Base de datos: supabase/actualizacion-pase-magico.sql */
-const TRIAL_MS=2*60*60*1000;
-const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador']);
-const LIMITED=new Set(['lista-buenos']);
+   - Siempre gratis: buzón, 25 tarjetas de Navidad, el juego de regalos y el quiz (el gran reto).
+     Cada video se puede crear 1 vez para verlo (descargar o compartir pide pago). «El primer destello»
+     se puede crear con cualquier nombre: se descarga ganando el reto (3 cada 24 horas).
+   Base de datos: supabase/actualizacion-pase-magico.sql y supabase/actualizacion-pase-destello.sql */
+const TRIAL_MS=5*60*60*1000;
+const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador','juegos','quiz-certificate']);
+/* Se pueden abrir siempre (crear y ver); descargar lo controla aldea-pay.js. */
+const LIMITED=new Set(['lista-buenos','colorear','cuentos']);
 const ONE_FREE={lv:{name:'#lv-name',label:'video con nombre'},pt:{name:'#pt-name',label:'video con foto'}};
 
 const cfg=window.ALDEA_SUPABASE||{};
@@ -22,13 +26,21 @@ const pay=()=>window.ALDEA_PAY;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}},del(k){try{localStorage.removeItem(k);}catch{}}};
 const validEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
-/* Estado guardado: {email, creado, admin, vence, offset}. offset = hora del servidor - hora de este equipo. */
+/* Estado guardado: {email, creado, admin, vence, destello, gratis, bloqueado, offset}.
+   offset = hora del servidor - hora de este equipo. */
 let st=store.get('aldea-cuenta-estado')||{};
 const now=()=>Date.now()+(Number(st.offset)||0);
 const isAdmin=()=>!!(st.email&&st.admin);
 const hasPass=()=>!!(st.email&&(st.admin||(st.vence&&Date.parse(st.vence)>now())));
 const trialLeft=()=>st.email&&st.creado?Math.max(0,Date.parse(st.creado)+TRIAL_MS-now()):0;
-const fullAccess=()=>hasPass()||!!pay()?.unlocked?.();
+const destelloLeft=()=>st.email&&st.destello?.vence?Math.max(0,Date.parse(st.destello.vence)-now()):0;
+const destelloActive=()=>destelloLeft()>0;
+const DESTELLO_MAX={video:5,colorear:5,cuento:1};
+/* Descargas que le quedan con el Pase Destello (0 si no tiene uno activo). */
+const destelloCredits=tipo=>destelloActive()?Math.max(0,(DESTELLO_MAX[tipo]||0)-(Number(st.destello?.[tipo])||0)):0;
+/* 1 libro para colorear y 1 cuento gratis, una vez por correo. */
+const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(0,1-(Number(st.gratis?.[tipo])||0)):0;
+const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
 function setState(next){st=next||{};if(st.email)store.set('aldea-cuenta-estado',st);else store.del('aldea-cuenta-estado');window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));render();}
 
@@ -50,7 +62,23 @@ async function refresh(){
   const u=session.user;
   const {data,error}=await sb.rpc('mi_acceso');
   if(error||!data){setState({email:u.email,creado:u.created_at,admin:false,vence:null,offset:0});return;}
-  setState({email:data.email||u.email,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  setState({email:data.email||u.email,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+}
+/* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
+async function useDownload(tipo,reto=false){
+  if(!st.email)return {ok:false,motivo:'sin_cuenta'};
+  const sb=await client();
+  const {data,error}=await sb.rpc('usar_descarga',{p_tipo:tipo,p_reto:!!reto});
+  if(error)throw new Error('No pudimos comprobar tus descargas. Revisa tu conexión e inténtalo otra vez.');
+  refresh().catch(()=>{});
+  return data||{ok:false,motivo:'sin_credito'};
+}
+/* El cliente activa su Pase Destello con el número de operación de su pago. */
+async function activateDestello(operacion,metodo,monto,pais){
+  const sb=await client();
+  const {error}=await sb.rpc('activar_destello',{p_operacion:operacion,p_metodo:metodo,p_monto:monto||'',p_pais:pais||''});
+  if(error)throw new Error(/fetch|network/i.test(error.message||'')?'Sin conexión. Revisa tu internet e inténtalo otra vez.':(error.message||'No se pudo activar. Escríbenos por WhatsApp.'));
+  await refresh();
 }
 async function sendCode(email){
   const sb=await client();
@@ -67,15 +95,23 @@ async function signOut(){try{const sb=await client();await sb.auth.signOut();}ca
 
 /* ---------- Textos ---------- */
 const dateFmt=d=>new Date(d).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
+const timeFmt=d=>new Date(d).toLocaleString('es-PE',{hour:'numeric',minute:'2-digit',day:'numeric',month:'short'});
 function left(ms){const m=Math.ceil(ms/60000),h=Math.floor(m/60),r=m%60;return h?`${h} h ${String(r).padStart(2,'0')} min`:`${r} min`;}
 function priceLine(){const p=pay();if(!p)return '';return `${p.fmt(p.passPrice())} por 12 meses`;}
+function destelloPrice(){const p=pay();return p?.destelloPrice?p.fmt(p.destelloPrice()):'';}
+function destelloHtml(){
+  if(!destelloActive())return '';
+  return `<p class="ac-status ac-ok">⚡ <strong>Pase Destello activo</strong> hasta las ${esc(timeFmt(st.destello.vence))} (te quedan ${esc(left(destelloLeft()))}).</p><ul class="ac-credits"><li>🎬 Videos: <strong>${destelloCredits('video')}</strong> de 5</li><li>🖍️ Libros para colorear: <strong>${destelloCredits('colorear')}</strong> de 5</li><li>📖 Cuento personalizado: <strong>${destelloCredits('cuento')}</strong> de 1</li></ul>`;
+}
 function statusHtml(){
   if(isAdmin())return `<p class="ac-status ac-ok">👑 <strong>Creador</strong>: acceso total, sin vencimiento.</p>`;
   if(hasPass())return `<p class="ac-status ac-ok">✨ <strong>Pase Mágico activo</strong> hasta el ${esc(dateFmt(st.vence))}.</p>`;
+  const free=`<p class="fine">Gratis con tu correo: libro para colorear ${freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
+  if(destelloActive())return destelloHtml()+free;
   const t=trialLeft();
-  if(t>0)return `<p class="ac-status ac-trial">⏳ <strong>Prueba gratis:</strong> te quedan ${esc(left(t))} para probar toda la aldea.</p><p class="fine">Para seguir después y descargar tus videos, activa el Pase Mágico Anual (${esc(priceLine())}).</p>`;
-  if(st.vence)return `<p class="ac-status ac-off">Tu Pase Mágico venció el ${esc(dateFmt(st.vence))}. Renuévalo para seguir disfrutando.</p>`;
-  return `<p class="ac-status ac-off">Tu prueba gratis de 2 horas terminó. Activa el Pase Mágico Anual (${esc(priceLine())}) para seguir.</p>`;
+  if(t>0)return `<p class="ac-status ac-trial">⏳ <strong>Prueba gratis:</strong> te quedan ${esc(left(t))} para probar toda la aldea.</p>${free}<p class="fine">Para descargar tus videos: Pase Destello ${esc(destelloPrice())} (24 horas) o Pase Mágico Anual (${esc(priceLine())}).</p>`;
+  if(st.vence)return `<p class="ac-status ac-off">Tu Pase Mágico venció el ${esc(dateFmt(st.vence))}. Renuévalo para seguir disfrutando.</p>${free}`;
+  return `<p class="ac-status ac-off">Tu prueba gratis de 5 horas terminó. Sigue con el Pase Destello ${esc(destelloPrice())} (24 horas) o el Pase Mágico Anual (${esc(priceLine())}).</p>${free}`;
 }
 
 /* ---------- Panel de cuenta (en el diálogo y en «Pase Mágico» paso 4) ---------- */
@@ -83,9 +119,9 @@ let pendingEmail=store.get('aldea-cuenta-correo')||'';
 let codeSent=false;
 function panelHtml(){
   if(!configured)return '<p class="fine">El inicio de sesión con correo se activará pronto.</p>';
-  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}<div class="ac-actions">${hasPass()?'':'<a class="button gold" href="#paquetes" data-ac-close>Ver el Pase Mágico</a>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
+  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
   if(codeSent)return `<form class="ac-form" data-ac-verify><p>Te enviamos un código a <strong>${esc(pendingEmail)}</strong>. Revisa también la carpeta de spam o promociones.</p><label>Código del correo<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" required placeholder="123456"></label><button type="submit" class="button">Entrar</button><button type="button" class="button outline small" data-ac-back>Cambiar de correo</button><p class="fine" data-ac-msg role="status"></p></form>`;
-  return `<form class="ac-form" data-ac-send><p>Escribe tu correo: te enviamos un código de 6 números para entrar. Sin contraseñas.</p><label>Tu correo electrónico<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="${esc(pendingEmail)}" placeholder="tucorreo@ejemplo.com"></label><button type="submit" class="button">Enviarme el código</button><p class="fine">Al registrarte tienes <strong>2 horas gratis</strong> para probar toda la aldea. Si ya pagaste tu Pase Mágico, entra con el mismo correo que nos enviaste.</p><p class="fine" data-ac-msg role="status"></p></form>`;
+  return `<form class="ac-form" data-ac-send><p>Escribe tu correo: te enviamos un código de 6 números para entrar. Sin contraseñas.</p><label>Tu correo electrónico<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="${esc(pendingEmail)}" placeholder="tucorreo@ejemplo.com"></label><button type="submit" class="button">Enviarme el código</button><p class="fine">Al registrarte tienes <strong>5 horas gratis</strong> para probar toda la aldea, y 1 libro para colorear y 1 cuento para descargar. Si ya pagaste tu pase, entra con el mismo correo.</p><p class="fine" data-ac-msg role="status"></p></form>`;
 }
 function bindPanel(root){
   root.innerHTML=panelHtml();
@@ -99,7 +135,7 @@ function bindPanel(root){
   root.querySelector('[data-ac-verify]')?.addEventListener('submit',async e=>{
     e.preventDefault();const code=e.target.code.value.replace(/\D/g,'');if(code.length<6){msg('Escribe el código completo.');return;}
     const b=e.target.querySelector('button');b.disabled=true;msg('Comprobando…');
-    try{await verifyCode(pendingEmail,code);codeSent=false;pay()?.toast(hasPass()?'¡Bienvenido! Tu Pase Mágico está activo.':`¡Bienvenido! Tienes ${left(trialLeft()||0)} para probar toda la aldea.`);render();}
+    try{await verifyCode(pendingEmail,code);codeSent=false;pay()?.toast(hasPass()?'¡Bienvenido! Tu Pase Mágico está activo.':destelloActive()?'¡Bienvenido! Tu Pase Destello está activo.':`¡Bienvenido! Tienes ${left(trialLeft()||0)} para probar toda la aldea.`);render();window.dispatchEvent(new CustomEvent('aldea:login'));}
     catch(err){msg(err.message);b.disabled=false;}
   });
   root.querySelector('[data-ac-back]')?.addEventListener('click',()=>{codeSent=false;render();});
@@ -124,16 +160,16 @@ function headerButton(){
   let b=$('#ac-btn');
   if(!b){const head=$('.site-header');if(!head)return;b=document.createElement('button');b.type='button';b.id='ac-btn';b.className='button small ac-btn';b.addEventListener('click',open);const cta=head.querySelector(':scope > a.button.small');if(cta)cta.before(b);else head.append(b);}
   const t=trialLeft();
-  b.textContent=!st.email?'Entrar':isAdmin()?'👑 Creador':hasPass()?'✨ Mi pase':t>0?`⏳ ${left(t)}`:'Mi cuenta';
+  b.textContent=!st.email?'Entrar':isAdmin()?'👑 Creador':hasPass()?'✨ Mi pase':destelloActive()?`⚡ ${left(destelloLeft())}`:t>0?`⏳ ${left(t)}`:'Mi cuenta';
   b.setAttribute('aria-label',!st.email?'Entrar con tu correo':'Mi cuenta');
 }
 
-/* ---------- Candado de páginas: prueba de 2 horas ---------- */
+/* ---------- Candado de páginas: prueba de 5 horas ---------- */
 let currentPage=document.body.dataset.page||'inicio';
 function lockHtml(){
-  const p=pay();const price=p?`${p.fmt(p.passPrice())} por 12 meses`:'';
-  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>2 horas gratis.</em></h2><p>Regístrate con tu correo y disfruta Santa en vivo, el gran reto, los cuentos y todo lo demás durante 2 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis con mi correo</button><a class="button outline" href="#paquetes">Ver el Pase Mágico · ${esc(price)}</a></div><p class="fine">¿Ya tienes tu Pase Mágico? Entra con el mismo correo.</p></div>`;
-  return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">✨</span><p class="eyebrow">PASE MÁGICO ANUAL</p><h2>${st.vence?'Tu pase venció.':'Tu prueba gratis terminó.'}<br><em>Sigue la magia todo el año.</em></h2><p>Con el Pase Mágico Anual tienes toda la aldea durante 12 meses: Santa en vivo, el gran reto, cuentos, libros para colorear y descargar todos tus videos.</p><p class="ap-gate-price">${esc(price)}</p><div class="ac-actions"><a class="button gold" href="#paquetes">Quiero mi Pase Mágico</a><button type="button" class="button outline" data-ac-open>Ya pagué: actualizar mi cuenta</button></div></div>`;
+  const p=pay();const price=p?`${p.fmt(p.passPrice())} por 12 meses`:'',dp=destelloPrice();
+  if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis con mi correo</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo.</p></div>`;
+  return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">✨</span><p class="eyebrow">SIGUE LA MAGIA</p><h2>${st.vence?'Tu pase venció.':'Tu prueba gratis terminó.'}<br><em>Elige tu pase.</em></h2><div class="ac-lock-plans"><div><strong>⚡ Pase Destello · ${esc(dp)}</strong><span>24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. Se activa al instante.</span><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div><div><strong>✨ Pase Mágico Anual · ${esc(price)}</strong><span>Toda la aldea durante 12 meses y descargas sin límite.</span><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div></div><div class="ac-actions"><button type="button" class="button outline small" data-ac-open>Ya pagué: actualizar mi cuenta</button></div></div>`;
 }
 function pauseIn(section){for(const m of section.querySelectorAll('audio,video'))try{m.pause();}catch{}}
 function applyLock(){
@@ -149,16 +185,18 @@ function applyLock(){
 document.addEventListener('play',e=>{const s=e.target.closest?.('main > section.ac-locked');if(s)e.target.pause();},true);
 window.addEventListener('aldea:navigate',e=>{currentPage=e.detail?.page||'inicio';applyLock();if(st.email&&!hasPass()&&!FREE.has(currentPage))refresh().catch(()=>{});});
 
-/* ---------- La lista de los buenos: 1 video con nombre y 1 con foto sin pase ---------- */
+/* ---------- La lista de los buenos: 1 video con nombre y 1 con foto sin pase ----------
+   «El primer destello» (escena original) se puede crear con cualquier nombre: su descarga se gana con el reto. */
 const norm=s=>String(s||'').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
 document.addEventListener('click',e=>{
-  const b=e.target.closest?.('#lv-play,#pt-play');if(!b||fullAccess()||trialLeft()>0)return;
+  const b=e.target.closest?.('#lv-play,#pt-play');if(!b||fullAccess())return;
   const k=b.id.slice(0,2),rule=ONE_FREE[k],name=norm($(rule.name)?.value);if(!name)return;
+  if(k==='lv'&&$('#lv-scene')?.value==='original')return;
   const used=store.get('aldea-gratis')||{};
   if(!used[k]){used[k]=name;store.set('aldea-gratis',used);return;}
   if(used[k]===name)return;
   e.preventDefault();e.stopImmediatePropagation();
-  pay()?.openGate(null,null,`Sin pase puedes crear 1 ${rule.label} gratis, y ya creaste el de «${used[k]}». Con el Pase Mágico creas y descargas todos los que quieras.`);
+  pay()?.openGate(null,null,`Sin pase puedes crear 1 ${rule.label} gratis, y ya creaste el de «${used[k]}». Con «El primer destello» puedes probar con cualquier nombre. Con un pase creas y descargas los que quieras.`);
 },true);
 
 /* ---------- Pintar todo ---------- */
@@ -168,7 +206,7 @@ function render(){
   applyLock();
 }
 
-window.ALDEA_CUENTA={state:()=>({...st}),hasPass,isAdmin,trialLeft,canView,open,refresh,signOut};
+window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,canView,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
 render();
 if(st.email)window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));
 /* Sesión guardada o regreso desde el enlace del correo: confirmamos con el servidor. */

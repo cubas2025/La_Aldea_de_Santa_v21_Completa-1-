@@ -2,9 +2,10 @@
 'use strict';
 /* Ranking del gran reto y «reto para descargar».
    - Cada partida de 10 preguntas suma sus aciertos al ranking (apodo + país con su bandera).
-   - Sin pase, una descarga se libera jugando una partida: con 8 o más aciertos.
+   - Sin pase, el video «El primer destello» se descarga ganando una partida: con 6 o más aciertos
+     (hasta 3 descargas cada 24 horas por correo; lo cuenta supabase/actualizacion-pase-destello.sql).
    Base de datos: supabase/actualizacion-ranking-quiz.sql */
-const MIN_TO_UNLOCK=8, QUESTIONS=10;
+const MIN_TO_UNLOCK=6, QUESTIONS=10, RETO_DIA=3;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pay=()=>window.ALDEA_PAY, db=()=>window.ALDEA_DB, PA=()=>window.ALDEA_PAISES;
@@ -80,7 +81,7 @@ function buildRankingPage(){
 window.addEventListener('aldea:navigate',e=>{if(e.detail?.page==='ranking'){buildRankingPage();loadRanking();}});
 if((location.hash||'').slice(1)==='ranking'){buildRankingPage();loadRanking();}
 
-/* ---------- Reto para descargar: 10 preguntas, con 8 aciertos se libera ---------- */
+/* ---------- Reto para descargar: 10 preguntas, con 6 aciertos se libera ---------- */
 let dlg=null;
 function dialog(){
   if(dlg)return dlg;
@@ -92,9 +93,10 @@ function dialog(){
 }
 function playForDownload(onWin){
   const d=dialog(),body=d.querySelector('[data-rk-body]');
+  const usados=Number(window.ALDEA_CUENTA?.state?.().gratis?.reto)||0,quedan=Math.max(0,RETO_DIA-usados);
   let round=[],i=0,score=0;
   const intro=()=>{
-    body.innerHTML=`<span class="paywall-lock" aria-hidden="true">🎯</span><p class="eyebrow">RETO PARA DESCARGAR</p><h2 id="rk-title">Responde 10 preguntas</h2><p>Si aciertas <strong>${MIN_TO_UNLOCK} o más</strong>, tu descarga se libera. Tus aciertos también suman en el ranking.</p><form class="rk-form" data-start>${profileFields('dl-')}<label>Nivel<select name="level"><option value="1">Fácil</option><option value="2" selected>Medio</option><option value="3">Difícil</option></select></label><button type="submit" class="button">Empezar el reto</button><p class="fine" data-st role="status"></p></form>`;
+    body.innerHTML=`<span class="paywall-lock" aria-hidden="true">🎯</span><p class="eyebrow">RETO PARA DESCARGAR</p><h2 id="rk-title">Responde 10 preguntas</h2><p>Si aciertas <strong>${MIN_TO_UNLOCK} o más</strong>, tu descarga se libera. Tus aciertos también suman en el ranking.</p><p class="fine">Descargas gratis con el reto: <strong>te quedan ${quedan} de ${RETO_DIA}</strong> en estas 24 horas.</p><form class="rk-form" data-start>${profileFields('dl-')}<label>Nivel<select name="level"><option value="1">Fácil</option><option value="2" selected>Medio</option><option value="3">Difícil</option></select></label><button type="submit" class="button">Empezar el reto</button><p class="fine" data-st role="status"></p></form>`;
     bindFlag(body,'dl-');
     body.querySelector('[data-start]').addEventListener('submit',async e=>{
       e.preventDefault();const f=e.target;saveProfile(f['dl-apodo'].value,f['dl-pais'].value);
@@ -118,7 +120,7 @@ function playForDownload(onWin){
   };
   const finish=async()=>{
     const won=score>=MIN_TO_UNLOCK;
-    body.innerHTML=`<span class="paywall-lock" aria-hidden="true">${won?'🎉':'💪'}</span><h2 id="rk-title">¡${score} de ${round.length} aciertos!</h2><p>${won?'¡Lo lograste! Tu descarga está liberada.':`Necesitas ${MIN_TO_UNLOCK} aciertos para liberar la descarga. ¡Inténtalo otra vez, tú puedes!`}</p><div data-rank><p class="fine">Guardando tu puntaje…</p></div><div class="paywall-actions">${won?'<button type="button" class="button green" data-rk-win>⬇ Descargar ahora</button>':'<button type="button" class="button" data-again>Jugar otra vez</button>'}<a class="button gold" href="#paquetes" data-go>Pase Mágico: descargas sin reto</a></div>`;
+    body.innerHTML=`<span class="paywall-lock" aria-hidden="true">${won?'🎉':'💪'}</span><h2 id="rk-title">¡${score} de ${round.length} aciertos!</h2><p>${won?'¡Lo lograste! Tu descarga está liberada.':`Necesitas ${MIN_TO_UNLOCK} aciertos para liberar la descarga. ¡Inténtalo otra vez, tú puedes!`}</p><div data-rank><p class="fine">Guardando tu puntaje…</p></div><div class="paywall-actions">${won?'<button type="button" class="button green" data-rk-win>⬇ Descargar ahora</button>':'<button type="button" class="button" data-again>Jugar otra vez</button>'}<a class="button gold" href="#paquetes" data-go data-pagar="destello">Descargar sin reto: Pase Destello</a></div>`;
     body.querySelector('[data-rk-win]')?.addEventListener('click',()=>{d.close();onWin();});
     body.querySelector('[data-again]')?.addEventListener('click',intro);
     body.querySelector('[data-go]').addEventListener('click',()=>d.close());
@@ -127,5 +129,5 @@ function playForDownload(onWin){
   intro();if(!d.open)d.showModal();
 }
 
-window.ALDEA_RANKING={profile,saveProfile,submit,playForDownload,loadRanking,MIN_TO_UNLOCK};
+window.ALDEA_RANKING={profile,saveProfile,submit,playForDownload,loadRanking,MIN_TO_UNLOCK,RETO_DIA};
 })();

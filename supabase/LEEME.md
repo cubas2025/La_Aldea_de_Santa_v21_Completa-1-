@@ -23,6 +23,7 @@
 13. **Pase Mágico Anual (entrar con correo, prueba de 2 horas):** ejecuta una vez `supabase/actualizacion-pase-magico.sql` y sigue los pasos de `documentacion/PASE_MAGICO_CONFIGURACION.md` (correo SMTP propio, plantillas con `{{ .Token }}` y dirección de la web). En `/admin` → **Pases** activas el correo de cada cliente que paga.
 
 14. **Ranking del gran reto:** ejecuta una vez `supabase/actualizacion-ranking-quiz.sql`. Cada partida de 10 preguntas suma sus aciertos al ranking (apodo + país con bandera, semanal y de todos los tiempos). También lo usa el «reto para descargar» (8 de 10 libera una descarga). En `/admin` → **Ranking** puedes cambiar o borrar apodos inapropiados.
+15. **Pase Destello y descargas por correo:** ejecuta una vez `supabase/actualizacion-pase-destello.sql` (después del paso 13). El cliente paga S/ 2 o US$ 1.50, escribe su número de operación y tiene 24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. También cuenta las descargas gratis (1 libro, 1 cuento y 3 videos «El primer destello» cada 24 horas con el reto). En `/admin` → **Destello** revisas o anulas cada pago.
 
 ## B. Llamadas reales (Cloudflare + Twilio)
 

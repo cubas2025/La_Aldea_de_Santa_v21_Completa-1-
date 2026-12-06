@@ -3,6 +3,8 @@
    - correoPagos: correo donde recibes PayPal, Binance Pay, Airtm y Takenos.
    - yape:        celular de Yape y Plin.
    - titular:     nombre que ve el cliente al pagar.
+   - binancePayId: tu número de Binance Pay ID (en la app: Perfil → arriba sale «ID»). Si lo dejas vacío,
+                  la web muestra tu correo, que también sirve para recibir por Binance Pay.
    - ejemplosUrl: enlace a tu página con los videos de ejemplo y sus precios.
                   Mientras esté vacío, el botón «Ver videos de ejemplo» abre WhatsApp. */
 window.ALDEA_CONTACTO = {
@@ -10,5 +12,6 @@ window.ALDEA_CONTACTO = {
   correoPagos: 'rolandobautistacubas3@gmail.com',
   yape: '917823560',
   titular: 'Rolando Bautista Cubas',
+  binancePayId: '',
   ejemplosUrl: ''
 };
