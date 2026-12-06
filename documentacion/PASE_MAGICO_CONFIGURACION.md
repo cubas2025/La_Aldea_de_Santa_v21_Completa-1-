@@ -10,7 +10,7 @@
 | Quién | Qué puede hacer |
 |---|---|
 | Cualquiera, sin cuenta | Buzón de cartas, 25 tarjetas de Navidad, el juego «Regalos en los techos» y el quiz. Cada video se crea 1 vez para verlo (con la marca «Producción original de cubas.ai»), sin descargar ni compartir. «El primer destello» se puede crear con cualquier nombre. |
-| Registrado con su correo | 5 horas para probar toda la aldea (en vivos, cuentos, etc.). Gratis: 1 libro para colorear y 1 cuento para descargar, y hasta 3 descargas cada 24 horas del video «El primer destello» ganando el reto (6 de 10 aciertos). |
+| Registrado con su correo | 5 horas para probar toda la aldea (en vivos, cuentos, etc.). Gratis: 1 libro para colorear y 1 cuento para descargar, y 3 descargas en total del video «El primer destello» ganando el reto (6 de 10 aciertos). |
 | Con Pase Destello | 24 horas de todo, sin marca de agua, y 5 videos + 5 libros + 1 cuento para descargar. |
 | Con Pase Mágico | Todo, incluidas las descargas sin límite, durante 12 meses, en cualquier dispositivo donde entre con su correo. |
 | Tú (administrador) | Todo, sin vencimiento. |
@@ -51,8 +51,10 @@ verás «👑 Creador» y tendrás todo sin vencimiento.
 
 ## Cuando un cliente paga el Pase Destello (S/ 2 · US$ 1.50)
 
-1. El cliente toca **Pagar**, elige su forma de pago (Yape, Plin, Binance, PayPal, Airtm o Takenos), paga,
-   entra con su correo y escribe el **número de operación**. El pase se activa solo, al instante.
+1. El cliente toca **Pagar** y sigue 3 pasos: **paga** (Yape, Plin, Binance, PayPal, Airtm o Takenos),
+   **envía su captura** por WhatsApp (te llega con el monto y el método) y **vuelve a escribir el número de operación**
+   con su correo. El pase se activa solo, al instante, y la web lo guía: su video → libros para colorear → cuento →
+   «¡Felicidades! 24 horas de en vivo» → botón a Santa en vivo.
 2. Tú, cuando tengas tiempo: `/admin` → pestaña **Destello** → compara cada número con tu Yape, Binance o PayPal.
    - Si el pago está: **Revisado**.
    - Si no existe: **Anular**. Se corta el pase y ese correo ya no puede activar otro solo (tendrá que escribirte).

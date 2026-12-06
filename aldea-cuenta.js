@@ -9,7 +9,7 @@
    - Los administradores tienen acceso total sin vencimiento.
    - Siempre gratis: buzón, 25 tarjetas de Navidad, el juego de regalos y el quiz (el gran reto).
      Cada video se puede crear 1 vez para verlo (descargar o compartir pide pago). «El primer destello»
-     se puede crear con cualquier nombre: se descarga ganando el reto (3 cada 24 horas).
+     se puede crear con cualquier nombre: se descarga ganando el reto (3 descargas en total por cuenta).
    Base de datos: supabase/actualizacion-pase-magico.sql y supabase/actualizacion-pase-destello.sql */
 const TRIAL_MS=5*60*60*1000;
 const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador','juegos','quiz-certificate']);

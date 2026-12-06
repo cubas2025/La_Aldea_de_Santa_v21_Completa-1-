@@ -9,8 +9,8 @@
 --     hasta 5 videos, 5 libros para colorear y 1 cuento personalizado para descargar.
 --   · Tú revisas en /admin → «Destello» que cada número de operación esté en tu Yape/Binance/PayPal.
 --     Si alguno es falso, lo anulas: el pase se corta y ese correo ya no puede activar otro solo.
---   · Gratis, con su correo: 1 libro para colorear y 1 cuento (una vez), y hasta 3 descargas cada
---     24 horas del video «El primer destello» ganando el reto del quiz (6 de 10 o más).
+--   · Gratis, con su correo: 1 libro para colorear y 1 cuento (una vez), y 3 descargas EN TOTAL
+--     del video «El primer destello» ganando el reto del quiz (6 de 10 o más). Después, solo con pase.
 --   · Pase Mágico Anual y administradores: descargas sin límite (no se cuentan).
 -- =====================================================================
 
@@ -86,7 +86,7 @@ returns json language sql stable security definer set search_path = public, auth
     'gratis', json_build_object(
         'colorear', (select count(*) from public.descargas x where x.email = yo.correo and x.via = 'gratis' and x.tipo = 'colorear'),
         'cuento',   (select count(*) from public.descargas x where x.email = yo.correo and x.via = 'gratis' and x.tipo = 'cuento'),
-        'reto',     (select count(*) from public.descargas x where x.email = yo.correo and x.via = 'reto' and x.creado_en > now() - interval '24 hours')
+        'reto',     (select count(*) from public.descargas x where x.email = yo.correo and x.via = 'reto')
       ),
     'ahora',  now()
   )
@@ -162,9 +162,9 @@ begin
       return json_build_object('ok', true, 'via', 'gratis');
     end if;
   end if;
-  -- Video ganado con el reto: hasta 3 cada 24 horas.
+  -- Video ganado con el reto: 3 en total por correo.
   if v_tipo = 'video' and coalesce(p_reto, false) then
-    select count(*) into n from public.descargas x where x.email = v_email and x.via = 'reto' and x.creado_en > now() - interval '24 hours';
+    select count(*) into n from public.descargas x where x.email = v_email and x.via = 'reto';
     if n < 3 then
       insert into public.descargas (email, tipo, via) values (v_email, 'video', 'reto');
       return json_build_object('ok', true, 'via', 'reto', 'usadas', n + 1, 'limite', 3);

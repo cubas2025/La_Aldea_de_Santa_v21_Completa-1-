@@ -23,7 +23,7 @@ const PASS={name:'Pase Mágico Anual',pen:19.90,usd:5.99,months:12};
 /* Pase Destello: 24 horas de toda la aldea + descargas (lo activa el cliente con su número de operación). */
 const DESTELLO={name:'Pase Destello',pen:2,usd:1.5,hours:24,video:5,colorear:5,cuento:1};
 const DESTELLO_INCLUDES=['24 horas de Santa en vivo y toda la aldea','Descarga hasta 5 videos de Santa','Descarga 5 libros para colorear','Descarga 1 cuento personalizado','Se activa al instante con tu número de operación'];
-const PASS_INCLUDES=['Descargar y compartir todos tus videos de Santa','Santa en vivo, sin límite de tiempo','El gran reto de aprender: quiz y certificado','30 cuentos con su nombre para leer, escuchar y descargar','30 libros para colorear en PDF','Tarjetas mágicas, invitaciones, tarjetas con QR y editor de videos','Funciona en todos tus dispositivos: entras con tu correo'];
+const PASS_INCLUDES=['Descargar y compartir todos tus videos de Santa','Santa en vivo, sin límite de tiempo','El gran reto de aprender: quiz y certificado','30 cuentos con su nombre para leer, escuchar y descargar','30 libros para colorear en PDF','Tarjetas mágicas, invitaciones, tarjetas con QR y editor de videos','Acceso a todo desde el primer momento, sin pasos','Todas las novedades y actualizaciones de la aldea durante tus 12 meses','Funciona en todos tus dispositivos: entras con tu correo'];
 const FEATURES={videos:'Videos de Santa',cuentos:'Cuentos personalizados',tarjetas:'Tarjetas de felicitación',colorear:'30 libros para colorear'};
 const BASE=['videos','cuentos','tarjetas'], ALL=[...BASE,'colorear'];
 /* Tipos de código. Los códigos en sí (6 caracteres al azar) solo los tiene el creador;
@@ -53,7 +53,7 @@ const GATE_TEXT={
 };
 /* Qué descarga gasta cada función en el servidor (supabase/actualizacion-pase-destello.sql). */
 const TIPO={videos:'video',colorear:'colorear',cuentos:'cuento'};
-const RETO_DIA=3;
+const RETO_MAX=3; /* descargas gratis ganadas con el reto, en total por cuenta */
 const isEditButton=b=>/Editar este video|Escuchar|Siguiente|Anterior|Volver|Elegir|Empezar|Leer/i.test(b.textContent)&&!/Descargar|Compartir|PDF/i.test(b.textContent);
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}},del(k){try{localStorage.removeItem(k);}catch{}}};
@@ -233,16 +233,29 @@ function unlockKey(g){
 }
 /* El video «El primer destello» de la lista de los buenos se puede ganar con el reto del quiz. */
 const retoEligible=g=>g.feature==='videos'&&!!g.el.closest('#lv-export,#lv-image,[data-video-sharing="lv"]')&&$('#lv-scene')?.value==='original';
-const retoLeft=()=>Math.max(0,RETO_DIA-(Number(cuenta()?.state?.().gratis?.reto)||0));
+const retoLeft=()=>Math.max(0,RETO_MAX-(Number(cuenta()?.state?.().gratis?.reto)||0));
 function replay(el){if(el&&document.contains(el)){bypass=true;try{el.click();}finally{bypass=false;}}}
 function grantKey(g,r){
   tempUnlock[unlockKey(g)]=Date.now()+15*60000;
   const c=cuenta(),tipo=TIPO[g.feature];
-  const msg=r.via==='reto'?`¡Descarga ganada! Te quedan ${Math.max(0,RETO_DIA-(r.usadas||0))} de ${RETO_DIA} descargas con el reto en estas 24 horas.`
+  const msg=r.via==='reto'?`¡Descarga ganada! Te quedan ${Math.max(0,RETO_MAX-(r.usadas||0))} de ${RETO_MAX} descargas gratis con el reto.`
     :r.via==='destello'?`Pase Destello: te quedan ${Math.max(0,(r.limite||0)-(r.usadas||0))} descarga${(r.limite||0)-(r.usadas||0)===1?'':'s'} de ${tipo==='video'?'videos':tipo==='colorear'?'libros para colorear':'cuento'}.`
     :r.via==='gratis'?`¡Tu ${tipo==='cuento'?'cuento':'libro para colorear'} gratis! Es tu descarga gratis de ${tipo==='cuento'?'cuento':'libro'}.`:'¡Descarga liberada!';
   toast(msg);void c;replay(g.el);
+  if(r.via==='destello'){
+    markRuta(tipo);renderRutaBar();
+    /* Un video nuevo tarda en crearse: la guía sigue cuando el video está listo. */
+    if(tipo==='video'&&!g.el.closest('[data-video-sharing]'))rutaAfterVideo=Date.now();
+    else setTimeout(()=>showRuta(),1800);
+  }
 }
+let rutaAfterVideo=0;
+/* video-sharing.js avisa cuando un video quedó listo (update con el archivo). */
+(function hookVideoReady(){
+  const vs=window.SANTA_VIDEO_SHARE;if(!vs?.update){setTimeout(hookVideoReady,500);return;}
+  if(vs.__ruta)return;vs.__ruta=1;const orig=vs.update.bind(vs);
+  vs.update=(id,blob,...rest)=>{orig(id,blob,...rest);if(blob&&rutaAfterVideo&&Date.now()-rutaAfterVideo<20*60000){rutaAfterVideo=0;setTimeout(()=>showRuta(),2500);}};
+})();
 /* Intenta gastar una descarga del Pase Destello o la gratis; si no hay, abre el candado. */
 async function tryCredit(g){
   const tipo=TIPO[g.feature],c=cuenta();
@@ -258,10 +271,10 @@ function gateOptions(feature,el){
   const g=el?{feature,el}:null,c=cuenta(),tipo=TIPO[feature],dp=fmt(destelloPrice()),ap=fmt(passPrice());
   let html='';
   if(g&&retoEligible(g)){
-    const left=logged()?retoLeft():RETO_DIA;
-    html+=`<div class="ap-opt ap-opt-quiz"><p><strong>🎯 Gratis: gana tu descarga jugando.</strong> Responde 10 preguntas: con 6 aciertos o más se descarga. ${logged()?`Te quedan <strong>${left} de ${RETO_DIA}</strong> en estas 24 horas.`:`Hasta ${RETO_DIA} cada 24 horas, con tu correo.`}</p>${!logged()?'<button type="button" class="button green" data-login>Registrarme gratis para jugar</button>':left>0?'<button type="button" class="button green" data-quiz>Jugar el reto y descargar</button>':'<p class="fine">Ya usaste tus 3 descargas con el reto de hoy. Vuelve mañana o activa un pase.</p>'}</div>`;
+    const left=logged()?retoLeft():RETO_MAX;
+    html+=`<div class="ap-opt ap-opt-quiz"><p><strong>🎯 Gratis: gana tu descarga jugando.</strong> Responde 10 preguntas: con 6 aciertos o más se descarga. ${logged()?`Te quedan <strong>${left} de ${RETO_MAX}</strong> descargas gratis.`:`${RETO_MAX} descargas gratis por cuenta, con tu correo.`}</p>${!logged()?'<button type="button" class="button green" data-login>Registrarme gratis para jugar</button>':left>0?'<button type="button" class="button green" data-quiz>Jugar el reto y descargar</button>':'<p class="fine">Ya usaste tus 3 descargas gratis con el reto. Para seguir descargando, activa un pase.</p>'}</div>`;
   }else if(feature==='videos'){
-    html+=`<p class="fine ap-opt-hint">🎯 ¿Sin pase? El video <strong>«El primer destello»</strong> de la Lista de los buenos se descarga gratis ganando el reto (hasta ${RETO_DIA} al día).</p>`;
+    html+=`<p class="fine ap-opt-hint">🎯 ¿Sin pase? El video <strong>«El primer destello»</strong> de la Lista de los buenos se descarga gratis ganando el reto (${RETO_MAX} descargas por cuenta).</p>`;
   }
   if((tipo==='colorear'||tipo==='cuento')&&!logged())html+=`<div class="ap-opt ap-opt-quiz"><p><strong>🎁 Gratis con tu correo:</strong> 1 libro para colorear y 1 cuento personalizado.</p><button type="button" class="button green" data-login>Registrarme gratis</button></div>`;
   if(tipo&&c?.destelloActive?.()&&!c.destelloCredits(tipo))html+=`<p class="fine ap-opt-hint">Ya usaste las descargas de ${tipo==='video'?'videos':tipo==='colorear'?'libros para colorear':'cuento'} de tu Pase Destello.</p>`;
@@ -286,7 +299,7 @@ function buildGate(){
       try{
         const r=await cuenta().useDownload('video',true);
         if(r.ok){pending=null;grantKey(p,r);}
-        else toast(r.motivo==='reto_limite'?'Ya usaste tus 3 descargas con el reto de hoy. Vuelve mañana o activa el Pase Destello.':'Entra con tu correo para descargar.');
+        else toast(r.motivo==='reto_limite'?'Ya usaste tus 3 descargas gratis con el reto. Para seguir, activa el Pase Destello.':'Entra con tu correo para descargar.');
       }catch(err){toast(err.message);}
     });
   });
@@ -394,8 +407,13 @@ function methodOrder(){
 let payDlg=null,payPlan='destello';
 const validMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v||'');
 function payEmail(){return (($('#ap-email')?.value)||account().email||'').trim();}
+/* Pase Destello en 3 pasos: 1) pagar, 2) enviar la captura por WhatsApp, 3) escribir el número de operación.
+   El paso 2 queda guardado en este dispositivo 2 días, para que el cliente pueda volver y seguir en el paso 3. */
+let payMethod='';
+const CAPTURA_KEY='aldea-captura-enviada';
+const capturaSent=()=>{const v=store.get(CAPTURA_KEY);return !!(v&&Date.now()-v.at<2*864e5);};
 function receiptText(){
-  const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value;
+  const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value||payMethod;
   const m=METHODS.find(x=>x.id===method),amount=m?fmt(planPrice(payPlan,m.cur),m.cur):fmt(planPrice(payPlan));
   return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
 }
@@ -403,22 +421,28 @@ function payHtml(){
   const plan=planOf(payPlan),c=cuenta(),isD=payPlan==='destello';
   const includes=(isD?DESTELLO_INCLUDES:PASS_INCLUDES).map(t=>`<li>✓ ${esc(t)}</li>`).join('');
   const order=methodOrder();
-  const methods=order.map((m,i)=>`<details class="ap-pm" ${i===0?'open':''} data-pm="${m.id}"><summary><span class="ap-pm-icon" aria-hidden="true">${m.icon}</span><strong>${esc(m.name)}</strong><span class="ap-pm-amount">${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</span></summary><div class="ap-pm-body">${methodBody(m,payPlan)}</div></details>`).join('');
-  let step2;
-  if(isD){
-    if(!c?.configured)step2=`<p class="fine">La activación automática se encenderá pronto. Mientras tanto, envíanos tu comprobante por WhatsApp.</p>`;
-    else if(!logged())step2=`<p><strong>Entra con tu correo</strong> (te llega un código de 6 números). Así tu pase queda guardado en tu cuenta.</p><div class="ac-panel" data-pay-login></div>`;
-    else step2=`<form class="ap-op-form" data-op><p>Entraste como <strong>${esc(account().email)}</strong></p><label>¿Cómo pagaste?<select id="ap-op-metodo" required>${order.map(m=>`<option value="${m.id}">${esc(m.name)} · ${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</option>`).join('')}</select></label><label>Número de operación<input id="ap-op-num" required maxlength="40" autocomplete="off" inputmode="text" placeholder="Ej. 12345678"></label><p class="fine">Lo ves en tu comprobante: en Yape es el «Nº de operación»; en Binance, el «ID de la orden»; en PayPal, el «ID de transacción».</p><button type="submit" class="button gold">⚡ Activar mi Pase Destello</button><p class="fine" data-op-msg role="status"></p></form>`;
-  }else{
-    step2=`<label>Tu correo electrónico<input id="ap-email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Con este correo entrarás a la aldea" value="${esc(account().email||'')}"></label><p class="fine">Envíanos la captura de tu pago: activamos tu Pase Mágico Anual en ese correo y te avisamos.</p>`;
-  }
-  return `<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><p class="eyebrow">PAGAR</p><h2 id="ap-pay-title">${esc(plan.name)}</h2>
+  if(!payMethod||!order.some(m=>m.id===payMethod))payMethod=order[0].id;
+  const methods=order.map(m=>`<details class="ap-pm" ${m.id===payMethod?'open':''} data-pm="${m.id}"><summary><span class="ap-pm-icon" aria-hidden="true">${m.icon}</span><strong>${esc(m.name)}</strong><span class="ap-pm-amount">${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</span></summary><div class="ap-pm-body">${methodBody(m,payPlan)}</div></details>`).join('');
+  const head=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><p class="eyebrow">PAGAR</p><h2 id="ap-pay-title">${esc(plan.name)}</h2>
 <div class="ap-plan-tabs" role="tablist" aria-label="Elige tu pase"><button type="button" role="tab" data-plan="destello" aria-selected="${isD}">⚡ Destello · 24 h</button><button type="button" role="tab" data-plan="anual" aria-selected="${!isD}">✨ Anual · 12 meses</button></div>
-<div class="ap-pay-summary"><p class="ap-pay-price"><strong>${esc(fmt(planPrice(payPlan,'PEN'),'PEN'))}</strong> en Perú · <strong>${esc(fmt(planPrice(payPlan,'USD'),'USD'))}</strong> otros países</p><ul class="ap-includes">${includes}</ul></div>
-<h3 class="ap-step">1. Elige cómo pagar</h3><div class="ap-pms">${methods}</div>
-<h3 class="ap-step">2. ${isD?'Activa tu pase al instante':'Envía tu comprobante'}</h3>${step2}
-<a class="button green ap-wa${isD?' outline-wa':''}" data-pay-wa href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>${isD?'¿Algún problema? Envía tu comprobante por WhatsApp':'Enviar comprobante por WhatsApp'}</span></a>
-<p class="fine">${isD?'El Pase Destello dura 24 horas desde que lo activas y no se renueva solo. Revisamos cada pago: si un número de operación no existe, el pase se anula.':'Pago único por 12 meses. No se cobra solo al terminar.'}</p>`;
+<div class="ap-pay-summary"><p class="ap-pay-price"><strong>${esc(fmt(planPrice(payPlan,'PEN'),'PEN'))}</strong> en Perú · <strong>${esc(fmt(planPrice(payPlan,'USD'),'USD'))}</strong> otros países</p><ul class="ap-includes">${includes}</ul></div>`;
+  const waBtn=label=>`<a class="button green ap-wa" data-pay-wa href="#" target="_blank" rel="noopener noreferrer">${icons.wa}<span>${label}</span></a>`;
+  if(!isD){
+    return `${head}<h3 class="ap-step">1. Elige cómo pagar</h3><div class="ap-pms">${methods}</div>
+<h3 class="ap-step">2. Envía tu comprobante</h3><label>Tu correo electrónico<input id="ap-email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Con este correo entrarás a la aldea" value="${esc(account().email||'')}"></label><p class="fine">Envíanos la captura de tu pago: activamos tu Pase Mágico Anual en ese correo y te avisamos. Desde ese momento tienes acceso a todo, sin pasos, y a todas las novedades del año.</p>${waBtn('Enviar comprobante por WhatsApp')}
+<p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p>`;
+  }
+  const sent=capturaSent();
+  let step3;
+  if(!sent)step3=`<p class="fine ap-step-locked">🔒 Primero envía tu captura (paso 2). Después vuelve aquí para escribir tu número de operación. <button type="button" class="ap-linkbtn" data-captura-ya>Ya la envié</button></p>`;
+  else if(!c?.configured)step3=`<p class="fine">La activación automática se encenderá pronto: activaremos tu pase cuando veamos tu captura.</p>`;
+  else if(!logged())step3=`<p><strong>Entra con tu correo</strong> (te llega un código de 6 números). Así tu pase queda guardado en tu cuenta.</p><div class="ac-panel" data-pay-login></div>`;
+  else step3=`<form class="ap-op-form" data-op><p>Entraste como <strong>${esc(account().email)}</strong></p><label>¿Cómo pagaste?<select id="ap-op-metodo" required>${order.map(m=>`<option value="${m.id}"${m.id===payMethod?' selected':''}>${esc(m.name)} · ${esc(fmt(planPrice(payPlan,m.cur),m.cur))}</option>`).join('')}</select></label><label>Número de operación<input id="ap-op-num" required maxlength="40" autocomplete="off" inputmode="text" placeholder="Ej. 12345678"></label><p class="fine">Lo ves en tu comprobante: en Yape es el «Nº de operación»; en Binance, el «ID de la orden»; en PayPal, el «ID de transacción».</p><button type="submit" class="button gold">⚡ Activar mi Pase Destello</button><p class="fine" data-op-msg role="status"></p></form>`;
+  return `${head}<ol class="ap-3steps" aria-label="Tres pasos"><li class="on">Paga</li><li class="${sent?'on':''}">Envía tu captura</li><li class="${sent?'now':''}">Número de operación</li></ol>
+<h3 class="ap-step">1. Haz el pago</h3><div class="ap-pms">${methods}</div>
+<h3 class="ap-step">2. Envía la captura de tu pago</h3><p class="fine">Toma una captura de pantalla de tu comprobante y envíala por WhatsApp. El mensaje ya va escrito.</p>${waBtn(sent?'✓ Captura enviada · enviar otra vez':'Adjuntar comprobante por WhatsApp')}
+<h3 class="ap-step">3. Escribe tu número de operación</h3>${step3}
+<p class="fine">El Pase Destello dura 24 horas desde que lo activas y no se renueva solo. Revisamos cada pago con su captura: si un número de operación no existe, el pase se anula.</p>`;
 }
 function renderPayDialog(){
   if(!payDlg)return;
@@ -435,9 +459,15 @@ function openPay(plan){
     payDlg.addEventListener('click',async e=>{
       if(e.target===payDlg||e.target.closest('.ap-gate-close')){payDlg.close();return;}
       const tab=e.target.closest('[data-plan]');if(tab){payPlan=tab.dataset.plan;renderPayDialog();return;}
+      if(e.target.closest('[data-captura-ya]')){store.set(CAPTURA_KEY,{at:Date.now(),metodo:payMethod});renderPayDialog();payDlg.querySelector('[data-op],[data-pay-login]')?.scrollIntoView({block:'center'});return;}
       const wa=e.target.closest('[data-pay-wa]');
-      if(wa){if(payPlan==='anual'&&!validMail(payEmail())){e.preventDefault();toast('Escribe tu correo: con él activamos tu Pase Mágico.');$('#ap-email')?.focus();return;}wa.href=whatsappUrl(receiptText());}
+      if(wa){
+        if(payPlan==='anual'&&!validMail(payEmail())){e.preventDefault();toast('Escribe tu correo: con él activamos tu Pase Mágico.');$('#ap-email')?.focus();return;}
+        wa.href=whatsappUrl(receiptText());
+        if(payPlan==='destello'&&!capturaSent()){store.set(CAPTURA_KEY,{at:Date.now(),metodo:payMethod});setTimeout(()=>{renderPayDialog();toast('Cuando envíes tu captura, vuelve aquí y escribe tu número de operación (paso 3).');},400);}
+      }
     });
+    payDlg.addEventListener('toggle',e=>{const d=e.target.closest?.('[data-pm]');if(d?.open&&payMethod!==d.dataset.pm){payMethod=d.dataset.pm;for(const x of payDlg.querySelectorAll('[data-pm]'))if(x!==d)x.open=false;const wa=payDlg.querySelector('[data-pay-wa]');if(wa)wa.href=whatsappUrl(receiptText());}},true);
     payDlg.addEventListener('input',e=>{if(e.target.matches('#ap-email,#ap-op-metodo'))payDlg.querySelector('[data-pay-wa]').href=whatsappUrl(receiptText());});
     payDlg.addEventListener('change',e=>{if(e.target.matches('#ap-op-metodo'))payDlg.querySelector('[data-pay-wa]').href=whatsappUrl(receiptText());});
     payDlg.addEventListener('submit',async e=>{
@@ -448,7 +478,8 @@ function openPay(plan){
       btn.disabled=true;msg.textContent='Activando…';
       try{
         await cuenta().activateDestello(op,metodo,fmt(planPrice('destello',m.cur),m.cur),country().name);
-        payDlg.close();toast('⚡ ¡Pase Destello activo por 24 horas! Ya puedes descargar.');retryPending();
+        store.del(CAPTURA_KEY);payDlg.close();toast('⚡ ¡Pase Destello activo! Ya puedes descargar.');
+        if(pending?.el&&document.contains(pending.el)&&Date.now()-(pending.at||0)<15*60000)retryPending();else showRuta();
       }catch(err){msg.textContent=err.message;btn.disabled=false;}
     });
   }
@@ -456,6 +487,49 @@ function openPay(plan){
   if(!payDlg.open)payDlg.showModal();
   payDlg.querySelector('[aria-selected="true"]')?.focus();
 }
+/* ---------- Ruta del Pase Destello: video → libros para colorear → cuento → ¡en vivo! ----------
+   Después de activar el pase y de cada descarga, una ventana le dice al cliente qué sigue,
+   y una barra pequeña abajo le recuerda en qué paso va, para que no se pierda. */
+const RUTA=[
+  {tipo:'video',hash:'lista-buenos',icon:'🎬',title:'Crea y descarga tu video de Santa',text:'Escribe el nombre, elige la escena y toca «Crear y descargar MP4». Puedes descargar hasta 5 videos.',go:'Ir a crear mi video'},
+  {tipo:'colorear',hash:'colorear',icon:'🖍️',title:'Descarga tus libros para colorear',text:'Elige un libro, escribe el nombre y toca «Descargar libro PDF». Puedes descargar hasta 5 libros.',go:'Ir a los libros para colorear'},
+  {tipo:'cuento',hash:'cuentos',icon:'📖',title:'Descarga tu cuento personalizado',text:'Escribe el nombre, elige un cuento y toca «Descargar cuento PDF».',go:'Ir a mi cuento'}
+];
+const rutaKey=()=>'aldea-ruta-'+(cuenta()?.state?.().destello?.inicio||'');
+const rutaGet=()=>store.get(rutaKey())||{};
+function markRuta(tipo){const r=rutaGet();r[tipo]=1;store.set(rutaKey(),r);}
+function rutaNext(){const r=rutaGet();return RUTA.findIndex(s=>!r[s.tipo]);}
+let rutaDlg=null;
+function showRuta(){
+  const c=cuenta();if(!c?.destelloActive?.()||c.hasPass?.()||isCreator())return;
+  const r=rutaGet(),i=rutaNext();
+  if(i<0&&r.fin)return;
+  if(!rutaDlg){rutaDlg=document.createElement('dialog');rutaDlg.className='ap-gate ap-ruta-dlg';rutaDlg.setAttribute('aria-labelledby','ap-ruta-title');document.body.append(rutaDlg);
+    rutaDlg.addEventListener('click',e=>{if(e.target===rutaDlg||e.target.closest('.ap-gate-close,[data-ruta-stay]'))rutaDlg.close();else if(e.target.closest('a[href^="#"]'))rutaDlg.close();});}
+  const steps=RUTA.map((s,k)=>`<li class="${r[s.tipo]?'done':k===i?'now':''}">${s.icon} ${esc(s.title.replace(/^(Crea y descarga|Descarga) /,'').replace(/^tu |^tus /,''))}</li>`).join('')+`<li class="${i<0?'now':''}">🔴 Santa en vivo</li>`;
+  if(i<0){
+    r.fin=1;store.set(rutaKey(),r);
+    rutaDlg.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">🎉</span><p class="eyebrow">PASE DESTELLO</p><h2 id="ap-ruta-title">¡Felicidades!</h2><ol class="ap-ruta-steps">${steps}</ol><p>Ya tienes tus descargas. Ahora disfruta <strong>todas las funciones en vivo</strong>: Santa en vivo, nombres, fotos, el portal mágico y más. Te quedan <strong>${esc(leftTxt(c.destelloLeft()))}</strong> de tu pase.</p><div class="paywall-actions"><a class="button gold" href="#en-vivo">🔴 Ir a Santa en vivo</a></div>`;
+  }else{
+    const s=RUTA[i],prev=i>0?RUTA[i-1]:null,first=!Object.keys(r).length;
+    rutaDlg.innerHTML=`<button type="button" class="ap-gate-close" aria-label="Cerrar">×</button><span class="paywall-lock" aria-hidden="true">${s.icon}</span><p class="eyebrow">${first?'¡TU PASE DESTELLO ESTÁ ACTIVO!':'¡LISTO!'} · PASO ${i+1} DE 3</p><h2 id="ap-ruta-title">${esc(s.title)}</h2><ol class="ap-ruta-steps">${steps}</ol><p>${esc(s.text)}</p><div class="paywall-actions"><a class="button gold" href="#${s.hash}">${esc(s.go)}</a>${prev?`<a class="button outline small" href="#${prev.hash}">Descargar otro${prev.tipo==='video'?' video':' libro'}</a>`:''}</div><p class="fine">Al terminar las descargas te llevamos a Santa en vivo. Tu pase dura 24 horas.</p>`;
+  }
+  renderRutaBar();
+  for(const d of document.querySelectorAll('dialog[open]'))if(d!==rutaDlg)d.close();
+  if(!rutaDlg.open)rutaDlg.showModal();rutaDlg.querySelector('a.button')?.focus();
+}
+function leftTxt(ms){const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,'0')} min`:`${m} min`;}
+function renderRutaBar(){
+  let bar=$('#ap-ruta');const c=cuenta();
+  const on=c?.destelloActive?.()&&!c.hasPass?.()&&!isCreator();const i=on?rutaNext():-1;
+  if(!on||(i<0&&rutaGet().fin)){bar?.remove();return;}
+  if(!bar){bar=document.createElement('a');bar.id='ap-ruta';bar.className='ap-ruta-bar';document.body.append(bar);bar.addEventListener('click',e=>{if(rutaNext()<0){e.preventDefault();showRuta();}});}
+  if(i<0){bar.href='#en-vivo';bar.innerHTML='<strong>⚡ Pase Destello</strong><span>🎉 ¡Listo! Ir a Santa en vivo →</span>';return;}
+  const s=RUTA[i];bar.href='#'+s.hash;bar.innerHTML=`<strong>⚡ Pase Destello · paso ${i+1} de 3</strong><span>${s.icon} ${esc(s.title)} →</span>`;
+}
+window.addEventListener('aldea:cuenta',()=>setTimeout(renderRutaBar,0));
+setInterval(renderRutaBar,60000);
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pagar]');if(!b)return;e.preventDefault();openPay(b.dataset.pagar);});
 
 function renderAccessList(){
