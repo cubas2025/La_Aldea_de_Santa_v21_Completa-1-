@@ -464,10 +464,10 @@ async function loadDst(){
 function dstRow(p){
   const tr=document.createElement('tr'),on=Date.parse(p.vence)>Date.now();
   const estado=p.estado==='anulado'?'⛔ Anulado':p.estado==='revisado'?'✅ Revisado':'🕒 Por revisar';
-  tr.innerHTML=`<td>${esc(horaCorta(p.creado_en))}</td><td>${esc(p.email)}</td><td>${esc([p.metodo,p.monto,p.pais].filter(Boolean).join(' · '))}</td><td><code>${esc(p.operacion)}</code></td><td>${estado}<br><small>${on?'Vigente hasta '+esc(horaCorta(p.vence)):'Terminó'}</small></td><td class="admin-row-actions">${p.estado!=='revisado'?'<button type="button" class="button outline small" data-a="revisado">Revisado</button>':''}${p.estado!=='anulado'?'<button type="button" class="button outline small" data-a="anulado">Anular</button>':''}</td>`;
+  tr.innerHTML=`<td>${esc(horaCorta(p.creado_en))}</td><td>${esc(p.email)}</td><td>${p.plan==='colorear'?'<strong>🖍️ Pack 30 libros</strong><br>':'⚡ Destello<br>'}${esc([p.metodo,p.monto,p.pais].filter(Boolean).join(' · '))}</td><td><code>${esc(p.operacion)}</code></td><td>${estado}<br><small>${on?(p.plan==='colorear'?'Para siempre':'Vigente hasta '+esc(horaCorta(p.vence))):'Terminó'}</small></td><td class="admin-row-actions">${p.estado!=='revisado'?'<button type="button" class="button outline small" data-a="revisado">Revisado</button>':''}${p.estado!=='anulado'?'<button type="button" class="button outline small" data-a="anulado">Anular</button>':''}</td>`;
   tr.addEventListener('click',async e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-    if(a==='anulado'&&!confirm(`¿Anular el Pase Destello de ${p.email} (operación ${p.operacion})? Se corta su acceso y no podrá activar otro solo.`))return;
+    if(a==='anulado'&&!confirm(`¿Anular ${p.plan==='colorear'?'el Pack de 30 libros':'el Pase Destello'} de ${p.email} (operación ${p.operacion})? Se corta su acceso y no podrá activar otro solo.`))return;
     const {data,error}=await sb.rpc('revisar_destello',{p_id:p.id,p_estado:a});
     if(error)return toast('No se pudo guardar: '+(error.message||'revisa la conexión'));
     toast(a==='anulado'?'Pase anulado.':'Marcado como revisado.');
