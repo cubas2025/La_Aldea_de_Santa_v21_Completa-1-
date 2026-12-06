@@ -125,6 +125,8 @@ function renderQuiz(){
     else feedback.textContent=`La respuesta correcta es: ${q.answer}. ${q.explanation}`;
     for(const button of options.children){button.disabled=true;if(button.textContent===q.answer)button.classList.add('correct');else if(button.textContent===option&&!timedOut)button.classList.add('wrong');}
     top.textContent=progressText();next.hidden=false;
+    /* En el celular, el botón «Siguiente» queda a la vista. */
+    const nb=next.getBoundingClientRect();if(nb.bottom>innerHeight||nb.top<0)next.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function updateClock(){
     if(answered||!quizSettings.timed)return;
@@ -138,7 +140,15 @@ function renderQuiz(){
   }
   for(const option of shuffle([q.answer,...q.wrong])){const button=document.createElement('button');button.type='button';button.textContent=option;button.addEventListener('click',()=>settleAnswer(option));options.append(button);}
   parent.append(top,question,clockRow,meter,options,feedback,next);
-  if(quizSettings.timed){quizDeadline=Date.now()+15000;updateClock();quizInterval=window.setInterval(updateClock,100);}
+  /* La pregunta aparece a la vista (en el celular quedaba más abajo o más arriba de la pantalla mientras corría el reloj). */
+  const qb=question.getBoundingClientRect(),ob=options.getBoundingClientRect();
+  if(qb.top<70||ob.bottom>innerHeight)parent.scrollIntoView({block:'start',behavior:'instant'});
+  if(quizSettings.timed){
+    quizDeadline=Date.now()+15000;updateClock();quizInterval=window.setInterval(updateClock,100);
+    /* Los 15 segundos cuentan desde que la pregunta ya se ve en pantalla. */
+    const run=quizRunId,idx=quizIndex;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(run===quizRunId&&idx===quizIndex&&!answered&&quizInterval!==null){quizDeadline=Date.now()+15000;updateClock();}}));
+  }
   else{clock.setAttribute('aria-label','Modo sin límite de tiempo');meter.hidden=true;}
 }
 async function generateQuizCertificate(runId){
