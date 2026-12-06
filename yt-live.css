@@ -1065,3 +1065,13 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 @keyframes kpText{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes kpZoom{from{transform:scale(1.15)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ys-kp-ring,.ys-kp-dust,.ys-kidportal .ys-bg{animation:none}}
+
+/* 🌍 Cuentos del mundo */
+.yt-stage.show-mundo .yt-video{visibility:hidden}
+.yt-stage.vertical.show-mundo .ys-card{top:230px}
+.ys-mq{position:absolute;right:40px;top:96px;z-index:5;display:flex;flex-direction:column;gap:6px;max-width:520px;padding:16px 22px;border-radius:20px;background:#0b1430e6;border:2px solid #ffd36b;color:#fff;box-shadow:0 12px 34px #0009;font:600 22px/1.25 system-ui,sans-serif}
+.ys-mq b{font-size:22px;color:#ffd36b}
+.ys-mq span{font-size:21px}.ys-mq i{font-style:normal;color:#bfe3ff}
+.ys-mq-mine{margin:0 0 4px;font:900 26px/1.2 system-ui,sans-serif;color:#fff6d6;text-shadow:0 0 14px #ffcf5a;animation:kpMine 1.4s ease-in-out infinite alternate}
+@keyframes kpMine{to{transform:scale(1.05)}}
+.yt-stage.vertical .ys-mq{left:40px;right:40px;top:auto;bottom:150px;max-width:none}

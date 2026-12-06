@@ -794,42 +794,80 @@ function audioStory(a){
    En el en vivo de cuentos se abre un portal: «¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad»,
    se lee el nombre y el lugar con una bienvenida mágica y el narrador cuenta su cuento página por página.
    En todos los en vivos, la cinta anuncia los cuentos nuevos de la última hora. Solo llegan nombre, lugar, edad y cuento (nunca fotos). */
-let kidRows=[],kidQ=[],kidWatch=false,kidSeen=false,kidNow=false;const kidDone=new Set();
-function startKidWatch(){
-  if(kidWatch||!window.ALDEA_DB?.configured||!window.ALDEA_DB.watchCuentos)return;kidWatch=true;
-  window.ALDEA_DB.watchCuentos((r,old)=>{
-    if(kidRows.some(x=>x.id===r.id))return;kidRows.push(r);kidRows=kidRows.slice(-15);refreshTicker(!old);
-    if(old&&Date.now()-new Date(r.creado).getTime()>30*60000)return;   // los de hace más de media hora solo salen en la cinta
-    if(!kidDone.has(r.id)&&!kidQ.some(x=>x.id===r.id))kidQ.push(r);
-    if(!old&&mode==='cuento'&&!kidNow&&!showAudio){clearTimeout(showTimer);nextStory();}   // si está sonando un cuento en audio, entra al terminar
-  }).catch(()=>{kidWatch=false;});
+/* ---------- 🌍 Cuentos del mundo ----------
+   Los niños transmiten su cuento desde la web y el servidor le da un TURNO (inicio y fin). Todas las pantallas leen
+   la misma fila y la hora del servidor, así que en todos los dispositivos se ve el mismo cuento en el mismo segundo.
+   Entre turno y turno se cuentan los cuentos clásicos (cuentos-mundo-data.js), también por reloj.
+   Solo llegan nombre, lugar, edad, cuento y elección (nunca fotos). */
+const CMUNDO=window.CUENTOS_MUNDO||[],MINE=Number(params.get('mio'))||0;
+let kidRows=[],mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
+const mNow=()=>Date.now()+mOff;
+const KID_INTRO=22000,KID_PAGE=26000,KID_END=17000;   // = 195 s, igual que el turno del servidor
+const CL_INTRO=11000,CL_END=9000,clPage=t=>Math.round(Math.max(18,wc(t)*.44+6))*1000;
+const CL_TL=(()=>{let t=0;return CMUNDO.map((c,i)=>{const pages=c.paginas.map(clPage),dur=CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,o={i,at:t,dur,pages};t+=dur;return o;});})();
+const CL_TOTAL=CL_TL.reduce((a,b)=>a+b.dur,0)||1,CL_EPOCH=Date.UTC(2026,0,1);
+async function mundoPoll(){
+  if(mBusy||!window.ALDEA_DB?.configured||!window.ALDEA_DB.mundo)return;mBusy=true;
+  try{const r=await window.ALDEA_DB.mundo();mOff=r.offset||0;
+    const before=new Set(kidRows.map(x=>x.id));kidRows=r.filas.map(x=>({...x,t0:new Date(x.inicio).getTime(),t1:new Date(x.fin).getTime()}));
+    if(kidRows.some(x=>!before.has(x.id)))refreshTicker(true);
+    if(!mWatch&&window.ALDEA_DB.watchMundo){mWatch=true;window.ALDEA_DB.watchMundo(()=>setTimeout(mundoPoll,600)).catch(()=>{mWatch=false;});}
+  }catch{}finally{mBusy=false;}
 }
+function startKidWatch(){if(mPollT)return;mundoPoll();mPollT=setInterval(()=>{if(mode==='mundo'||Date.now()%60000<20000)mundoPoll();},20000);}   // en Cuentos del mundo, cada 20 s; en los demás modos, una vez por minuto (más el aviso al instante)
 function kidTicker(){
-  const now=Date.now(),rows=kidRows.filter(r=>now-new Date(r.creado).getTime()<3600000).slice(-4).reverse();
-  return rows.map(r=>`📖 ¡Nuevo cuento de Navidad! ${r.nombre}${r.lugar?` desde ${r.lugar}`:''} · «${(STORIES[r.cuento]||STORIES[0])?.title||''}»`);
+  const now=mNow(),rows=kidRows.filter(r=>r.t1>now-3600000&&r.t0<now+3600000);
+  const live=rows.find(r=>r.t0<=now&&now<r.t1),next=rows.filter(r=>r.t0>now).slice(0,3),past=rows.filter(r=>r.t1<=now).slice(-2).reverse();
+  const T=r=>`${r.nombre}${r.lugar?` desde ${r.lugar}`:''}`;
+  return [...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
 }
-function kidStory(r){
-  kidDone.add(r.id);kidSeen=true;kidNow=true;
-  const s=STORIES[r.cuento]||STORIES[0],name=String(r.nombre||''),place=String(r.lugar||'');
-  const pages=storyPagesFor(s,name,r.genero,{edad:r.edad,lugar:place,ch:r.eleccion});base=.26;vol();chime();
-  show.innerHTML=`<div class="ys-kidportal"><div class="ys-bg" style="background-image:url('assets/santa-mirador.webp')"></div><div class="ys-kp-ring"></div><div class="ys-kp-ring b"></div><div class="ys-kp-dust"></div><div class="ys-kp-text"><small>✨ ¡Atención, mis Genios de la Aldea! ✨</small><p>Se ha creado un nuevo cuento de Navidad</p><h2>${esc(name)}</h2>${place?`<em>📍 desde ${esc(place)}</em>`:''}<b>«${esc(s.title)}»</b><i>¡Bienvenidos, bienvenidas! Que se abra el portal mágico de los cuentos.</i></div></div>`;
-  const intro=`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos, bienvenidas, a la aldea de Santa! Que se abra el portal mágico de los cuentos, que brillen las estrellas y que empiece la aventura: ${s.title}.`;
-  sayQuiz(intro);refreshTicker(true);
-  let i=0;
-  const page=()=>{
-    const img='assets/'+SCENES[i===0?'village':i===5?'mirador':s.scene];
-    storyCard(img,s.title,`El cuento de ${name} · ${Y[lang].page(i+1,pages.length)}`,esc(pages[i]));sayQuiz(pages[i]);
-    showTimer=setTimeout(()=>{i++;if(i<pages.length)page();else{
-      const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;
-      storyCard('assets/santa-mirador.webp',s.title,'✨ Fin del cuento',esc(fin));sayQuiz(fin);showTimer=setTimeout(()=>{kidNow=false;nextStory();},11000);}},Math.max(10,wc(pages[i])*.46+4)*1000);
-  };
-  showTimer=setTimeout(page,Math.max(14,wc(intro)*.46+3)*1000);
+const fmtWait=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')} s`:`${s} s`;};
+/* Dónde estamos ahora: un cuento de un niño (por su turno) o un clásico (por el reloj). */
+function mundoPos(now){
+  const k=kidRows.find(r=>r.t0<=now&&now<r.t1);
+  if(k){const e=now-k.t0;if(e<KID_INTRO)return {key:`k${k.id}-i`,kid:k,part:'intro',e,left:KID_INTRO-e};
+    const pe=e-KID_INTRO,pi=Math.floor(pe/KID_PAGE);if(pi<6)return {key:`k${k.id}-p${pi}`,kid:k,part:'page',page:pi,e:pe-pi*KID_PAGE,left:KID_PAGE-(pe-pi*KID_PAGE)};
+    return {key:`k${k.id}-f`,kid:k,part:'end',e:e-KID_INTRO-6*KID_PAGE,left:k.t1-now};}
+  if(!CL_TL.length)return {key:'none',part:'none',e:0,left:5000};
+  let x=((now-CL_EPOCH)%CL_TOTAL+CL_TOTAL)%CL_TOTAL;const c=CL_TL.find(o=>x>=o.at&&x<o.at+o.dur)||CL_TL[0];let e=x-c.at;
+  if(e<CL_INTRO)return {key:`c${c.i}-i`,cl:c,part:'intro',e,left:CL_INTRO-e};e-=CL_INTRO;
+  for(let p=0;p<c.pages.length;p++){if(e<c.pages[p])return {key:`c${c.i}-p${p}`,cl:c,part:'page',page:p,e,left:c.pages[p]-e};e-=c.pages[p];}
+  return {key:`c${c.i}-f`,cl:c,part:'end',e,left:CL_END-e};
 }
+function kidPages(r){const s=STORIES[r.cuento]||STORIES[0];return {s,pages:storyPagesFor(s,String(r.nombre||''),r.genero,{edad:r.edad,lugar:String(r.lugar||''),ch:r.eleccion})};}
+function mundoTick(){
+  if(mode!=='mundo')return;
+  const now=mNow(),P=mundoPos(now),fresh=P.e<4000;   // la voz solo empieza si la parte acaba de empezar: así nunca se desfasa
+  if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
+    if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
+      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos, bienvenidas, a la aldea de Santa! Que se abra el portal mágico de los cuentos, que brillen las estrellas y que empiece la aventura: ${s.title}.`);}
+      else if(P.part==='page'){storyCard('assets/'+SCENES[P.page===0?'village':P.page===5?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,6)}`,esc(pages[P.page]));if(fresh)sayQuiz(pages[P.page]);}
+      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Gracias, ${name}, por crear magia en la aldea. Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
+    }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
+      if(P.part==='intro'){storyCard('assets/'+c.img[0],c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
+      else if(P.part==='page'){storyCard('assets/'+(c.img[P.page]||c.img[0]),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
+      else{const fin=`Fin de «${c.titulo}». Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/'+c.img[c.img.length-1],c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!`);}
+    }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
+    show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
+  }
+  mundoQueue(now,P);
+}
+/* Recuadro de la fila: qué cuento viene y en cuánto (si la pantalla se abrió con ?mio=ID, «¡Tu cuento!»). */
+function mundoQueue(now,P){
+  const box=show.querySelector('.ys-mq');if(!box)return;
+  const next=kidRows.filter(r=>r.t0>now).slice(0,3),mine=MINE&&kidRows.find(r=>r.id===MINE);
+  let h='';
+  if(mine&&mine.t0>now)h+=`<p class="ys-mq-mine">⭐ ¡Tu cuento sale en ${fmtWait(mine.t0-now)}!</p>`;
+  else if(mine&&mine.t0<=now&&now<mine.t1)h+=`<p class="ys-mq-mine">⭐ ¡Este es tu cuento!</p>`;
+  h+=next.length?`<b>🌍 En la fila</b>${next.map(r=>`<span>${esc(r.nombre)}${r.lugar?` · ${esc(r.lugar)}`:''} <i>en ${fmtWait(r.t0-now)}</i></span>`).join('')}`
+    :`<b>🌍 Cuentos del mundo</b><span>Crea tu cuento en la web y toca «📡 Transmitir»</span>`;
+  if(box.innerHTML!==h)box.innerHTML=h;
+}
+function kidPortal(r,s){const name=String(r.nombre||''),place=String(r.lugar||'');
+  show.innerHTML=`<div class="ys-kidportal"><div class="ys-bg" style="background-image:url('assets/santa-mirador.webp')"></div><div class="ys-kp-ring"></div><div class="ys-kp-ring b"></div><div class="ys-kp-dust"></div><div class="ys-kp-text"><small>✨ ¡Atención, mis Genios de la Aldea! ✨</small><p>Se ha creado un nuevo cuento de Navidad</p><h2>${esc(name)}</h2>${place?`<em>📍 desde ${esc(place)}</em>`:''}<b>«${esc(s.title)}»</b><i>¡Bienvenidos, bienvenidas! Que se abra el portal mágico de los cuentos.</i></div></div>`;}
 function nextStory(){
-  clearTimeout(showTimer);showAudio?.pause();showAudio=null;kidNow=false;
-  if(kidQ.length&&mode==='cuento'){kidStory(kidQ.shift());return;}
-  let item=storyQueue.shift();
-  if(item===undefined&&kidSeen){storyQueue=[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)];item=storyQueue.shift();}   // después de un cuento de un niño, siguen todos los cuentos
+  clearTimeout(showTimer);showAudio?.pause();showAudio=null;
+  const item=storyQueue.shift();
   if(item===undefined){startLista();return;}
   const name=($('#yt-story-name')?.value||params.get('nombre')||'').trim().slice(0,20),g=params.get('genero')||'boy';
   if(typeof item==='string'&&item.startsWith('a')){   // cuento en audio
@@ -1248,10 +1286,11 @@ function startShow(kind,arg){
   if(kind==='biblia'){base=.35;vol();refreshTicker(true);bibliaTick();}
   if(kind==='ninos'){base=.35;vol();ninRankT=0;refreshTicker(true);ninosTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
-  if(kind==='cuento'||kind==='cuentos'){mode='cuento';startKidWatch();storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
+  if(kind==='mundo'){base=.3;vol();mKey='';startKidWatch();mundoPoll();refreshTicker(true);}
+  if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
+setInterval(()=>{if(mode==='mundo')mundoTick();else if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -1321,7 +1360,7 @@ function nocheTick(){
 function route(m,arg,fromPase){
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos'||m==='mundo')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
   refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
@@ -1439,7 +1478,8 @@ function tick(){
 }
 const move=$('#yt-move');let pending=null;
 function tickerText(){const k=kidTicker(),t=tickerBase();return k.length?[...k,t].join('     ✦     '):t;}
-function tickerBase(){if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
+function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
+  if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
     '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');
   if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
@@ -1475,7 +1515,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','biblia','ninos','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
