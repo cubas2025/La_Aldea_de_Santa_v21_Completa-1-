@@ -151,8 +151,11 @@ async function mundo(){
   const {data,error}=await sb.rpc('cuentos_mundo');
   if(error)throw error;
   const t1=Date.now(),srv=new Date(data?.ahora).getTime();
-  return {filas:data?.filas||[],offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
+  return {filas:data?.filas||[],cuentos:Number(data?.cuentos)||0,offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
 }
+/* Cuenta al niño que creó su cuento (una vez por nombre + ciudad; supabase/actualizacion-contador-cuentos.sql). */
+const contados=new Set();
+async function countCuento(nombre,lugar){const k=`${nombre}|${lugar}`.toLowerCase();if(!configured||contados.has(k))return;contados.add(k);try{const sb=await client();await sb.rpc('contar_cuento',{p_nombre:nombre,p_lugar:lugar||''});}catch{}}
 let mundoCh=null;
 async function watchMundo(onChange){
   const sb=await client();if(mundoCh)return;
@@ -205,7 +208,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

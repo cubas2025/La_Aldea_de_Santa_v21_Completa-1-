@@ -49,6 +49,9 @@ const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(
 const packColorear=()=>!!(st.email&&st.pack);
 const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
+/* «🌍 Cuentos del mundo» es gratis siempre con la cuenta registrada: sin pase, el en vivo se abre solo en ese modo. */
+const mundoOnly=()=>!!st.email&&!canView('en-vivo');
+const openPage=page=>canView(page)||(page==='en-vivo'&&mundoOnly());
 function setState(next){st=next||{};if(st.email)store.set('aldea-cuenta-estado',st);else store.del('aldea-cuenta-estado');window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));render();}
 
 /* ---------- Supabase Auth ---------- */
@@ -220,8 +223,9 @@ function lockHtml(){
 }
 function pauseIn(section){for(const m of section.querySelectorAll('audio,video'))try{m.pause();}catch{}}
 function applyLock(){
-  for(const s of document.querySelectorAll('main > section.ac-locked'))if(s.id!==currentPage||canView(currentPage)){s.classList.remove('ac-locked');s.querySelector(':scope > .ac-lock')?.remove();}
-  if(canView(currentPage))return;
+  for(const s of document.querySelectorAll('main > section.ac-locked'))if(s.id!==currentPage||openPage(currentPage)){s.classList.remove('ac-locked');s.querySelector(':scope > .ac-lock')?.remove();}
+  document.body.classList.toggle('live-mundo-only',mundoOnly());
+  if(openPage(currentPage))return;
   const section=document.getElementById(currentPage);if(!section)return;
   let lock=section.querySelector(':scope > .ac-lock');
   if(!lock){lock=document.createElement('div');lock.className='ac-lock';section.prepend(lock);lock.addEventListener('click',e=>{if(e.target.closest('[data-ac-open]'))open();});}
@@ -253,7 +257,7 @@ function render(){
   applyLock();
 }
 
-window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,packColorear,canView,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
+window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,packColorear,canView,mundoOnly,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
 render();
 if(st.email)window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));
 /* Sesión guardada o regreso desde el enlace del correo: confirmamos con el servidor. */

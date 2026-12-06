@@ -203,15 +203,26 @@ window.addEventListener('message',e=>{if(!e.data?.yt||(e.source!==$('#live-h-fra
     const u=mk(),g=spGen;let ok=false;u.onstart=()=>{ok=true;};try{s.resume();}catch{}s.speak(u);
     setTimeout(()=>{if(ok||g!==spGen)return;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}setTimeout(()=>{try{s.resume();}catch{}s.speak(mk());},150);},6000);return;}   // en cola: no corta la frase anterior; avisa al terminar
   if(e.data.yt==='speak-stop'){spGen++;window.speechSynthesis?.cancel();return;}hSound=e.data.yt==='sound-on';hSoundBtn();});
-let vShow=null,vSound=true,goMode='',goMio=0;
+let vShow=null,vSound=true,goMode='',goMio=0,goScroll=false;
 /* Abrir el en vivo directamente en un modo (lo usa «📡 Transmitir mi cuento»: abre 🌍 Cuentos del mundo y marca «tu cuento»). */
 function applyGo(){
   if(!goMode||!root||!pageOn)return;const m=goMode;goMode='';
   if(fmt==='h'){const f=$('#live-h-frame');stopChannel();f.src=`${hUrl(false)}&modo=${m}${goMio?`&mio=${goMio}`:''}`;for(const x of $$('[data-hcmd]'))x.setAttribute('aria-selected',String(x.dataset.hcmd===m));}
   else setShow(m);
-  setTimeout(()=>$('#en-vivo')?.scrollIntoView({behavior:'smooth',block:'start'}),300);
+  if(goScroll){goScroll=false;setTimeout(()=>$('#en-vivo')?.scrollIntoView({behavior:'smooth',block:'start'}),300);}
 }
-window.ALDEA_LIVE_GO=(m,mio)=>{goMode=String(m||'');goMio=Number(mio)||0;if(location.hash==='#en-vivo'&&pageOn)applyGo();else location.hash='en-vivo';};
+/* Sin pase (cuenta registrada): el en vivo queda abierto solo en «🌍 Cuentos del mundo», gratis siempre. */
+const mundoOnly=()=>!!window.ALDEA_CUENTA?.mundoOnly?.();
+function mundoNote(){let n=$('#live-mundo-note');const on=mundoOnly()&&pageOn;
+  if(!n&&on){n=document.createElement('p');n.id='live-mundo-note';n.className='notice live-mundo-note';n.innerHTML='🌍 <strong>Cuentos del mundo es gratis siempre.</strong> Crea tu cuento con tu nombre y toca «📡 Transmitir» para verlo aquí. Los demás en vivos (Nombres, Quiz, Música…) son con tu pase. <a href="#paquetes">Ver pases</a>';root.querySelector('.wrap')?.prepend(n);}
+  if(n)n.hidden=!on;}
+root?.addEventListener('click',e=>{if(!mundoOnly())return;
+  if(e.target.closest('[data-fmt],[data-hlang],[data-lang]')){setTimeout(()=>{goMode='mundo';applyGo();},50);return;}   // cambiar formato o idioma recarga el en vivo: vuelve a Cuentos del mundo
+  const b=e.target.closest('[data-hcmd],[data-show],[data-mode],#live-studio');if(!b||(b.dataset.hcmd||b.dataset.show)==='mundo')return;
+  e.preventDefault();e.stopImmediatePropagation();pay?.openGate?.(null,null,'Sin pase puedes ver «🌍 Cuentos del mundo» gratis siempre. Para los demás en vivos, elige tu pase.');},true);
+root?.addEventListener('change',e=>{if(!mundoOnly()||!e.target.matches('[data-hpick],[data-vpick]'))return;e.stopImmediatePropagation();e.target.value='';pay?.openGate?.(null,null,'Sin pase puedes ver «🌍 Cuentos del mundo» gratis siempre. Para los demás en vivos, elige tu pase.');},true);
+window.addEventListener('aldea:cuenta',()=>{if(pageOn&&root){if(mundoOnly()){goMode=goMode||'mundo';applyGo();}mundoNote();}});
+window.ALDEA_LIVE_GO=(m,mio)=>{goMode=String(m||'');goMio=Number(mio)||0;goScroll=true;if(location.hash==='#en-vivo'&&pageOn)applyGo();else location.hash='en-vivo';};
 const vSend=msg=>$('#live-v-frame')?.contentWindow?.postMessage(msg,'*');
 function setShow(m,arg=''){
   const frame=$('#live-v-frame');
@@ -476,5 +487,5 @@ function openPresenter(){
 /* ---------- Arranque ---------- */
 buildChannel();buildCreator();liveBanner();
 if(panel)renderQueue();
-window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;if(pageOn){setFmt(fmt);applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}});
+window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;if(pageOn){setFmt(fmt);if(mundoOnly()&&!goMode)goMode='mundo';applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}mundoNote();});
 })();
