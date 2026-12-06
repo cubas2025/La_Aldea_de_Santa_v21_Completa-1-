@@ -144,6 +144,20 @@ async function watchCuentos(onRow){
   for(const r of data||[])onRow(r,true);
   sb.channel('cuentos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'cuentos_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
 }
+/* «🌍 Cuentos del mundo»: la fila con turnos del servidor y su hora (supabase/actualizacion-cuentos-del-mundo.sql).
+   mundo() la lee; watchMundo(fn) avisa al instante cuando alguien transmite un cuento (y la pantalla vuelve a leer). */
+async function mundo(){
+  const sb=await client(),t0=Date.now();
+  const {data,error}=await sb.rpc('cuentos_mundo');
+  if(error)throw error;
+  const t1=Date.now(),srv=new Date(data?.ahora).getTime();
+  return {filas:data?.filas||[],offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
+}
+let mundoCh=null;
+async function watchMundo(onChange){
+  const sb=await client();if(mundoCh)return;
+  mundoCh=sb.channel('cuentos-mundo').on('postgres_changes',{event:'*',schema:'public',table:'cuentos_aire'},()=>onChange()).subscribe();
+}
 async function sendCuento(st){
   const sb=await client();
   const {data,error}=await sb.rpc('enviar_cuento_aire',{p_nombre:st.nombre,p_lugar:st.lugar||'',p_edad:Number(st.edad)||null,p_genero:st.genero||'neutral',p_cuento:Number(st.cuento)||0,p_eleccion:st.eleccion?1:0});
@@ -191,7 +205,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;
