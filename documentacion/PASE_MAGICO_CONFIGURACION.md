@@ -60,7 +60,7 @@ verás «👑 Creador» y tendrás todo sin vencimiento.
 
 ## Binance Pay
 Para cobrar con Binance necesitas tu cuenta verificada (con tu DNI). Tu **Binance Pay ID** sale en la app:
-Perfil (arriba a la izquierda) → debajo de tu nombre, «ID». Ponlo en `pagos-config.js` → `binancePayId`.
+**Pagar → Recibir**, debajo de tu código QR. Ponlo en `pagos-config.js` → `binancePayId`.
 Mientras esté vacío, la web muestra tu correo, que también sirve para recibir por Binance Pay.
 
 ## Cuando un cliente paga el Pase Mágico Anual
