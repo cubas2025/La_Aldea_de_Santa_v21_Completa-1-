@@ -173,7 +173,8 @@ main > section.ac-locked > :not(.ac-lock){display:none!important}
 .ap-destello .ap-badge{background:#c98a12}
 .ap-paydlg{width:min(620px,calc(100vw - 24px));text-align:left;overflow:auto}
 .ap-paydlg h2,.ap-paydlg>.eyebrow{text-align:center}
-.ap-plan-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.ap-plan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.ap-plan-tabs button{padding:6px 4px;font-size:.9rem;line-height:1.2}
 .ap-plan-tabs button{min-height:46px;border:2px solid #eaddd1;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
 .ap-plan-tabs button[aria-selected=true]{border-color:var(--red);background:#fff4f4;color:var(--red-dark)}
 .ap-pay-summary{padding:12px 14px;border-radius:12px;background:#fbf6ef;margin-bottom:6px}
@@ -243,3 +244,14 @@ body.sin-marca .cubas-marca{display:none}
 .ap-qr-one small{display:block;margin-top:4px}
 .ap-airtm{display:flex;justify-content:center;width:100%;margin:4px 0 8px;background:#1a1a1a;color:#fff}
 .ap-airtm:hover{background:#333}
+
+/* Pack de los 30 libros para colorear */
+.ap-packages-three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;margin-inline:auto}
+@media (max-width:980px){.ap-packages-three{grid-template-columns:1fr;max-width:560px}}
+.ap-packcard .ap-badge{background:#2f7d4f}
+.ap-pack-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 0;padding:16px 18px;border:2px dashed #e1b75c;border-radius:12px;background:#fffaf0}
+.ap-pack-cta strong{display:block;font-size:1.1rem;color:#7c1022}
+.ap-pack-cta span{display:block;font-size:.875rem;color:var(--muted)}
+.ap-pack-cta .button{flex:none}
+@media (max-width:640px){.ap-pack-cta{flex-direction:column;align-items:stretch;text-align:center}}
+.ap-pack-note{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#fff4df}

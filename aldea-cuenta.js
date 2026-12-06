@@ -45,6 +45,8 @@ const DESTELLO_MAX={video:5,colorear:5,cuento:1};
 const destelloCredits=tipo=>destelloActive()?Math.max(0,(DESTELLO_MAX[tipo]||0)-(Number(st.destello?.[tipo])||0)):0;
 /* 1 libro para colorear y 1 cuento gratis, una vez por correo. */
 const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(0,1-(Number(st.gratis?.[tipo])||0)):0;
+/* Pack de los 30 libros para colorear (para siempre). */
+const packColorear=()=>!!(st.email&&st.pack);
 const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
 function setState(next){st=next||{};if(st.email)store.set('aldea-cuenta-estado',st);else store.del('aldea-cuenta-estado');window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));render();}
@@ -68,7 +70,7 @@ async function refresh(){
   const {data,error}=await sb.rpc('mi_acceso');
   const who=(u.email||'').toLowerCase()||(u.phone?'+'+String(u.phone).replace(/\D/g,''):'');
   if(error||!data){setState({email:who,creado:u.created_at,admin:false,vence:null,offset:0});return;}
-  setState({email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  setState({email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
 }
 /* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
 async function useDownload(tipo,reto=false){
@@ -80,9 +82,9 @@ async function useDownload(tipo,reto=false){
   return data||{ok:false,motivo:'sin_credito'};
 }
 /* El cliente activa su Pase Destello con el número de operación de su pago. */
-async function activateDestello(operacion,metodo,monto,pais){
-  const sb=await client();
-  const {error}=await sb.rpc('activar_destello',{p_operacion:operacion,p_metodo:metodo,p_monto:monto||'',p_pais:pais||''});
+async function activateDestello(operacion,metodo,monto,pais,plan='destello'){
+  const sb=await client(),args={p_operacion:operacion,p_metodo:metodo,p_monto:monto||'',p_pais:pais||''};
+  const {error}=plan==='destello'?await sb.rpc('activar_destello',args):await sb.rpc('activar_compra',{...args,p_plan:plan});
   if(error)throw new Error(/fetch|network/i.test(error.message||'')?'Sin conexión. Revisa tu internet e inténtalo otra vez.':(error.message||'No se pudo activar. Escríbenos por WhatsApp.'));
   await refresh();
 }
@@ -120,7 +122,7 @@ function destelloHtml(){
 function statusHtml(){
   if(isAdmin())return `<p class="ac-status ac-ok">👑 <strong>Creador</strong>: acceso total, sin vencimiento.</p>`;
   if(hasPass())return `<p class="ac-status ac-ok">✨ <strong>Pase Mágico activo</strong> hasta el ${esc(dateFmt(st.vence))}.</p>`;
-  const free=`<p class="fine">Gratis con tu cuenta: libro para colorear ${freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
+  const free=`${packColorear()?'<p class="ac-status ac-ok">🖍️ <strong>Pack de los 30 libros para colorear</strong>: descárgalos cuando quieras.</p>':''}<p class="fine">Gratis con tu cuenta: libro para colorear ${packColorear()?'✓ incluido en tu pack':freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
   if(destelloActive())return destelloHtml()+free;
   const t=trialLeft();
   if(t>0)return `<p class="ac-status ac-trial">⏳ <strong>Prueba gratis:</strong> te quedan ${esc(left(t))} para probar toda la aldea.</p>${free}<p class="fine">Para descargar tus videos: Pase Destello ${esc(destelloPrice())} (24 horas) o Pase Mágico Anual (${esc(priceLine())}).</p>`;
@@ -251,7 +253,7 @@ function render(){
   applyLock();
 }
 
-window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,canView,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
+window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,packColorear,canView,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
 render();
 if(st.email)window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));
 /* Sesión guardada o regreso desde el enlace del correo: confirmamos con el servidor. */
