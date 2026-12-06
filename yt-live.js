@@ -226,6 +226,9 @@ function sayPump(){
    suena nada) y todas las frases siguientes quedan en cola para siempre. Si una frase no empieza a sonar en 6 s, o
    no termina a tiempo, se cancela la voz para destrabarla y se vuelve a intentar. */
 let speakStuck=0;
+/* Las voces del navegador (sobre todo las de Google en Chrome) se cortan solas en los textos largos (~15 s):
+   se leen frase por frase, en trozos cortos, para que cada página del cuento se escuche completa. */
+const voiceChunks=t=>{const out=[];let cur='';for(const f of String(t).split(/(?<=[.!?…;:»])\s+/)){if(cur&&(cur+' '+f).length>170){out.push(cur);cur=f;}else cur=cur?cur+' '+f:f;}if(cur)out.push(cur);return out.flatMap(x=>x.length<=230?[x]:x.split(/(?<=,)\s+/));};
 function speakNow(text,pitch,item){return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
   const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
@@ -237,13 +240,13 @@ function speakNow(text,pitch,item){return new Promise(res=>{
   const t=setTimeout(()=>{if(local&&!done){speakStuck++;try{s.cancel();}catch{}}fin();},est*1.6+2500);sayWait.set(id,fin);
   if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
   if(!s){clearTimeout(t);setTimeout(fin,est);return;}
-  const u=new SpeechSynthesisUtterance(text),v=bestVoice();u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
-  u.onstart=()=>{started=true;};u.onend=fin;u.onerror=fin;
-  try{s.resume();}catch{}s.speak(u);
-  // si no empieza a sonar, se destraba la voz y se intenta una vez más
-  kick=setTimeout(()=>{if(done||started)return;speakStuck++;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}
-    const u2=new SpeechSynthesisUtterance(text);if(v)u2.voice=v;u2.lang=u.lang;u2.rate=1;u2.pitch=pitch;u2.onend=fin;u2.onerror=fin;
-    setTimeout(()=>{if(!done){try{s.resume();}catch{}s.speak(u2);}},150);},6000);
+  const v=bestVoice(),parts=voiceChunks(text);let k=0;
+  const part=()=>{if(done)return;if(k>=parts.length){fin();return;}
+    const u=new SpeechSynthesisUtterance(parts[k++]);u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
+    u.onstart=()=>{started=true;};u.onend=part;u.onerror=part;try{s.resume();}catch{}s.speak(u);};
+  part();
+  // si no empieza a sonar, se destraba la voz y se intenta una vez más desde el principio
+  kick=setTimeout(()=>{if(done||started)return;speakStuck++;if(u0)u0.onend=u0.onerror=u0.onstart=null;try{s.cancel();}catch{}k=0;setTimeout(part,150);},6000);
 });}
 // Chrome corta las frases largas de sus voces en línea a los ~15 s: un pausa/sigue cada 10 s lo evita.
 setInterval(()=>{const s=window.speechSynthesis;if(s?.speaking&&!s.paused&&/google/i.test(bestVoice()?.name||'')){s.pause();s.resume();}},10000);
@@ -658,7 +661,7 @@ const NSCHED=(()=>{const seg=[];let t=0,story=0;const add=(type,d,x)=>{seg.push(
     for(let i=0;i<PER;i++){const k=r*PER+i,q=NIN[ninOrder[k]],sh=READ(q)+THINK;add('q',sh+ANS(q),{round:r,qn:i,k,show:sh});}
     if((r+1)%3===0&&NCU.length){const c=story%NCU.length,cu=NCU[c];
       add('cintro',12000,{round:r,c});
-      cu.paginas.forEach((p,i)=>add('page',Math.max(10000,(wc(p)*.46+3.5)*1000),{round:r,c,pg:i}));
+      cu.paginas.forEach((p,i)=>add('page',Math.max(10000,(wc(p)*.5+4)*1000),{round:r,c,pg:i}));   // ~2 palabras por segundo: la voz termina cada página
       add('ana',Math.max(20000,(wc(ninAna(cu))*.46+5)*1000),{round:r,c});
       add('cqi',9000,{round:r,c});
       for(let i=0;i<PER;i++){const q=cu.preguntas[i],sh=READ(q)+THINK;add('cq',sh+ANS(q),{round:r,c,qn:i,show:sh});}
@@ -799,11 +802,14 @@ function audioStory(a){
    la misma fila y la hora del servidor, así que en todos los dispositivos se ve el mismo cuento en el mismo segundo.
    Entre turno y turno se cuentan los cuentos clásicos (cuentos-mundo-data.js), también por reloj.
    Solo llegan nombre, lugar, edad, cuento y elección (nunca fotos). */
-const CMUNDO=window.CUENTOS_MUNDO||[],MINE=Number(params.get('mio'))||0;
+/* Imágenes de los cuentos: un número N es assets/navidad/diseno-NN.webp; si falta, se elige una por página. */
+const cimg=(c,i)=>{if(typeof c.img==='string'&&i===0)return c.img;const l=Array.isArray(c.img)?c.img:[];let x=l[Math.min(i,l.length-1)];if(x===undefined)x=1+((c.titulo.length*7+i*5)%25);return 'assets/'+(typeof x==='number'?`navidad/diseno-${String(x).padStart(2,'0')}.webp`:x);};
+// Primero los 12 cuentos del Quiz Niños y luego los de Cuentos del mundo (sin repetir títulos)
+const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titulo,autor,img,paginas})=>({titulo,autor,img,paginas})),...(window.CUENTOS_MUNDO||[])]){const k=String(c.titulo).toLowerCase();if(!c.paginas?.length||seen.has(k))continue;seen.add(k);out.push(c);}return out;})(),MINE=Number(params.get('mio'))||0;
 let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
 const mNow=()=>Date.now()+mOff;
-const KID_INTRO=22000,KID_PAGE=26000,KID_END=17000;   // = 195 s, igual que el turno del servidor
-const CL_INTRO=11000,CL_END=9000,clPage=t=>Math.round(Math.max(18,wc(t)*.44+6))*1000;
+const KID_INTRO=20000,KID_PAGE=27000,KID_END=13000;   // = 195 s, igual que el turno del servidor
+const CL_INTRO=10000,CL_END=13000,clPage=t=>Math.round(Math.max(16,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina la página
 const CL_TL=(()=>{let t=0;return CMUNDO.map((c,i)=>{const pages=c.paginas.map(clPage),dur=CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,o={i,at:t,dur,pages};t+=dur;return o;});})();
 const CL_TOTAL=CL_TL.reduce((a,b)=>a+b.dur,0)||1,CL_EPOCH=Date.UTC(2026,0,1);
 async function mundoPoll(){
@@ -840,13 +846,13 @@ function mundoTick(){
   const now=mNow(),P=mundoPos(now),fresh=P.e<4000;   // la voz solo empieza si la parte acaba de empezar: así nunca se desfasa
   if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
     if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
-      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos, bienvenidas, a la aldea de Santa! Que se abra el portal mágico de los cuentos, que brillen las estrellas y que empiece la aventura: ${s.title}.`);}
+      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a la aldea de Santa! Que se abra el portal mágico: ${s.title}.`);}
       else if(P.part==='page'){storyCard('assets/'+SCENES[P.page===0?'village':P.page===5?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,6)}`,esc(pages[P.page]));if(fresh)sayQuiz(pages[P.page]);}
-      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Gracias, ${name}, por crear magia en la aldea. Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
+      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
     }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
-      if(P.part==='intro'){storyCard('assets/'+c.img[0],c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
-      else if(P.part==='page'){storyCard('assets/'+(c.img[P.page]||c.img[0]),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
-      else{const fin=`Fin de «${c.titulo}». Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/'+c.img[c.img.length-1],c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!`);}
+      if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
+      else if(P.part==='page'){storyCard(cimg(c,P.page),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
+      else{const fin=`Fin de «${c.titulo}». Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!`);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
   }

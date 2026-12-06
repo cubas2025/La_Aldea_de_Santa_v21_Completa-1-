@@ -196,12 +196,19 @@ const hSend=msg=>$('#live-h-frame')?.contentWindow?.postMessage(msg,'*');   // s
 function hSoundBtn(){const b=$('#live-h-sound');if(b)b.textContent=STR[lang][hSound?'hMute':'hSound'];for(const x of $$('[data-hlang]'))x.setAttribute('aria-pressed',String(x.dataset.hlang===lang));}
 function narrVoice(){const vs=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^es([-_]|$)/i.test(v.lang));const sc=v=>(/natural|online|neural/i.test(v.name)?6:0)+(/google/i.test(v.name)?3:0)+(/mx|us|419/i.test(v.lang)?2:/es[-_]es/i.test(v.lang)?1:0)+(/jorge|pablo|alvaro|álvaro|raul|raúl|diego|gerardo|male|hombre/i.test(v.name)?1:0);return vs.sort((a,b)=>sc(b)-sc(a))[0]||null;}
 window.speechSynthesis?.getVoices?.();
+// Chrome corta las voces de Google a los ~15 s: un pausa/sigue cada 10 s lo evita (además, se lee frase por frase).
+setInterval(()=>{const s=window.speechSynthesis;if(s?.speaking&&!s.paused&&/google/i.test(narrVoice()?.name||'')){s.pause();s.resume();}},10000);
 let spGen=0;   // sube al cortar la voz: el vigilante no repite una frase ya cortada
+/* Las voces del navegador (sobre todo las de Google en Chrome) se cortan solas en los textos largos (~15 s):
+   se leen frase por frase, en trozos cortos, para que cada página del cuento se escuche completa. */
+const lvChunks=t=>{const out=[];let cur='';for(const f of String(t).split(/(?<=[.!?…;:»])\s+/)){if(cur&&(cur+' '+f).length>170){out.push(cur);cur=f;}else cur=cur?cur+' '+f:f;}if(cur)out.push(cur);return out.flatMap(x=>x.length<=230?[x]:x.split(/(?<=,)\s+/));};
+
 window.addEventListener('message',e=>{if(!e.data?.yt||(e.source!==$('#live-h-frame')?.contentWindow&&e.source!==$('#live-v-frame')?.contentWindow))return;
-  if(e.data.yt==='speak'&&typeof e.data.text==='string'){const s=window.speechSynthesis,src=e.source,id=e.data.id,end=()=>src?.postMessage({yt:'speak-end',id},'*');if(!s){end();return;}const mk=()=>{const u=new SpeechSynthesisUtterance(e.data.text.slice(0,600)),v=narrVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.pitch=Math.min(2,Math.max(.5,Number(e.data.pitch)||.95));u.onend=u.onerror=end;return u;};
+  if(e.data.yt==='speak'&&typeof e.data.text==='string'){const s=window.speechSynthesis,src=e.source,id=e.data.id,end=()=>src?.postMessage({yt:'speak-end',id},'*');if(!s){end();return;}const parts=lvChunks(e.data.text.slice(0,1500)),v=narrVoice(),g=spGen;let k=0,ok=false,cur=null;
+    const next=()=>{if(g!==spGen)return;if(k>=parts.length){end();return;}const u=new SpeechSynthesisUtterance(parts[k++]);if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.pitch=Math.min(2,Math.max(.5,Number(e.data.pitch)||.95));u.onstart=()=>{ok=true;};u.onend=u.onerror=next;cur=u;try{s.resume();}catch{}s.speak(u);};
+    next();
     // vigilante: si la voz del navegador se atascó y la frase no empieza en 6 s, se destraba y se intenta otra vez
-    const u=mk(),g=spGen;let ok=false;u.onstart=()=>{ok=true;};try{s.resume();}catch{}s.speak(u);
-    setTimeout(()=>{if(ok||g!==spGen)return;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}setTimeout(()=>{try{s.resume();}catch{}s.speak(mk());},150);},6000);return;}   // en cola: no corta la frase anterior; avisa al terminar
+    setTimeout(()=>{if(ok||g!==spGen)return;if(cur)cur.onend=cur.onerror=cur.onstart=null;try{s.cancel();}catch{}k=0;setTimeout(next,150);},6000);return;}   // en cola: no corta la frase anterior; avisa al terminar
   if(e.data.yt==='speak-stop'){spGen++;window.speechSynthesis?.cancel();return;}hSound=e.data.yt==='sound-on';hSoundBtn();});
 let vShow=null,vSound=true,goMode='',goMio=0,goScroll=false;
 /* Abrir el en vivo directamente en un modo (lo usa «📡 Transmitir mi cuento»: abre 🌍 Cuentos del mundo y marca «tu cuento»). */

@@ -43,7 +43,8 @@ function dialog(){
   dlg.addEventListener('close',()=>{try{speechSynthesis.cancel();}catch{}});
   return dlg;
 }
-function speak(t){try{if(!store.get('aldea-ninos-voz',true))return;const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';const v=s.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;s.speak(u);}catch{}}
+/* La voz lee frase por frase: las voces del navegador se cortan solas en los textos largos (~15 s). */
+function speak(t){try{if(!store.get('aldea-ninos-voz',true))return;const s=speechSynthesis;s.cancel();const v=s.getVoices().find(v=>/^es/i.test(v.lang));const parts=[];let cur='';for(const f of String(t).split(/(?<=[.!?…;:»])\s+/)){if(cur&&(cur+' '+f).length>170){parts.push(cur);cur=f;}else cur=cur?cur+' '+f:f;}if(cur)parts.push(cur);for(const p of parts){const u=new SpeechSynthesisUtterance(p);u.lang='es-MX';if(v)u.voice=v;s.speak(u);}}catch{}}
 
 function play(mat='all'){
   const d=dialog(),body=d.querySelector('[data-qn-body]');if(!d.open)d.showModal();
