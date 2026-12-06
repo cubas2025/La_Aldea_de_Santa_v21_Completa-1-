@@ -196,28 +196,48 @@ function bestVoice(){
   const score=v=>(/natural|online|neural/i.test(v.name)?6:0)+(/google/i.test(v.name)?3:0)+(/mx|us|419/i.test(v.lang)?2:/es[-_]es/i.test(v.lang)?1:0)+(/jorge|pablo|alvaro|álvaro|raul|raúl|diego|gerardo|male|hombre/i.test(v.name)?1:0);
   return vs.sort((a,b)=>score(b)-score(a))[0]||null;
 }
-/* Cola de voz: cada frase espera a que termine la anterior (nunca se corta a la mitad). say() devuelve una promesa que se
-   cumple cuando la frase terminó de decirse (aviso del navegador, o de la página que la contiene; con un tope de seguridad). */
-let sayChain=Promise.resolve(),sayGen=0,sayId=0;const sayWait=new Map();
-const speechBusy=()=>sayWait.size>0;
-function say(text,pitch=.95){
+/* Cola de voz: cada frase espera a que termine la anterior. say() devuelve una promesa que se cumple cuando la frase
+   terminó de decirse (aviso del navegador, o de la página que la contiene; con un tope de seguridad).
+   Prioridad del quiz: la pregunta y la respuesta (sayQuiz) se leen EN EL MOMENTO en que salen en pantalla. Pasan delante
+   de la fila; si la voz estaba leyendo una pregunta o respuesta anterior, se corta (ya no corresponde); si leía otra cosa
+   (un nombre, un aviso), se corta y vuelve a leerse completa justo después. Así el narrador nunca se desfasa. */
+let sayGen=0,sayId=0,sayQ=[],sayCur=null;const sayWait=new Map();
+const speechBusy=()=>sayWait.size>0||sayQ.length>0;
+function say(text,pitch=.95,quiz=false){
   if(!soundOn||!narr||!text)return Promise.resolve();
-  const gen=sayGen,p=sayChain.then(()=>gen===sayGen?speakNow(text,pitch):null);
-  sayChain=p.catch(()=>{});return p;
+  return new Promise(res=>{
+    const it={text,pitch,quiz,res,gen:sayGen,again:0};
+    if(quiz){
+      sayQ=sayQ.filter(x=>{if(x.quiz){x.res();return false;}return true;});   // preguntas/respuestas viejas: fuera
+      sayQ.unshift(it);
+      const c=sayCur;if(c){if(!c.quiz&&c.again<1){c.cut=true;sayQ.splice(1,0,{text:c.text,pitch:c.pitch,quiz:false,res:c.res,gen:c.gen,again:1});}c.stop?.();}
+    }else sayQ.push(it);
+    sayPump();
+  });
+}
+const sayQuiz=text=>say(text,.95,true);
+function sayPump(){
+  if(sayCur||!sayQ.length)return;
+  const it=sayQ.shift();if(it.gen!==sayGen){it.res();sayPump();return;}
+  sayCur=it;
+  speakNow(it.text,it.pitch,it).then(()=>{if(sayCur===it)sayCur=null;if(!it.cut)it.res();sayPump();});
 }
 /* Vigilante de la voz: en transmisiones largas Chrome/Edge a veces se «atascan» (dicen que siguen hablando pero no
    suena nada) y todas las frases siguientes quedan en cola para siempre. Si una frase no empieza a sonar en 6 s, o
    no termina a tiempo, se cancela la voz para destrabarla y se vuelve a intentar. */
 let speakStuck=0;
-function speakNow(text,pitch){return new Promise(res=>{
+function speakNow(text,pitch,item){return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
   const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
   let done=false,started=false,kick=0;
-  const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(kick);sayWait.delete(id);res();};
+  const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(kick);sayWait.delete(id);if(item)item.stop=null;res();};
+  /* Cortar esta frase (la pregunta nueva tiene prioridad). */
+  if(item)item.stop=()=>{if(done)return;if(local){u0&&(u0.onend=u0.onerror=u0.onstart=null);try{s.cancel();}catch{}}else if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');fin();};
+  let u0=null;
   const t=setTimeout(()=>{if(local&&!done){speakStuck++;try{s.cancel();}catch{}}fin();},est*1.6+2500);sayWait.set(id,fin);
   if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
   if(!s){clearTimeout(t);setTimeout(fin,est);return;}
-  const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
+  const u=new SpeechSynthesisUtterance(text),v=bestVoice();u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
   u.onstart=()=>{started=true;};u.onend=fin;u.onerror=fin;
   try{s.resume();}catch{}s.speak(u);
   // si no empieza a sonar, se destraba la voz y se intenta una vez más
@@ -228,7 +248,7 @@ function speakNow(text,pitch){return new Promise(res=>{
 // Chrome corta las frases largas de sus voces en línea a los ~15 s: un pausa/sigue cada 10 s lo evita.
 setInterval(()=>{const s=window.speechSynthesis;if(s?.speaking&&!s.paused&&/google/i.test(bestVoice()?.name||'')){s.pause();s.resume();}},10000);
 addEventListener('message',e=>{if(e.source===parent&&e.data?.yt==='speak-end')sayWait.get(e.data.id)?.();});
-function hush(){sayGen++;sayChain=Promise.resolve();for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
+function hush(){sayGen++;for(const x of sayQ.splice(0))x.res();const c=sayCur;sayCur=null;if(c){c.cut=false;c.stop?.();}for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
 window.speechSynthesis?.getVoices?.();
 /* Partidas: 60 s de presentador y luego 10 preguntas. Cada pregunta dura lo que necesita:
    lectura (según sus palabras) + 8 s para responder + respuesta y explicación (según sus palabras).
@@ -510,7 +530,7 @@ function quizTick(){
   if(k!==quizIdx){
     quizIdx=k;hostKey='';const q=QUIZ[quizOrder[P.k]],r=rng(P.k*7919+13);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);quizQ=q;quizOpts=opts;
-    if(t<4000)say(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
+    if(t<4000)sayQuiz(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
     show.innerHTML=`<div class="ys-quiz"><span class="ys-chip">🎯 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(CAT[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;
   }
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
@@ -520,7 +540,7 @@ function quizTick(){
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();
-    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>say(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
+    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>sayQuiz(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
 }
 /* ---------- Quiz Bíblico: 500 preguntas de la Biblia hebrea (de Génesis a Malaquías) ----------
    Misma ventana que el quiz, pero sin nada de Santa: fondo de imagen bíblica según el tema de cada pregunta
@@ -611,13 +631,13 @@ function bibliaTick(){
   if(P.k!==bibIdx){bibIdx=P.k;bibKey='';const q=BIB[bibOrder[P.k]],r=rng(P.k*7919+101);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(bibPick(q.tema,P.k));
     const nq=BIB[bibOrder[(P.k+1)%BIB.length]];if(nq){const n2=bibPick(nq.tema,P.k+1);if(!bibImgOk.has(n2)){const im=new Image();im.onload=()=>bibImgOk.set(n2,true);im.src=bibSrc(n2);}}   // precarga la escena de la siguiente pregunta
-    if(t<4000)say(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
+    if(t<4000)sayQuiz(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
   card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
-    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>say(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
+    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>sayQuiz(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
 }
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
 let slideIdx=-1;
