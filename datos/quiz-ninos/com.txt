@@ -1,0 +1,111 @@
+# Comunicación
+¿Cuántas vocales tiene el español?|5|7|3|A, E, I, O, U.
+¿Cuál de estas letras es una vocal?|E|M|T|Las vocales son A, E, I, O, U.
+¿Qué palabra empieza con la letra M?|Mamá|Papá|Casa|Mamá empieza con M.
+¿Qué palabra está escrita correctamente?|Árbol|Arvol|Harbol|Se escribe con b y tilde: árbol.
+¿Qué signo usamos al final de una pregunta en español?|?|!|.|En español se abre ¿ y se cierra ?.
+¿Qué signos encierran una exclamación?|¡ !|¿ ?|( )|¡Qué alegría! lleva signos de exclamación.
+¿Con qué letra empiezan los nombres propios?|Con mayúscula|Con minúscula|Con número|María, Lima y Perú van con mayúscula.
+¿Cuál es un nombre propio?|Lima|ciudad|perro|Lima es el nombre de una ciudad.
+¿Qué palabra es un sustantivo?|Mesa|Correr|Bonito|Mesa es el nombre de una cosa.
+¿Qué palabra es un verbo?|Saltar|Silla|Azul|Saltar es una acción.
+¿Qué palabra es un adjetivo?|Alegre|Comer|Libro|Alegre dice cómo es alguien.
+¿Cuál es el plural de «lápiz»?|Lápices|Lápizs|Lápiz|La z cambia a c: lápices.
+¿Cuál es el plural de «flor»?|Flores|Flors|Floris|Se agrega -es: flores.
+¿Cuál es el femenino de «niño»?|Niña|Niñe|Niños|Niño → niña.
+¿Cuál es el femenino de «rey»?|Reina|Reya|Reyesa|Rey → reina.
+¿Qué palabra significa lo contrario de «grande»?|Pequeño|Enorme|Gigante|Son antónimos.
+¿Qué palabra significa lo mismo que «feliz»?|Contento|Triste|Enojado|Son sinónimos.
+¿Cuántas sílabas tiene la palabra «ma-ri-po-sa»?|4|3|5|Ma-ri-po-sa: 4 sílabas.
+¿Cuántas sílabas tiene «sol»?|1|2|3|Sol es monosílaba.
+¿Qué letra falta? «Ca_a» (donde vivimos)|S|Z|C|Casa se escribe con s.
+¿Qué palabra rima con «ratón»?|Botón|Gato|Mesa|Ratón y botón terminan en -ón.
+¿Qué palabra rima con «estrella»?|Bella|Luna|Cielo|Estrella y bella riman.
+¿Qué es un cuento?|Una historia corta con personajes|Una lista de compras|Un número|Tiene inicio, nudo y desenlace.
+¿Cuáles son las partes de un cuento?|Inicio, nudo y desenlace|Arriba, abajo y centro|Lunes, martes y miércoles|Así se ordena la historia.
+¿Qué es el título de un texto?|El nombre del texto|El último párrafo|La firma|El título nos dice de qué trata.
+¿Qué es una adivinanza?|Un juego de palabras para adivinar algo|Un poema largo|Una receta|«Blanca por dentro, verde por fuera…».
+Adivina: «Blanca por dentro, verde por fuera; si quieres que te lo diga, espera». ¿Qué es?|La pera|La sandía|El limón|«Espera» suena como «es pera».
+¿Qué es un trabalenguas?|Una frase difícil de decir rápido|Un tipo de carta|Un dibujo|«Tres tristes tigres…».
+¿Qué texto sirve para preparar una comida?|La receta|El cuento|El poema|La receta tiene ingredientes y pasos.
+¿Qué texto escribimos para invitar a alguien a una fiesta?|Una invitación|Una noticia|Una receta|Dice día, hora y lugar.
+¿Qué escribimos al inicio de una carta?|Lugar, fecha y saludo|El final del cuento|La firma solamente|Luego va el cuerpo y la despedida.
+¿Quién es el autor de un libro?|La persona que lo escribió|El que lo vende|El que lo lee|El autor crea el texto.
+¿Qué es una fábula?|Un cuento con animales que deja una moraleja|Un periódico|Un diccionario|Esopo escribió fábulas.
+¿Qué es la moraleja?|La enseñanza de una fábula|El título|El primer personaje|Nos deja un aprendizaje.
+¿Qué fábula cuenta que la tortuga le ganó la carrera a la liebre?|La liebre y la tortuga|La cigarra y la hormiga|El león y el ratón|Enseña que la constancia gana.
+¿Qué aprendemos de «La cigarra y la hormiga»?|A trabajar y prepararnos|A dormir todo el día|A no compartir nunca|La hormiga guardó comida para el invierno.
+¿Qué palabra lleva tilde?|Canción|Casa|Mesa|Canción es aguda terminada en n.
+¿Qué palabra se escribe con «ll»?|Lluvia|Yema|Yoyo|Lluvia va con ll.
+¿Qué palabra se escribe con «h»?|Helado|Elefante|Oso|Helado lleva h al inicio.
+¿Qué palabra está en orden alfabético primero?|Ardilla|Burro|Caballo|La A va antes que la B y la C.
+¿Qué letra va después de la «g» en el abecedario?|H|F|J|...f, g, h, i...
+¿Cuántas letras tiene el abecedario español?|27|20|30|Incluye la ñ.
+¿Qué letra tiene el español que no tiene el inglés?|Ñ|K|W|La ñ es muy nuestra: niño, año.
+¿Qué palabra tiene la letra ñ?|Muñeca|Mesa|Lápiz|Mu-ñe-ca.
+¿Qué es un diccionario?|Un libro que explica el significado de las palabras|Un libro de cuentos|Un álbum de fotos|Las palabras van en orden alfabético.
+¿Qué hacemos cuando leemos en voz alta?|Leemos para que otros escuchen|Leemos en silencio|No leemos|Debemos leer claro y despacio.
+¿Cómo se llama la persona que escribe poemas?|Poeta|Pintor|Cartero|El poeta escribe versos.
+¿Cómo se llama cada línea de un poema?|Verso|Párrafo|Capítulo|Varias líneas forman una estrofa.
+¿Cómo se llama un grupo de versos?|Estrofa|Oración|Libro|Las estrofas se separan con espacio.
+¿Qué tipo de texto da noticias de lo que pasó?|La noticia|La adivinanza|La canción de cuna|Las noticias responden qué, quién, cuándo y dónde.
+¿Qué tiene una oración?|Sujeto y predicado|Solo números|Solo dibujos|Ejemplo: «El perro ladra».
+En «El gato duerme», ¿quién realiza la acción?|El gato|Duerme|El|El sujeto es «el gato».
+¿Qué palabra es un artículo?|La|Casa|Corre|Los artículos son el, la, los, las, un, una…
+¿Cuál es el diminutivo de «perro»?|Perrito|Perrazo|Perros|-ito hace pequeño.
+¿Cuál es el aumentativo de «casa»?|Casona|Casita|Casero|-ona hace grande.
+¿Qué significa «pequeño»?|De poco tamaño|Muy grande|Muy alto|Lo contrario de grande.
+¿Qué palabra es compuesta?|Paraguas|Mesa|Árbol|Para + aguas = paraguas.
+¿Qué palabra se forma con «saca» + «puntas»?|Sacapuntas|Puntilla|Sacar|Es una palabra compuesta.
+¿Qué hacemos en un diálogo?|Conversamos dos o más personas|Pintamos|Corremos|En el diálogo hablamos por turnos.
+¿Qué signo se usa en los diálogos escritos?|La raya (—)|El signo de suma|El asterisco|La raya indica que alguien habla.
+¿Qué es un afiche?|Un cartel con imagen y texto breve para informar|Una carta larga|Un cuento|Se pega en lugares visibles.
+¿Qué personaje de cuento perdió su zapatilla de cristal?|Cenicienta|Caperucita|Blancanieves|Se le cayó al salir del baile.
+¿A quién visitaba Caperucita Roja?|A su abuelita|A su tía|Al lobo|Llevaba una canasta.
+¿Qué personaje creció su nariz al mentir?|Pinocho|Peter Pan|Aladino|Era un muñeco de madera.
+¿Cuántos cerditos había en el famoso cuento del lobo?|3|7|2|Uno hizo su casa de ladrillos.
+¿Qué material usó el cerdito más prudente para su casa?|Ladrillos|Paja|Madera|El lobo no pudo derribarla.
+¿Qué palabra está bien escrita?|Bicicleta|Vicicleta|Bisicleta|Se escribe con b y c.
+¿Qué palabra empieza con la letra «z»?|Zorro|Sapo|Casa|Zo-rro empieza con z.
+¿Qué palabra es esdrújula?|Pájaro|Canción|Mesa|La tilde va en la antepenúltima sílaba: pá-ja-ro.
+¿Qué es un párrafo?|Un grupo de oraciones sobre una idea|Una sola letra|Un dibujo|Empieza con mayúscula y termina en punto aparte.
+¿Qué signo usamos para separar elementos de una lista?|La coma|El punto final|El signo de pregunta|Ejemplo: manzanas, peras y uvas.
+¿Qué hacemos al escuchar a alguien con respeto?|Lo miramos y no lo interrumpimos|Gritamos|Nos vamos|Escuchar es parte de comunicar.
+¿Qué tipo de texto es «Había una vez…»?|Un cuento|Una receta|Una carta formal|Así empiezan muchos cuentos.
+¿Qué texto da instrucciones para armar un juguete?|Instructivo|Poema|Noticia|Dice los pasos en orden.
+¿Qué es un sinónimo de «hablar»?|Conversar|Callar|Dormir|Significan casi lo mismo.
+¿Qué es un antónimo de «día»?|Noche|Tarde|Sol|Día y noche son contrarios.
+¿Qué antónimo tiene «abrir»?|Cerrar|Empujar|Mirar|Abrir y cerrar son opuestos.
+¿Qué palabra es un saludo?|Hola|Adiós|Gracias|Hola sirve para saludar.
+¿Qué palabra mágica decimos para pedir algo?|Por favor|Dame ya|Rápido|Por favor es una palabra amable.
+¿Qué decimos cuando alguien nos ayuda?|Gracias|Nada|Vete|Agradecer es de buena educación.
+¿Qué letra suena igual que la «b» en español?|V|M|T|Por eso hay que aprender bien la ortografía.
+¿Cuál es un texto que se lee en las bodas, cumpleaños o actuaciones escolares, en verso?|Poesía o recitación|Receta|Boleta|Se recita con emoción.
+¿Qué es el narrador de un cuento?|Quien cuenta la historia|El dibujante|El que compra el libro|Puede ser un personaje o no.
+¿Quién es el protagonista?|El personaje principal|El que menos aparece|El autor|La historia gira a su alrededor.
+¿Qué es un personaje secundario?|Uno que acompaña al principal|El autor|El título|Ayuda a contar la historia.
+¿Qué palabra es un número escrito?|Cuatro|Cuarto|Cuadro|Cuatro es el número 4.
+¿Qué palabra es correcta para varios pájaros juntos?|Bandada|Manada|Cardumen|Una bandada de pájaros.
+¿Cómo se llama un grupo de peces?|Cardumen|Rebaño|Jauría|Los peces nadan en cardumen.
+¿Cómo se llama un grupo de ovejas?|Rebaño|Enjambre|Bandada|Un rebaño de ovejas.
+¿Cómo se llama un grupo de abejas?|Enjambre|Manada|Cardumen|Las abejas forman enjambres.
+¿Qué es una sílaba tónica?|La sílaba que suena más fuerte|La última letra|Una vocal muda|En «mesa», la tónica es «me».
+¿Qué palabra es aguda?|Reloj|Casa|Lápiz|La fuerza va en la última sílaba: re-LOJ.
+¿Qué hacemos antes de escribir un cuento?|Pensamos ideas y personajes|Lo borramos|Lo rompemos|Planificar ayuda a escribir mejor.
+¿Qué texto usamos para contar lo que nos pasó en el día?|El diario personal|La receta|El instructivo|Empieza con «Querido diario».
+¿Qué es una leyenda?|Un relato tradicional que mezcla realidad y fantasía|Una lista de precios|Una noticia de hoy|Se cuenta de generación en generación.
+¿Qué leyenda peruana cuenta el origen de los incas desde el lago Titicaca?|Manco Cápac y Mama Ocllo|El Dorado|La Llorona|Salieron del lago Titicaca.
+¿Qué hacía Manco Cápac con su bastón de oro?|Lo hundía en la tierra para fundar el Cusco|Lo usaba para pescar|Lo regalaba|Donde se hundió fundaron la ciudad.
+¿Qué tipo de palabra es «rápidamente»?|Adverbio|Sustantivo|Artículo|Dice cómo se hace la acción.
+¿Qué palabra completa la oración «Yo ___ un libro»?|leo|leen|leímos ayer los dos|Con «yo» decimos «leo».
+¿Qué palabra completa «Ellos ___ al parque»?|van|voy|vas|Con «ellos» decimos «van».
+¿Cuál es el singular de «peces»?|Pez|Pece|Peza|Un pez, dos peces.
+¿Qué es un texto descriptivo?|Uno que cuenta cómo es algo o alguien|Uno que ordena pasos|Uno con rimas|Describe colores, formas y tamaños.
+¿Qué palabras describen a un gatito?|Suave, pequeño y juguetón|Cuadrado, metálico y frío|Rápido como un avión de metal|Son adjetivos para describir.
+¿Qué usamos para escribir el fin de una oración?|Punto|Coma|Guion|El punto cierra la oración.
+¿Cuál es el nombre de la letra «j»?|Jota|Je|Ji|La letra j se llama jota.
+¿Qué personaje dormía con un hechizo hasta que llegó un príncipe?|La Bella Durmiente|Pinocho|El Gato con Botas|Durmió cien años.
+¿Qué personaje de cuento vivía con siete enanitos?|Blancanieves|Cenicienta|Rapunzel|Los enanitos la cuidaban en el bosque.
+¿Qué hacemos al subrayar un texto?|Marcamos las ideas importantes|Lo borramos|Lo pintamos todo|Subrayar ayuda a estudiar.
+¿Qué es un resumen?|Las ideas principales de un texto en pocas palabras|Un texto más largo|Un dibujo|Resumir es acortar.
+¿Qué palabra está escrita con «v»?|Vaca|Bebé|Burro|Vaca se escribe con v.

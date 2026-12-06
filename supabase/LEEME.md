@@ -26,6 +26,7 @@
 15. **Pase Destello y descargas por correo:** ejecuta una vez `supabase/actualizacion-pase-destello.sql` (después del paso 13). El cliente paga S/ 2 o US$ 1.50, escribe su número de operación y tiene 24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. También cuenta las descargas gratis (1 libro, 1 cuento y 3 videos «El primer destello» en total con el reto). En `/admin` → **Destello** revisas o anulas cada pago.
 16. **Entrar con celular (SMS) y código por correo:** ejecuta una vez `supabase/actualizacion-celular.sql` (después del paso 15). Debe salir `celular_ok = true`. Los pasos en Supabase (plantillas del correo, dirección de la web y proveedor de SMS) están en `documentacion/CODIGO_CORREO_Y_SMS.md`.
 17. **Pack de los 30 libros para colorear (S/ 5 · US$ 2.99 · 2,99 €):** ejecuta una vez `supabase/actualizacion-pack-colorear.sql` (después del paso 16). Debe salir `pack_ok = true`. El cliente paga, envía su captura y escribe su número de operación: el pack se activa al instante y es para siempre. Lo revisas en `/admin` → **Destello** (sale como «🖍️ Pack 30 libros»).
+18. **Quiz Niños (gratis, con ranking en la cinta del en vivo):** ejecuta una vez `supabase/actualizacion-quiz-ninos.sql` (después del paso 14). Debe salir `ninos_ok = true`. Las 1000 preguntas están en `datos/quiz-ninos/*.txt`; si cambias alguna, vuelve a generar `quiz-ninos-data.js` con `python3 herramientas/generar-quiz-ninos.py`.
 
 ## B. Llamadas reales (Cloudflare + Twilio)
 

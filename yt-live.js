@@ -639,6 +639,102 @@ function bibliaTick(){
   if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
     if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>sayQuiz(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
 }
+/* ---------- Quiz Niños: 1000 preguntas fáciles de primaria (9 materias) y, cada 3 partidas, un cuento de Navidad ----------
+   Gratis. Partidas de 10 preguntas con 3 opciones (A, B, C). Después de cada 3 partidas el narrador cuenta un cuento clásico
+   de Navidad página por página, luego el análisis (personajes, lugar, mensaje y valores) y un quiz de 10 preguntas del cuento.
+   Va con el reloj, como el Quiz Bíblico: todas las pantallas ven lo mismo al mismo tiempo. La cinta muestra el ranking semanal
+   del Quiz Niños (las partidas que los niños juegan en la web). */
+const NIN=window.ALDEA_QUIZ_NINOS||[],NMAT=window.ALDEA_MATERIAS_NINOS||{},NCU=window.ALDEA_CUENTOS_NAVIDAD||[],NIN_INTRO=16000;
+const NIN_BG=['assets/aldea-hero.webp','assets/aldea-luces.webp','assets/santa-bosque.webp','assets/cabana-cuentos.webp','assets/renos-establo.webp','assets/santa-mirador.webp','assets/santa-correo.webp',...Array.from({length:10},(_,i)=>`assets/navidad/diseno-${String(i+1).padStart(2,'0')}.webp`)];
+const NIN_ICO={mat:'➕',cyt:'🔬',arte:'🎨',rel:'🙏',com:'📚',ing:'🔠',ps:'🌎',rm:'🧮',rv:'🔤'};
+const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  for(let i=1;i<a.length;i++)if(NIN[a[i]].category===NIN[a[i-1]].category){const j=a.findIndex((x,k)=>k>i&&NIN[x].category!==NIN[a[i-1]].category);if(j>0)[a[i],a[j]]=[a[j],a[i]];}   // nunca dos seguidas de la misma materia
+  return a;})();
+const ninAna=cu=>`Analicemos el cuento. Personajes: ${cu.analisis.personajes} Lugar: ${cu.analisis.lugar} Mensaje: ${cu.analisis.mensaje} Valores: ${cu.analisis.valores}`;
+const NSCHED=(()=>{const seg=[];let t=0,story=0;const add=(type,d,x)=>{seg.push({s:t,d,type,...x});t+=d;};
+  const nR=Math.floor(NIN.length/PER);
+  for(let r=0;r<nR;r++){
+    add('intro',NIN_INTRO,{round:r});
+    for(let i=0;i<PER;i++){const k=r*PER+i,q=NIN[ninOrder[k]],sh=READ(q)+THINK;add('q',sh+ANS(q),{round:r,qn:i,k,show:sh});}
+    if((r+1)%3===0&&NCU.length){const c=story%NCU.length,cu=NCU[c];
+      add('cintro',12000,{round:r,c});
+      cu.paginas.forEach((p,i)=>add('page',Math.max(10000,(wc(p)*.46+3.5)*1000),{round:r,c,pg:i}));
+      add('ana',Math.max(20000,(wc(ninAna(cu))*.46+5)*1000),{round:r,c});
+      add('cqi',9000,{round:r,c});
+      for(let i=0;i<PER;i++){const q=cu.preguntas[i],sh=READ(q)+THINK;add('cq',sh+ANS(q),{round:r,c,qn:i,show:sh});}
+      story++;}
+  }
+  return {seg,total:t||1,rounds:nR};})();
+function ninPos(now){
+  const S=NSCHED.seg,cyc=Math.floor(now/NSCHED.total),p=now%NSCHED.total;let lo=0,hi=S.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(S[m].s<=p)lo=m;else hi=m-1;}
+  const x=S[lo];return {...x,i:lo,cyc,t:p-x.s,key:cyc+':'+lo,gr:cyc*NSCHED.rounds+x.round};
+}
+const ninNum=(now,gr)=>{const d=new Date(now);return gr-ninPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).gr+1;};
+const NIN_FRASES=['¡Bienvenidos al Quiz Niños! Preguntas fáciles de primaria para jugar en familia.',
+  'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
+  'Hay preguntas de matemática, ciencia, arte, religión, comunicación, inglés, personal social y razonamiento.',
+  'Cada tres partidas, ¡la hora del cuento! Escucharemos un cuento de Navidad y jugaremos un quiz del cuento.',
+  'Juega el Quiz Niños gratis en la web de La aldea de Santa y aparece en el ranking de la cinta.',
+  'Si no sabes una respuesta, no pasa nada: ¡así se aprende! Lo importante es participar.'];
+const flagEmoji=c=>/^[a-z]{2}$/.test(c||'')?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
+let ninRank=[],ninRankT=0;
+function ninRankLoad(){
+  if(Date.now()-ninRankT<55000||!window.ALDEA_DB?.configured)return;ninRankT=Date.now();
+  window.ALDEA_DB.client().then(sb=>sb.rpc('ranking_quiz_ninos',{p_periodo:'semana',p_limite:10})).then(({data,error})=>{if(error||!Array.isArray(data))return;
+    const was=JSON.stringify(ninRank);ninRank=data.map(r=>({p:Number(r.puesto),n:String(r.apodo||''),f:flagEmoji(r.pais),pts:Number(r.puntos)}));
+    if(mode==='ninos'&&JSON.stringify(ninRank)!==was)refreshTicker(was==='[]');}).catch(()=>{});
+}
+const ninMedal=n=>n===1?'🥇':n===2?'🥈':n===3?'🥉':n+'.º';
+function ninBg(src){
+  const box=show.querySelector('.ys-bib-bgs');if(!box||box.dataset.src===src)return;box.dataset.src=src;
+  const el=document.createElement('div');el.className='ys-bib-bg';el.innerHTML=`<div class="ys-bib-full" style="background-image:url('${esc(src)}')"></div>`;
+  box.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  const old=[...box.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1600);
+}
+let ninKey='',ninQ=null,ninOpts=[],ninSaid=-1;
+function ninosTick(){
+  if(!NIN.length)return;
+  if(!show.querySelector('.ys-ninos')){ninKey='';
+    show.innerHTML=`<div class="ys-biblia ys-ninos"><div class="ys-bib-bgs"></div><div class="ys-bib-veil"></div><div class="ys-bib-brand"><span aria-hidden="true">🧒</span><b>QUIZ NIÑOS</b><small>Primaria · 9 materias · ¡Gratis para todos!</small></div><div class="ys-bib-box"></div></div>`;}
+  ninRankLoad();
+  const now=Date.now(),P=ninPos(now),num=ninNum(now,P.gr),L=Y[lang],box=show.querySelector('.ys-bib-box'),cu=NCU[P.c];
+  const fresh=ninKey!==P.key;if(fresh){ninKey=P.key;ninSaid=-1;}
+  if(P.type==='intro'){
+    if(fresh){ninBg(NIN_BG[P.gr%NIN_BG.length]);
+      const top=ninRank.slice(0,5);
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">🧒 Quiz Niños · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p>${top.length?`<ol class="ys-nin-rank">${top.map(r=>`<li><b>${ninMedal(r.p)}</b><span>${r.f} ${esc(r.n)}</span><em>${r.pts} pts</em></li>`).join('')}</ol>`:'<p class="ys-nin-rank-empty">🏆 Juega en la web y aparece aquí en el ranking de la semana</p>'}<p class="ys-chat ys-start"></p></div>`;}
+    const per=NIN_INTRO/2,i=Math.min(1,Math.floor(P.t/per)),line=box.querySelector('.ys-line');
+    if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=NIN_FRASES[(P.gr*2+i)%NIN_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
+      if(P.t-i*per<1500&&ninSaid!==i){ninSaid=i;say(t);}}
+    const left=Math.max(0,Math.ceil((NIN_INTRO-P.t)/1000)),st=box.querySelector('.ys-start');if(st)st.textContent=`⏱ La partida ${num} empieza en 0:${String(left).padStart(2,'0')}`;
+    return;
+  }
+  if(P.type==='cintro'||P.type==='page'||P.type==='ana'||P.type==='cqi'){
+    if(fresh){ninBg(cu.img||NIN_BG[0]);let html='',speech='';
+      if(P.type==='cintro'){html=`<span class="ys-chip">📖 La hora del cuento</span><p class="ys-kind">Un cuento de Navidad</p><h2>${esc(cu.titulo)}</h2><p class="ys-line in">✍️ ${esc(cu.autor)}</p><p class="ys-chat">🎧 Escucha con atención: al final habrá un quiz de 10 preguntas sobre el cuento.</p>`;
+        speech=`¡Es la hora del cuento! Hoy escucharemos: ${cu.titulo}. Escucha con atención, porque al final habrá un quiz de diez preguntas sobre el cuento.`;}
+      else if(P.type==='page'){const pg=cu.paginas[P.pg];html=`<span class="ys-chip">📖 ${esc(cu.titulo)} · Página ${P.pg+1} de ${cu.paginas.length}</span><p class="ys-nin-page">${esc(pg)}</p>`;speech=pg;}
+      else if(P.type==='ana'){const a=cu.analisis;html=`<span class="ys-chip">🔎 Analicemos el cuento · ${esc(cu.titulo)}</span><dl class="ys-nin-ana"><dt>👥 Personajes</dt><dd>${esc(a.personajes)}</dd><dt>📍 Lugar</dt><dd>${esc(a.lugar)}</dd><dt>💡 Mensaje</dt><dd>${esc(a.mensaje)}</dd><dt>💛 Valores</dt><dd>${esc(a.valores)}</dd></dl>`;speech=ninAna(cu);}
+      else{html=`<span class="ys-chip">📖 Quiz del cuento</span><p class="ys-kind">¿Cuánto recuerdas?</p><h2>${esc(cu.titulo)}</h2><p class="ys-chat">✍️ 10 preguntas · Escribe A, B o C en el chat</p>`;speech=`¡Ahora el quiz del cuento ${cu.titulo}! Diez preguntas. ¿Cuánto recuerdas?`;}
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card ys-nin-story">${html}</div>`;
+      if(P.t<3000)sayQuiz(speech);}
+    return;
+  }
+  /* Pregunta: de la partida ('q') o del quiz del cuento ('cq') */
+  const story=P.type==='cq',q=story?cu.preguntas[P.qn]:NIN[ninOrder[P.k]],QSHOW=P.show,t=P.t;
+  if(fresh){const r=rng((story?90000+P.c*100+P.qn:P.k)*7919+101);
+    const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);ninQ=q;ninOpts=opts;
+    if(story)ninBg(cu.img||NIN_BG[0]);else if(P.qn%3===0)ninBg(NIN_BG[(P.gr*4+P.qn/3+1)%NIN_BG.length]);
+    if(t<4000)sayQuiz(`Pregunta ${P.qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
+    const chip=story?`📖 Quiz del cuento · ${esc(cu.titulo)} · Pregunta ${P.qn+1} de ${PER}`:`🧒 Partida ${num} · Pregunta ${P.qn+1} de ${PER} · ${NIN_ICO[q.category]||''} ${esc(NMAT[q.category]||q.category)}`;
+    box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">${chip}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
+  const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
+  card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
+  card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
+  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
+    if(ninQ&&t<QSHOW+2500){const i=ninOpts.indexOf(ninQ.answer);setTimeout(()=>sayQuiz(`¡La respuesta correcta es la ${'ABC'[i]}: ${ninQ.answer}! ${ninQ.explanation||''}`),600);}}
+}
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
 let slideIdx=-1;
 function musicTick(){
@@ -1102,7 +1198,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','bib-fit-port','bib-fit-land');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','bib-fit-port','bib-fit-land');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -1112,11 +1208,12 @@ function startShow(kind,arg){
   if(kind==='tarjetas'){base=.85;vol();musicTick();}
   if(kind==='colores'){base=.55;vol();colorTick();}
   if(kind==='biblia'){base=.35;vol();refreshTicker(true);bibliaTick();}
+  if(kind==='ninos'){base=.35;vol();ninRankT=0;refreshTicker(true);ninosTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();},250);
+setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -1186,7 +1283,7 @@ function nocheTick(){
 function route(m,arg,fromPase){
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
   refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
@@ -1303,7 +1400,10 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
+function tickerText(){if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
+    ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
+    '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');
+  if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
   const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
 function applyTicker(t){move.innerHTML=`<span>${esc(t)}</span><span>${esc(t)}</span>`;move.style.animationDuration=Math.max(36,Math.round(t.length*.24))+'s';}
 move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending);pending=null;}});
@@ -1336,18 +1436,18 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','biblia','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','biblia','ninos','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
 });
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
-$('#yt-eps').innerHTML=EPS.map(k=>`<button type="button" data-modo="${k}">🎬 ${esc(cfg[k].corto||('Episodio '+k.slice(8)))}</button>`).join('')+(EPS.length>1?`<button type="button" data-modo="episodios">🎬 ${esc(X[lang].all)}</button>`:'');
+$('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»
 $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">🔊 ${esc(a.titulo)}</option>`),...STORIES.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`)].join('');
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='i')route('ninos');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
 
 /* ---------- Arranque ---------- */
 /* Videos cortos que se repiten: se guardan en memoria al abrir (de a uno, en segundo plano), primero los del pase
