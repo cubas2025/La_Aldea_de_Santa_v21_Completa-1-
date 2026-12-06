@@ -30,6 +30,7 @@
     c.save();const g=c.createLinearGradient(0,0,0,680);g.addColorStop(0,'#101c492b');g.addColorStop(1,'#101c4900');c.fillStyle=g;c.fillRect(0,0,1080,680);
     c.textAlign='center';c.font='700 55px Georgia,serif';c.shadowColor='#1c103a';c.shadowBlur=12;c.fillStyle='#fff1b9';c.fillText('Lista de los buenos',540,125);c.restore();
     window.SANTA_STARDUST.draw(c,text(),t,revealAt(),writeSeconds(),{immediate:true});portrait.draw(c,t,revealAt(),mediaFrame);
+    window.ALDEA_MARCA?.draw(c,1080,1920);
   }
   function draw(t=0){ctx.clearRect(0,0,1080,1920);if(source.readyState>=2&&!source.ended&&!source.seeking&&source.currentTime!==frameTime){frameContext.drawImage(source,0,0,720,1280);frameTime=source.currentTime;}if(frameTime>=0)ctx.drawImage(frameCanvas,0,0,1080,1920);else if(poster)ctx.drawImage(poster,0,0,1080,1920);overlay(ctx,t);}
   function stop(){++playJob;voicePlayer.pause();namePlayer.pause();musicPlayer.pause();cancelAnimationFrame(raf);playing=false;source.pause();portrait.pause();for(const a of [previewVoice,previewMusic])if(a)a.pause();previewVoice=null;previewMusic=null;$('#lv-play').textContent='Ver mi animación';}

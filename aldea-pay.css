@@ -159,3 +159,72 @@ main > section.ac-locked > :not(.ac-lock){display:none!important}
 .rk-empty{text-align:center;padding:24px 10px}
 @media (max-width:860px){.rk-layout{grid-template-columns:1fr}}
 @media (max-width:420px){.rk-table li{grid-template-columns:40px 28px minmax(0,1fr) auto;gap:8px;padding:9px}}
+
+/* ---------- Pase Destello, ventana «Pagar» y marca de agua ---------- */
+.ap-packages-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;margin-inline:auto}
+@media (max-width:760px){.ap-packages-two{grid-template-columns:1fr}}
+.ap-destello{border-color:#e0b04a;background:linear-gradient(180deg,#fffaf0,#fff)}
+.ap-destello .ap-badge{background:#c98a12}
+.ap-paydlg{width:min(620px,calc(100vw - 24px));text-align:left;overflow:auto}
+.ap-paydlg h2,.ap-paydlg>.eyebrow{text-align:center}
+.ap-plan-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.ap-plan-tabs button{min-height:46px;border:2px solid #eaddd1;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.ap-plan-tabs button[aria-selected=true]{border-color:var(--red);background:#fff4f4;color:var(--red-dark)}
+.ap-pay-summary{padding:12px 14px;border-radius:12px;background:#fbf6ef;margin-bottom:6px}
+.ap-pay-price{margin:0 0 6px;text-align:center}
+.ap-pay-price strong{color:var(--red-dark);font-size:1.15rem}
+.ap-pay-summary .ap-includes{margin:0}
+.ap-pms{display:grid;gap:8px}
+.ap-pm{border:1px solid #eaddd1;border-radius:12px;background:#fff;overflow:hidden}
+.ap-pm[open]{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.ap-pm summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer;list-style:none}
+.ap-pm summary::-webkit-details-marker{display:none}
+.ap-pm summary::after{content:'▾';margin-left:4px;color:#9a7b62;transition:transform .2s}
+.ap-pm[open] summary::after{transform:rotate(180deg)}
+.ap-pm-icon{font-size:1.2rem}
+.ap-pm-amount{margin-left:auto;font-weight:700;color:var(--red-dark)}
+.ap-pm-body{padding:4px 14px 14px}
+.ap-qr-one{margin:8px 0 0;text-align:center}
+.ap-qr-one .ap-qr{width:min(230px,100%);height:auto;border:1px solid #eaddd1}
+.ap-qr-one figcaption{font-size:.85rem;color:#7a6556;margin-top:4px}
+.ap-op-form{display:grid;gap:10px}
+.ap-op-form label{display:grid;gap:4px;font-weight:600}
+.ap-op-form input,.ap-op-form select{min-height:46px;padding:8px 12px;border:1px solid #d9c7b6;border-radius:10px;font:inherit}
+.ap-paydlg .ap-wa{margin-top:12px}
+.ap-paydlg .outline-wa{background:#fff;color:#128c4a;border:2px solid #25d366}
+.ap-opts{display:grid;gap:10px;margin:12px 0;text-align:left}
+.ap-opt{padding:12px 14px;border:1px solid #eaddd1;border-radius:12px;background:#fff}
+.ap-opt p{margin:0 0 8px}
+.ap-opt-quiz{background:#f2fbf4;border-color:#bfe5c8}
+.ap-opt-plan{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ap-opt-plan>div{flex:1 1 220px;display:grid;gap:2px}
+.ap-opt-plan span{font-size:.9rem;color:#6d5a4d}
+.ap-opt-hint{margin:0;text-align:left}
+.ac-credits{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:4px}
+.ac-lock-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;text-align:left}
+.ac-lock-plans>div{display:grid;gap:8px;padding:14px;border-radius:14px;background:#fff;border:1px solid #eaddd1;color:var(--ink) !important}
+.ac-lock-plans span{font-size:.92rem;color:#6d5a4d !important}
+@media (max-width:640px){.ac-lock-plans{grid-template-columns:1fr}}
+.marca-host{position:relative}
+.cubas-marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;user-select:none;white-space:nowrap;font:600 clamp(10px,2.2vw,15px)/1.2 "DM Sans",Arial,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.65)}
+body.sin-marca .cubas-marca{display:none}
+
+/* ---------- Pase Destello: 3 pasos y ruta guiada ---------- */
+.ap-3steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;padding:0;margin:4px 0 6px;counter-reset:st}
+.ap-3steps li{counter-increment:st;display:grid;justify-items:center;gap:4px;font-size:.82rem;font-weight:600;color:#9a8574;text-align:center}
+.ap-3steps li::before{content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f1e7dc;color:#7a6556;font-weight:700}
+.ap-3steps li.on::before{content:'✓';background:#1f8f4e;color:#fff}
+.ap-3steps li.now{color:var(--red-dark)}
+.ap-3steps li.now::before{background:var(--red);color:#fff}
+.ap-step-locked{padding:10px 12px;border-radius:10px;background:#f6f1ea}
+.ap-linkbtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer}
+.ap-ruta-dlg{text-align:center}
+.ap-ruta-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;padding:0;margin:10px 0 14px}
+.ap-ruta-steps li{padding:5px 10px;border-radius:999px;background:#f3ebe2;font-size:.82rem;font-weight:600;color:#7a6556}
+.ap-ruta-steps li.done{background:#e3f4e8;color:#1f6b3d}
+.ap-ruta-steps li.done::after{content:' ✓'}
+.ap-ruta-steps li.now{background:var(--red);color:#fff}
+.ap-ruta-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:grid;gap:2px;max-width:min(520px,calc(100vw - 110px));padding:10px 16px;border-radius:14px;background:#2b1020;color:#fff;text-decoration:none;box-shadow:0 10px 30px #0006;font-size:.88rem;line-height:1.3}
+.ap-ruta-bar strong{color:#f3cf6b;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+.ap-ruta-bar:hover{background:#3a1529}
+@media (max-width:760px){.ap-ruta-bar{bottom:calc(76px + env(safe-area-inset-bottom))}}

@@ -50,7 +50,7 @@ $('#ad-logout').addEventListener('click',async()=>{await sb.auth.signOut();show(
 function openTab(name){
   for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===name));
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
-  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
+  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,destello:loadDst,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
 }
 for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
 /* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
@@ -447,6 +447,38 @@ $('#ad-pases-refresh').addEventListener('click',loadPases);
 let paseTimer=0;$('#ad-pase-search').addEventListener('input',()=>{clearTimeout(paseTimer);paseTimer=setTimeout(loadPases,350);});
 
 /* Ranking del gran reto: revisar y moderar apodos. Ver supabase/actualizacion-ranking-quiz.sql */
+/* Pases Destello: el cliente lo activa solo con su número de operación; aquí se revisa. Ver supabase/actualizacion-pase-destello.sql */
+let dstFilter='activo';
+const horaCorta=d=>new Date(d).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+async function loadDst(){
+  const box=$('#ad-dst');box.innerHTML='<p class="fine">Cargando…</p>';
+  let q=sb.from('pases_destello').select('*').order('creado_en',{ascending:false}).limit(300);
+  if(dstFilter!=='all')q=q.eq('estado',dstFilter);
+  const term=$('#ad-dst-search').value.trim().replace(/[%,()]/g,'');if(term)q=q.or(`email.ilike.%${term}%,operacion.ilike.%${term}%`);
+  const {data,error}=await q;
+  if(error){box.innerHTML='<p class="fine">No se pudieron cargar. ¿Ejecutaste <code>supabase/actualizacion-pase-destello.sql</code>?</p>';return;}
+  if(!data.length){box.innerHTML=`<p class="admin-empty">${dstFilter==='activo'?'No hay pases por revisar. ✨':'No hay pases en esta lista.'}</p>`;return;}
+  box.innerHTML='<table class="admin-table"><thead><tr><th>Fecha</th><th>Correo</th><th>Pago</th><th>N.º de operación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table>';
+  const tb=box.querySelector('tbody');for(const p of data)tb.append(dstRow(p));
+}
+function dstRow(p){
+  const tr=document.createElement('tr'),on=Date.parse(p.vence)>Date.now();
+  const estado=p.estado==='anulado'?'⛔ Anulado':p.estado==='revisado'?'✅ Revisado':'🕒 Por revisar';
+  tr.innerHTML=`<td>${esc(horaCorta(p.creado_en))}</td><td>${esc(p.email)}</td><td>${esc([p.metodo,p.monto,p.pais].filter(Boolean).join(' · '))}</td><td><code>${esc(p.operacion)}</code></td><td>${estado}<br><small>${on?'Vigente hasta '+esc(horaCorta(p.vence)):'Terminó'}</small></td><td class="admin-row-actions">${p.estado!=='revisado'?'<button type="button" class="button outline small" data-a="revisado">Revisado</button>':''}${p.estado!=='anulado'?'<button type="button" class="button outline small" data-a="anulado">Anular</button>':''}</td>`;
+  tr.addEventListener('click',async e=>{
+    const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a==='anulado'&&!confirm(`¿Anular el Pase Destello de ${p.email} (operación ${p.operacion})? Se corta su acceso y no podrá activar otro solo.`))return;
+    const {data,error}=await sb.rpc('revisar_destello',{p_id:p.id,p_estado:a});
+    if(error)return toast('No se pudo guardar: '+(error.message||'revisa la conexión'));
+    toast(a==='anulado'?'Pase anulado.':'Marcado como revisado.');
+    if(dstFilter==='all')tr.replaceWith(dstRow(data));else tr.remove();
+  });
+  return tr;
+}
+for(const b of $$('[data-dst]'))b.addEventListener('click',()=>{dstFilter=b.dataset.dst;for(const x of $$('[data-dst]'))x.setAttribute('aria-pressed',String(x===b));loadDst();});
+$('#ad-dst-refresh').addEventListener('click',loadDst);
+let dstTimer=0;$('#ad-dst-search').addEventListener('input',()=>{clearTimeout(dstTimer);dstTimer=setTimeout(loadDst,350);});
+
 async function loadRk(){
   const box=$('#ad-rk');box.innerHTML='<p class="fine">Cargando…</p>';
   let q=sb.from('jugadores_quiz').select('id,apodo,pais,puntos,partidas,actualizado').order('puntos',{ascending:false}).limit(200);
