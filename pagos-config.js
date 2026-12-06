@@ -14,5 +14,6 @@ window.ALDEA_CONTACTO = {
   titular: 'Rolando Bautista Cubas',
   binancePayId: '',
   binanceLink: 'https://app.binance.com/uni-qr/YVeeSgDa',  // el enlace de tu QR de Binance (abre la app para pagarte)
+  airtmLink: 'https://airtm.me/roland3usxi01f',             // el enlace de tu QR de Airtm
   ejemplosUrl: ''
 };

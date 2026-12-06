@@ -235,3 +235,5 @@ body.sin-marca .cubas-marca{display:none}
 .ap-binance:hover{background:#e3ad06}
 .ap-qr-save{display:inline-block;margin-top:6px;font-size:.88rem;font-weight:700;color:var(--red)}
 .ap-qr-one small{display:block;margin-top:4px}
+.ap-airtm{display:flex;justify-content:center;width:100%;margin:4px 0 8px;background:#1a1a1a;color:#fff}
+.ap-airtm:hover{background:#333}
