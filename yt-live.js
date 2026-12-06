@@ -316,7 +316,7 @@ function renderBand(){
   band.hidden=mode!=='quiz';if(band.hidden)return;
   band.querySelector('.ys-archive em').textContent=`${archived} ${archived===1?'carta guardada':'cartas guardadas'}`;
   const lab=band.querySelector('b'),track=band.querySelector('.ys-names-track');
-  // Los nombres enviados desde /admin pasan UNA sola vez; después vuelve el pedido de regalitos.
+  // Los nombres enviados desde /admin pasan UNA sola vez; después vuelven las frases para compartir la aldea.
   if(bandPass){if(bandKey!=='pass')bandKey='pass';return;}
   if(bandQ.length&&!letterBusy){const list=bandQ.splice(0);bandPass=true;bandKey='pass';lab.textContent='📜 ¡Ya están en la Lista de los buenos!';
     const items=list.map(r=>`<span class="new">✨ ${esc(r.nombre)}${r.lugar?` <small>(${esc(r.lugar)})</small>`:''}</span>`).join('<i>✦</i>');
@@ -339,7 +339,7 @@ function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia 
   :s.tipo==='obra'?`¡Llegó el especial de la Academia Mágica! Hoy les cuento de qué trata una obra muy famosa: ${s.titulo}.`
   :`¡Llegó el especial de la Academia Mágica! Pónganse cómodos, que Sabelín les cuenta un cuento: ${s.titulo}.`;}
 function segPlan(s,num){
-  const outro=`Y así termina nuestro especial. Si les gustó, abracen mi cuenta y llenen la pantalla de corazones. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
+  const outro=`Y así termina nuestro especial. Si les gustó, compartan La aldea de Santa con sus amigos y familiares y juntos seamos más. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
   const mid=s.tipo==='cuento'?'¿Qué creen que pasará después? Escríbanlo en el chat mientras seguimos con el cuento.':'¿Qué les parece hasta ahora? Escriban en el chat qué dato les sorprendió más.';
   const ps=[...s.parrafos],half=Math.ceil(ps.length/2),items=[segIntro(s),...ps.slice(0,half),mid,...ps.slice(half)];
   const lim=HOST-1000-HOSTS.dur(outro),plan=[];let t=1500;
@@ -374,7 +374,7 @@ const PASE_SAB=['¡Genios de la Aldea, atención! Vamos a hacer una breve pausa 
   '¡Atención, atención! El gran libro de la Lista de los Buenos acaba de abrirse. Santa Claus quiere leer nombres de niños de todo el mundo. ¡Te escuchamos, Santa!'];
 const PASE_VUELTA=['¡Gracias, mi querido Santa! Genios de la Aldea, continuamos compartiendo conocimiento. Preparen la mente, que el quiz sigue ahora mismo.',
   '¡Gracias, Santa! ¡Qué bonito escuchar tantos nombres! Genios de la Aldea, volvemos a la Academia Mágica: ¡que empiece la siguiente partida!',
-  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Abracen mi cuenta y prepárense para jugar.',
+  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Compartan La aldea de Santa con sus amigos y familiares, y juntos seamos más. ¡A jugar!',
   '¡Gracias, Santa Claus! Felicidades a todos los niños que escucharon su nombre. Y ahora, Genios de la Aldea, ¡volvemos al quiz!',
   '¡Qué lindo momento! Gracias, Santa. Genios de la Aldea, cuenten sus aciertos desde cero, porque empieza una nueva partida.'];
 let paseOn=false,paseKey='',paseDone=new Set(),paseAudio=null;
@@ -535,7 +535,7 @@ function quizTick(){
   }
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
   let ban=box.querySelector('.ys-banner');const showBan=now%300000<15000;
-  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📝 ¿Enviamos la actualización de los nombres a Santa? 🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos';box.prepend(ban);}
+  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.';box.prepend(ban);}
   else if(!showBan&&ban)ban.remove();
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
@@ -751,9 +751,9 @@ function musicTick(){
 }
 /* Cuentos: página por página al ritmo de lectura (o con su audio, si es un cuento en audio). */
 let storyQueue=[];
-function storyPagesFor(s,name,g){
-  const who=name||'Nico',boy=g!=='girl',ch=s.id%2,nino=boy?'un niño':'una niña';
-  return [`Aquella tarde, ${who}, ${nino} de siete años, miró el cielo desde su casa. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea de Santa». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
+function storyPagesFor(s,name,g,o={}){
+  const who=name||'Nico',ch=o.ch===0||o.ch===1?o.ch:s.id%2,edad=o.edad?`${o.edad} ${Number(o.edad)===1?'año':'años'}`:'siete años',nino=g==='girl'?'una niña de ':g==='boy'||!o.edad?'un niño de ':'de ';
+  return [`Aquella tarde, ${who}, ${nino}${edad}, miró el cielo desde ${o.lugar||'su casa'}. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea de Santa». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
     `${s.discovery} Santa saludó a ${who} con una sonrisa y le invitó a observar con atención. En aquella aldea, las mejores aventuras empezaban con una pregunta.`,
     `${s.problem} ${who} pensó un momento. Había dos caminos posibles: «${s.choices[0]}» o «${s.choices[1]}». ¿Qué elegirías tú? ¡Escríbelo en el chat!`,
     `${who} eligió: «${s.choices[ch]}». ${s.outcomes[ch]} Santa acompañó la decisión, dejando espacio para que todos aportaran una idea.`,
@@ -790,9 +790,47 @@ function audioStory(a){
     const l=lines.find(x=>t>=x.a-.25&&t<=x.b+.7);if(l)page.innerHTML=l.ws.map(w=>`<span class="${t>=w.a?(t<w.b+.05?'on now':'on'):''}">${esc(w.w)}</span>`).join(' ');});
   showAudio.addEventListener('ended',()=>{setTalk(false);nextStory();});base=.1;vol();
 }
+/* ---------- Cuentos creados por los niños en la web («📡 Transmitir mi cuento en el en vivo») ----------
+   En el en vivo de cuentos se abre un portal: «¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad»,
+   se lee el nombre y el lugar con una bienvenida mágica y el narrador cuenta su cuento página por página.
+   En todos los en vivos, la cinta anuncia los cuentos nuevos de la última hora. Solo llegan nombre, lugar, edad y cuento (nunca fotos). */
+let kidRows=[],kidQ=[],kidWatch=false,kidSeen=false,kidNow=false;const kidDone=new Set();
+function startKidWatch(){
+  if(kidWatch||!window.ALDEA_DB?.configured||!window.ALDEA_DB.watchCuentos)return;kidWatch=true;
+  window.ALDEA_DB.watchCuentos((r,old)=>{
+    if(kidRows.some(x=>x.id===r.id))return;kidRows.push(r);kidRows=kidRows.slice(-15);refreshTicker(!old);
+    if(old&&Date.now()-new Date(r.creado).getTime()>30*60000)return;   // los de hace más de media hora solo salen en la cinta
+    if(!kidDone.has(r.id)&&!kidQ.some(x=>x.id===r.id))kidQ.push(r);
+    if(!old&&mode==='cuento'&&!kidNow&&!showAudio){clearTimeout(showTimer);nextStory();}   // si está sonando un cuento en audio, entra al terminar
+  }).catch(()=>{kidWatch=false;});
+}
+function kidTicker(){
+  const now=Date.now(),rows=kidRows.filter(r=>now-new Date(r.creado).getTime()<3600000).slice(-4).reverse();
+  return rows.map(r=>`📖 ¡Nuevo cuento de Navidad! ${r.nombre}${r.lugar?` desde ${r.lugar}`:''} · «${(STORIES[r.cuento]||STORIES[0])?.title||''}»`);
+}
+function kidStory(r){
+  kidDone.add(r.id);kidSeen=true;kidNow=true;
+  const s=STORIES[r.cuento]||STORIES[0],name=String(r.nombre||''),place=String(r.lugar||'');
+  const pages=storyPagesFor(s,name,r.genero,{edad:r.edad,lugar:place,ch:r.eleccion});base=.26;vol();chime();
+  show.innerHTML=`<div class="ys-kidportal"><div class="ys-bg" style="background-image:url('assets/santa-mirador.webp')"></div><div class="ys-kp-ring"></div><div class="ys-kp-ring b"></div><div class="ys-kp-dust"></div><div class="ys-kp-text"><small>✨ ¡Atención, mis Genios de la Aldea! ✨</small><p>Se ha creado un nuevo cuento de Navidad</p><h2>${esc(name)}</h2>${place?`<em>📍 desde ${esc(place)}</em>`:''}<b>«${esc(s.title)}»</b><i>¡Bienvenidos, bienvenidas! Que se abra el portal mágico de los cuentos.</i></div></div>`;
+  const intro=`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos, bienvenidas, a la aldea de Santa! Que se abra el portal mágico de los cuentos, que brillen las estrellas y que empiece la aventura: ${s.title}.`;
+  sayQuiz(intro);refreshTicker(true);
+  let i=0;
+  const page=()=>{
+    const img='assets/'+SCENES[i===0?'village':i===5?'mirador':s.scene];
+    storyCard(img,s.title,`El cuento de ${name} · ${Y[lang].page(i+1,pages.length)}`,esc(pages[i]));sayQuiz(pages[i]);
+    showTimer=setTimeout(()=>{i++;if(i<pages.length)page();else{
+      const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;
+      storyCard('assets/santa-mirador.webp',s.title,'✨ Fin del cuento',esc(fin));sayQuiz(fin);showTimer=setTimeout(()=>{kidNow=false;nextStory();},11000);}},Math.max(10,wc(pages[i])*.46+4)*1000);
+  };
+  showTimer=setTimeout(page,Math.max(14,wc(intro)*.46+3)*1000);
+}
 function nextStory(){
-  clearTimeout(showTimer);showAudio?.pause();showAudio=null;
-  const item=storyQueue.shift();if(item===undefined){startLista();return;}
+  clearTimeout(showTimer);showAudio?.pause();showAudio=null;kidNow=false;
+  if(kidQ.length&&mode==='cuento'){kidStory(kidQ.shift());return;}
+  let item=storyQueue.shift();
+  if(item===undefined&&kidSeen){storyQueue=[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)];item=storyQueue.shift();}   // después de un cuento de un niño, siguen todos los cuentos
+  if(item===undefined){startLista();return;}
   const name=($('#yt-story-name')?.value||params.get('nombre')||'').trim().slice(0,20),g=params.get('genero')||'boy';
   if(typeof item==='string'&&item.startsWith('a')){   // cuento en audio
     const a=AUDIO_STORIES[Number(item.slice(1))];if(!a){nextStory();return;}
@@ -830,8 +868,8 @@ let elfDeck=[];
 function nextFrase(){if(!elfDeck.length){elfDeck=ELF_RELLENO.slice();for(let i=elfDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[elfDeck[i],elfDeck[j]]=[elfDeck[j],elfDeck[i]];}}return elfDeck.pop();}
 let elfQ=[],elfSeen=new Set(),elfWatch=false,elfIdx=-1,elfNext=0,elfCount=0,elfN=Math.floor(Math.random()*8),portalT=[];
 let elfBand=[],bandKey='',letterQ=[],letterBusy=false,bandT0=Date.now(),archived=0;
-const BAND_EMPTY=['🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos','✨ Cada regalito suma tu nombre a la Lista de los buenos de Santa',
-  '🤗 Abraza mi cuenta y juntos seamos más','🎅 Envía un regalito y Estelvia llevará tu nombre a Santa Claus','💝 Gracias a cada donador por mantener viva la magia de la aldea'];
+const BAND_EMPTY=['🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.','💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
 let bandQ=[],bandPass=false;
 function playLetter(r){
   if(mode!=='quiz')return;letterQ.push(r);if(letterBusy)return;
@@ -1210,7 +1248,7 @@ function startShow(kind,arg){
   if(kind==='biblia'){base=.35;vol();refreshTicker(true);bibliaTick();}
   if(kind==='ninos'){base=.35;vol();ninRankT=0;refreshTicker(true);ninosTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
-  if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
+  if(kind==='cuento'||kind==='cuentos'){mode='cuento';startKidWatch();storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
 setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
@@ -1292,16 +1330,16 @@ function route(m,arg,fromPase){
 /* ---------- Modos ---------- */
 let soundOn=false;
 /* ---------- Nombres guardados en vivo: franja grande, foto junto al nombre y panel para agregar ---------- */
-const SAVED_DEFAULT=['🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos','🤗 Abraza mi cuenta y juntos seamos más',
-  '💝 Gracias de corazón a cada donador: con su regalito la magia de la aldea sigue encendida','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
-  '🎅 Santa lee con cariño cada nombre que llega a la aldea','💛 Gracias por cada regalito, cada corazón y cada comentario',
+const SAVED_DEFAULT=['📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
+  '🎅 Santa lee con cariño cada nombre que llega a la aldea','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
   '🌎 Saludos a todas las familias que nos acompañan desde cualquier rincón del mundo','🦌 Los renos ya están practicando para la gran noche de Navidad',
-  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🤗 Abraza mi cuenta y juntos llevemos la Navidad a más hogares',
-  '💝 Gracias a nuestros donadores: ustedes hacen posible este en vivo día y noche','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
-  '⭐ Un regalito, un nombre y una sonrisa más en la Lista de los buenos','🍪 Santa agradece cada apoyo con una galletita mágica del Polo Norte',
-  '💛 Gracias, familias donadoras: su cariño llega hasta el Polo Norte','🤗 Abraza mi cuenta: juntos seamos más y que nadie se quede sin su nombre en la lista',
-  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎁 Tu apoyo ayuda a preparar más cuentos, episodios y sorpresas para los niños',
-  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','💝 Mil gracias a quienes apoyan la aldea: ¡Santa los tiene en su corazón!'];
+  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
+  '📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
+  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
 let savedRows=[],savedWatch=false,savedKey='',savedDirty=true;
 const savedPhotos=new Map();
 function startSavedWatch(){if(!savedWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchStrip){savedWatch=true;window.ALDEA_DB.watchStrip(r=>{if(savedRows.some(x=>x.id===r.id))return;savedRows.unshift(r);savedRows.length=Math.min(savedRows.length,30);savedDirty=true;}).catch(()=>{savedWatch=false;});}}
@@ -1400,7 +1438,8 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
+function tickerText(){const k=kidTicker(),t=tickerBase();return k.length?[...k,t].join('     ✦     '):t;}
+function tickerBase(){if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
     '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');
   if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
@@ -1460,7 +1499,7 @@ setInterval(()=>refreshTicker(),60000);
 texts();
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
-  route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);
+  route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
   if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón

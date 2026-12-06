@@ -1045,3 +1045,23 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage.vertical .ys-nin-rank li{font-size:36px}
 .yt-stage.vertical .ys-ninos .ys-quiz{top:560px}
 .yt-stage.vertical .ys-ninos .ys-bib-veil{background:linear-gradient(180deg,#0009 0%,#0002 20%,#0006 40%,#000a 100%)}
+
+/* Portal mágico: cuento nuevo creado por un niño en la web */
+.ys-kidportal{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#0b1430}
+.ys-kidportal .ys-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(3px) brightness(.4) saturate(1.2);animation:kpZoom 18s ease-out both}
+.ys-kp-ring{position:absolute;width:820px;aspect-ratio:1;border-radius:50%;border:6px solid rgba(255,215,120,.85);box-shadow:0 0 40px 10px rgba(255,200,90,.55),inset 0 0 60px 18px rgba(130,200,255,.45);background:radial-gradient(circle,rgba(160,215,255,.32),rgba(40,60,140,.15) 60%,transparent 70%);animation:kpSpin 9s linear infinite,kpOpen 1.6s cubic-bezier(.2,1.4,.4,1) both}
+.ys-kp-ring.b{width:700px;border-style:dashed;border-color:rgba(190,230,255,.8);animation:kpSpin 6s linear infinite reverse,kpOpen 1.9s cubic-bezier(.2,1.4,.4,1) both}
+.ys-kp-dust{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 20%,#ffe9a8,transparent),radial-gradient(3px 3px at 40% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 65%,#bfe3ff,transparent),radial-gradient(2px 2px at 10% 70%,#ffe9a8,transparent),radial-gradient(3px 3px at 55% 45%,#fff,transparent);background-size:300px 300px;animation:kpDust 7s linear infinite;opacity:.9}
+.ys-kp-text{position:relative;text-align:center;color:#fff;max-width:600px;text-shadow:0 2px 10px rgba(0,0,0,.7);animation:kpText 1.2s .6s ease-out both}
+.ys-kp-text small{display:block;font:800 28px/1.2 system-ui,sans-serif;color:#ffe08a;letter-spacing:.02em}
+.ys-kp-text p{margin:.5em 0 .2em;font:600 32px/1.25 system-ui,sans-serif}
+.ys-kp-text h2{margin:.1em 0;font:900 104px/1.05 Georgia,serif;color:#fff6d6;text-shadow:0 0 24px rgba(255,210,110,.9),0 3px 10px rgba(0,0,0,.7)}
+.ys-kp-text em{display:block;font:700 36px/1.2 system-ui,sans-serif;font-style:normal;color:#cfe8ff}
+.ys-kp-text b{display:block;margin-top:.5em;font:800 34px/1.2 Georgia,serif;color:#ffd36b}
+.ys-kp-text i{display:block;margin-top:.6em;font:600 26px/1.3 system-ui,sans-serif;opacity:.92}
+@keyframes kpSpin{to{rotate:360deg}}
+@keyframes kpOpen{from{transform:scale(.05);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes kpDust{to{background-position:0 -300px}}
+@keyframes kpText{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes kpZoom{from{transform:scale(1.15)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.ys-kp-ring,.ys-kp-dust,.ys-kidportal .ys-bg{animation:none}}
