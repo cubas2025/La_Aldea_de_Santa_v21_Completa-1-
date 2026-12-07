@@ -43,7 +43,7 @@ async function render(d){
   // matasellos
   ctx.save();ctx.translate(735,215);ctx.rotate(-.2);ctx.strokeStyle='rgba(31,122,79,.65)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,62,0,7);ctx.stroke();ctx.font=`700 17px ${sans}`;ctx.fillStyle='rgba(31,122,79,.8)';ctx.textAlign='center';ctx.fillText('BUZÓN DE',0,-8);ctx.fillText('SANTA',0,16);ctx.restore();
   // encabezado
-  ctx.textAlign='left';ctx.fillStyle='#b9142b';ctx.font=`700 46px ${serif}`;ctx.fillText('La aldea de Santa',110,150);
+  ctx.textAlign='left';ctx.fillStyle='#b9142b';ctx.font=`700 46px ${serif}`;ctx.fillText('La aldea mágica',110,150);
   ctx.fillStyle='#5a4a40';ctx.font=`500 26px ${sans}`;ctx.fillText(new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}),110,196);
   ctx.fillStyle='#2a1a20';ctx.font=`700 70px ${serif}`;ctx.fillText('Querido Santa:',110,320);
   // cuerpo
@@ -56,7 +56,7 @@ async function render(d){
     for(const w of d.wishes){if(y>H-230)break;y=wrap(`🎁 ${w}`,130,y,840,52,2);}}
   // firma
   ctx.fillStyle='#2a1a20';ctx.font=`600 italic 44px ${serif}`;ctx.textAlign='right';ctx.fillText(`Con cariño, ${d.name}`,W-110,H-150);
-  ctx.textAlign='center';ctx.font=`500 22px ${sans}`;ctx.fillStyle='#8a6f5f';ctx.fillText('Escrita en el Buzón de Cartas de La aldea de Santa',W/2,H-80);
+  ctx.textAlign='center';ctx.font=`500 22px ${sans}`;ctx.fillStyle='#8a6f5f';ctx.fillText('Escrita en el Buzón de Cartas de La aldea mágica',W/2,H-80);
   return new Promise(r=>canvas.toBlob(b=>r(b),'image/png'));
 }
 /* La carta se guarda solo en el buzón privado (Supabase · tabla cartas_santa). No se abre WhatsApp. */
@@ -83,7 +83,7 @@ form.addEventListener('submit',async e=>{
 $('#letter-download').addEventListener('click',()=>{if(!blob)return;const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fileName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);status.textContent='Tu carta se descargó como imagen.';});
 $('#letter-share').addEventListener('click',async()=>{
   if(!blob)return;const file=new File([blob],fileName,{type:'image/png'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Mi carta a Santa',text:'✉️ Mi carta a Santa desde La aldea de Santa #cubas.ai #laaldeadesanta'});return;}catch(err){if(err.name==='AbortError')return;}}
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Mi carta a Santa',text:'✉️ Mi carta a Santa desde La aldea mágica #cubas.ai #laaldeamagica'});return;}catch(err){if(err.name==='AbortError')return;}}
   $('#letter-download').click();status.textContent='Tu navegador no comparte imágenes directo: la descargamos para que la adjuntes.';
 });
 $('#letter-again').addEventListener('click',()=>{result.hidden=true;sentKey='';$('#letter-empty').hidden=false;form.querySelector('[name="letter"]').value='';for(const n of ['wish1','wish2','wish3','good'])form.querySelector(`[name="${n}"]`).value='';status.textContent='Escribe una nueva carta para Santa.';form.scrollIntoView({behavior:'smooth'});});

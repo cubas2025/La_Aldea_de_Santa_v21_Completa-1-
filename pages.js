@@ -12,7 +12,7 @@
     for(const el of main.children)el.hidden=el.classList.contains('ribbon')?key!=='inicio':!visible.includes(el.id);
     document.body.dataset.page=key;
     document.querySelector('#route-title').textContent=titles[key];
-    document.title=`${titles[key]} · La aldea de Santa`;
+    document.title=`${titles[key]} · La aldea mágica`;
     for(const a of document.querySelectorAll('.site-header nav a, .tabbar a')){
       const match=a.dataset.match?a.dataset.match.split(' ').includes(key):a.hash==='#'+key;
       if(match)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

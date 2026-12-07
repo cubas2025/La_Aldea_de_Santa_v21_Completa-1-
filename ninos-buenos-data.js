@@ -2,7 +2,7 @@
    y agrega una línea aquí. Los hashtags fijos se añaden siempre al final del título. */
 window.NINOS_BUENOS=(() => {
   'use strict';
-  const HASHTAGS=['#cubas.ai','#laaldeadesanta','#navidad','#santaclaus','#niñosbuenos','#fyp','#parati'];
+  const HASHTAGS=['#cubas.ai','#laaldeamagica','#navidad','#santaclaus','#niñosbuenos','#fyp','#parati'];
   const ONE=[
     n=>`🎅 ¡Santa acaba de confirmar que ${n} está en la lista de los niños buenos! ✨`,
     n=>`${n}, Santa tiene un mensaje solo para ti 🎄❤️ ¡Míralo hasta el final!`,
@@ -31,7 +31,7 @@ window.NINOS_BUENOS=(() => {
     ['yusmary','Yusmary',17,23.1],['zoe','Zoe',8,12.3],
     ['llamada-de-santa-claus','Llamada de Santa Claus',16,19.0,'special','📞 ¿Y si Santa te llamara hoy? Así suena la cabina de llamadas del Polo Norte 🎅✨'],
     ['la-buena-accion-de-santa-claus','La buena acción de Santa',18,8.6,'special','🎅💛 Santa nos recuerda que los pequeños gestos lo cambian todo. ¿A quién ayudarás hoy?'],
-    ['luces-de-navidad','Luces de Navidad',16,7.9,'special','✨ Las luces de Navidad ya se encendieron en la aldea de Santa 🎄 ¿Ya armaste tu árbol?'],
+    ['luces-de-navidad','Luces de Navidad',16,7.9,'special','✨ Las luces de Navidad ya se encendieron en La aldea mágica 🎄 ¿Ya armaste tu árbol?'],
     ['volando-por-colombia','Volando por Colombia',37,18.3,'special','🦌 ¡Santa sobrevoló Colombia en su trineo! 🇨🇴 ¿Será su próximo destino? ✨']
   ];
   const seen={};

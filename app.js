@@ -25,7 +25,7 @@ for(const [inputId,previewId] of [['child-photo','order-photos'],['family-photos
 $('#greeting-form').addEventListener('submit',e=>{
   e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
   const d=new FormData(form),country=pay.country(),plan=$('#plan').value;
-  const lines=['¡Hola, La aldea de Santa! Quiero pedir un video personalizado.','',
+  const lines=['¡Hola, La aldea mágica! Quiero pedir un video personalizado.','',
     `Video de ejemplo que me gustó: ${String(d.get('theme')).trim()}`,
     `Duración: ${LENGTHS[plan]}`,
     `País: ${country.flag} ${country.name} · pago con ${pay.payName(country)}`,'',

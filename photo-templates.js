@@ -69,7 +69,7 @@ $('#pt-export').addEventListener('click',async()=>{
       try{out=await toMp4(r.blob,fast);ext='mp4';}catch{status.textContent=`No se pudo convertir: se descarga tal cual (${ext.toUpperCase()}).`;}}
     blob=out;const name=`${fileName()}.${ext}`;progress.value=100;
     resultUrl=URL.createObjectURL(out);result.src=resultUrl;result.hidden=false;
-    window.SANTA_VIDEO_SHARE?.update('pt',out,name,'¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeadesanta #cubas.ai');
+    window.SANTA_VIDEO_SHARE?.update('pt',out,name,'¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeamagica #cubas.ai');
     save(out,name);status.textContent=`✓ Video listo (${ext.toUpperCase()}): se descargó y ya puedes compartirlo.`;
   }catch(e){status.textContent=e.message||'No se pudo crear el video.';}
   finally{busy=false;progress.hidden=true;$('#pt-cancel').hidden=true;for(const b of root.querySelectorAll('button'))b.disabled=false;}

@@ -1,5 +1,5 @@
 -- =====================================================================
--- La aldea de Santa · Esquema de Supabase
+-- La aldea mágica · Esquema de Supabase
 -- Cómo usarlo: Supabase → SQL Editor → New query → pega TODO este archivo → Run.
 -- Se puede ejecutar más de una vez sin romper nada.
 --

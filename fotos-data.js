@@ -34,14 +34,14 @@ window.ALDEA_FOTOS = {
     '📷 Envía tu foto y Santa te recibirá en la Lista de los buenos',
     '🛷 El trineo de Santa está recogiendo las fotos de los niños buenos',
     '⭐ Cada foto que llega abre la pantalla mágica de Santa',
-    '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+    '💛 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
     '🦌 Los renos vuelan sobre ríos, desiertos y cañones para llegar a tu casa',
     '💌 Pide a mamá o papá que envíe tu foto con tu nombre',
-    '🎄 ¡Bienvenidos a las Fotos en vivo de La aldea de Santa!',
+    '🎄 ¡Bienvenidos a las Fotos en vivo de La aldea mágica!',
     '✨ Santa dice tu nombre con su propia voz cuando aparece tu foto',
     '🌎 Saludos a todas las familias que nos acompañan desde cualquier país',
-    '🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
-    '🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+    '🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!',
+    '🎄 Genios de la Aldea: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
     '🔔 ¿Quién será el próximo en ingresar a la Lista de los buenos?'
   ]
 };

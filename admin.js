@@ -406,7 +406,7 @@ $('#ad-names-copy').addEventListener('click',async()=>{const text=lastNames.map(
 /* Pases Mágicos (correo del cliente → 12 meses). Ver supabase/actualizacion-pase-magico.sql */
 const fechaLarga=d=>new Date(d).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
 const siteUrl=()=>new URL('./',location.href).href;
-function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n${p.email.startsWith('+')?`2. Toca «Entrar» → «Con mi celular» y escribe tu número: ${p.email}\n3. Escribe el código de 6 números que te llega por SMS.`:`2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.`}\n\n¡Disfruta toda la aldea! ✨`;}
+function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea mágica ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n${p.email.startsWith('+')?`2. Toca «Entrar» → «Con mi celular» y escribe tu número: ${p.email}\n3. Escribe el código de 6 números que te llega por SMS.`:`2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.`}\n\n¡Disfruta toda la aldea! ✨`;}
 async function loadPases(){
   const box=$('#ad-pases');box.innerHTML='<p class="fine">Cargando…</p>';
   let q=sb.from('pases').select('*').order('actualizado_en',{ascending:false}).limit(200);
@@ -516,7 +516,7 @@ async function loadCodes(reset){
 function codeRow(c){
   const tr=document.createElement('tr');
   const state=!c.activo?'⛔ Desactivado':c.entregado?'📦 Entregado':'🆓 Libre';
-  tr.innerHTML=`<td><code class="admin-code">${esc(c.codigo)}</code></td><td>${esc(TYPES[c.tipo]||c.paquete)}</td><td>${esc(c.cliente||'—')}${c.whatsapp?`<br><small>${esc(c.whatsapp)}</small>`:''}</td><td>${esc(c.usos)}/${esc(c.max_usos)}</td><td>${state}</td><td class="admin-row-actions"><button type="button" data-a="copy">Copiar</button><button type="button" data-a="give">${c.entregado?'Editar cliente':'Entregar'}</button><button type="button" data-a="toggle">${c.activo?'Desactivar':'Activar'}</button>${c.usos?'<button type="button" data-a="reset">Reiniciar usos</button>':''}${c.whatsapp?`<a href="https://wa.me/${esc(c.whatsapp.replace(/\D/g,''))}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea de Santa es: ${c.codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>`:''}</td>`;
+  tr.innerHTML=`<td><code class="admin-code">${esc(c.codigo)}</code></td><td>${esc(TYPES[c.tipo]||c.paquete)}</td><td>${esc(c.cliente||'—')}${c.whatsapp?`<br><small>${esc(c.whatsapp)}</small>`:''}</td><td>${esc(c.usos)}/${esc(c.max_usos)}</td><td>${state}</td><td class="admin-row-actions"><button type="button" data-a="copy">Copiar</button><button type="button" data-a="give">${c.entregado?'Editar cliente':'Entregar'}</button><button type="button" data-a="toggle">${c.activo?'Desactivar':'Activar'}</button>${c.usos?'<button type="button" data-a="reset">Reiniciar usos</button>':''}${c.whatsapp?`<a href="https://wa.me/${esc(c.whatsapp.replace(/\D/g,''))}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea mágica es: ${c.codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>`:''}</td>`;
   const update=async(patch,msg)=>{const {data,error}=await sb.from('codigos_acceso').update(patch).eq('codigo',c.codigo).select().single();if(error)return toast('No se pudo actualizar el código.');tr.replaceWith(codeRow(data));toast(msg);};
   tr.addEventListener('click',async e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
@@ -540,7 +540,7 @@ $('#ad-gen-form').addEventListener('submit',async e=>{
   const {error}=await sb.from('codigos_acceso').insert(rows);
   const out=$('#ad-gen-result');
   if(error){out.textContent='No se pudieron crear los códigos. Inténtalo de nuevo.';return;}
-  out.innerHTML=`<p><b>${n} código${n>1?'s':''} nuevo${n>1?'s':''}:</b></p><p class="admin-codes-new">${rows.map(r=>`<code class="admin-code">${esc(r.codigo)}</code>`).join(' ')}</p>${whatsapp&&n===1?`<a class="button green small" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea de Santa es: ${rows[0].codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}">Enviar por WhatsApp</a>`:''}`;
+  out.innerHTML=`<p><b>${n} código${n>1?'s':''} nuevo${n>1?'s':''}:</b></p><p class="admin-codes-new">${rows.map(r=>`<code class="admin-code">${esc(r.codigo)}</code>`).join(' ')}</p>${whatsapp&&n===1?`<a class="button green small" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(whatsapp)}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea mágica es: ${rows[0].codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}">Enviar por WhatsApp</a>`:''}`;
   loadCodes(true);
 });
 const typeFromText=t=>/Combo 1/i.test(t)?1:/Paquete 2\s*\+/i.test(t)?3:/Paquete 2/i.test(t)?2:/Paquete 3\s*\+/i.test(t)?5:/Paquete 3/i.test(t)?4:0;

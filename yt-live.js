@@ -342,7 +342,7 @@ function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia 
   :s.tipo==='obra'?`¡Llegó el especial de la Academia Mágica! Hoy les cuento de qué trata una obra muy famosa: ${s.titulo}.`
   :`¡Llegó el especial de la Academia Mágica! Pónganse cómodos, que Sabelín les cuenta un cuento: ${s.titulo}.`;}
 function segPlan(s,num){
-  const outro=`Y así termina nuestro especial. Si les gustó, compartan La aldea de Santa con sus amigos y familiares y juntos seamos más. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
+  const outro=`Y así termina nuestro especial. Si les gustó, compartan La aldea mágica con sus amigos y familiares y juntos seamos más. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
   const mid=s.tipo==='cuento'?'¿Qué creen que pasará después? Escríbanlo en el chat mientras seguimos con el cuento.':'¿Qué les parece hasta ahora? Escriban en el chat qué dato les sorprendió más.';
   const ps=[...s.parrafos],half=Math.ceil(ps.length/2),items=[segIntro(s),...ps.slice(0,half),mid,...ps.slice(half)];
   const lim=HOST-1000-HOSTS.dur(outro),plan=[];let t=1500;
@@ -377,7 +377,7 @@ const PASE_SAB=['¡Genios de la Aldea, atención! Vamos a hacer una breve pausa 
   '¡Atención, atención! El gran libro de la Lista de los Buenos acaba de abrirse. Santa Claus quiere leer nombres de niños de todo el mundo. ¡Te escuchamos, Santa!'];
 const PASE_VUELTA=['¡Gracias, mi querido Santa! Genios de la Aldea, continuamos compartiendo conocimiento. Preparen la mente, que el quiz sigue ahora mismo.',
   '¡Gracias, Santa! ¡Qué bonito escuchar tantos nombres! Genios de la Aldea, volvemos a la Academia Mágica: ¡que empiece la siguiente partida!',
-  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Compartan La aldea de Santa con sus amigos y familiares, y juntos seamos más. ¡A jugar!',
+  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. ¡A jugar!',
   '¡Gracias, Santa Claus! Felicidades a todos los niños que escucharon su nombre. Y ahora, Genios de la Aldea, ¡volvemos al quiz!',
   '¡Qué lindo momento! Gracias, Santa. Genios de la Aldea, cuenten sus aciertos desde cero, porque empieza una nueva partida.'];
 let paseOn=false,paseKey='',paseDone=new Set(),paseAudio=null;
@@ -538,7 +538,7 @@ function quizTick(){
   }
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
   let ban=box.querySelector('.ys-banner');const showBan=now%300000<15000;
-  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.';box.prepend(ban);}
+  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📤 Invita a tu familia: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.';box.prepend(ban);}
   else if(!showBan&&ban)ban.remove();
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
@@ -678,7 +678,7 @@ const NIN_FRASES=['¡Bienvenidos al Quiz Niños! Preguntas fáciles de primaria 
   'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
   'Hay preguntas de matemática, ciencia, arte, religión, comunicación, inglés, personal social y razonamiento.',
   'Cada tres partidas, ¡la hora del cuento! Escucharemos un cuento de Navidad y jugaremos un quiz del cuento.',
-  'Juega el Quiz Niños gratis en la web de La aldea de Santa y aparece en el ranking de la cinta.',
+  'Juega el Quiz Niños gratis en la web de La aldea mágica y aparece en el ranking de la cinta.',
   'Si no sabes una respuesta, no pasa nada: ¡así se aprende! Lo importante es participar.'];
 const flagEmoji=c=>/^[a-z]{2}$/.test(c||'')?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
 let ninRank=[],ninRankT=0;
@@ -756,7 +756,7 @@ function musicTick(){
 let storyQueue=[];
 function storyPagesFor(s,name,g,o={}){
   const who=name||'Nico',ch=o.ch===0||o.ch===1?o.ch:s.id%2,edad=o.edad?`${o.edad} ${Number(o.edad)===1?'año':'años'}`:'siete años',nino=g==='girl'?'una niña de ':g==='boy'||!o.edad?'un niño de ':'de ';
-  return [`Aquella tarde, ${who}, ${nino}${edad}, miró el cielo desde ${o.lugar||'su casa'}. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea de Santa». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
+  return [`Aquella tarde, ${who}, ${nino}${edad}, miró el cielo desde ${o.lugar||'su casa'}. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea mágica». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
     `${s.discovery} Santa saludó a ${who} con una sonrisa y le invitó a observar con atención. En aquella aldea, las mejores aventuras empezaban con una pregunta.`,
     `${s.problem} ${who} pensó un momento. Había dos caminos posibles: «${s.choices[0]}» o «${s.choices[1]}». ¿Qué elegirías tú? ¡Escríbelo en el chat!`,
     `${who} eligió: «${s.choices[ch]}». ${s.outcomes[ch]} Santa acompañó la decisión, dejando espacio para que todos aportaran una idea.`,
@@ -850,7 +850,7 @@ function kidTicker(){
   const now=mNow(),rows=kidRows.filter(r=>r.t1>now-3600000&&r.t0<now+3600000);
   const live=rows.find(r=>r.t0<=now&&now<r.t1),next=rows.filter(r=>r.t0>now).slice(0,3),past=rows.filter(r=>r.t1<=now).slice(-2).reverse();
   const T=r=>`${r.nombre}${r.lugar?` desde ${r.lugar}`:''}`;
-  return [...(kidTotal?[`📚 ¡Ya son ${kidTotal.toLocaleString('es-PE')} ${kidTotal===1?'niño o niña que creó':'niños y niñas que crearon'} su cuento de Navidad en La aldea de Santa! Crea el tuyo y míralo en 🌍 Cuentos del mundo`]:[]),...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
+  return [...(kidTotal?[`📚 ¡Ya son ${kidTotal.toLocaleString('es-PE')} ${kidTotal===1?'niño o niña que creó':'niños y niñas que crearon'} su cuento de Navidad en La aldea mágica! Crea el tuyo y míralo en 🌍 Cuentos del mundo`]:[]),...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
 }
 const fmtWait=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')} s`:`${s} s`;};
 /* Dónde estamos ahora: un cuento de un niño (por su turno) o un clásico (por el reloj). */
@@ -873,13 +873,13 @@ function mundoTick(){
   const now=mNow(),P=mundoPos(now),fresh=P.e<4000;   // la voz solo empieza si la parte acaba de empezar: así nunca se desfasa
   if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
     if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
-      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a la aldea de Santa! Que se abra el portal mágico: ${s.title}.`);}
+      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a La aldea mágica! Que se abra el portal mágico: ${s.title}.`);}
       else if(P.part==='page'){storyCard('assets/'+SCENES[P.page===0?'village':P.page===P.n-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(pages[P.page]));if(fresh)sayQuiz(pages[P.page]);}
-      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
+      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
     }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
       if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
       else if(P.part==='page'){storyCard(cimg(c,P.page),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
-      else{const fin=`Fin de «${c.titulo}». Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!`);}
+      else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
   }
@@ -940,8 +940,8 @@ let elfDeck=[];
 function nextFrase(){if(!elfDeck.length){elfDeck=ELF_RELLENO.slice();for(let i=elfDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[elfDeck[i],elfDeck[j]]=[elfDeck[j],elfDeck[i]];}}return elfDeck.pop();}
 let elfQ=[],elfSeen=new Set(),elfWatch=false,elfIdx=-1,elfNext=0,elfCount=0,elfN=Math.floor(Math.random()*8),portalT=[];
 let elfBand=[],bandKey='',letterQ=[],letterBusy=false,bandT0=Date.now(),archived=0;
-const BAND_EMPTY=['🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.','💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
-  '🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
+const BAND_EMPTY=['🏡 Toca la flechita y comparte La aldea mágica con tus amigos y familiares: juntos seamos más.','💛 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
+  '🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!','🎄 Genios de la Aldea: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','✨ Si te gusta la aldea, comparte La aldea mágica con tus amigos y familiares y juntos seamos más.'];
 let bandQ=[],bandPass=false;
 function playLetter(r){
   if(mode!=='quiz')return;letterQ.push(r);if(letterBusy)return;
@@ -1352,7 +1352,7 @@ const PD={colorear:promoDeck(PROMO.colorear,2026120),cuentos:promoDeck(PROMO.cue
 let colorSlide=-1,colorPromoK=-1,colorAdmin=null;
 function colorTick(){
   if(!show.querySelector('.ys-colores')){colorSlide=-1;colorPromoK=-1;
-    show.innerHTML=`<div class="ys-colores"><div class="ys-col-head"><span class="ys-chip">🖍 Libros para colorear de la Aldea de Santa</span><h2 class="ys-col-title"></h2><p class="ys-col-badge" hidden>✨ Este cuento lleva el nombre de tu niño o niña</p></div>
+    show.innerHTML=`<div class="ys-colores"><div class="ys-col-head"><span class="ys-chip">🖍 Libros para colorear de La aldea mágica</span><h2 class="ys-col-title"></h2><p class="ys-col-badge" hidden>✨ Este cuento lleva el nombre de tu niño o niña</p></div>
       <div class="ys-col-stage"><div class="ys-col-book"><div class="ys-col-page"><img alt=""><div class="ys-col-tint"></div><span class="ys-col-name" hidden>Aquí va el nombre de tu niño</span></div>
         <div class="ys-col-turn" hidden><div class="ys-col-front"><img alt=""><div class="ys-col-tint full"></div></div><div class="ys-col-back"></div></div>
         <div class="ys-col-hand">${COLOR_HAND}</div></div><p class="ys-col-count"></p></div>
@@ -1403,16 +1403,16 @@ function route(m,arg,fromPase){
 /* ---------- Modos ---------- */
 let soundOn=false;
 /* ---------- Nombres guardados en vivo: franja grande, foto junto al nombre y panel para agregar ---------- */
-const SAVED_DEFAULT=['📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
-  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
-  '🎅 Santa lee con cariño cada nombre que llega a la aldea','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
+const SAVED_DEFAULT=['📤 Invita a tu familia: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea mágica con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
+  '🎅 Santa lee con cariño cada nombre que llega a la aldea','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!',
   '🌎 Saludos a todas las familias que nos acompañan desde cualquier rincón del mundo','🦌 Los renos ya están practicando para la gran noche de Navidad',
-  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
-  '✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
-  '📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
-  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
-  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
-  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
+  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🎄 Genios de la Aldea: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
+  '✨ Si te gusta la aldea, comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
+  '📤 Invita a tu familia: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea mágica con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!',
+  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎄 Genios de la Aldea: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
+  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','✨ Si te gusta la aldea, comparte La aldea mágica con tus amigos y familiares y juntos seamos más.'];
 let savedRows=[],savedWatch=false,savedKey='',savedDirty=true;
 const savedPhotos=new Map();
 function startSavedWatch(){if(!savedWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchStrip){savedWatch=true;window.ALDEA_DB.watchStrip(r=>{if(savedRows.some(x=>x.id===r.id))return;savedRows.unshift(r);savedRows.length=Math.min(savedRows.length,30);savedDirty=true;}).catch(()=>{savedWatch=false;});}}
@@ -1512,7 +1512,7 @@ function tick(){
 }
 const move=$('#yt-move');let pending=null;
 function tickerText(){const k=kidTicker(),t=tickerBase();return k.length?[...k,t].join('     ✦     '):t;}
-function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
+function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
     '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');

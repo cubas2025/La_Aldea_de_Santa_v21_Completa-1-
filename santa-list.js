@@ -50,7 +50,7 @@
       centered(bg,title(),155,64,900,'#fff2bd',serif,700);
       centered(bg,list.value==='learn'?'Hoy es un buen día para aprender y mejorar':'Un corazón lleno de magia navideña',472,36,920,'#fff7dc',elegant,700);
       const footer=bg.createLinearGradient(0,1670,0,1920);footer.addColorStop(0,'#27122900');footer.addColorStop(1,'#271229b0');bg.fillStyle=footer;bg.fillRect(0,1670,1080,250);
-      centered(bg,'La aldea de Santa',1740,43,860,'#ffe4a3');
+      centered(bg,'La aldea mágica',1740,43,860,'#ffe4a3');
       if(action.value.trim())wrap(bg,action.value.trim(),1800,850,36);else centered(bg,list.value==='learn'?'Siempre puedes intentarlo de nuevo.':'Con cariño, Santa Claus',1810,37,850,'#fff7dc');
       bg.shadowBlur=0;draw();ready=true;loading.hidden=true;
       canvas.setAttribute('aria-label',`${scenes[active].title}. ${title()}.${cleanName()?' Nombre: '+cleanName()+'.':''} Polvo de estrellas esparcido en el cielo.`);return true;

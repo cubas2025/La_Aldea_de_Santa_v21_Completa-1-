@@ -1,4 +1,4 @@
-// La aldea de Santa · Cloudflare Worker
+// La aldea mágica · Cloudflare Worker
 // - Sirve la web (archivos estáticos de la raíz, binding ASSETS).
 // - /api/llamadas/*: llamadas reales a celulares con Twilio.
 //   La llamada reproduce siempre: duende → Santa 1 → Santa 2 (call-sequence.mjs).

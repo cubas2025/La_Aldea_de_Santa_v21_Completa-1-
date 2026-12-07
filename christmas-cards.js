@@ -24,8 +24,8 @@
   }
   function caption() {
     const d = dateState(), recipient = personal ? name.value.trim() : '';
-    const head = d.christmas ? '🎄 ¡Feliz Navidad desde La aldea de Santa! ✨' : `🎄 ${countdownTag(d)} para Navidad ✨${recipient ? ` Para ${recipient}.` : ''}`;
-    return `${head}\n${d.christmas ? '#feliznavidad ' : ''}#cubas.ai #laaldeadesanta #cubasai #navidad #santaclaus #fyp`;
+    const head = d.christmas ? '🎄 ¡Feliz Navidad desde La aldea mágica! ✨' : `🎄 ${countdownTag(d)} para Navidad ✨${recipient ? ` Para ${recipient}.` : ''}`;
+    return `${head}\n${d.christmas ? '#feliznavidad ' : ''}#cubas.ai #laaldeamagica #cubasai #navidad #santaclaus #fyp`;
   }
   function trackFor(index) { return tracks[index % tracks.length]; }
   function setDesignMusic(index) { musicSelect.value = trackFor(index).id; musicState(); }
@@ -103,7 +103,7 @@
       for (const [x, y, r] of [[110,110,15],[970,110,15],[110,1810,12],[970,1810,12]]) star(x,y,r,accent);
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.shadowColor = '#081326'; ctx.shadowBlur = 14;
-      fitText('La aldea de Santa', 160, 48, 830, accent);
+      fitText('La aldea mágica', 160, 48, 830, accent);
       star(540, 220, 27, accent); star(460, 220, 8, accent); star(620, 220, 8, accent);
       if (d.christmas) {
         fitText('¡Feliz', 400, 126, 850, accent);

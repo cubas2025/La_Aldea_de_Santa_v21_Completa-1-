@@ -38,7 +38,7 @@ const TYPES={
   4:{plan:'Paquete 3 · video de 5 minutos',features:BASE},
   5:{plan:'Paquete 3 + 30 libros',features:ALL},
   6:{plan:PASS.name,features:ALL},
-  9:{plan:'Creador de La aldea de Santa',features:ALL,creator:true}
+  9:{plan:'Creador de La aldea mágica',features:ALL,creator:true}
 };
 /* Descargar y compartir pide el Pase Mágico (o un código antiguo que incluya esa función).
    Ver y probar lo controla aldea-cuenta.js (5 horas de prueba al registrarse con el correo). */
@@ -93,12 +93,12 @@ function childName(){
   return (window.ALDEA_NAME?.get?.()||fields[0]||'').slice(0,40);
 }
 const WA_INTRO={
-  general:'¡Hola, La aldea de Santa! 🎅 Quiero información.',
-  ejemplos:'¡Hola, La aldea de Santa! 🎅 Quiero ver los videos de ejemplo y sus precios.',
-  pedido:'¡Hola, La aldea de Santa! 🎅 Quiero pedir un video personalizado.',
-  codigo:'¡Hola, La aldea de Santa! 🎅 Quiero el Pase Mágico Anual.',
-  quiz:'¡Hola, Santa! 🎅 Completé el gran reto navideño de La aldea de Santa.',
-  pago:'¡Hola, La aldea de Santa! Ya hice mi pago 🎅'
+  general:'¡Hola, La aldea mágica! 🎅 Quiero información.',
+  ejemplos:'¡Hola, La aldea mágica! 🎅 Quiero ver los videos de ejemplo y sus precios.',
+  pedido:'¡Hola, La aldea mágica! 🎅 Quiero pedir un video personalizado.',
+  codigo:'¡Hola, La aldea mágica! 🎅 Quiero el Pase Mágico Anual.',
+  quiz:'¡Hola, Santa! 🎅 Completé el gran reto navideño de La aldea mágica.',
+  pago:'¡Hola, La aldea mágica! Ya hice mi pago 🎅'
 };
 function waMessage(kind='general',paid=false){
   const c=country(),name=childName(),mail=account().email;
@@ -200,10 +200,10 @@ function shareBar({heading,text,hash='',shareKey=''}){
 <button type="button" class="ap-sh ap-sh-link" data-link>${icons.link}<span>Copiar enlace</span></button></div>`;
   el.querySelector('[data-link]').addEventListener('click',async()=>toast(await copy(url)?'Enlace copiado. Pégalo donde quieras compartirlo.':'No se pudo copiar el enlace.'));
   el.querySelector('[data-social]').addEventListener('click',async()=>{
-    const copied=await copy(`${text} ${url} #cubas.ai #laaldeadesanta`);
+    const copied=await copy(`${text} ${url} #cubas.ai #laaldeamagica`);
     const fileButton=shareKey&&document.querySelector(`[data-share="${shareKey}"]`);
     if(fileButton&&!fileButton.closest('[hidden]')){fileButton.click();toast(copied?'Elige TikTok o Instagram. El texto con el enlace ya está copiado para pegarlo.':'Elige TikTok o Instagram en el menú de tu celular.');return;}
-    if(navigator.share){try{await navigator.share({title:'La aldea de Santa',text,url});return;}catch(err){if(err.name==='AbortError')return;}}
+    if(navigator.share){try{await navigator.share({title:'La aldea mágica',text,url});return;}catch(err){if(err.name==='AbortError')return;}}
     toast(copied?'Texto y enlace copiados. Pégalos en tu publicación, historia o biografía de TikTok o Instagram.':'Copia el enlace de la web para compartirlo.');
   });
   return el;
@@ -435,7 +435,7 @@ function storeUrl(id){
   return a.play?`https://play.google.com/store/apps/details?id=${a.play}`:`https://play.google.com/store/search?q=${encodeURIComponent(a.name)}&c=apps`;
 }
 const storeBtn=id=>APPS[id]?`<a class="ap-store" href="${storeUrl(id)}" target="_blank" rel="noopener noreferrer">📲 ¿No tienes ${esc(APPS[id].name)}? Descárgala gratis en ${IOS?'App Store':'Play Store'}</a>`:'';
-const qr=(file,w,h,label)=>`<figure class="ap-qr-one"><img class="ap-qr" src="assets/pagos/${file}" width="${w}" height="${h}" alt="Código QR de ${esc(label)} de ${esc(HOLDER)}" loading="lazy"><figcaption>Escanéalo desde tu app de ${esc(label)}</figcaption><a class="ap-qr-save" href="assets/pagos/${file}" download="QR-${esc(label)}-La-aldea-de-Santa.jpg">⬇ Guardar el QR en mi celular</a><small class="fine">¿Estás en el mismo celular? Guarda el QR y, en tu app, toca escanear → elegir desde la galería.</small></figure>`;
+const qr=(file,w,h,label)=>`<figure class="ap-qr-one"><img class="ap-qr" src="assets/pagos/${file}" width="${w}" height="${h}" alt="Código QR de ${esc(label)} de ${esc(HOLDER)}" loading="lazy"><figcaption>Escanéalo desde tu app de ${esc(label)}</figcaption><a class="ap-qr-save" href="assets/pagos/${file}" download="QR-${esc(label)}-La-aldea-magica.jpg">⬇ Guardar el QR en mi celular</a><small class="fine">¿Estás en el mismo celular? Guarda el QR y, en tu app, toca escanear → elegir desde la galería.</small></figure>`;
 function methodBody(m,plan){
   const amount=mAmount(m,plan);
   switch(m.id){
@@ -462,7 +462,7 @@ const capturaSent=()=>{const v=store.get(CAPTURA_KEY);return !!(v&&Date.now()-v.
 function receiptText(){
   const c=country(),mail=payEmail(),plan=planOf(payPlan),method=$('#ap-op-metodo')?.value||payMethod;
   const m=METHODS.find(x=>x.id===method),amount=m?mAmount(m,payPlan):fmt(planPrice(payPlan));
-  return ['¡Hola, La aldea de Santa! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':payPlan==='pack'?'para siempre':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo o celular para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
+  return ['¡Hola, La aldea mágica! Ya hice mi pago 🎅','',`Plan: ${plan.name} (${payPlan==='destello'?'24 horas':payPlan==='pack'?'para siempre':'12 meses'})`,`Monto pagado: ${amount}`,`Método de pago: ${m?m.name:payName(c)}`,`País: ${c.flag} ${c.name}`,`Correo o celular para activar mi pase: ${mail||'(lo escribo aquí)'}`,'','Adjunto mi comprobante. ¿Me activan el pase?'].join('\n');
 }
 function payHtml(){
   const plan=planOf(payPlan),c=cuenta(),isD=payPlan!=='anual',isPack=payPlan==='pack';
@@ -598,7 +598,7 @@ function buildPackages(){
 <article class="ap-card ap-pass selected"><span class="ap-badge">⭐ Más elegido</span><h4>${esc(PASS.name)}</h4><p class="ap-price" id="ap-pass-price"></p><p class="ap-was fine" id="ap-pass-alt"></p><ul class="ap-includes">${PASS_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p><button type="button" class="button" data-pagar="anual">Quiero mi Pase Mágico</button></article></div>
 <p class="ap-more-wrap"><a class="ap-more" href="#catalogo">¿Quieres un video personalizado hecho por nosotros, con su nombre y su foto? Mira los videos de ejemplo →</a></p>
 <div class="ap-bottom"><div class="panel ap-unlock" id="ap-unlock"><h3 class="ap-step">3. Entra con tu correo</h3><div id="ac-panel" class="ac-panel"></div><details class="ap-old-code"><summary>¿Compraste antes y tienes un código de 6 caracteres?</summary><form id="ap-code-form" class="ap-code-form"><input id="ap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Tu código" aria-label="Código de acceso"><button type="submit" class="button">Activar</button></form><p id="ap-code-status" class="fine" role="status"></p><ul class="ap-access" id="ap-access-list"></ul><p class="fine" id="ap-plans"></p><button type="button" class="button outline small" id="ap-logout" hidden>Quitar el código de este dispositivo</button></details></div></div></div>`;
-  root.querySelector('.wrap').append(shareBar({heading:'Comparte La aldea de Santa con tu familia',text:'🎅 Mira La aldea de Santa: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}));
+  root.querySelector('.wrap').append(shareBar({heading:'Comparte La aldea mágica con tu familia',text:'🎅 Mira La aldea mágica: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}));
   const flags=root.querySelector('.ap-flags');
   flags.addEventListener('click',e=>{const b=e.target.closest('[data-country]');if(b)setCountry(b.dataset.country);});
   flags.addEventListener('keydown',e=>{const keys={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1};if(!keys[e.key])return;e.preventDefault();const i=COUNTRIES.findIndex(c=>c.id===countryId),next=COUNTRIES[(i+keys[e.key]+COUNTRIES.length)%COUNTRIES.length];setCountry(next.id);flags.querySelector(`[data-country="${next.id}"]`).focus();});
@@ -610,10 +610,10 @@ function buildPackages(){
 /* Compartir tarjetas, certificado y la web */
 function addShareBars(){
   const spots=[
-    ['.download-actions[data-output="certificate"]',{heading:'Comparte tu certificado',text:'🏅 ¡Gané mi certificado navideño en El gran reto de La aldea de Santa! Juega aquí:',hash:'#juegos',shareKey:'certificate'}],
-    ['.download-actions[data-output="card"]',{heading:'Envía tu tarjeta a amigos y familiares',text:'🎄 Te comparto una tarjeta de Navidad de La aldea de Santa. Crea la tuya aquí:',hash:'#tarjetas',shareKey:'card'}],
-    ['#tarjeta-navidad [data-video-sharing="nc"]',{heading:'Comparte tu tarjeta de Navidad',text:'❄ Mira mi tarjeta de Navidad con cuenta regresiva de La aldea de Santa:',hash:'#tarjeta-navidad'}],
-    ['footer .footer-signature',{heading:'Comparte la aplicación',text:'🎅 Mira La aldea de Santa: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}]
+    ['.download-actions[data-output="certificate"]',{heading:'Comparte tu certificado',text:'🏅 ¡Gané mi certificado navideño en El gran reto de La aldea mágica! Juega aquí:',hash:'#juegos',shareKey:'certificate'}],
+    ['.download-actions[data-output="card"]',{heading:'Envía tu tarjeta a amigos y familiares',text:'🎄 Te comparto una tarjeta de Navidad de La aldea mágica. Crea la tuya aquí:',hash:'#tarjetas',shareKey:'card'}],
+    ['#tarjeta-navidad [data-video-sharing="nc"]',{heading:'Comparte tu tarjeta de Navidad',text:'❄ Mira mi tarjeta de Navidad con cuenta regresiva de La aldea mágica:',hash:'#tarjeta-navidad'}],
+    ['footer .footer-signature',{heading:'Comparte la aplicación',text:'🎅 Mira La aldea mágica: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}]
   ];
   for(const [sel,opts] of spots){const anchor=$(sel);if(anchor&&!anchor.parentElement.querySelector('.ap-share'))anchor.after(shareBar(opts));}
 }

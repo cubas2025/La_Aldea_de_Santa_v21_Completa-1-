@@ -15,7 +15,7 @@
           if(!c.blob)return;const file=new File([c.blob],c.name,{type:'video/mp4'});
           if(navigator.canShare?.({files:[file]})){
             note.textContent=`Elige ${platform==='Otras redes'?'la aplicación':platform} en el menú de tu dispositivo.`;
-            try{await navigator.share({files:[file],title:'La aldea de Santa',...(c.caption?{text:c.caption}:{})});note.textContent='El archivo se entregó al menú para compartir. Completa el envío o la publicación en la aplicación elegida.';return;}
+            try{await navigator.share({files:[file],title:'La aldea mágica',...(c.caption?{text:c.caption}:{})});note.textContent='El archivo se entregó al menú para compartir. Completa el envío o la publicación en la aplicación elegida.';return;}
             catch(err){if(err.name==='AbortError'){note.textContent='Compartir cancelado. Tu video sigue listo para descargar.';return;}}
           }
           download(c.blob,c.name);note.textContent=`Tu navegador no puede enviar archivos directamente a otras apps. Video descargado: ábrelo en ${platform==='Otras redes'?'tu red social favorita':platform} para adjuntarlo o publicarlo.`;

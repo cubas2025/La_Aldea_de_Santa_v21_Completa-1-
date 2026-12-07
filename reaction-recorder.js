@@ -110,7 +110,7 @@ function result(blob,camBlob,body){
 <div class="paywall-actions"><a class="button green" href="${u}" download="reaccion-saludo-santa-${stamp}.${e}">⬇ Descargar video con reacción</a><a class="button outline" href="${uc}" download="solo-reaccion-${stamp}.${ext(camBlob.type)}">⬇ Solo la reacción</a>${navigator.canShare?'<button type="button" class="button outline" data-rr-share>📤 Compartir</button>':''}<button type="button" class="button outline" data-rr-again>🔁 Grabar otra vez</button></div>
 <p class="fine">${e==='webm'?'Formato WebM: se ve en Chrome, Android y WhatsApp Web. ':''}Pide permiso a los papás antes de publicar el video de un niño o niña.</p>`;
   body.querySelector('[data-rr-share]')?.addEventListener('click',async()=>{const f=new File([blob],`reaccion-santa.${e}`,{type:blob.type});
-    if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:'Mi reacción al saludo de Santa',text:'🎅 ¡Mira mi reacción al saludo de Santa! #laaldeadesanta'});}catch{}
+    if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:'Mi reacción al saludo de Santa',text:'🎅 ¡Mira mi reacción al saludo de Santa! #laaldeamagica'});}catch{}
     else window.ALDEA_PAY?.toast?.('Este dispositivo no permite compartir videos: descárgalo y súbelo.');});
   body.querySelector('[data-rr-again]').addEventListener('click',()=>{const s=current;cleanup();open(s);});
 }
