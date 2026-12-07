@@ -818,7 +818,7 @@ function chunkText(text,max=BOX_WORDS){
   const t=String(text||'').replace(/\s+/g,' ').trim();if(!t)return [];
   const total=wc(t);if(total<=max)return [t];
   const n=Math.ceil(total/max),target=total/n;   // cuadros parejos (no uno lleno y otro con 3 palabras)
-  const sent=t.match(/[^.!?…]+(?:[.!?…]+[»"”')\]]*|$)\s*/g)||[t];
+  const sent=t.split(/(?<=[.!?…][»"”')\]]*)\s+/);   // corta solo donde termina la oración (no en «¡Hola!», dijo)
   const out=[];let cur='',cw=0;
   const push=()=>{if(cur){out.push(cur.trim());cur='';cw=0;}};
   for(const raw of sent){const s=raw.trim();if(!s)continue;const w=wc(s);
