@@ -2,7 +2,7 @@
 // Sin compilación: el sitio ya es HTML, CSS y JS listos. Los archivos que NO se publican están en .assetsignore.
 // Las claves de Twilio NO van aquí: se guardan como "Secrets" en el panel de Cloudflare (ver worker/index.mjs).
 {
-  "name": "la-aldea-de-santa-v21-completa-1",
+  "name": "la-aldea-magica",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-11-01",
   "assets": {
