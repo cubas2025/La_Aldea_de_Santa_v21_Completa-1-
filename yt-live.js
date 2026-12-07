@@ -809,11 +809,30 @@ const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titu
 let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
 const mNow=()=>Date.now()+mOff;
 const KID_INTRO=20000,KID_END=13000;
-const CL_INTRO=10000,CL_END=13000,clPage=t=>Math.round(Math.max(16,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina la página
-const CL_TL=CMUNDO.map((c,i)=>{const pages=c.paginas.map(clPage);return {i,dur:CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,pages};});
+const CL_INTRO=10000,CL_END=13000,clPage=t=>Math.round(Math.max(12,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina el cuadro
+/* Sin límite de páginas: el texto del cuento se reparte en CUADROS que caben completos en pantalla (máx. BOX_WORDS
+   palabras, cortando entre oraciones). Si una parte es larga, «cambia de cuadro» y sigue; el cuento se cuenta entero.
+   El reparto depende solo del texto, así que es idéntico en todas las pantallas (vertical, horizontal y la web). */
+const BOX_WORDS=55;
+function chunkText(text,max=BOX_WORDS){
+  const t=String(text||'').replace(/\s+/g,' ').trim();if(!t)return [];
+  const total=wc(t);if(total<=max)return [t];
+  const n=Math.ceil(total/max),target=total/n;   // cuadros parejos (no uno lleno y otro con 3 palabras)
+  const sent=t.match(/[^.!?…]+(?:[.!?…]+[»"”')\]]*|$)\s*/g)||[t];
+  const out=[];let cur='',cw=0;
+  const push=()=>{if(cur){out.push(cur.trim());cur='';cw=0;}};
+  for(const raw of sent){const s=raw.trim();if(!s)continue;const w=wc(s);
+    if(w>max){push();const ws=s.split(' ');const k=Math.ceil(w/max),per=Math.ceil(w/k);for(let i=0;i<ws.length;i+=per)out.push(ws.slice(i,i+per).join(' '));continue;}
+    if(cw&&(cw+w>max||(cw>=target&&out.length<n-1)))push();
+    cur+=(cur?' ':'')+s;cw+=w;}
+  push();return out;
+}
+/* Cuadros de un cuento: [{t: texto, src: parte original}] (src sirve para elegir la imagen de esa parte). */
+const toBoxes=parts=>parts.flatMap((p,i)=>chunkText(p).map(t=>({t,src:i})));
+const CL_TL=CMUNDO.map((c,i)=>{const boxes=toBoxes(c.paginas),pages=boxes.map(b=>clPage(b.t));return {i,dur:CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,pages,boxes};});
 /* El cuento de un niño dura lo que necesite: TODAS sus páginas, cada una con el tiempo para leerla completa (sin límite de páginas). */
 const kidPlans=new Map();
-function kidPlan(r){let p=kidPlans.get(r.id);if(!p){const {pages}=kidPages(r),durs=pages.map(clPage);p={pages:durs,total:KID_INTRO+durs.reduce((a,b)=>a+b,0)+KID_END};kidPlans.set(r.id,p);}return p;}
+function kidPlan(r){let p=kidPlans.get(r.id);if(!p){const {pages}=kidPages(r),boxes=toBoxes(pages),durs=boxes.map(b=>clPage(b.t));p={pages:durs,boxes,parts:pages.length,total:KID_INTRO+durs.reduce((a,b)=>a+b,0)+KID_END};kidPlans.set(r.id,p);}return p;}
 /* ---------- La programación (igual en todas las pantallas) ----------
    Desde las 4:00 de Lima (9:00 UTC) cada día se reconstruye la misma secuencia en todos los dispositivos:
    un cuento NUNCA corta al que se está contando. Si llega un cuento de un niño, espera a que termine el cuento
@@ -887,11 +906,11 @@ function mundoTick(){
   if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
     if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
       if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a La aldea mágica! Que se abra el portal mágico: ${s.title}.`);}
-      else if(P.part==='page'){storyCard('assets/'+SCENES[P.page===0?'village':P.page===P.n-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(pages[P.page]));if(fresh)sayQuiz(pages[P.page]);}
+      else if(P.part==='page'){const pl=kidPlan(r),b=pl.boxes[P.page]||{t:'',src:0};storyCard('assets/'+SCENES[b.src===0?'village':b.src===pl.parts-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
       else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
     }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
       if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
-      else if(P.part==='page'){storyCard(cimg(c,P.page),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
+      else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,P.cl.boxes.length)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
       else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');

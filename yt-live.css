@@ -1068,7 +1068,7 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 
 /* 🌍 Cuentos del mundo */
 .yt-stage.show-mundo .yt-video{visibility:hidden}
-.yt-stage.vertical.show-mundo .ys-card{top:230px}
+.yt-stage.vertical.show-mundo .ys-card{top:230px;max-height:720px}   /* deja sitio al cuadro del cuento (hasta 55 palabras) sin taparse */
 .ys-mq{position:absolute;right:40px;top:96px;z-index:5;display:flex;flex-direction:column;gap:6px;max-width:520px;padding:16px 22px;border-radius:20px;background:#0b1430e6;border:2px solid #ffd36b;color:#fff;box-shadow:0 12px 34px #0009;font:600 22px/1.25 system-ui,sans-serif}
 .ys-mq b{font-size:22px;color:#ffd36b}
 .ys-mq span{font-size:21px}.ys-mq i{font-style:normal;color:#bfe3ff}
@@ -1079,6 +1079,14 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
    (uno sobre otro, nunca superpuestos), así la barra no tapa la letra del cuento. */
 .yt-stage.vertical.show-mundo .ys-story{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding-bottom:calc(var(--tk-b) + var(--tk-h) + 18px);box-sizing:border-box}
 .yt-stage.vertical.show-mundo .ys-story>.ys-text,.yt-stage.vertical.show-mundo .ys-story>.ys-mq{position:relative;inset:auto;transform:none;flex:none;z-index:5}
-.yt-stage.vertical.show-mundo .ys-story>.ys-mq{order:-1;width:1044px;box-sizing:border-box;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px 22px;font-size:20px}
+.yt-stage.vertical.show-mundo .ys-story>.ys-mq{order:1;width:1044px;box-sizing:border-box;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px 22px;font-size:20px}
 .yt-stage.vertical.show-mundo .ys-story>.ys-mq .ys-mq-total{margin-top:0;padding-top:0;border-top:0}
+/* Horizontal · Cuentos del mundo: imagen arriba a la izquierda y la fila DEBAJO de ella; el cuadro del cuento ocupa
+   la columna derecha, más arriba. Ninguno se cruza con otro ni con el cintillo. */
+.yt-stage:not(.vertical).show-mundo .ys-card{top:150px;max-height:600px;max-width:860px}
+.yt-stage:not(.vertical).show-mundo .ys-story>.ys-mq{left:90px;right:auto;top:auto;bottom:calc(var(--tk-b) + var(--tk-h) + 18px);width:860px;max-width:none;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px 22px;font-size:20px}
+.yt-stage:not(.vertical).show-mundo .ys-story>.ys-mq .ys-mq-total{margin-top:0;padding-top:0;border-top:0}
+.yt-stage:not(.vertical).show-mundo .ys-text{top:120px;right:70px;width:860px;padding:26px 34px;box-sizing:border-box;max-height:calc(1080px - 120px - var(--tk-b) - var(--tk-h) - 18px)}
+.yt-stage:not(.vertical).show-mundo .ys-text h2{font-size:46px;margin:6px 0 10px}
+.yt-stage:not(.vertical).show-mundo .ys-text p{font-size:29px;line-height:1.4}
 .ys-mq-total{margin-top:4px;padding-top:6px;border-top:1px solid #ffffff33;color:#ffe9a8;font-weight:800}
