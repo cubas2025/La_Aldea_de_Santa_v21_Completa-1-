@@ -45,6 +45,23 @@ async function redeemCode(code){
   if(error)throw new Error(/demasiados_intentos/.test(error.message||'')?'Demasiados intentos con códigos equivocados. Espera 15 minutos y vuelve a intentarlo, o escríbenos por WhatsApp.':'No se pudo comprobar el código. Revisa tu conexión.');
   return data??null;
 }
+/* Revalida los códigos ya canjeados en este dispositivo (sin gastar usos). Devuelve sus tipos en el mismo orden. */
+async function validateCodes(codes){
+  const sb=await client();
+  const {data,error}=await sb.rpc('validar_codigos',{p_codigos:codes});
+  if(error)throw new Error('No se pudo comprobar tu código.');
+  return Array.isArray(data)?data:[];
+}
+/* ¿La sesión del panel /admin guardada en este navegador es real y de un administrador? Lo confirma el servidor. */
+async function adminVerified(){
+  let raw=null;try{raw=localStorage.getItem('aldea-admin');}catch{}
+  if(!raw)return false;
+  const sb=await adminClient();
+  const {data:{user},error}=await sb.auth.getUser();
+  if(error||!user)return false;
+  const {data}=await sb.rpc('es_admin');
+  return data===true;
+}
 /* Comprueba un código sin gastar usos. Solo funciona con la sesión del panel /admin en este navegador. */
 async function verifyCode(code){
   const sb=await adminClient();
@@ -143,6 +160,39 @@ async function watchPortal(onRow){
   sb.channel('portal-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'portal_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
 }
 
+/* Cuentos creados por los niños para el en vivo (supabase/actualizacion-cuentos-en-vivo.sql): los de la última hora y los nuevos al instante. */
+async function watchCuentos(onRow){
+  const sb=await client();
+  const desde=new Date(Date.now()-60*60000).toISOString();
+  const {data,error}=await sb.from('cuentos_aire').select('id,nombre,lugar,edad,genero,cuento,eleccion,creado').gte('creado',desde).order('creado');
+  if(error)throw error;
+  for(const r of data||[])onRow(r,true);
+  sb.channel('cuentos-aire').on('postgres_changes',{event:'INSERT',schema:'public',table:'cuentos_aire'},p=>{if(p.new?.nombre)onRow(p.new,false);}).subscribe();
+}
+/* «🌍 Cuentos del mundo»: la fila con turnos del servidor y su hora (supabase/actualizacion-cuentos-del-mundo.sql).
+   mundo() la lee; watchMundo(fn) avisa al instante cuando alguien transmite un cuento (y la pantalla vuelve a leer). */
+async function mundo(){
+  const sb=await client(),t0=Date.now();
+  const {data,error}=await sb.rpc('cuentos_mundo');
+  if(error)throw error;
+  const t1=Date.now(),srv=new Date(data?.ahora).getTime();
+  return {filas:data?.filas||[],cuentos:Number(data?.cuentos)||0,offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
+}
+/* Cuenta al niño que creó su cuento (una vez por nombre + ciudad; supabase/actualizacion-contador-cuentos.sql). */
+const contados=new Set();
+async function countCuento(nombre,lugar){const k=`${nombre}|${lugar}`.toLowerCase();if(!configured||contados.has(k))return;contados.add(k);try{const sb=await client();await sb.rpc('contar_cuento',{p_nombre:nombre,p_lugar:lugar||''});}catch{}}
+let mundoCh=null;
+async function watchMundo(onChange){
+  const sb=await client();if(mundoCh)return;
+  mundoCh=sb.channel('cuentos-mundo').on('postgres_changes',{event:'*',schema:'public',table:'cuentos_aire'},()=>onChange()).subscribe();
+}
+async function sendCuento(st){
+  const sb=await client();
+  const {data,error}=await sb.rpc('enviar_cuento_aire',{p_nombre:st.nombre,p_lugar:st.lugar||'',p_edad:Number(st.edad)||null,p_genero:st.genero||'neutral',p_cuento:Number(st.cuento)||0,p_eleccion:st.eleccion?1:0});
+  if(error)throw new Error(error.message||'No se pudo enviar el cuento.');
+  return data;
+}
+
 /* Campeones de la partida (puntajes enviados desde /admin): los de los últimos 20 minutos y los nuevos al instante. */
 async function watchScores(onRow){
   const sb=await client();
@@ -183,7 +233,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,verifyCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

@@ -196,39 +196,62 @@ function bestVoice(){
   const score=v=>(/natural|online|neural/i.test(v.name)?6:0)+(/google/i.test(v.name)?3:0)+(/mx|us|419/i.test(v.lang)?2:/es[-_]es/i.test(v.lang)?1:0)+(/jorge|pablo|alvaro|álvaro|raul|raúl|diego|gerardo|male|hombre/i.test(v.name)?1:0);
   return vs.sort((a,b)=>score(b)-score(a))[0]||null;
 }
-/* Cola de voz: cada frase espera a que termine la anterior (nunca se corta a la mitad). say() devuelve una promesa que se
-   cumple cuando la frase terminó de decirse (aviso del navegador, o de la página que la contiene; con un tope de seguridad). */
-let sayChain=Promise.resolve(),sayGen=0,sayId=0;const sayWait=new Map();
-const speechBusy=()=>sayWait.size>0;
-function say(text,pitch=.95){
+/* Cola de voz: cada frase espera a que termine la anterior. say() devuelve una promesa que se cumple cuando la frase
+   terminó de decirse (aviso del navegador, o de la página que la contiene; con un tope de seguridad).
+   Prioridad del quiz: la pregunta y la respuesta (sayQuiz) se leen EN EL MOMENTO en que salen en pantalla. Pasan delante
+   de la fila; si la voz estaba leyendo una pregunta o respuesta anterior, se corta (ya no corresponde); si leía otra cosa
+   (un nombre, un aviso), se corta y vuelve a leerse completa justo después. Así el narrador nunca se desfasa. */
+let sayGen=0,sayId=0,sayQ=[],sayCur=null;const sayWait=new Map();
+const speechBusy=()=>sayWait.size>0||sayQ.length>0;
+function say(text,pitch=.95,quiz=false){
   if(!soundOn||!narr||!text)return Promise.resolve();
-  const gen=sayGen,p=sayChain.then(()=>gen===sayGen?speakNow(text,pitch):null);
-  sayChain=p.catch(()=>{});return p;
+  return new Promise(res=>{
+    const it={text,pitch,quiz,res,gen:sayGen,again:0};
+    if(quiz){
+      sayQ=sayQ.filter(x=>{if(x.quiz){x.res();return false;}return true;});   // preguntas/respuestas viejas: fuera
+      sayQ.unshift(it);
+      const c=sayCur;if(c){if(!c.quiz&&c.again<1){c.cut=true;sayQ.splice(1,0,{text:c.text,pitch:c.pitch,quiz:false,res:c.res,gen:c.gen,again:1});}c.stop?.();}
+    }else sayQ.push(it);
+    sayPump();
+  });
+}
+const sayQuiz=text=>say(text,.95,true);
+function sayPump(){
+  if(sayCur||!sayQ.length)return;
+  const it=sayQ.shift();if(it.gen!==sayGen){it.res();sayPump();return;}
+  sayCur=it;
+  speakNow(it.text,it.pitch,it).then(()=>{if(sayCur===it)sayCur=null;if(!it.cut)it.res();sayPump();});
 }
 /* Vigilante de la voz: en transmisiones largas Chrome/Edge a veces se «atascan» (dicen que siguen hablando pero no
    suena nada) y todas las frases siguientes quedan en cola para siempre. Si una frase no empieza a sonar en 6 s, o
    no termina a tiempo, se cancela la voz para destrabarla y se vuelve a intentar. */
 let speakStuck=0;
-function speakNow(text,pitch){return new Promise(res=>{
+/* Las voces del navegador (sobre todo las de Google en Chrome) se cortan solas en los textos largos (~15 s):
+   se leen frase por frase, en trozos cortos, para que cada página del cuento se escuche completa. */
+const voiceChunks=t=>{const out=[];let cur='';for(const f of String(t).split(/(?<=[.!?…;:»])\s+/)){if(cur&&(cur+' '+f).length>170){out.push(cur);cur=f;}else cur=cur?cur+' '+f:f;}if(cur)out.push(cur);return out.flatMap(x=>x.length<=230?[x]:x.split(/(?<=,)\s+/));};
+function speakNow(text,pitch,item){return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
   const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
   let done=false,started=false,kick=0;
-  const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(kick);sayWait.delete(id);res();};
+  const fin=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(kick);sayWait.delete(id);if(item)item.stop=null;res();};
+  /* Cortar esta frase (la pregunta nueva tiene prioridad). */
+  if(item)item.stop=()=>{if(done)return;if(local){u0&&(u0.onend=u0.onerror=u0.onstart=null);try{s.cancel();}catch{}}else if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');fin();};
+  let u0=null;
   const t=setTimeout(()=>{if(local&&!done){speakStuck++;try{s.cancel();}catch{}}fin();},est*1.6+2500);sayWait.set(id,fin);
   if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
   if(!s){clearTimeout(t);setTimeout(fin,est);return;}
-  const u=new SpeechSynthesisUtterance(text),v=bestVoice();if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
-  u.onstart=()=>{started=true;};u.onend=fin;u.onerror=fin;
-  try{s.resume();}catch{}s.speak(u);
-  // si no empieza a sonar, se destraba la voz y se intenta una vez más
-  kick=setTimeout(()=>{if(done||started)return;speakStuck++;u.onend=u.onerror=u.onstart=null;try{s.cancel();}catch{}
-    const u2=new SpeechSynthesisUtterance(text);if(v)u2.voice=v;u2.lang=u.lang;u2.rate=1;u2.pitch=pitch;u2.onend=fin;u2.onerror=fin;
-    setTimeout(()=>{if(!done){try{s.resume();}catch{}s.speak(u2);}},150);},6000);
+  const v=bestVoice(),parts=voiceChunks(text);let k=0;
+  const part=()=>{if(done)return;if(k>=parts.length){fin();return;}
+    const u=new SpeechSynthesisUtterance(parts[k++]);u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
+    u.onstart=()=>{started=true;};u.onend=part;u.onerror=part;try{s.resume();}catch{}s.speak(u);};
+  part();
+  // si no empieza a sonar, se destraba la voz y se intenta una vez más desde el principio
+  kick=setTimeout(()=>{if(done||started)return;speakStuck++;if(u0)u0.onend=u0.onerror=u0.onstart=null;try{s.cancel();}catch{}k=0;setTimeout(part,150);},6000);
 });}
 // Chrome corta las frases largas de sus voces en línea a los ~15 s: un pausa/sigue cada 10 s lo evita.
 setInterval(()=>{const s=window.speechSynthesis;if(s?.speaking&&!s.paused&&/google/i.test(bestVoice()?.name||'')){s.pause();s.resume();}},10000);
 addEventListener('message',e=>{if(e.source===parent&&e.data?.yt==='speak-end')sayWait.get(e.data.id)?.();});
-function hush(){sayGen++;sayChain=Promise.resolve();for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
+function hush(){sayGen++;for(const x of sayQ.splice(0))x.res();const c=sayCur;sayCur=null;if(c){c.cut=false;c.stop?.();}for(const f of [...sayWait.values()])f();try{window.speechSynthesis?.cancel();}catch{}if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');}
 window.speechSynthesis?.getVoices?.();
 /* Partidas: 60 s de presentador y luego 10 preguntas. Cada pregunta dura lo que necesita:
    lectura (según sus palabras) + 8 s para responder + respuesta y explicación (según sus palabras).
@@ -296,7 +319,7 @@ function renderBand(){
   band.hidden=mode!=='quiz';if(band.hidden)return;
   band.querySelector('.ys-archive em').textContent=`${archived} ${archived===1?'carta guardada':'cartas guardadas'}`;
   const lab=band.querySelector('b'),track=band.querySelector('.ys-names-track');
-  // Los nombres enviados desde /admin pasan UNA sola vez; después vuelve el pedido de regalitos.
+  // Los nombres enviados desde /admin pasan UNA sola vez; después vuelven las frases para compartir la aldea.
   if(bandPass){if(bandKey!=='pass')bandKey='pass';return;}
   if(bandQ.length&&!letterBusy){const list=bandQ.splice(0);bandPass=true;bandKey='pass';lab.textContent='📜 ¡Ya están en la Lista de los buenos!';
     const items=list.map(r=>`<span class="new">✨ ${esc(r.nombre)}${r.lugar?` <small>(${esc(r.lugar)})</small>`:''}</span>`).join('<i>✦</i>');
@@ -319,7 +342,7 @@ function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia 
   :s.tipo==='obra'?`¡Llegó el especial de la Academia Mágica! Hoy les cuento de qué trata una obra muy famosa: ${s.titulo}.`
   :`¡Llegó el especial de la Academia Mágica! Pónganse cómodos, que Sabelín les cuenta un cuento: ${s.titulo}.`;}
 function segPlan(s,num){
-  const outro=`Y así termina nuestro especial. Si les gustó, abracen mi cuenta y llenen la pantalla de corazones. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
+  const outro=`Y así termina nuestro especial. Si les gustó, compartan La aldea de Santa con sus amigos y familiares y juntos seamos más. ¡Prepárense, Genios de la Aldea, que la partida ${num} empieza en unos segundos!`;
   const mid=s.tipo==='cuento'?'¿Qué creen que pasará después? Escríbanlo en el chat mientras seguimos con el cuento.':'¿Qué les parece hasta ahora? Escriban en el chat qué dato les sorprendió más.';
   const ps=[...s.parrafos],half=Math.ceil(ps.length/2),items=[segIntro(s),...ps.slice(0,half),mid,...ps.slice(half)];
   const lim=HOST-1000-HOSTS.dur(outro),plan=[];let t=1500;
@@ -354,7 +377,7 @@ const PASE_SAB=['¡Genios de la Aldea, atención! Vamos a hacer una breve pausa 
   '¡Atención, atención! El gran libro de la Lista de los Buenos acaba de abrirse. Santa Claus quiere leer nombres de niños de todo el mundo. ¡Te escuchamos, Santa!'];
 const PASE_VUELTA=['¡Gracias, mi querido Santa! Genios de la Aldea, continuamos compartiendo conocimiento. Preparen la mente, que el quiz sigue ahora mismo.',
   '¡Gracias, Santa! ¡Qué bonito escuchar tantos nombres! Genios de la Aldea, volvemos a la Academia Mágica: ¡que empiece la siguiente partida!',
-  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Abracen mi cuenta y prepárense para jugar.',
+  '¡Muchas gracias, querido Santa! Y ahora, Genios de la Aldea, seguimos aprendiendo juntos. Compartan La aldea de Santa con sus amigos y familiares, y juntos seamos más. ¡A jugar!',
   '¡Gracias, Santa Claus! Felicidades a todos los niños que escucharon su nombre. Y ahora, Genios de la Aldea, ¡volvemos al quiz!',
   '¡Qué lindo momento! Gracias, Santa. Genios de la Aldea, cuenten sus aciertos desde cero, porque empieza una nueva partida.'];
 let paseOn=false,paseKey='',paseDone=new Set(),paseAudio=null;
@@ -510,17 +533,17 @@ function quizTick(){
   if(k!==quizIdx){
     quizIdx=k;hostKey='';const q=QUIZ[quizOrder[P.k]],r=rng(P.k*7919+13);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);quizQ=q;quizOpts=opts;
-    if(t<4000)say(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
+    if(t<4000)sayQuiz(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
     show.innerHTML=`<div class="ys-quiz"><span class="ys-chip">🎯 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(CAT[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;
   }
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
   let ban=box.querySelector('.ys-banner');const showBan=now%300000<15000;
-  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📝 ¿Enviamos la actualización de los nombres a Santa? 🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos';box.prepend(ban);}
+  if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.';box.prepend(ban);}
   else if(!showBan&&ban)ban.remove();
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();
-    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>say(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
+    if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>sayQuiz(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
 }
 /* ---------- Quiz Bíblico: 500 preguntas de la Biblia hebrea (de Génesis a Malaquías) ----------
    Misma ventana que el quiz, pero sin nada de Santa: fondo de imagen bíblica según el tema de cada pregunta
@@ -611,13 +634,109 @@ function bibliaTick(){
   if(P.k!==bibIdx){bibIdx=P.k;bibKey='';const q=BIB[bibOrder[P.k]],r=rng(P.k*7919+101);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);bibQ=q;bibOpts=opts;bibBg(bibPick(q.tema,P.k));
     const nq=BIB[bibOrder[(P.k+1)%BIB.length]];if(nq){const n2=bibPick(nq.tema,P.k+1);if(!bibImgOk.has(n2)){const im=new Image();im.onload=()=>bibImgOk.set(n2,true);im.src=bibSrc(n2);}}   // precarga la escena de la siguiente pregunta
-    if(t<4000)say(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
+    if(t<4000)sayQuiz(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
   card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
   if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
-    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>say(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
+    if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>sayQuiz(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
+}
+/* ---------- Quiz Niños: 1000 preguntas fáciles de primaria (9 materias) y, cada 3 partidas, un cuento de Navidad ----------
+   Gratis. Partidas de 10 preguntas con 3 opciones (A, B, C). Después de cada 3 partidas el narrador cuenta un cuento clásico
+   de Navidad página por página, luego el análisis (personajes, lugar, mensaje y valores) y un quiz de 10 preguntas del cuento.
+   Va con el reloj, como el Quiz Bíblico: todas las pantallas ven lo mismo al mismo tiempo. La cinta muestra el ranking semanal
+   del Quiz Niños (las partidas que los niños juegan en la web). */
+const NIN=window.ALDEA_QUIZ_NINOS||[],NMAT=window.ALDEA_MATERIAS_NINOS||{},NCU=window.ALDEA_CUENTOS_NAVIDAD||[],NIN_INTRO=16000;
+const NIN_BG=['assets/aldea-hero.webp','assets/aldea-luces.webp','assets/santa-bosque.webp','assets/cabana-cuentos.webp','assets/renos-establo.webp','assets/santa-mirador.webp','assets/santa-correo.webp',...Array.from({length:10},(_,i)=>`assets/navidad/diseno-${String(i+1).padStart(2,'0')}.webp`)];
+const NIN_ICO={mat:'➕',cyt:'🔬',arte:'🎨',rel:'🙏',com:'📚',ing:'🔠',ps:'🌎',rm:'🧮',rv:'🔤'};
+const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  for(let i=1;i<a.length;i++)if(NIN[a[i]].category===NIN[a[i-1]].category){const j=a.findIndex((x,k)=>k>i&&NIN[x].category!==NIN[a[i-1]].category);if(j>0)[a[i],a[j]]=[a[j],a[i]];}   // nunca dos seguidas de la misma materia
+  return a;})();
+const ninAna=cu=>`Analicemos el cuento. Personajes: ${cu.analisis.personajes} Lugar: ${cu.analisis.lugar} Mensaje: ${cu.analisis.mensaje} Valores: ${cu.analisis.valores}`;
+const NSCHED=(()=>{const seg=[];let t=0,story=0;const add=(type,d,x)=>{seg.push({s:t,d,type,...x});t+=d;};
+  const nR=Math.floor(NIN.length/PER);
+  for(let r=0;r<nR;r++){
+    add('intro',NIN_INTRO,{round:r});
+    for(let i=0;i<PER;i++){const k=r*PER+i,q=NIN[ninOrder[k]],sh=READ(q)+THINK;add('q',sh+ANS(q),{round:r,qn:i,k,show:sh});}
+    if((r+1)%3===0&&NCU.length){const c=story%NCU.length,cu=NCU[c];
+      add('cintro',12000,{round:r,c});
+      cu.paginas.forEach((p,i)=>add('page',Math.max(10000,(wc(p)*.5+4)*1000),{round:r,c,pg:i}));   // ~2 palabras por segundo: la voz termina cada página
+      add('ana',Math.max(20000,(wc(ninAna(cu))*.46+5)*1000),{round:r,c});
+      add('cqi',9000,{round:r,c});
+      for(let i=0;i<PER;i++){const q=cu.preguntas[i],sh=READ(q)+THINK;add('cq',sh+ANS(q),{round:r,c,qn:i,show:sh});}
+      story++;}
+  }
+  return {seg,total:t||1,rounds:nR};})();
+function ninPos(now){
+  const S=NSCHED.seg,cyc=Math.floor(now/NSCHED.total),p=now%NSCHED.total;let lo=0,hi=S.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(S[m].s<=p)lo=m;else hi=m-1;}
+  const x=S[lo];return {...x,i:lo,cyc,t:p-x.s,key:cyc+':'+lo,gr:cyc*NSCHED.rounds+x.round};
+}
+const ninNum=(now,gr)=>{const d=new Date(now);return gr-ninPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).gr+1;};
+const NIN_FRASES=['¡Bienvenidos al Quiz Niños! Preguntas fáciles de primaria para jugar en familia.',
+  'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
+  'Hay preguntas de matemática, ciencia, arte, religión, comunicación, inglés, personal social y razonamiento.',
+  'Cada tres partidas, ¡la hora del cuento! Escucharemos un cuento de Navidad y jugaremos un quiz del cuento.',
+  'Juega el Quiz Niños gratis en la web de La aldea de Santa y aparece en el ranking de la cinta.',
+  'Si no sabes una respuesta, no pasa nada: ¡así se aprende! Lo importante es participar.'];
+const flagEmoji=c=>/^[a-z]{2}$/.test(c||'')?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
+let ninRank=[],ninRankT=0;
+function ninRankLoad(){
+  if(Date.now()-ninRankT<55000||!window.ALDEA_DB?.configured)return;ninRankT=Date.now();
+  window.ALDEA_DB.client().then(sb=>sb.rpc('ranking_quiz_ninos',{p_periodo:'semana',p_limite:10})).then(({data,error})=>{if(error||!Array.isArray(data))return;
+    const was=JSON.stringify(ninRank);ninRank=data.map(r=>({p:Number(r.puesto),n:String(r.apodo||''),f:flagEmoji(r.pais),pts:Number(r.puntos)}));
+    if(mode==='ninos'&&JSON.stringify(ninRank)!==was)refreshTicker(was==='[]');}).catch(()=>{});
+}
+const ninMedal=n=>n===1?'🥇':n===2?'🥈':n===3?'🥉':n+'.º';
+function ninBg(src){
+  const box=show.querySelector('.ys-bib-bgs');if(!box||box.dataset.src===src)return;box.dataset.src=src;
+  const el=document.createElement('div');el.className='ys-bib-bg';el.innerHTML=`<div class="ys-bib-full" style="background-image:url('${esc(src)}')"></div>`;
+  box.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  const old=[...box.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1600);
+}
+let ninKey='',ninQ=null,ninOpts=[],ninSaid=-1;
+function ninosTick(){
+  if(!NIN.length)return;
+  if(!show.querySelector('.ys-ninos')){ninKey='';
+    show.innerHTML=`<div class="ys-biblia ys-ninos"><div class="ys-bib-bgs"></div><div class="ys-bib-veil"></div><div class="ys-bib-brand"><span aria-hidden="true">🧒</span><b>QUIZ NIÑOS</b><small>Primaria · 9 materias · ¡Gratis para todos!</small></div><div class="ys-bib-box"></div></div>`;}
+  ninRankLoad();
+  const now=Date.now(),P=ninPos(now),num=ninNum(now,P.gr),L=Y[lang],box=show.querySelector('.ys-bib-box'),cu=NCU[P.c];
+  const fresh=ninKey!==P.key;if(fresh){ninKey=P.key;ninSaid=-1;}
+  if(P.type==='intro'){
+    if(fresh){ninBg(NIN_BG[P.gr%NIN_BG.length]);
+      const top=ninRank.slice(0,5);
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">🧒 Quiz Niños · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p>${top.length?`<ol class="ys-nin-rank">${top.map(r=>`<li><b>${ninMedal(r.p)}</b><span>${r.f} ${esc(r.n)}</span><em>${r.pts} pts</em></li>`).join('')}</ol>`:'<p class="ys-nin-rank-empty">🏆 Juega en la web y aparece aquí en el ranking de la semana</p>'}<p class="ys-chat ys-start"></p></div>`;}
+    const per=NIN_INTRO/2,i=Math.min(1,Math.floor(P.t/per)),line=box.querySelector('.ys-line');
+    if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=NIN_FRASES[(P.gr*2+i)%NIN_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
+      if(P.t-i*per<1500&&ninSaid!==i){ninSaid=i;say(t);}}
+    const left=Math.max(0,Math.ceil((NIN_INTRO-P.t)/1000)),st=box.querySelector('.ys-start');if(st)st.textContent=`⏱ La partida ${num} empieza en 0:${String(left).padStart(2,'0')}`;
+    return;
+  }
+  if(P.type==='cintro'||P.type==='page'||P.type==='ana'||P.type==='cqi'){
+    if(fresh){ninBg(cu.img||NIN_BG[0]);let html='',speech='';
+      if(P.type==='cintro'){html=`<span class="ys-chip">📖 La hora del cuento</span><p class="ys-kind">Un cuento de Navidad</p><h2>${esc(cu.titulo)}</h2><p class="ys-line in">✍️ ${esc(cu.autor)}</p><p class="ys-chat">🎧 Escucha con atención: al final habrá un quiz de 10 preguntas sobre el cuento.</p>`;
+        speech=`¡Es la hora del cuento! Hoy escucharemos: ${cu.titulo}. Escucha con atención, porque al final habrá un quiz de diez preguntas sobre el cuento.`;}
+      else if(P.type==='page'){const pg=cu.paginas[P.pg];html=`<span class="ys-chip">📖 ${esc(cu.titulo)} · Página ${P.pg+1} de ${cu.paginas.length}</span><p class="ys-nin-page">${esc(pg)}</p>`;speech=pg;}
+      else if(P.type==='ana'){const a=cu.analisis;html=`<span class="ys-chip">🔎 Analicemos el cuento · ${esc(cu.titulo)}</span><dl class="ys-nin-ana"><dt>👥 Personajes</dt><dd>${esc(a.personajes)}</dd><dt>📍 Lugar</dt><dd>${esc(a.lugar)}</dd><dt>💡 Mensaje</dt><dd>${esc(a.mensaje)}</dd><dt>💛 Valores</dt><dd>${esc(a.valores)}</dd></dl>`;speech=ninAna(cu);}
+      else{html=`<span class="ys-chip">📖 Quiz del cuento</span><p class="ys-kind">¿Cuánto recuerdas?</p><h2>${esc(cu.titulo)}</h2><p class="ys-chat">✍️ 10 preguntas · Escribe A, B o C en el chat</p>`;speech=`¡Ahora el quiz del cuento ${cu.titulo}! Diez preguntas. ¿Cuánto recuerdas?`;}
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card ys-nin-story">${html}</div>`;
+      if(P.t<3000)sayQuiz(speech);}
+    return;
+  }
+  /* Pregunta: de la partida ('q') o del quiz del cuento ('cq') */
+  const story=P.type==='cq',q=story?cu.preguntas[P.qn]:NIN[ninOrder[P.k]],QSHOW=P.show,t=P.t;
+  if(fresh){const r=rng((story?90000+P.c*100+P.qn:P.k)*7919+101);
+    const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);ninQ=q;ninOpts=opts;
+    if(story)ninBg(cu.img||NIN_BG[0]);else if(P.qn%3===0)ninBg(NIN_BG[(P.gr*4+P.qn/3+1)%NIN_BG.length]);
+    if(t<4000)sayQuiz(`Pregunta ${P.qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
+    const chip=story?`📖 Quiz del cuento · ${esc(cu.titulo)} · Pregunta ${P.qn+1} de ${PER}`:`🧒 Partida ${num} · Pregunta ${P.qn+1} de ${PER} · ${NIN_ICO[q.category]||''} ${esc(NMAT[q.category]||q.category)}`;
+    box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">${chip}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
+  const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
+  card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
+  card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
+  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
+    if(ninQ&&t<QSHOW+2500){const i=ninOpts.indexOf(ninQ.answer);setTimeout(()=>sayQuiz(`¡La respuesta correcta es la ${'ABC'[i]}: ${ninQ.answer}! ${ninQ.explanation||''}`),600);}}
 }
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
 let slideIdx=-1;
@@ -635,9 +754,9 @@ function musicTick(){
 }
 /* Cuentos: página por página al ritmo de lectura (o con su audio, si es un cuento en audio). */
 let storyQueue=[];
-function storyPagesFor(s,name,g){
-  const who=name||'Nico',boy=g!=='girl',ch=s.id%2,nino=boy?'un niño':'una niña';
-  return [`Aquella tarde, ${who}, ${nino} de siete años, miró el cielo desde su casa. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea de Santa». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
+function storyPagesFor(s,name,g,o={}){
+  const who=name||'Nico',ch=o.ch===0||o.ch===1?o.ch:s.id%2,edad=o.edad?`${o.edad} ${Number(o.edad)===1?'año':'años'}`:'siete años',nino=g==='girl'?'una niña de ':g==='boy'||!o.edad?'un niño de ':'de ';
+  return [`Aquella tarde, ${who}, ${nino}${edad}, miró el cielo desde ${o.lugar||'su casa'}. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea de Santa». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
     `${s.discovery} Santa saludó a ${who} con una sonrisa y le invitó a observar con atención. En aquella aldea, las mejores aventuras empezaban con una pregunta.`,
     `${s.problem} ${who} pensó un momento. Había dos caminos posibles: «${s.choices[0]}» o «${s.choices[1]}». ¿Qué elegirías tú? ¡Escríbelo en el chat!`,
     `${who} eligió: «${s.choices[ch]}». ${s.outcomes[ch]} Santa acompañó la decisión, dejando espacio para que todos aportaran una idea.`,
@@ -674,9 +793,116 @@ function audioStory(a){
     const l=lines.find(x=>t>=x.a-.25&&t<=x.b+.7);if(l)page.innerHTML=l.ws.map(w=>`<span class="${t>=w.a?(t<w.b+.05?'on now':'on'):''}">${esc(w.w)}</span>`).join(' ');});
   showAudio.addEventListener('ended',()=>{setTalk(false);nextStory();});base=.1;vol();
 }
+/* ---------- Cuentos creados por los niños en la web («📡 Transmitir mi cuento en el en vivo») ----------
+   En el en vivo de cuentos se abre un portal: «¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad»,
+   se lee el nombre y el lugar con una bienvenida mágica y el narrador cuenta su cuento página por página.
+   En todos los en vivos, la cinta anuncia los cuentos nuevos de la última hora. Solo llegan nombre, lugar, edad y cuento (nunca fotos). */
+/* ---------- 🌍 Cuentos del mundo ----------
+   Los niños transmiten su cuento desde la web y el servidor le da un TURNO (inicio y fin). Todas las pantallas leen
+   la misma fila y la hora del servidor, así que en todos los dispositivos se ve el mismo cuento en el mismo segundo.
+   Entre turno y turno se cuentan los cuentos clásicos (cuentos-mundo-data.js), también por reloj.
+   Solo llegan nombre, lugar, edad, cuento y elección (nunca fotos). */
+/* Imágenes de los cuentos: un número N es assets/navidad/diseno-NN.webp; si falta, se elige una por página. */
+const cimg=(c,i)=>{if(typeof c.img==='string'&&i===0)return c.img;const l=Array.isArray(c.img)?c.img:[];let x=l[Math.min(i,l.length-1)];if(x===undefined)x=1+((c.titulo.length*7+i*5)%25);return 'assets/'+(typeof x==='number'?`navidad/diseno-${String(x).padStart(2,'0')}.webp`:x);};
+// Primero los 12 cuentos del Quiz Niños y luego los de Cuentos del mundo (sin repetir títulos)
+const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titulo,autor,img,paginas})=>({titulo,autor,img,paginas})),...(window.CUENTOS_MUNDO||[])]){const k=String(c.titulo).toLowerCase();if(!c.paginas?.length||seen.has(k))continue;seen.add(k);out.push(c);}return out;})(),MINE=Number(params.get('mio'))||0;
+let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
+const mNow=()=>Date.now()+mOff;
+const KID_INTRO=20000,KID_END=13000;
+const CL_INTRO=10000,CL_END=13000,clPage=t=>Math.round(Math.max(16,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina la página
+const CL_TL=CMUNDO.map((c,i)=>{const pages=c.paginas.map(clPage);return {i,dur:CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,pages};});
+/* El cuento de un niño dura lo que necesite: TODAS sus páginas, cada una con el tiempo para leerla completa (sin límite de páginas). */
+const kidPlans=new Map();
+function kidPlan(r){let p=kidPlans.get(r.id);if(!p){const {pages}=kidPages(r),durs=pages.map(clPage);p={pages:durs,total:KID_INTRO+durs.reduce((a,b)=>a+b,0)+KID_END};kidPlans.set(r.id,p);}return p;}
+/* ---------- La programación (igual en todas las pantallas) ----------
+   Desde las 4:00 de Lima (9:00 UTC) cada día se reconstruye la misma secuencia en todos los dispositivos:
+   un cuento NUNCA corta al que se está contando. Si llega un cuento de un niño, espera a que termine el cuento
+   en curso (clásico u otro niño) y sale después, en orden de llegada. Sin cuentos en la fila, siguen los clásicos. */
+const DAY=86400000,ANCHOR=9*3600000,anchorOf=t=>Math.floor((t-ANCHOR)/DAY)*DAY+ANCHOR;
+let sched=null;
+function buildSched(now){
+  const A=anchorOf(now),key=A+'|'+kidRows.map(r=>r.id+':'+r.av).join(',');
+  if(sched&&sched.key===key&&now<sched.until)return sched;
+  const kids=kidRows.filter(r=>r.av>=A).sort((a,b)=>a.av-b.av||a.id-b.id);
+  for(const r of kidRows){r.t0=r.t1=r.av;}   // los de antes de las 4:00 ya pasaron
+  const segs=[],horizon=Math.max(now,kids.length?kids[kids.length-1].av:0)+4*3600000;
+  let t=A,ci=Math.floor(A/DAY)%Math.max(1,CL_TL.length),k=0;
+  while(t<horizon&&segs.length<6000){
+    if(k<kids.length&&kids[k].av<=t){const r=kids[k++],p=kidPlan(r);segs.push({kid:r,t0:t,dur:p.total,pages:p.pages});r.t0=t;r.t1=t+p.total;t+=p.total;continue;}
+    if(!CL_TL.length){if(k<kids.length){t=kids[k].av;continue;}break;}
+    const c=CL_TL[ci%CL_TL.length];ci++;segs.push({cl:c,t0:t,dur:c.dur});t+=c.dur;
+  }
+  sched={key,segs,until:Math.min(t,A+DAY)};
+  return sched;
+}
+async function mundoPoll(){
+  if(mBusy||!window.ALDEA_DB?.configured||!window.ALDEA_DB.mundo)return;mBusy=true;
+  try{const r=await window.ALDEA_DB.mundo();mOff=r.offset||0;if(r.cuentos&&r.cuentos!==kidTotal){kidTotal=r.cuentos;refreshTicker(true);}
+    /* av = desde cuándo puede salir: 15 s después de enviarlo (hora del servidor). Sin «creado» (SQL anterior), su turno antiguo. */
+    const before=new Set(kidRows.map(x=>x.id));kidRows=r.filas.map(x=>{const av=x.creado?new Date(x.creado).getTime()+15000:new Date(x.inicio).getTime();return {...x,av,t0:av,t1:av};});
+    buildSched(mNow());
+    if(kidRows.some(x=>!before.has(x.id)))refreshTicker(true);
+    if(!mWatch&&window.ALDEA_DB.watchMundo){mWatch=true;window.ALDEA_DB.watchMundo(()=>setTimeout(mundoPoll,600)).catch(()=>{mWatch=false;});}
+  }catch{}finally{mBusy=false;}
+}
+function startKidWatch(){if(mPollT)return;mundoPoll();mPollT=setInterval(()=>{if(mode==='mundo'||Date.now()%60000<20000)mundoPoll();},20000);}   // en Cuentos del mundo, cada 20 s; en los demás modos, una vez por minuto (más el aviso al instante)
+function kidTicker(){
+  const now=mNow(),rows=kidRows.filter(r=>r.t1>now-3600000&&r.t0<now+3600000);
+  const live=rows.find(r=>r.t0<=now&&now<r.t1),next=rows.filter(r=>r.t0>now).slice(0,3),past=rows.filter(r=>r.t1<=now).slice(-2).reverse();
+  const T=r=>`${r.nombre}${r.lugar?` desde ${r.lugar}`:''}`;
+  return [...(kidTotal?[`📚 ¡Ya son ${kidTotal.toLocaleString('es-PE')} ${kidTotal===1?'niño o niña que creó':'niños y niñas que crearon'} su cuento de Navidad en La aldea de Santa! Crea el tuyo y míralo en 🌍 Cuentos del mundo`]:[]),...(live?[`🌍 AHORA en Cuentos del mundo: el cuento de ${T(live)}`]:[]),...next.map(r=>`📖 ¡Nuevo cuento de Navidad! ${T(r)} · muy pronto en 🌍 Cuentos del mundo`),...past.map(r=>`📖 Ya se contó el cuento de ${T(r)} en 🌍 Cuentos del mundo`)];
+}
+const fmtWait=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')} s`:`${s} s`;};
+/* Dónde estamos ahora: un cuento de un niño (por su turno) o un clásico (por el reloj). */
+function mundoPos(now){
+  const seg=buildSched(now).segs.find(s=>now>=s.t0&&now<s.t0+s.dur);
+  if(!seg)return {key:'none',part:'none',e:0,left:5000};
+  let e=now-seg.t0;
+  if(seg.kid){const k=seg.kid,n=seg.pages.length;
+    if(e<KID_INTRO)return {key:`k${k.id}-i`,kid:k,part:'intro',e,left:KID_INTRO-e};e-=KID_INTRO;
+    for(let p=0;p<n;p++){if(e<seg.pages[p])return {key:`k${k.id}-p${p}`,kid:k,part:'page',page:p,n,e,left:seg.pages[p]-e};e-=seg.pages[p];}
+    return {key:`k${k.id}-f`,kid:k,part:'end',e,left:KID_END-e};}
+  const c=seg.cl,id=`c${c.i}@${seg.t0}`;
+  if(e<CL_INTRO)return {key:`${id}-i`,cl:c,part:'intro',e,left:CL_INTRO-e};e-=CL_INTRO;
+  for(let p=0;p<c.pages.length;p++){if(e<c.pages[p])return {key:`${id}-p${p}`,cl:c,part:'page',page:p,e,left:c.pages[p]-e};e-=c.pages[p];}
+  return {key:`${id}-f`,cl:c,part:'end',e,left:CL_END-e};
+}
+function kidPages(r){const s=STORIES[r.cuento]||STORIES[0];return {s,pages:storyPagesFor(s,String(r.nombre||''),r.genero,{edad:r.edad,lugar:String(r.lugar||''),ch:r.eleccion})};}
+function mundoTick(){
+  if(mode!=='mundo')return;
+  const now=mNow(),P=mundoPos(now),fresh=P.e<4000;   // la voz solo empieza si la parte acaba de empezar: así nunca se desfasa
+  if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
+    if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
+      if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a la aldea de Santa! Que se abra el portal mágico: ${s.title}.`);}
+      else if(P.part==='page'){storyCard('assets/'+SCENES[P.page===0?'village':P.page===P.n-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(pages[P.page]));if(fresh)sayQuiz(pages[P.page]);}
+      else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
+    }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
+      if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
+      else if(P.part==='page'){storyCard(cimg(c,P.page),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,n)}`,esc(c.paginas[P.page]));if(fresh)sayQuiz(c.paginas[P.page]);}
+      else{const fin=`Fin de «${c.titulo}». Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!`);}
+    }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
+    show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
+  }
+  mundoQueue(now,P);
+}
+/* Recuadro de la fila: qué cuento viene y en cuánto (si la pantalla se abrió con ?mio=ID, «¡Tu cuento!»). */
+function mundoQueue(now,P){
+  const box=show.querySelector('.ys-mq');if(!box)return;
+  const next=kidRows.filter(r=>r.t0>now).slice(0,3),mine=MINE&&kidRows.find(r=>r.id===MINE);
+  let h='';
+  if(mine&&mine.t0>now)h+=`<p class="ys-mq-mine">⭐ ¡Tu cuento sale en ${fmtWait(mine.t0-now)}!</p>`;
+  else if(mine&&mine.t0<=now&&now<mine.t1)h+=`<p class="ys-mq-mine">⭐ ¡Este es tu cuento!</p>`;
+  h+=next.length?`<b>🌍 En la fila</b>${next.map(r=>`<span>${esc(r.nombre)}${r.lugar?` · ${esc(r.lugar)}`:''} <i>en ${fmtWait(r.t0-now)}</i></span>`).join('')}`
+    :`<b>🌍 Cuentos del mundo</b><span>Crea tu cuento en la web y toca «📡 Transmitir»</span>`;
+  if(kidTotal)h+=`<span class="ys-mq-total">📚 ${kidTotal.toLocaleString('es-PE')} cuentos creados por niños</span>`;
+  if(box.innerHTML!==h)box.innerHTML=h;
+}
+function kidPortal(r,s){const name=String(r.nombre||''),place=String(r.lugar||'');
+  show.innerHTML=`<div class="ys-kidportal"><div class="ys-bg" style="background-image:url('assets/santa-mirador.webp')"></div><div class="ys-kp-ring"></div><div class="ys-kp-ring b"></div><div class="ys-kp-dust"></div><div class="ys-kp-text"><small>✨ ¡Atención, mis Genios de la Aldea! ✨</small><p>Se ha creado un nuevo cuento de Navidad</p><h2>${esc(name)}</h2>${place?`<em>📍 desde ${esc(place)}</em>`:''}<b>«${esc(s.title)}»</b><i>¡Bienvenidos, bienvenidas! Que se abra el portal mágico de los cuentos.</i></div></div>`;}
 function nextStory(){
   clearTimeout(showTimer);showAudio?.pause();showAudio=null;
-  const item=storyQueue.shift();if(item===undefined){startLista();return;}
+  const item=storyQueue.shift();
+  if(item===undefined){startLista();return;}
   const name=($('#yt-story-name')?.value||params.get('nombre')||'').trim().slice(0,20),g=params.get('genero')||'boy';
   if(typeof item==='string'&&item.startsWith('a')){   // cuento en audio
     const a=AUDIO_STORIES[Number(item.slice(1))];if(!a){nextStory();return;}
@@ -714,8 +940,8 @@ let elfDeck=[];
 function nextFrase(){if(!elfDeck.length){elfDeck=ELF_RELLENO.slice();for(let i=elfDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[elfDeck[i],elfDeck[j]]=[elfDeck[j],elfDeck[i]];}}return elfDeck.pop();}
 let elfQ=[],elfSeen=new Set(),elfWatch=false,elfIdx=-1,elfNext=0,elfCount=0,elfN=Math.floor(Math.random()*8),portalT=[];
 let elfBand=[],bandKey='',letterQ=[],letterBusy=false,bandT0=Date.now(),archived=0;
-const BAND_EMPTY=['🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos','✨ Cada regalito suma tu nombre a la Lista de los buenos de Santa',
-  '🤗 Abraza mi cuenta y juntos seamos más','🎅 Envía un regalito y Estelvia llevará tu nombre a Santa Claus','💝 Gracias a cada donador por mantener viva la magia de la aldea'];
+const BAND_EMPTY=['🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.','💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
 let bandQ=[],bandPass=false;
 function playLetter(r){
   if(mode!=='quiz')return;letterQ.push(r);if(letterBusy)return;
@@ -1082,7 +1308,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','bib-fit-port','bib-fit-land');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','bib-fit-port','bib-fit-land');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -1092,11 +1318,13 @@ function startShow(kind,arg){
   if(kind==='tarjetas'){base=.85;vol();musicTick();}
   if(kind==='colores'){base=.55;vol();colorTick();}
   if(kind==='biblia'){base=.35;vol();refreshTicker(true);bibliaTick();}
+  if(kind==='ninos'){base=.35;vol();ninRankT=0;refreshTicker(true);ninosTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
+  if(kind==='mundo'){base=.3;vol();mKey='';startKidWatch();mundoPoll();refreshTicker(true);}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyQueue=kind==='cuentos'?[...AUDIO_STORIES.map((_,i)=>'a'+i),...STORIES.map(s=>s.id)]:[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();},250);
+setInterval(()=>{if(mode==='mundo')mundoTick();else if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -1166,7 +1394,7 @@ function nocheTick(){
 function route(m,arg,fromPase){
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos'||m==='mundo')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
   refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
@@ -1175,16 +1403,16 @@ function route(m,arg,fromPase){
 /* ---------- Modos ---------- */
 let soundOn=false;
 /* ---------- Nombres guardados en vivo: franja grande, foto junto al nombre y panel para agregar ---------- */
-const SAVED_DEFAULT=['🎁 Apóyame con tu regalito y forma parte de la Lista de los buenos','🤗 Abraza mi cuenta y juntos seamos más',
-  '💝 Gracias de corazón a cada donador: con su regalito la magia de la aldea sigue encendida','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
-  '🎅 Santa lee con cariño cada nombre que llega a la aldea','💛 Gracias por cada regalito, cada corazón y cada comentario',
+const SAVED_DEFAULT=['📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','✨ Cada nombre guardado en vivo queda en el gran libro de Santa',
+  '🎅 Santa lee con cariño cada nombre que llega a la aldea','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
   '🌎 Saludos a todas las familias que nos acompañan desde cualquier rincón del mundo','🦌 Los renos ya están practicando para la gran noche de Navidad',
-  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🤗 Abraza mi cuenta y juntos llevemos la Navidad a más hogares',
-  '💝 Gracias a nuestros donadores: ustedes hacen posible este en vivo día y noche','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
-  '⭐ Un regalito, un nombre y una sonrisa más en la Lista de los buenos','🍪 Santa agradece cada apoyo con una galletita mágica del Polo Norte',
-  '💛 Gracias, familias donadoras: su cariño llega hasta el Polo Norte','🤗 Abraza mi cuenta: juntos seamos más y que nadie se quede sin su nombre en la lista',
-  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎁 Tu apoyo ayuda a preparar más cuentos, episodios y sorpresas para los niños',
-  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','💝 Mil gracias a quienes apoyan la aldea: ¡Santa los tiene en su corazón!'];
+  '📜 Estelvia sella cada carta con lacre dorado y la guarda en el Archivo mágico','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🎄 Comparte el en vivo con tu familia: ¡entre más seamos, más brilla la aldea!',
+  '📤 Invita a tu familia: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🏡 Toca la flechita y comparte La aldea de Santa con tus amigos y familiares: juntos seamos más.',
+  '💛 Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!',
+  '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎄 Genios de la Aldea: comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.',
+  '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','✨ Si te gusta la aldea, comparte La aldea de Santa con tus amigos y familiares y juntos seamos más.'];
 let savedRows=[],savedWatch=false,savedKey='',savedDirty=true;
 const savedPhotos=new Map();
 function startSavedWatch(){if(!savedWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchStrip){savedWatch=true;window.ALDEA_DB.watchStrip(r=>{if(savedRows.some(x=>x.id===r.id))return;savedRows.unshift(r);savedRows.length=Math.min(savedRows.length,30);savedDirty=true;}).catch(()=>{savedWatch=false;});}}
@@ -1283,7 +1511,12 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
+function tickerText(){const k=kidTicker(),t=tickerBase();return k.length?[...k,t].join('     ✦     '):t;}
+function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea de Santa con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
+  if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
+    ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
+    '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');
+  if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
   const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
 function applyTicker(t){move.innerHTML=`<span>${esc(t)}</span><span>${esc(t)}</span>`;move.style.animationDuration=Math.max(36,Math.round(t.length*.24))+'s';}
 move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending);pending=null;}});
@@ -1316,18 +1549,18 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','biblia','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(['quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
 });
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
-$('#yt-eps').innerHTML=EPS.map(k=>`<button type="button" data-modo="${k}">🎬 ${esc(cfg[k].corto||('Episodio '+k.slice(8)))}</button>`).join('')+(EPS.length>1?`<button type="button" data-modo="episodios">🎬 ${esc(X[lang].all)}</button>`:'');
+$('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»
 $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">🔊 ${esc(a.titulo)}</option>`),...STORIES.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`)].join('');
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='e')startEpisode('episodios');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='i')route('ninos');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
 
 /* ---------- Arranque ---------- */
 /* Videos cortos que se repiten: se guardan en memoria al abrir (de a uno, en segundo plano), primero los del pase
@@ -1340,7 +1573,7 @@ setInterval(()=>refreshTicker(),60000);
 texts();
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
-  route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);
+  route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
   if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón

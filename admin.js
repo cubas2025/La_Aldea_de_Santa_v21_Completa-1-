@@ -15,12 +15,9 @@ const date=v=>v?new Date(v).toLocaleString('es-PE',{day:'numeric',month:'short',
 let sb=null,toastTimer=0;
 function toast(t){const el=$('#ad-toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},4000);}
 const show=id=>{for(const s of ['#ad-setup','#ad-login','#ad-app'])$(s).hidden=s!==id;$('#ad-logout').hidden=id!=='#ad-app';const o=$('#ad-open-app');if(o)o.hidden=id!=='#ad-app';};
-/* El administrador tiene acceso total a la app en este dispositivo: crear, descargar y compartir
-   todas las plantillas sin pedir códigos (modo creador, el mismo que da el código de creador). */
-function grantAdminAccess(){
-  try{const a=JSON.parse(localStorage.getItem('aldea-access')||'null')||{};
-    localStorage.setItem('aldea-access',JSON.stringify({features:['videos','cuentos','tarjetas','colorear'],plans:[...new Set([...(a.plans||[]),'Administrador de La aldea de Santa'])],creator:true,admin:true}));}catch{}
-}
+/* El administrador tiene acceso total a la app en este dispositivo mientras su sesión de /admin esté abierta:
+   la web lo confirma con el servidor (aldea-db.js → adminVerified), así que aquí no se guarda nada. */
+function grantAdminAccess(){}
 
 function loadLib(){return new Promise((res,rej)=>{if(window.supabase?.createClient)return res();const s=document.createElement('script');s.src=LIB;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar Supabase.'));document.head.append(s);});}
 
@@ -409,7 +406,7 @@ $('#ad-names-copy').addEventListener('click',async()=>{const text=lastNames.map(
 /* Pases Mágicos (correo del cliente → 12 meses). Ver supabase/actualizacion-pase-magico.sql */
 const fechaLarga=d=>new Date(d).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
 const siteUrl=()=>new URL('./',location.href).href;
-function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.\n\n¡Disfruta toda la aldea! ✨`;}
+function paseMensaje(p){return `¡Hola! 🎅 Tu Pase Mágico Anual de La aldea de Santa ya está activo hasta el ${fechaLarga(p.vence)}.\n\nPara entrar:\n1. Abre ${siteUrl()}\n${p.email.startsWith('+')?`2. Toca «Entrar» → «Con mi celular» y escribe tu número: ${p.email}\n3. Escribe el código de 6 números que te llega por SMS.`:`2. Toca «Entrar» y escribe tu correo: ${p.email}\n3. Escribe el código de 6 números que te llega al correo.`}\n\n¡Disfruta toda la aldea! ✨`;}
 async function loadPases(){
   const box=$('#ad-pases');box.innerHTML='<p class="fine">Cargando…</p>';
   let q=sb.from('pases').select('*').order('actualizado_en',{ascending:false}).limit(200);
@@ -433,7 +430,7 @@ function paseRow(p){
 }
 $('#ad-pase-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,st=$('#ad-pase-status'),btn=f.querySelector('button[type="submit"]');
-  const email=f.email.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.textContent='Revisa el correo.';return;}
+  const email=f.email.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!/^\+?[\d\s()-]{8,20}$/.test(email)){st.textContent='Revisa el correo o el celular (con código de país, ej. +51917823560).';return;}
   btn.disabled=true;st.textContent='Activando…';
   const {data,error}=await sb.rpc('activar_pase',{p_email:email,p_meses:Number(f.meses.value)||12,p_monto:f.monto.value.trim(),p_metodo:f.metodo.value,p_nota:f.nota.value.trim()});
   btn.disabled=false;
@@ -464,10 +461,10 @@ async function loadDst(){
 function dstRow(p){
   const tr=document.createElement('tr'),on=Date.parse(p.vence)>Date.now();
   const estado=p.estado==='anulado'?'⛔ Anulado':p.estado==='revisado'?'✅ Revisado':'🕒 Por revisar';
-  tr.innerHTML=`<td>${esc(horaCorta(p.creado_en))}</td><td>${esc(p.email)}</td><td>${esc([p.metodo,p.monto,p.pais].filter(Boolean).join(' · '))}</td><td><code>${esc(p.operacion)}</code></td><td>${estado}<br><small>${on?'Vigente hasta '+esc(horaCorta(p.vence)):'Terminó'}</small></td><td class="admin-row-actions">${p.estado!=='revisado'?'<button type="button" class="button outline small" data-a="revisado">Revisado</button>':''}${p.estado!=='anulado'?'<button type="button" class="button outline small" data-a="anulado">Anular</button>':''}</td>`;
+  tr.innerHTML=`<td>${esc(horaCorta(p.creado_en))}</td><td>${esc(p.email)}</td><td>${p.plan==='colorear'?'<strong>🖍️ Pack 30 libros</strong><br>':'⚡ Destello<br>'}${esc([p.metodo,p.monto,p.pais].filter(Boolean).join(' · '))}</td><td><code>${esc(p.operacion)}</code></td><td>${estado}<br><small>${on?(p.plan==='colorear'?'Para siempre':'Vigente hasta '+esc(horaCorta(p.vence))):'Terminó'}</small></td><td class="admin-row-actions">${p.estado!=='revisado'?'<button type="button" class="button outline small" data-a="revisado">Revisado</button>':''}${p.estado!=='anulado'?'<button type="button" class="button outline small" data-a="anulado">Anular</button>':''}</td>`;
   tr.addEventListener('click',async e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-    if(a==='anulado'&&!confirm(`¿Anular el Pase Destello de ${p.email} (operación ${p.operacion})? Se corta su acceso y no podrá activar otro solo.`))return;
+    if(a==='anulado'&&!confirm(`¿Anular ${p.plan==='colorear'?'el Pack de 30 libros':'el Pase Destello'} de ${p.email} (operación ${p.operacion})? Se corta su acceso y no podrá activar otro solo.`))return;
     const {data,error}=await sb.rpc('revisar_destello',{p_id:p.id,p_estado:a});
     if(error)return toast('No se pudo guardar: '+(error.message||'revisa la conexión'));
     toast(a==='anulado'?'Pase anulado.':'Marcado como revisado.');

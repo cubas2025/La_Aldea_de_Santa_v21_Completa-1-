@@ -84,6 +84,39 @@ $$;
 revoke all on function public.verificar_codigo(text) from public;
 grant execute on function public.verificar_codigo(text) to authenticated;
 
+-- Revalidar los códigos que un dispositivo ya canjeó (al abrir la web), sin gastar usos.
+-- Así nadie puede "inventarse" un acceso escribiéndolo en su navegador: la web solo confía en esta respuesta.
+-- Devuelve, en el mismo orden, el tipo de cada código (null si no existe o está desactivado).
+-- Máximo 10 códigos por llamada y con el mismo límite de intentos (no sirve para adivinar códigos).
+create or replace function public.validar_codigos(p_codigos text[])
+returns smallint[] language plpgsql security definer set search_path = public as $$
+declare
+  v_ip   text := public.ip_cliente();
+  v_out  smallint[] := '{}';
+  v_c    text;
+  v_tipo smallint;
+begin
+  if coalesce(array_length(p_codigos, 1), 0) > 10 then
+    raise exception 'demasiados_codigos';
+  end if;
+  if v_ip is not null and (select count(*) from public.intentos_codigo
+                            where ip = v_ip and creado > now() - interval '15 minutes') >= 8 then
+    raise exception 'demasiados_intentos';
+  end if;
+  foreach v_c in array coalesce(p_codigos, '{}') loop
+    select tipo into v_tipo from public.codigos_acceso
+     where codigo = upper(regexp_replace(coalesce(v_c, ''), '[^A-Za-z0-9]', '', 'g')) and activo;
+    if v_tipo is null then
+      insert into public.intentos_codigo (ip) values (coalesce(v_ip, 'desconocida'));
+    end if;
+    v_out := array_append(v_out, v_tipo);
+  end loop;
+  return v_out;
+end $$;
+revoke all on function public.validar_codigos(text[]) from public;
+grant execute on function public.validar_codigos(text[]) to anon, authenticated;
+
 -- Comprobación: debe mostrar codigos_seguros_ok = true.
 select to_regprocedure('public.verificar_codigo(text)') is not null
+   and to_regprocedure('public.validar_codigos(text[])') is not null
    and to_regclass('public.intentos_codigo') is not null as codigos_seguros_ok;

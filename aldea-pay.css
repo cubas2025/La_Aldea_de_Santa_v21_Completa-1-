@@ -105,6 +105,12 @@ body.ap-creator .ap-creator-only{display:revert!important}
 .ac-form{display:grid;gap:10px}
 .ac-form p{margin:0}
 .ac-form input{font-size:1.1rem}
+.ac-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(0,0,0,.06)}
+.ac-tabs button{border:0;border-radius:10px;padding:10px 8px;background:transparent;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.ac-tabs button[aria-selected="true"]{background:#fff;color:#a3122a;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.ac-phone{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+.ac-phone select{width:100%}
+@media (max-width:420px){.ac-phone{grid-template-columns:1fr}}
 .ac-form input[name="code"]{letter-spacing:.35em;text-align:center;font-weight:700}
 .ac-who{margin:0 0 6px}
 .ac-status{padding:12px 14px;border-radius:12px;margin:8px 0;line-height:1.45}
@@ -167,7 +173,8 @@ main > section.ac-locked > :not(.ac-lock){display:none!important}
 .ap-destello .ap-badge{background:#c98a12}
 .ap-paydlg{width:min(620px,calc(100vw - 24px));text-align:left;overflow:auto}
 .ap-paydlg h2,.ap-paydlg>.eyebrow{text-align:center}
-.ap-plan-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.ap-plan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.ap-plan-tabs button{padding:6px 4px;font-size:.9rem;line-height:1.2}
 .ap-plan-tabs button{min-height:46px;border:2px solid #eaddd1;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
 .ap-plan-tabs button[aria-selected=true]{border-color:var(--red);background:#fff4f4;color:var(--red-dark)}
 .ap-pay-summary{padding:12px 14px;border-radius:12px;background:#fbf6ef;margin-bottom:6px}
@@ -206,7 +213,7 @@ main > section.ac-locked > :not(.ac-lock){display:none!important}
 .ac-lock-plans span{font-size:.92rem;color:#6d5a4d !important}
 @media (max-width:640px){.ac-lock-plans{grid-template-columns:1fr}}
 .marca-host{position:relative}
-.cubas-marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;user-select:none;white-space:nowrap;font:600 clamp(10px,2.2vw,15px)/1.2 "DM Sans",Arial,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.cubas-marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;user-select:none;white-space:nowrap;font:500 clamp(9px,1.9vw,13px)/1.2 "DM Sans",Arial,sans-serif;letter-spacing:.03em;color:rgba(255,255,255,.26);text-shadow:0 1px 2px rgba(0,0,0,.18)}   /* muy tenue: apenas se nota */
 body.sin-marca .cubas-marca{display:none}
 
 /* ---------- Pase Destello: 3 pasos y ruta guiada ---------- */
@@ -237,3 +244,28 @@ body.sin-marca .cubas-marca{display:none}
 .ap-qr-one small{display:block;margin-top:4px}
 .ap-airtm{display:flex;justify-content:center;width:100%;margin:4px 0 8px;background:#1a1a1a;color:#fff}
 .ap-airtm:hover{background:#333}
+
+/* Pack de los 30 libros para colorear */
+.ap-packages-three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1240px;margin-inline:auto}
+@media (max-width:980px){.ap-packages-three{grid-template-columns:1fr;max-width:560px}}
+.ap-packcard .ap-badge{background:#2f7d4f}
+.ap-pack-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 0;padding:16px 18px;border:2px dashed #e1b75c;border-radius:12px;background:#fffaf0}
+.ap-pack-cta strong{display:block;font-size:1.1rem;color:#7c1022}
+.ap-pack-cta span{display:block;font-size:.875rem;color:var(--muted)}
+.ap-pack-cta .button{flex:none}
+@media (max-width:640px){.ap-pack-cta{flex-direction:column;align-items:stretch;text-align:center}}
+.ap-pack-note{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#fff4df}
+
+/* ---------- Quiz Niños (quiz-ninos.js) ---------- */
+.qn-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin:0 0 24px;border:3px solid #ffcf3f;background:linear-gradient(135deg,#fffdf4,#eefbf1)}
+.qn-card h3{margin:2px 0 6px;font-size:clamp(1.5rem,4vw,2rem)}
+.qn-card-text{flex:1 1 420px}.qn-card-text p:last-child{margin:0}
+.qn-card-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.qn-options .button b{display:inline-grid;place-items:center;width:1.8em;height:1.8em;margin-right:8px;border-radius:50%;background:#1f8a4c;color:#fff;flex:none}
+.qn-options .button:nth-child(2) b{background:#1c6dd0}.qn-options .button:nth-child(3) b{background:#d9372b}
+.qn-voice{display:flex;align-items:center;gap:8px;font-weight:600}
+.qn-story-img{margin:6px 0 10px}.qn-story-img img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+.qn-page{font-size:1.15rem;line-height:1.6}
+.qn-ana{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0}
+.qn-ana dt{font-weight:800;color:#b9142b;white-space:nowrap}.qn-ana dd{margin:0}
+@media (max-width:520px){.qn-ana{grid-template-columns:1fr}.qn-ana dd{margin-bottom:8px}}
