@@ -3,14 +3,11 @@
   "framework": null,
   "outputDirectory": ".",
   "cleanUrls": true,
-  "headers": [
+  "redirects": [
     {
-      "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
-    },
-    {
-      "source": "/videos/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "source": "/:path*",
+      "destination": "https://la-aldea-de-santa-v21-completa-1.rolandobautistacubas3.workers.dev/:path*",
+      "permanent": false
     }
   ]
 }
