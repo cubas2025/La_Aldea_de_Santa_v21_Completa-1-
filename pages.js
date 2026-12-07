@@ -5,7 +5,8 @@
   function route(){
     let key;try{key=decodeURIComponent(location.hash.slice(1))||'inicio';}catch{key='inicio';}
     if(key==='contenido')return;
-    const anchor={'plantillas-foto':'lista-buenos'}[key]||'';if(anchor){key=anchor;}   // atajos a una parte de una página
+    const sub=['plantillas-foto','saludo-nombre'].includes(key)?key:'';
+    const anchor={'plantillas-foto':'lista-buenos','saludo-nombre':'lista-buenos'}[key]||'';if(anchor){key=anchor;}   // atajos a una parte de una página
     if(!titles[key])key='inicio';
     if(key==='creador'&&!window.ALDEA_PAY?.isCreator())key='inicio';
     const visible=key==='catalogo'||key==='pedido'?['catalogo','pedido']:[key];
@@ -19,7 +20,7 @@
     }
     for(const media of document.querySelectorAll('main audio,main video'))if(media.closest('main > section')?.hidden)media.pause();
     window.dispatchEvent(new CustomEvent('aldea:navigate',{detail:{page:key}}));
-    const target=location.hash==='#plantillas-foto'?document.querySelector('#plantillas-foto'):key==='pedido'?document.querySelector('#pedido'):null;
+    const target=sub?document.getElementById(sub):key==='pedido'?document.querySelector('#pedido'):null;
     requestAnimationFrame(()=>{if(target)target.scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});});
   }
   window.addEventListener('hashchange',route);route();
