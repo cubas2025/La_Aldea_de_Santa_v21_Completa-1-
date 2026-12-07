@@ -116,3 +116,14 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .tiktok-btn small{font-weight:600;font-size:.9rem;color:#c9f8f6}
 .tiktok-btn.small{margin:14px 0 0;max-width:none;width:fit-content;padding:10px 18px;font-size:.95rem}
 .footer-tiktok{display:inline-block;margin-top:6px;font-weight:700}
+
+/* Botones a los canales de WhatsApp y Telegram (canales.js) */
+.canal-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px auto 0;max-width:560px}
+.canal-row.small{justify-content:flex-start;max-width:none;margin:10px 0 0}
+.canal-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;color:#fff;font-weight:800;font-size:1rem;text-decoration:none;box-shadow:0 8px 20px #0003;transition:transform .15s}
+.canal-btn:hover,.canal-btn:focus-visible{transform:translateY(-2px);color:#fff}
+.canal-btn svg{width:22px;height:22px;fill:#fff;flex:none}
+.canal-btn.wa{background:#1f9e55}
+.canal-btn.tg{background:#1c8fd0}
+.canal-row.small .canal-btn{padding:9px 16px;font-size:.92rem}
+[data-canales-pie] .footer-tiktok{margin-left:12px}

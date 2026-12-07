@@ -13,6 +13,10 @@ window.ALDEA_LIVE = {
   /* Tu perfil de TikTok con los videos publicados: sale como botón en «En vivo», en el pie de página
      y al terminar de crear un video. Para cambiarlo, pega aquí el nuevo enlace. */
   tiktokPerfil: 'https://www.tiktok.com/@cubas.ia',
+  /* Tus canales: salen como botones junto al de TikTok. Si uno está vacío (''), su botón no aparece.
+     WhatsApp: https://whatsapp.com/channel/...   Telegram: https://t.me/tucanal */
+  whatsappCanal: 'https://whatsapp.com/channel/0029VbE6wWaCsU9NqbQ4As0F',
+  telegramCanal: 'https://t.me/laaldeamagica',
   youtubeLiveId: '',
   /* Retransmisión: los saludos grabados de «Niños buenos», uno tras otro, con su propio audio.
      Duración real de cada video en segundos (para que todos vean el mismo video a la vez). */

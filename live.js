@@ -162,6 +162,8 @@ function buildChannel(){
     tt.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg><span>${{es:'Mira todos nuestros videos en TikTok',en:'Watch all our videos on TikTok',pt:'Veja todos os nossos vídeos no TikTok'}[lang]||'Mira todos nuestros videos en TikTok'}</span><small>${user}</small>`;
     root.querySelector('.wrap').append(tt);
   }
+  /* Botones a los canales de WhatsApp y Telegram (live-data.js → whatsappCanal / telegramCanal). */
+  const canales=window.ALDEA_CANALES?.botones({lang});if(canales)root.querySelector('.wrap').append(canales);
   root.querySelector('.wrap').append(pay.shareBar({heading:STR[lang].share,text:STR[lang].shareText,hash:'#en-vivo'}));
   overlay=mountOverlay($('#live-player'),()=>lang);
   $('#live-sound').addEventListener('click',()=>{soundOn=!soundOn;applyAudio();});
