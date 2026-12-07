@@ -154,6 +154,14 @@ function buildChannel(){
 <h3 data-s="next"></h3><ol class="live-next" id="live-next"></ol>
 <div class="notice live-ask"><strong data-s="askTitle"></strong><p data-s="askText"></p><a class="button green small" href="#pedido" data-s="askBtn"></a></div></div></div>
 </div><div class="live-youtube" id="live-youtube" hidden></div></div>`;
+  /* Botón fijo a tu perfil de TikTok (live-data.js → tiktokPerfil): ahí están todos los videos publicados. */
+  const ttPerfil=String(cfg.tiktokPerfil||'').trim();
+  if(/^https:\/\/(www\.)?tiktok\.com\/@[\w.]+\/?$/i.test(ttPerfil)){
+    const user=ttPerfil.match(/@[\w.]+/)[0],tt=document.createElement('a');
+    tt.className='tiktok-btn';tt.href=ttPerfil;tt.target='_blank';tt.rel='noopener noreferrer';
+    tt.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg><span>${{es:'Mira todos nuestros videos en TikTok',en:'Watch all our videos on TikTok',pt:'Veja todos os nossos vídeos no TikTok'}[lang]||'Mira todos nuestros videos en TikTok'}</span><small>${user}</small>`;
+    root.querySelector('.wrap').append(tt);
+  }
   root.querySelector('.wrap').append(pay.shareBar({heading:STR[lang].share,text:STR[lang].shareText,hash:'#en-vivo'}));
   overlay=mountOverlay($('#live-player'),()=>lang);
   $('#live-sound').addEventListener('click',()=>{soundOn=!soundOn;applyAudio();});

@@ -22,6 +22,11 @@
         });buttons.append(b);
       }
       if(id!=='ed'){const edit=document.createElement('button');edit.type='button';edit.className='button outline';edit.textContent='Editar este video';edit.disabled=true;edit.addEventListener('click',()=>{if(!c.blob)return;window.SANTA_EDITOR?.load(c.blob,c.name);location.hash='editor';});buttons.prepend(edit);}root.append(buttons,note);
+      /* Enlace a tu perfil de TikTok con los videos publicados (live-data.js → tiktokPerfil). */
+      const addTikTok=()=>{const perfil=String(window.ALDEA_LIVE?.tiktokPerfil||'').trim();
+        if(root.querySelector('.tiktok-btn')||!/^https:\/\/(www\.)?tiktok\.com\/@[\w.]+\/?$/i.test(perfil))return;
+        const a=document.createElement('a');a.className='tiktok-btn small';a.href=perfil;a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg><span>Mira más saludos como este en nuestro TikTok</span><small>${perfil.match(/@[\w.]+/)[0]}</small>`;root.append(a);};
+      if(window.ALDEA_LIVE)addTikTok();else document.addEventListener('DOMContentLoaded',addTikTok,{once:true});   // live-data.js carga después
     }
   };
   for(const root of document.querySelectorAll('[data-video-sharing]'))window.SANTA_VIDEO_SHARE.attach(root.dataset.videoSharing);

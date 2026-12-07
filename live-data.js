@@ -10,6 +10,9 @@
 window.ALDEA_LIVE = {
   liveNow: false,
   tiktokUser: '',
+  /* Tu perfil de TikTok con los videos publicados: sale como botón en «En vivo», en el pie de página
+     y al terminar de crear un video. Para cambiarlo, pega aquí el nuevo enlace. */
+  tiktokPerfil: 'https://www.tiktok.com/@cubas.ia',
   youtubeLiveId: '',
   /* Retransmisión: los saludos grabados de «Niños buenos», uno tras otro, con su propio audio.
      Duración real de cada video en segundos (para que todos vean el mismo video a la vez). */
