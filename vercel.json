@@ -6,12 +6,12 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "https://la-aldea-magica.rolandobautistacubas3.workers.dev/",
+      "destination": "https://la-aldea-magica.cubas26.workers.dev/",
       "permanent": false
     },
     {
       "source": "/:path*",
-      "destination": "https://la-aldea-magica.rolandobautistacubas3.workers.dev/:path*",
+      "destination": "https://la-aldea-magica.cubas26.workers.dev/:path*",
       "permanent": false
     }
   ]
