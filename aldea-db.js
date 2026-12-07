@@ -42,7 +42,15 @@ async function registerName(name,recorded){
 async function redeemCode(code){
   const sb=await client();
   const {data,error}=await sb.rpc('canjear_codigo',{p_codigo:code});
-  if(error)throw new Error('No se pudo comprobar el código. Revisa tu conexión.');
+  if(error)throw new Error(/demasiados_intentos/.test(error.message||'')?'Demasiados intentos con códigos equivocados. Espera 15 minutos y vuelve a intentarlo, o escríbenos por WhatsApp.':'No se pudo comprobar el código. Revisa tu conexión.');
+  return data??null;
+}
+/* Comprueba un código sin gastar usos. Solo funciona con la sesión del panel /admin en este navegador. */
+async function verifyCode(code){
+  const sb=await adminClient();
+  const {data,error}=await sb.rpc('verificar_codigo',{p_codigo:code});
+  if(error)throw new Error('Para verificar códigos, entra primero a /admin en este navegador (y ejecuta supabase/actualizacion-codigos-seguros.sql).');
+  if(data==null){const {data:s}=await sb.auth.getSession();if(!s?.session)throw new Error('Para verificar códigos, entra primero a /admin en este navegador.');}
   return data??null;
 }
 /* Contadores públicos en tiempo real. */
@@ -175,7 +183,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,verifyCode,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

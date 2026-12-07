@@ -125,27 +125,17 @@ const norm=s=>String(s||'').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
 const tempOk=k=>(tempUnlock[k]||0)>Date.now();
 const hasAccess=f=>isCreator()||passActive()||access.features.includes(f);
 const unlocked=()=>isCreator()||passActive()||access.features.length>0;
-async function fingerprint(code){
-  const cfg=window.ALDEA_CODES,enc=new TextEncoder();
-  const key=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(cfg.salt),iterations:cfg.iterations},key,64);
-  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-/* Valida un código: primero la lista guardada en la web (incluye el de creador) y luego Supabase,
-   donde cada código tiene límite de dispositivos y se puede desactivar desde /admin.
-   verifyOnly: no gasta usos en Supabase (para el panel del creador). */
+/* Valida un código SOLO en Supabase (la web no guarda ninguna lista ni huellas de códigos).
+   Cada código tiene límite de dispositivos, se puede desactivar desde /admin y hay límite de intentos
+   (supabase/actualizacion-codigos-seguros.sql). verifyOnly: comprueba sin gastar usos (solo con sesión de /admin). */
 async function lookup(raw,{verifyOnly=false}={}){
   const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!code)return {error:'Escribe tu código de acceso.'};
   const db=window.ALDEA_DB;let entry=null;
-  if(window.crypto?.subtle&&window.ALDEA_CODES){
-    const t=window.ALDEA_CODES.map[await fingerprint(code)];
-    if(t===9||(t&&(!db?.configured||db.staticCodes)))entry=TYPES[t];
-  }else if(!db?.configured)return {error:'Abre la web con https para activar tu código.'};
-  if(!entry&&db?.configured&&!verifyOnly&&/^[A-Z0-9]{6,12}$/.test(code)){
-    try{const t=await db.redeemCode(code);if(t)entry=TYPES[t];}catch(err){return {error:err.message};}
-  }
-  return entry?{entry}:{error:verifyOnly&&db?.configured?'No está en la lista guardada en la web. Los códigos de Supabase se revisan en el panel /admin.':'Ese código no es válido o ya se usó en el máximo de dispositivos. Revisa que esté bien escrito (6 letras y números) o escríbenos por WhatsApp.'};
+  if(!db?.configured)return {error:'No se pudo comprobar el código ahora. Inténtalo en un momento o escríbenos por WhatsApp.'};
+  if(!/^[A-Z0-9]{6,32}$/.test(code))return {error:'Ese código no es válido. Revisa que esté bien escrito (6 letras y números).'};
+  try{const t=verifyOnly?await db.verifyCode(code):await db.redeemCode(code);if(t)entry=TYPES[t]||null;}catch(err){return {error:err.message};}
+  return entry?{entry}:{error:verifyOnly?'Ese código no existe en Supabase o está desactivado.':'Ese código no es válido o ya se usó en el máximo de dispositivos. Revisa que esté bien escrito (6 letras y números) o escríbenos por WhatsApp.'};
 }
 function grant(entry){
   access={features:[...new Set([...access.features,...entry.features])],plans:[...new Set([...(access.plans||[]),entry.plan])],creator:access.creator||!!entry.creator};

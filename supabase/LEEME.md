@@ -8,7 +8,7 @@
 4. En el SQL Editor ejecuta la última línea del esquema cambiando `TU-CORREO` por ese correo (te convierte en administrador).
 5. **Project Settings → API**: copia *Project URL* y la clave *anon / public* en `supabase-config.js` (nunca la *service_role*).
 6. Haz push. Abre `https://tu-web/admin` y entra con tu correo y contraseña.
-7. En **Códigos → Importar** elige `codigos-privados/codigos-de-acceso.csv`. Luego cambia `codigosEstaticos` a `false` en `supabase-config.js` y vuelve a hacer push.
+7. **Códigos seguros:** ejecuta `supabase/actualizacion-codigos-seguros.sql` y después el archivo privado `C:\LA ALDEA DE SANTA\codigos-privados\subir-codigos-a-supabase.sql` (tus 1 500 códigos + el de creador). La web ya no guarda ningún código: solo Supabase los comprueba, con límite de intentos. Los códigos nuevos se crean en `/admin` → **Códigos**.
 
 8. **Interruptor «Estoy en vivo»:** ejecuta una vez `supabase/actualizacion-transmision.sql` en el SQL Editor. Luego, en `/admin` → **Transmisión**, enciendes o apagas el cartel «Santa está EN VIVO» con tu usuario de TikTok y el enlace de tu directo de YouTube.
 
