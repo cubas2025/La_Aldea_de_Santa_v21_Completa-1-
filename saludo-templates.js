@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 /* Estudio «Santa te saluda por tu nombre» (página Lista de los buenos).
-   Plantilla sin foto: Santa dice el nombre con su voz grabada tres veces —al empezar, después de «¡Qué alegría saludarte!»
-   y después de «¡Felicidades!»— y, mientras dura el destello en el cielo, el nombre se forma con polvo mágico que llega
+   Plantilla sin foto: Santa dice el nombre con su voz grabada dos veces —al empezar y después de
+   «¡Felicidades!», cuando el nombre ya se reveló en el cielo— y, mientras dura el destello en el cielo, el nombre se forma con polvo mágico que llega
    desde el fondo, se agranda y queda en letras doradas. Se ve en el lienzo y se graba como video. Todo ocurre en el dispositivo.
    Los tiempos se midieron en el video original (videos/plantillas nuevas/plantilla santa - navidad.mp4):
    - huecos de la voz donde va el nombre (sin sonido en el audio original);
@@ -13,7 +13,8 @@ const TEMPLATES={
     video:'assets/plantillas/saludo-santa-vertical.mp4',voz:'assets/plantillas/saludo-santa-voz.mp3',
     cover:'assets/plantillas/portadas/saludo-santa-vertical.jpg',w:720,h:1280,dur:30.83,
     // [desde, hasta] del silencio en la voz. end:true = el nombre termina justo antes de la frase siguiente.
-    slots:[{from:0,to:1.35,end:true},{from:3.54,to:4.82},{from:22.90,to:24.58}],
+    // (el hueco después de «¡Qué alegría saludarte!», 3,54–4,82 s, queda como pausa: el nombre solo va al inicio y al revelarse)
+    slots:[{from:0,to:1.35,end:true},{from:22.90,to:24.58}],
     sky:{from:17.8,to:22.9,          // lo que dura el destello
       formed:19.6,                   // el polvo ya formó el nombre dentro del aro
       grow:[19.75,21.05],            // crece desde el aro hasta el ancho de la pantalla
@@ -122,7 +123,7 @@ function drawSky(ctx,T,L,t){
   ctx.restore();
 }
 
-/* ---------- Voz: la voz de Santa + el nombre grabado en los 3 huecos ---------- */
+/* ---------- Voz: la voz de Santa + el nombre grabado en sus huecos ---------- */
 const bufs=new Map();
 async function decode(actx,src){
   if(!bufs.has(src))bufs.set(src,fetch(src).then(r=>{if(!r.ok)throw new Error('No se pudo cargar la voz de Santa.');return r.arrayBuffer();}));
@@ -224,7 +225,7 @@ function voice(){const n=nameIn.value.trim(),cat=window.SANTA_NAME_AUDIO||[];if(
   return SP.find(cat,n)||(w.length>2&&SP.find(cat,w.slice(0,2).join(' ')))||SP.find(cat,w[0])||null;}
 function nameInfo(){const n=nameIn.value.trim();namePrev.hidden=true;
   if(!n){nameStatus.textContent='Escribe un nombre para buscar la voz de Santa.';return;}
-  const r=voice();if(r){nameStatus.textContent=`🔊 Santa dirá «${r.name}» tres veces con su propia voz.`;namePrev.src=r.src;namePrev.hidden=false;}
+  const r=voice();if(r){nameStatus.textContent=`🔊 Santa dirá «${r.name}» dos veces con su propia voz.`;namePrev.src=r.src;namePrev.hidden=false;}
   else nameStatus.textContent='Santa todavía no tiene este nombre grabado: se verá en el cielo y Santa hará una pausa donde va el nombre.';}
 /* Portada: un cuadro del destello con el nombre ya formado. */
 function drawCover(){
