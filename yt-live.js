@@ -899,6 +899,11 @@ function mundoPos(now){
   for(let p=0;p<c.pages.length;p++){if(e<c.pages[p])return {key:`${id}-p${p}`,cl:c,part:'page',page:p,e,left:c.pages[p]-e};e-=c.pages[p];}
   return {key:`${id}-f`,cl:c,part:'end',e,left:CL_END-e};
 }
+/* Portada del cuento (assets/portadas-cuentos/, ver cuentos-portadas.js): si existe, reemplaza la ilustración en todo el cuento. */
+function applyCover(key,titulo){
+  window.ALDEA_PORTADAS?.find(titulo).then(url=>{if(!url||mKey!==key||mode!=='mundo')return;
+    const card=show.querySelector('.ys-card'),bg=show.querySelector('.ys-bg');if(card)card.src=url;if(bg)bg.style.backgroundImage=`url('${url}')`;});
+}
 function kidPages(r){const s=STORIES[r.cuento]||STORIES[0];return {s,pages:storyPagesFor(s,String(r.nombre||''),r.genero,{edad:r.edad,lugar:String(r.lugar||''),ch:r.eleccion})};}
 function mundoTick(){
   if(mode!=='mundo')return;
@@ -908,10 +913,11 @@ function mundoTick(){
       if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a La aldea mágica! Que se abra el portal mágico: ${s.title}.`);}
       else if(P.part==='page'){const pl=kidPlan(r),b=pl.boxes[P.page]||{t:'',src:0};storyCard('assets/'+SCENES[b.src===0?'village':b.src===pl.parts-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
       else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
-    }else if(P.cl){const c=CMUNDO[P.cl.i],n=c.paginas.length;
+    }else if(P.cl){const c=CMUNDO[P.cl.i];   // cuentos del sistema: sin numerar páginas, solo «Cuentos del mundo» y el título
       if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
-      else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,`Cuentos del mundo · ${Y[lang].page(P.page+1,P.cl.boxes.length)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
-      else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
+      else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,'Cuentos del mundo',esc(b.t));if(fresh)sayQuiz(b.t);}
+      else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
+      applyCover(P.key,c.titulo);
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
   }

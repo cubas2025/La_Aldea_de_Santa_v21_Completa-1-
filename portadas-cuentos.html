@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Portadas de los cuentos · La aldea mágica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#7a1426;--oro:#c9952b;--crema:#fbf3e8;--tinta:#34232a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--tinta);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+h1{font:700 44px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--vino);margin:0 0 8px}
+.eyebrow{font-weight:800;letter-spacing:.12em;font-size:12px;color:var(--oro);margin:0}
+.box{background:#fff;border:1px solid #ead9c2;border-radius:18px;padding:18px 22px;margin:18px 0;box-shadow:0 8px 24px #7a142610}
+.box ol{margin:8px 0 0;padding-left:22px}.box li{margin:4px 0}
+code{background:#f4e8d6;border-radius:6px;padding:1px 6px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button,.btn{font:800 14px 'DM Sans',sans-serif;border:0;border-radius:999px;padding:10px 18px;background:var(--vino);color:#fff;cursor:pointer;text-decoration:none}
+button.outline{background:#fff;color:var(--vino);border:2px solid var(--vino)}
+button.small{padding:6px 12px;font-size:12px}
+input[type=search]{flex:1;min-width:200px;padding:10px 14px;border-radius:999px;border:2px solid #ead9c2;font:inherit}
+.stat{font-weight:800}.stat .ok{color:#1b7a3a}.stat .no{color:var(--vino)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ead9c2;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/5;background:repeating-linear-gradient(45deg,#f6ecdf 0 12px,#f1e3d0 12px 24px);display:grid;place-items:center;color:#a07c5a;font-weight:800;font-size:13px;text-align:center;padding:10px;position:relative}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.num{position:absolute;top:8px;left:8px;background:var(--vino);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;z-index:1}
+.tag{position:absolute;top:8px;right:8px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;z-index:1;background:#fff;color:var(--vino)}
+.tag.ok{background:#1b7a3a;color:#fff}
+.info{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h2{font:700 22px/1.15 'Cormorant Garamond',Georgia,serif;margin:0;color:var(--vino)}
+.info .autor{font-size:13px;color:#7b6470;margin:0}
+.file{display:flex;gap:6px;align-items:center;margin-top:auto;flex-wrap:wrap}
+.file code{font-size:12px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body>
+<main class="wrap">
+  <p class="eyebrow">SOLO PARA TI · CREADOR</p>
+  <h1>Portadas de los cuentos del mundo</h1>
+  <p>Estos son <b id="total">…</b> cuentos del sistema que se narran en el en vivo «🌍 Cuentos del mundo», en el mismo orden en que salen. Crea una portada para cada uno y aparecerá sola en ese cuento.</p>
+  <div class="box"><b>Cómo agregar una portada</b><ol>
+    <li>Diseña la portada con el <b>título del cuento</b> (de preferencia vertical, <b>1080 × 1350</b> px, de menos de 1 MB).</li>
+    <li>Guárdala como <b>.jpg</b>, <b>.png</b> o <b>.webp</b> con el nombre exacto de su tarjeta (botón «Copiar»), por ejemplo <code>los-ducados-de-las-estrellas.jpg</code>.</li>
+    <li>Ponla en la carpeta <code>assets\portadas-cuentos</code> del proyecto, haz commit y <b>Push</b> en GitHub Desktop.</li>
+    <li>En unos minutos sale en el en vivo: en la presentación, en cada cuadro del cuento y en el final. Vuelve a abrir esta página: las que ya existen se ven aquí con su miniatura.</li>
+  </ol></div>
+  <div class="bar">
+    <input type="search" id="buscar" placeholder="Buscar un título o autor…" aria-label="Buscar cuento">
+    <button type="button" id="faltan" class="outline" aria-pressed="false">Ver solo las que faltan</button>
+    <button type="button" id="descargar">⬇ Descargar la lista</button>
+    <span class="stat" id="estado" role="status"></span>
+  </div>
+  <div class="grid" id="lista"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="cuentos-navidad-data.js"></script>
+<script src="cuentos-mundo-data.js"></script>
+<script src="cuentos-mundo-data-2.js"></script>
+<script src="cuentos-mundo-data-3.js"></script>
+<script src="cuentos-mundo-data-4.js"></script>
+<script src="cuentos-portadas.js"></script>
+<script>
+(() => {
+  'use strict';
+  const P = window.ALDEA_PORTADAS, L = P.list(), $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const found = new Map();
+  let soloFaltan = false;
+  $('#total').textContent = L.length;
+  $('#lista').innerHTML = L.map((c, i) => `<article class="card" data-i="${i}" data-q="${esc((c.titulo + ' ' + c.autor).toLowerCase())}">
+    <div class="thumb"><span class="num">${i + 1}</span><span class="tag">Falta portada</span><span>${esc(c.titulo)}</span></div>
+    <div class="info"><h2>${esc(c.titulo)}</h2><p class="autor">${esc(c.autor)}</p>
+    <div class="file"><code>${esc(c.archivo)}.jpg</code><button type="button" class="small outline" data-copy="${esc(c.archivo)}">Copiar</button></div></div></article>`).join('');
+  const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); };
+  const filtrar = () => { const q = $('#buscar').value.trim().toLowerCase();
+    for (const el of document.querySelectorAll('.card')) el.hidden = (q && !el.dataset.q.includes(q)) || (soloFaltan && found.has(+el.dataset.i)); };
+  const estado = () => { $('#estado').innerHTML = `<span class="ok">${found.size} con portada</span> · <span class="no">${L.length - found.size} faltan</span>`; };
+  estado();
+  L.forEach((c, i) => P.find(c.titulo).then(url => { if (!url) return; found.set(i, url);
+    const card = document.querySelector(`.card[data-i="${i}"]`), th = card.querySelector('.thumb');
+    th.querySelector('.tag').textContent = 'Lista ✓'; th.querySelector('.tag').classList.add('ok');
+    th.insertAdjacentHTML('beforeend', `<img src="${esc(url)}" alt="Portada de ${esc(c.titulo)}">`);
+    card.querySelector('.file code').textContent = url.split('/').pop(); estado(); filtrar(); }));
+  $('#buscar').addEventListener('input', filtrar);
+  $('#faltan').addEventListener('click', e => { soloFaltan = !soloFaltan; e.currentTarget.setAttribute('aria-pressed', soloFaltan); e.currentTarget.textContent = soloFaltan ? 'Ver todas' : 'Ver solo las que faltan'; filtrar(); });
+  $('#lista').addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Nombre copiado: ' + b.dataset.copy); } catch { prompt('Copia el nombre:', b.dataset.copy); } });
+  $('#descargar').addEventListener('click', () => {
+    const txt = 'Portadas de los cuentos del mundo · La aldea mágica\r\nGuarda cada portada en assets\\portadas-cuentos con este nombre (.jpg, .png o .webp)\r\n\r\n' +
+      L.map((c, i) => `${String(i + 1).padStart(2, '0')}. ${c.titulo} — ${c.autor}\r\n    Archivo: ${c.archivo}.jpg${found.has(i) ? '   ✓ ya tiene portada' : ''}`).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'titulos-cuentos-del-mundo.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  });
+})();
+</script>
+</body></html>

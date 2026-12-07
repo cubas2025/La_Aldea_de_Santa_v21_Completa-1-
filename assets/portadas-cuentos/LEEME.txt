@@ -1,0 +1,3 @@
+Portadas de los cuentos del mundo (en vivo).
+Pon aqui cada portada con el nombre que muestra portadas-cuentos.html (boton "Copiar"),
+por ejemplo: los-ducados-de-las-estrellas.jpg   (sirve .jpg, .png o .webp; vertical 1080 x 1350, menos de 1 MB).

@@ -1077,8 +1077,11 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage.vertical .ys-mq{left:40px;right:40px;top:auto;bottom:150px;max-width:none}
 /* Vertical · Cuentos del mundo: el recuadro de la fila y el texto del cuento se apilan ENCIMA del cintillo
    (uno sobre otro, nunca superpuestos), así la barra no tapa la letra del cuento. */
-.yt-stage.vertical.show-mundo .ys-story{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding-bottom:calc(var(--tk-b) + var(--tk-h) + 18px);box-sizing:border-box}
+.yt-stage.vertical.show-mundo .ys-story{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:18px;padding:230px 0 calc(var(--tk-b) + var(--tk-h) + 18px);box-sizing:border-box}
 .yt-stage.vertical.show-mundo .ys-story>.ys-text,.yt-stage.vertical.show-mundo .ys-story>.ys-mq{position:relative;inset:auto;transform:none;flex:none;z-index:5}
+/* el cuadro del cuento va JUSTO debajo de la imagen (más arriba); la fila queda abajo, encima del cintillo */
+.yt-stage.vertical.show-mundo .ys-story>.ys-card{position:relative;inset:auto;transform:none;flex:0 1 auto;min-height:0;max-height:720px;z-index:4}
+.yt-stage.vertical.show-mundo .ys-story>.ys-mq{margin-top:auto}
 .yt-stage.vertical.show-mundo .ys-story>.ys-mq{order:1;width:1044px;box-sizing:border-box;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px 22px;font-size:20px}
 .yt-stage.vertical.show-mundo .ys-story>.ys-mq .ys-mq-total{margin-top:0;padding-top:0;border-top:0}
 /* Horizontal · Cuentos del mundo: imagen arriba a la izquierda y la fila DEBAJO de ella; el cuadro del cuento ocupa
