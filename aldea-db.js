@@ -171,12 +171,15 @@ async function watchCuentos(onRow){
 }
 /* «🌍 Cuentos del mundo»: la fila con turnos del servidor y su hora (supabase/actualizacion-cuentos-del-mundo.sql).
    mundo() la lee; watchMundo(fn) avisa al instante cuando alguien transmite un cuento (y la pantalla vuelve a leer). */
-async function mundo(){
+/* desde: número del último cuento que ya tiene la pantalla (0 = la fila completa del día).
+   incremental=true si el servidor devolvió solo los nuevos (supabase/actualizacion-cuentos-fila.sql). */
+async function mundo(desde=0){
   const sb=await client(),t0=Date.now();
-  const {data,error}=await sb.rpc('cuentos_mundo');
+  let {data,error}=await sb.rpc('cuentos_mundo',desde?{p_desde:desde}:{});
+  if(error&&desde)({data,error}=await sb.rpc('cuentos_mundo'));   // SQL anterior (sin p_desde): fila completa
   if(error)throw error;
   const t1=Date.now(),srv=new Date(data?.ahora).getTime();
-  return {filas:data?.filas||[],cuentos:Number(data?.cuentos)||0,offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
+  return {filas:data?.filas||[],cuentos:Number(data?.cuentos)||0,incremental:!!data?.incremental,offset:Number.isFinite(srv)?srv-(t0+t1)/2:0};
 }
 /* Cuenta al niño que creó su cuento (una vez por nombre + ciudad; supabase/actualizacion-contador-cuentos.sql). */
 const contados=new Set();
@@ -184,7 +187,8 @@ async function countCuento(nombre,lugar){const k=`${nombre}|${lugar}`.toLowerCas
 let mundoCh=null;
 async function watchMundo(onChange){
   const sb=await client();if(mundoCh)return;
-  mundoCh=sb.channel('cuentos-mundo').on('postgres_changes',{event:'*',schema:'public',table:'cuentos_aire'},()=>onChange()).subscribe();
+  /* Solo los cuentos NUEVOS y con sus datos: la pantalla los agrega sin volver a consultar. */
+  mundoCh=sb.channel('cuentos-mundo').on('postgres_changes',{event:'INSERT',schema:'public',table:'cuentos_aire'},p=>{if(p.new?.id)onChange(p.new);}).subscribe();
 }
 async function sendCuento(st){
   const sb=await client();

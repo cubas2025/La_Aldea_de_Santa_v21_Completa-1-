@@ -835,17 +835,30 @@ function buildSched(now){
   sched={key,segs,until:Math.min(t,A+DAY)};
   return sched;
 }
+/* Consultas LIGERAS para que aguanten cientos de pantallas a la vez:
+   - Al abrir: se pide la fila del día una sola vez.
+   - Cuando alguien transmite un cuento, llega al instante por tiempo real CON sus datos (no se vuelve a consultar).
+   - Cada pocos minutos (con un desfase al azar, para que no pregunten todas juntas) solo se piden los cuentos
+     con número mayor al último que ya tenemos (normalmente nada) y la hora del servidor. Cada 3 horas, la fila completa. */
+const kidMap=new Map();let kidMaxId=0,kidFullAt=0;
+const avOf=x=>x.creado?new Date(x.creado).getTime()+15000:new Date(x.inicio).getTime();   // 15 s después de enviarlo (hora del servidor)
+function kidMerge(list,replace){
+  if(replace)kidMap.clear();let added=false;
+  for(const x of list||[]){if(!x||!x.id||(!x.creado&&!x.inicio))continue;if(!kidMap.has(x.id))added=true;const av=avOf(x);kidMap.set(x.id,{...x,av,t0:av,t1:av});kidMaxId=Math.max(kidMaxId,Number(x.id)||0);}
+  const old=mNow()-26*3600000;for(const [id,r] of kidMap)if(r.av<old)kidMap.delete(id);
+  kidRows=[...kidMap.values()].sort((a,b)=>a.av-b.av||a.id-b.id);
+  buildSched(mNow());if(added)refreshTicker(true);
+}
 async function mundoPoll(){
   if(mBusy||!window.ALDEA_DB?.configured||!window.ALDEA_DB.mundo)return;mBusy=true;
-  try{const r=await window.ALDEA_DB.mundo();mOff=r.offset||0;if(r.cuentos&&r.cuentos!==kidTotal){kidTotal=r.cuentos;refreshTicker(true);}
-    /* av = desde cuándo puede salir: 15 s después de enviarlo (hora del servidor). Sin «creado» (SQL anterior), su turno antiguo. */
-    const before=new Set(kidRows.map(x=>x.id));kidRows=r.filas.map(x=>{const av=x.creado?new Date(x.creado).getTime()+15000:new Date(x.inicio).getTime();return {...x,av,t0:av,t1:av};});
-    buildSched(mNow());
-    if(kidRows.some(x=>!before.has(x.id)))refreshTicker(true);
-    if(!mWatch&&window.ALDEA_DB.watchMundo){mWatch=true;window.ALDEA_DB.watchMundo(()=>setTimeout(mundoPoll,600)).catch(()=>{mWatch=false;});}
+  try{const full=!kidFullAt||Date.now()-kidFullAt>3*3600000;
+    const r=await window.ALDEA_DB.mundo(full?0:kidMaxId);mOff=r.offset||0;if(r.cuentos&&r.cuentos!==kidTotal){kidTotal=r.cuentos;refreshTicker(true);}
+    if(full||!r.incremental){kidFullAt=Date.now();kidMerge(r.filas,true);}else kidMerge(r.filas,false);
+    if(!mWatch&&window.ALDEA_DB.watchMundo){mWatch=true;window.ALDEA_DB.watchMundo(row=>kidMerge([row],false)).catch(()=>{mWatch=false;});}
   }catch{}finally{mBusy=false;}
 }
-function startKidWatch(){if(mPollT)return;mundoPoll();mPollT=setInterval(()=>{if(mode==='mundo'||Date.now()%60000<20000)mundoPoll();},20000);}   // en Cuentos del mundo, cada 20 s; en los demás modos, una vez por minuto (más el aviso al instante)
+/* En Cuentos del mundo, cada ~2 min; en los demás modos, cada ~5 min (el tiempo real avisa al instante de los nuevos). */
+function startKidWatch(){if(mPollT)return;mundoPoll();const next=()=>{mPollT=setTimeout(()=>{mundoPoll();next();},(mode==='mundo'?120000:300000)*(0.75+Math.random()*0.5));};next();}
 function kidTicker(){
   const now=mNow(),rows=kidRows.filter(r=>r.t1>now-3600000&&r.t0<now+3600000);
   const live=rows.find(r=>r.t0<=now&&now<r.t1),next=rows.filter(r=>r.t0>now).slice(0,3),past=rows.filter(r=>r.t1<=now).slice(-2).reverse();
