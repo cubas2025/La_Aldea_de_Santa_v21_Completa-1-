@@ -1083,10 +1083,10 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage.vertical.show-mundo .ys-story>.ys-mq .ys-mq-total{margin-top:0;padding-top:0;border-top:0}
 /* Horizontal · Cuentos del mundo: imagen arriba a la izquierda y la fila DEBAJO de ella; el cuadro del cuento ocupa
    la columna derecha, más arriba. Ninguno se cruza con otro ni con el cintillo. */
-.yt-stage:not(.vertical).show-mundo .ys-card{top:150px;max-height:600px;max-width:860px}
+.yt-stage:not(.vertical).show-mundo .ys-card{top:190px;max-height:600px;max-width:860px}   /* debajo del contador de días */
 .yt-stage:not(.vertical).show-mundo .ys-story>.ys-mq{left:90px;right:auto;top:auto;bottom:calc(var(--tk-b) + var(--tk-h) + 18px);width:860px;max-width:none;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:12px 22px;font-size:20px}
 .yt-stage:not(.vertical).show-mundo .ys-story>.ys-mq .ys-mq-total{margin-top:0;padding-top:0;border-top:0}
-.yt-stage:not(.vertical).show-mundo .ys-text{top:120px;right:70px;width:860px;padding:26px 34px;box-sizing:border-box;max-height:calc(1080px - 120px - var(--tk-b) - var(--tk-h) - 18px)}
+.yt-stage:not(.vertical).show-mundo .ys-text{top:190px;right:70px;width:860px;padding:26px 34px;box-sizing:border-box;max-height:calc(1080px - 190px - var(--tk-b) - var(--tk-h) - 18px)}
 .yt-stage:not(.vertical).show-mundo .ys-text h2{font-size:46px;margin:6px 0 10px}
 .yt-stage:not(.vertical).show-mundo .ys-text p{font-size:29px;line-height:1.4}
 .ys-mq-total{margin-top:4px;padding-top:6px;border-top:1px solid #ffffff33;color:#ffe9a8;font-weight:800}
