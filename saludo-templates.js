@@ -15,7 +15,7 @@ const TEMPLATES={
     cover:'assets/plantillas/portadas/saludo-santa-vertical.jpg?v=2',w:720,h:1280,dur:31.76,
     // [desde, hasta] del silencio en la voz. end:true = el nombre termina justo antes de la frase siguiente.
     // (el hueco después de «¡Qué alegría saludarte!», 4,64–6,02 s, queda como pausa)
-    slots:[{from:0,to:2.18,end:true},{from:18.65,to:21.87,end:true}],
+    slots:[{from:0,to:2.18,at:0},{from:18.65,to:21.87,end:true}],   // at:0 = el nombre empieza en el segundo 0
     sky:{from:17.3,to:22.85,         // lo que dura el destello (la escena empieza a cambiar a los 22,6 s)
       gather:18.55,                  // el polvo se junta dentro del aro y nace la «pluma» de luz
       write:[18.75,20.75],           // el nombre se escribe letra por letra en 2 segundos
@@ -194,12 +194,12 @@ function loud(d,R,a=0,b=d.length-1){const w=Math.round(R*.02);let s=0,n=0;
    más lento solo en ese momento) y lo que sigue de la voz se corre. toOut: tiempo del video → tiempo final; toVid: al revés. */
 function timeline(T,v){
   const PRE=.1,POST=.22;
-  const segs=T.slots.map(s=>{const room=s.to-s.from,need=v?v.dur+(s.end?.08:PRE)+POST:room;return {from:s.from,to:s.to,out:Math.max(room,need),end:s.end};});
+  const segs=T.slots.map(s=>{const room=s.to-s.from,need=v?v.dur+(s.end?.08:s.at!=null?s.at:PRE)+POST:room;return {from:s.from,to:s.to,out:Math.max(room,need),end:s.end,at:s.at};});
   const toOut=vt=>{let o=vt;for(const s of segs){if(vt<=s.from)break;o+=(Math.min(vt,s.to)-s.from)*(s.out/(s.to-s.from)-1);}return o;};
   const toVid=ot=>{let shift=0;for(const s of segs){const a=s.from+shift;if(ot<=a)break;if(ot<a+s.out)return s.from+(ot-a)*(s.to-s.from)/s.out;shift+=s.out-(s.to-s.from);}return ot-shift;};
   const rateAt=vt=>{for(const s of segs)if(vt>=s.from&&vt<s.to)return (s.to-s.from)/s.out;return 1;};
   // cuándo suena el nombre en cada hueco (tiempo final)
-  const names=v?segs.map(s=>{const a=toOut(s.from),b=a+s.out;return s.end?Math.max(a+.08,b-POST-v.dur):a+PRE;}):[];
+  const names=v?segs.map(s=>{const a=toOut(s.from),b=a+s.out;return s.end?Math.max(a+.08,b-POST-v.dur):a+(s.at!=null?s.at:PRE);}):[];
   return {segs,toOut,toVid,rateAt,names};
 }
 
@@ -241,7 +241,8 @@ async function scene({template='saludo-santa-vertical',nombre='',voice=null,canv
   const cuts=[0,...TL.segs.flatMap(s=>[s.from,s.to]),base.duration];
   for(let i=0;i<cuts.length;i+=2){const a=cuts[i],b=Math.min(base.duration,cuts[i+1]);play(base,t0+TL.toOut(a),a,b-a);}
   if(v)for(const at of TL.names)play(nb,t0+at,v.off,v.dur,nameVol);   // el nombre tal cual fue grabado (solo se iguala el volumen)
-  recorder?.start(500);
+  // la grabación empieza justo cuando arranca la voz (sin espera al inicio del video)
+  if(recorder)setTimeout(()=>{if(recorder.state==='inactive')recorder.start(500);},Math.max(0,(t0-actx.currentTime-.03)*1000));
   let stopped=false,raf=0,started=false,resolveEnd;const ended=new Promise(r=>{resolveEnd=r;});
   /* El reloj es la voz: el video se ajusta a ella (un poco más rápido o lento, o salta si se atrasó mucho). */
   function frame(){
@@ -258,7 +259,7 @@ async function scene({template='saludo-santa-vertical',nombre='',voice=null,canv
   frame();
   const clean=()=>{stopped=true;cancelAnimationFrame(raf);clearInterval(tick);for(const s of srcs){try{s.stop();}catch{}}video.pause();video.removeAttribute('src');video.load();};
   const done=(async()=>{await ended;let result=null;
-    if(recorder){if(recorder.state!=='inactive')recorder.stop();await recStopped;const type=(mime||'video/webm').split(';')[0];result={blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm',aac:mime.includes('mp4a')};}
+    if(recorder){if(recorder.state!=='inactive'){recorder.stop();await recStopped;}const type=(mime||'video/webm').split(';')[0];result={blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm',aac:mime.includes('mp4a')};}
     clean();actx.close().catch(()=>{});return result;})();
   return {canvas:out,duration:end,done,stop(){clean();resolveEnd();}};
 }
