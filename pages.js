@@ -5,8 +5,8 @@
   function route(){
     let key;try{key=decodeURIComponent(location.hash.slice(1))||'inicio';}catch{key='inicio';}
     if(key==='contenido')return;
-    const sub=['plantillas-foto','saludo-nombre'].includes(key)?key:'';
-    const anchor={'plantillas-foto':'lista-buenos','saludo-nombre':'lista-buenos'}[key]||'';if(anchor){key=anchor;}   // atajos a una parte de una página
+    const sub=['plantillas-foto','saludo-nombre','portal-nombre'].includes(key)?key:'';
+    const anchor={'plantillas-foto':'lista-buenos','saludo-nombre':'lista-buenos','portal-nombre':'lista-buenos'}[key]||'';if(anchor){key=anchor;}   // atajos a una parte de una página
     if(!titles[key])key='inicio';
     if(key==='creador'&&!window.ALDEA_PAY?.isCreator())key='inicio';
     const visible=key==='catalogo'||key==='pedido'?['catalogo','pedido']:[key];
