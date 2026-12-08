@@ -204,11 +204,11 @@ function timeline(T,v){
 }
 
 /* Escena: video + voz sincronizados en un lienzo. Devuelve {canvas, done, stop()}; con record:true, done = {blob, ext, aac}. */
-async function scene({template='saludo-santa-vertical',nombre='',voice=null,canvas,record=false,onProgress}={}){
+async function scene({template='saludo-santa-vertical',nombre='',voice=null,music=null,canvas,record=false,onProgress}={}){
   const T=TEMPLATES[template];if(!T)throw new Error('Plantilla no encontrada.');
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Este navegador no puede reproducir la voz de Santa.');
   const actx=new AC();if(actx.state==='suspended')await actx.resume().catch(()=>{});
-  const [base,nb]=await Promise.all([decode(actx,T.voz),voice?.src?decode(actx,voice.src).catch(()=>null):null]);
+  const [base,nb,mb]=await Promise.all([decode(actx,T.voz),voice?.src?decode(actx,voice.src).catch(()=>null):null,music?.src?decode(actx,music.src).catch(()=>null):null]);
   const v=nb?voiced(nb,voice.lead||0):null;
   const video=document.createElement('video');video.playsInline=true;video.muted=true;video.defaultMuted=true;video.preload='auto';video.crossOrigin='anonymous';
   video.src=VC?await VC.get(T.video):T.video;
@@ -240,7 +240,14 @@ async function scene({template='saludo-santa-vertical',nombre='',voice=null,canv
   // la voz de Santa por tramos (entre huecos), cada tramo en su lugar de la línea de tiempo
   const cuts=[0,...TL.segs.flatMap(s=>[s.from,s.to]),base.duration];
   for(let i=0;i<cuts.length;i+=2){const a=cuts[i],b=Math.min(base.duration,cuts[i+1]);play(base,t0+TL.toOut(a),a,b-a);}
-  if(v)for(const at of TL.names)play(nb,t0+at,v.off,v.dur,nameVol);   // el nombre tal cual fue grabado (solo se iguala el volumen)
+  if(v)for(const at of TL.names)play(nb,t0+at,v.off,v.dur,nameVol);
+  /* Música de fondo, suave bajo la voz. Las canciones duran unos 24 s: se encadena otra vuelta con un fundido cruzado
+     hasta cubrir todo el video, y al final se apaga despacio. */
+  if(mb){const mg=actx.createGain(),M=.28,X=2,fin=t0+end;mg.connect(gain);
+    mg.gain.setValueAtTime(0,t0);mg.gain.linearRampToValueAtTime(M,t0+.6);mg.gain.setValueAtTime(M,fin-1.8);mg.gain.linearRampToValueAtTime(0,fin);
+    for(let at=t0,first=true;at<fin;first=false){const off=first?0:Math.min(music.start||0,mb.duration/3),len=mb.duration-off,s=actx.createBufferSource(),fg=actx.createGain();
+      s.buffer=mb;s.connect(fg);fg.connect(mg);fg.gain.setValueAtTime(first?1:0,at);if(!first)fg.gain.linearRampToValueAtTime(1,at+X);
+      fg.gain.setValueAtTime(1,at+len-X);fg.gain.linearRampToValueAtTime(0,at+len);s.start(at,off,len);srcs.push(s);at+=len-X;}}   // el nombre tal cual fue grabado (solo se iguala el volumen)
   // la grabación empieza justo cuando arranca la voz (sin espera al inicio del video)
   if(recorder)setTimeout(()=>{if(recorder.state==='inactive')recorder.start(500);},Math.max(0,(t0-actx.currentTime-.03)*1000));
   let stopped=false,raf=0,started=false,resolveEnd;const ended=new Promise(r=>{resolveEnd=r;});
@@ -286,11 +293,17 @@ function drawCover(){
     if(n)drawSky(ctx,T,layout(T,n),21.4);
     else{ctx.fillStyle='#0008';ctx.fillRect(0,T.h*.36,T.w,T.h*.1);ctx.fillStyle='#fff3c4';ctx.font=`700 ${Math.round(T.h*.036)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText('Tu nombre aparecerá aquí ✨',T.w/2,T.h*.42);ctx.textAlign='left';}};
   if(cover?.complete)return show(cover);cover=new Image();cover.onload=()=>show(cover);cover.src=T.cover;}
-function stopScene(){if(sc){sc.stop();sc=null;}$('#sn-play').textContent='Ver mi animación';}
+function stopScene(){musicPrev?.pause();namePrev.pause();if(sc){sc.stop();sc=null;}$('#sn-play').textContent='Ver mi animación';}
 function invalidate(){stopScene();blob=null;window.SANTA_VIDEO_SHARE?.update('sn',null,'');if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;drawCover();}
 function valid(){if(!nameIn.value.trim()){status.textContent='Escribe el nombre del niño o niña.';nameIn.focus();return false;}return true;}
 let typing=0;nameIn.addEventListener('input',()=>{nameInfo();clearTimeout(typing);typing=setTimeout(invalidate,180);});
-const opts=()=>({template:tpl,nombre:nameIn.value.trim(),voice:voice(),canvas});
+// música de fondo (las mismas canciones de las otras plantillas)
+const musicSel=$('#sn-music'),musicPrev=$('#sn-music-preview'),tracks=window.SANTA_MUSIC||[];
+for(const tr of tracks)musicSel.append(new Option(tr.title,tr.id));musicSel.append(new Option('Sin música','none'));
+const musicTrack=()=>tracks.find(tr=>tr.id===musicSel.value)||null;
+function musicState(){musicPrev.pause();const tr=musicTrack();musicPrev.hidden=!tr;if(tr){musicPrev.src=tr.src;musicPrev.setAttribute('aria-label',`Escuchar ${tr.title}`);}else musicPrev.removeAttribute('src');}
+musicSel.addEventListener('change',()=>{musicState();invalidate();});musicState();
+const opts=()=>({template:tpl,nombre:nameIn.value.trim(),voice:voice(),music:musicTrack(),canvas});
 
 $('#sn-play').addEventListener('click',async()=>{
   if(busy)return;if(sc){stopScene();drawCover();return;}if(!valid())return;
