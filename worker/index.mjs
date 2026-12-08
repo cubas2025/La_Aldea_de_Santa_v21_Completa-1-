@@ -8,6 +8,7 @@
 //   TWILIO_AUTH_TOKEN    Auth Token de Twilio
 //   TWILIO_PHONE_NUMBER  Tu número de Twilio en formato E.164, por ejemplo +15551234567
 //   CALL_ACCESS_CODE     Código de 16+ caracteres que se pide en la web antes de llamar
+//   YT_API_KEY           Clave de la «YouTube Data API v3» (Google Cloud) para leer el chat de los quizzes en vivo
 // Variables opcionales (texto normal):
 //   ALLOWED_ORIGINS      Otros dominios que pueden pedir llamadas (p. ej. tu web de Vercel), separados por comas
 //   PUBLIC_ORIGIN        Dominio público desde donde Twilio descarga los audios (por defecto, este mismo)
@@ -52,12 +53,57 @@ async function twilio(env, path, init = {}) {
   });
 }
 
+/* Chat de YouTube para los quizzes en vivo (yt-chat.js). Usa la API oficial de YouTube con la clave YT_API_KEY
+   (Secret en Cloudflare). GET /api/yt-chat?video=<ID de 11 letras>[&chat=<liveChatId>][&page=<pageToken>] */
+export async function ytChat(env, url) {
+  const key = env.YT_API_KEY;
+  if (!key) return [{ error: 'Falta la clave YT_API_KEY en Cloudflare (Settings → Variables and Secrets).', reason: 'noKey' }, 503];
+  const video = url.searchParams.get('video') || '', page = url.searchParams.get('page') || '';
+  let chat = url.searchParams.get('chat') || '';
+  if (!/^[\w-]{11}$/.test(video)) return [{ error: 'El enlace o ID del video de YouTube no es válido.', reason: 'badVideo' }, 400];
+  if (chat && !/^[\w-]{10,200}$/.test(chat)) chat = '';
+  if (page && !/^[\w-]{1,300}$/.test(page)) return [{ error: 'Página no válida.' }, 400];
+  const get = async u => {
+    const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error('YouTube ' + r.status), { status: r.status, reason: j?.error?.errors?.[0]?.reason || '' });
+    return j;
+  };
+  try {
+    if (!chat) {
+      const v = await get(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${video}&key=${encodeURIComponent(key)}`);
+      if (!v.items?.length) return [{ error: 'No encuentro ese video en YouTube (¿es público o no listado?).', reason: 'noVideo' }, 404];
+      chat = v.items[0].liveStreamingDetails?.activeLiveChatId || '';
+      if (!chat) return [{ error: 'Ese video no tiene un chat en vivo activo. Empieza la transmisión y vuelve a probar.', reason: 'noChat' }, 404];
+    }
+    const q = new URLSearchParams({ liveChatId: chat, part: 'snippet,authorDetails', maxResults: '200', key });
+    if (page) q.set('pageToken', page);
+    const m = await get('https://www.googleapis.com/youtube/v3/liveChat/messages?' + q);
+    const msgs = (m.items || []).filter(i => i.snippet?.type === 'textMessageEvent').map(i => ({
+      a: i.authorDetails?.channelId || '', n: String(i.authorDetails?.displayName || '').slice(0, 40),
+      x: String(i.snippet.displayMessage || '').slice(0, 120), t: Date.parse(i.snippet.publishedAt) || Date.now()
+    }));
+    return [{ chat, next: m.nextPageToken || '', wait: m.pollingIntervalMillis || 5000, msgs }, 200];
+  } catch (e) {
+    const r = e.reason || '';
+    const error = r === 'quotaExceeded' ? 'Se acabó la cuota diaria de la API de YouTube (se renueva a medianoche, hora del Pacífico).'
+      : r === 'liveChatEnded' ? 'El chat de ese en vivo ya terminó.'
+      : r === 'liveChatDisabled' ? 'Ese en vivo tiene el chat desactivado.'
+      : /keyInvalid|badRequest/.test(r) || e.status === 400 ? 'La clave YT_API_KEY no es válida o no tiene activada la «YouTube Data API v3».'
+      : r === 'forbidden' || e.status === 403 ? 'YouTube no permitió leer ese chat (revisa la clave y que el en vivo sea público).'
+      : 'No se pudo leer el chat de YouTube. Se reintentará.';
+    return [{ error, reason: r }, r === 'quotaExceeded' ? 429 : e.status === 404 ? 404 : 502];
+  }
+}
+
 export async function handleApi(request, env, url) {
   const c = cors(request, env, url);
   if (!c.ok) return json({ error: 'Origen no autorizado.' }, 403);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: c.headers });
   const reply = (data, status) => json(data, status, c.headers);
   const path = url.pathname.replace(/\/+$/, '');
+
+  if (path === '/api/yt-chat' && request.method === 'GET') { const [data, status] = await ytChat(env, url); return reply(data, status); }
 
   if (path === '/api/llamadas/ready' && request.method === 'GET')
     return reply({ enabled: enabled(env), requiresAccessCode: true, sequence: CALL_SEQUENCE.map(s => s.label) });

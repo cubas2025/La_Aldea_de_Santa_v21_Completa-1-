@@ -510,7 +510,8 @@ function quizTick(){
       if(animQ.length&&cp){const fin=cp.plan.at(-1),dF=HOSTS.dur(fin.texto),lim=HL-600-dF,pl=[];let t=1200;
         while(animQ.length){const d=HOSTS.dur(animQ[0]);if(pl.length&&t+d>lim)break;pl.push({t,tipo:'admin',texto:animQ.shift()});t+=d;}
         pl.push({t:Math.max(Math.min(t,HL-dF-300),pl.at(-1).t+1500),tipo:'final',texto:fin.texto});adminPlan=pl;}
-      show.innerHTML=`<div class="ys-quiz ys-host"><span class="ys-chip">🎅 Sabelín · ${esc(L.quiz)} · Partida ${num}</span><p class="ys-kind"></p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><div class="ys-champs" hidden></div><p class="ys-chat ys-start"></p></div>`;
+      show.innerHTML=`<div class="ys-quiz ys-host"><span class="ys-chip">🎅 Sabelín · ${esc(L.quiz)} · Partida ${num}</span><p class="ys-kind"></p><p class="ys-line"></p>${window.YT_CHAT?.boardHtml()||''}<div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><div class="ys-champs" hidden></div><p class="ys-chat ys-start"></p></div>`;
+      {const bs=window.YT_CHAT?.boardSpeech();if(bs)say(bs);}
     }
     const plan=adminPlan||(cp?cp.plan:HOSTS.build(P.round,num,false));
     let idx=-1;for(let i=0;i<plan.length;i++)if(pos>=plan[i].t)idx=i;
@@ -536,13 +537,14 @@ function quizTick(){
     if(t<4000)sayQuiz(citaVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABCD'[i]}: ${o}.`).join(' ')}`));
     show.innerHTML=`<div class="ys-quiz"><span class="ys-chip">🎯 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(CAT[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;
   }
+  window.YT_CHAT?.open('q'+P.round+'-'+qn,'q'+P.round,'Partida '+num,quizOpts.length,quizOpts.indexOf(quizQ.answer),now-t,show.firstElementChild);
   const box=show.firstElementChild;if(!box||box.classList.contains('ys-host'))return;
   let ban=box.querySelector('.ys-banner');const showBan=now%300000<15000;
   if(showBan&&!ban){ban=document.createElement('p');ban.className='ys-banner';ban.textContent='📤 Invita a tu familia: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.';box.prepend(ban);}
   else if(!showBan&&ban)ban.remove();
   box.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   box.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
-  if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();
+  if(t>=QSHOW&&!box.classList.contains('reveal')){box.classList.add('reveal');chime();window.YT_CHAT?.reveal(now-(t-QSHOW),say);
     if(quizQ&&t<QSHOW+2500){const i=quizOpts.indexOf(quizQ.answer);setTimeout(()=>sayQuiz(citaVoz(`¡La respuesta correcta es la ${'ABCD'[i]}: ${quizQ.answer}! ${quizQ.explanation||''}`)),600);}}
 }
 /* ---------- Quiz Bíblico: 500 preguntas de la Biblia hebrea (de Génesis a Malaquías) ----------
@@ -623,7 +625,8 @@ function bibliaTick(){
   if(P.intro){
     const key='i'+P.round;
     if(bibKey!==key){bibKey=key;bibIdx=-1;bibSaid=-1;bibBg(P.round%40+1);
-      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">📖 Quiz Bíblico · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p><div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div><p class="ys-chat ys-start"></p></div>`;}
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">📖 Quiz Bíblico · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p>${window.YT_CHAT?.boardHtml()||'<div class="ys-score">🏆 ¿Cuántas acertaste? Escríbelo en los comentarios: <b>__ / 10</b></div>'}<p class="ys-chat ys-start"></p></div>`;
+      {const bs=window.YT_CHAT?.boardSpeech();if(bs)say(bs);}}
     const per=BIB_INTRO/2,i=Math.min(1,Math.floor(P.pos/per)),line=box.querySelector('.ys-line');
     if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=BIB_FRASES[(P.round*2+i)%BIB_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
       if(P.pos-i*per<1500&&bibSaid!==i){bibSaid=i;say(t);}}
@@ -636,10 +639,11 @@ function bibliaTick(){
     const nq=BIB[bibOrder[(P.k+1)%BIB.length]];if(nq){const n2=bibPick(nq.tema,P.k+1);if(!bibImgOk.has(n2)){const im=new Image();im.onload=()=>bibImgOk.set(n2,true);im.src=bibSrc(n2);}}   // precarga la escena de la siguiente pregunta
     if(t<4000)sayQuiz(bibVoz(`Pregunta ${qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`));
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">📖 Partida ${num} · Pregunta ${qn+1} de ${PER} · ${esc(BIBL[q.category]||q.category)}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
+  if(bibQ)window.YT_CHAT?.open('b'+P.round+'-'+qn,'b'+P.round,'Partida '+num,bibOpts.length,bibOpts.indexOf(bibQ.answer),now-t,box.firstElementChild);
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
   card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
-  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
+  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();window.YT_CHAT?.reveal(now-(t-QSHOW),say);
     if(bibQ&&t<QSHOW+2500){const i=bibOpts.indexOf(bibQ.answer);setTimeout(()=>sayQuiz(bibVoz(`¡La respuesta correcta es la ${'ABC'[i]}: ${bibQ.answer}! ${bibQ.explanation||''}`)),600);}}
 }
 /* ---------- Quiz Niños: 1000 preguntas fáciles de primaria (9 materias) y, cada 3 partidas, un cuento de Navidad ----------
@@ -706,7 +710,8 @@ function ninosTick(){
   if(P.type==='intro'){
     if(fresh){ninBg(NIN_BG[P.gr%NIN_BG.length]);
       const top=ninRank.slice(0,5);
-      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">🧒 Quiz Niños · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p>${top.length?`<ol class="ys-nin-rank">${top.map(r=>`<li><b>${ninMedal(r.p)}</b><span>${r.f} ${esc(r.n)}</span><em>${r.pts} pts</em></li>`).join('')}</ol>`:'<p class="ys-nin-rank-empty">🏆 Juega en la web y aparece aquí en el ranking de la semana</p>'}<p class="ys-chat ys-start"></p></div>`;}
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card"><span class="ys-chip">🧒 Quiz Niños · Partida ${num}</span><p class="ys-kind">✨ Prepárate para la siguiente partida</p><p class="ys-line"></p>${window.YT_CHAT?.boardHtml()||''}${top.length?`<ol class="ys-nin-rank">${top.map(r=>`<li><b>${ninMedal(r.p)}</b><span>${r.f} ${esc(r.n)}</span><em>${r.pts} pts</em></li>`).join('')}</ol>`:'<p class="ys-nin-rank-empty">🏆 Juega en la web y aparece aquí en el ranking de la semana</p>'}<p class="ys-chat ys-start"></p></div>`;
+      {const bs=window.YT_CHAT?.boardSpeech();if(bs)say(bs);}}
     const per=NIN_INTRO/2,i=Math.min(1,Math.floor(P.t/per)),line=box.querySelector('.ys-line');
     if(line&&line.dataset.i!==String(i)){line.dataset.i=i;const t=NIN_FRASES[(P.gr*2+i)%NIN_FRASES.length];line.textContent=t;line.classList.remove('in');void line.offsetWidth;line.classList.add('in');
       if(P.t-i*per<1500&&ninSaid!==i){ninSaid=i;say(t);}}
@@ -732,10 +737,11 @@ function ninosTick(){
     if(t<4000)sayQuiz(`Pregunta ${P.qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
     const chip=story?`📖 Quiz del cuento · ${esc(cu.titulo)} · Pregunta ${P.qn+1} de ${PER}`:`🧒 Partida ${num} · Pregunta ${P.qn+1} de ${PER} · ${NIN_ICO[q.category]||''} ${esc(NMAT[q.category]||q.category)}`;
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">${chip}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
+  if(ninQ)window.YT_CHAT?.open('n'+P.key,'n'+P.gr+(story?'c':''),story?cu.titulo:'Partida '+num,ninOpts.length,ninOpts.indexOf(ninQ.answer),now-t,box.firstElementChild);
   const card=box.firstElementChild;if(!card||card.classList.contains('ys-host'))return;
   card.querySelector('.ys-timer span').textContent=t<QSHOW?Math.ceil((QSHOW-t)/1000):'✓';
   card.querySelector('.ys-timer i').style.width=Math.max(0,(QSHOW-t)/QSHOW*100)+'%';
-  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();
+  if(t>=QSHOW&&!card.classList.contains('reveal')){card.classList.add('reveal');chime();window.YT_CHAT?.reveal(now-(t-QSHOW),say);
     if(ninQ&&t<QSHOW+2500){const i=ninOpts.indexOf(ninQ.answer);setTimeout(()=>sayQuiz(`¡La respuesta correcta es la ${'ABC'[i]}: ${ninQ.answer}! ${ninQ.explanation||''}`),600);}}
 }
 /* Solo música: las 25 tarjetas pasan cada 12 s con movimiento suave, igual para todos. */
