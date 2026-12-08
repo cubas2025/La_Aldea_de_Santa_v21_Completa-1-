@@ -1,28 +1,29 @@
 (() => {
 'use strict';
 /* Estudio «Santa te saluda por tu nombre» (página Lista de los buenos).
-   Plantilla sin foto: Santa dice el nombre con su voz grabada dos veces —al empezar y después de
-   «¡Felicidades!», cuando el nombre ya se reveló en el cielo— y, mientras dura el destello en el cielo, el nombre se forma con polvo mágico que llega
-   desde el fondo, se agranda y queda en letras doradas. Se ve en el lienzo y se graba como video. Todo ocurre en el dispositivo.
-   Los tiempos se midieron en el video original (videos/plantillas nuevas/plantilla santa - navidad.mp4):
-   - huecos de la voz donde va el nombre (sin sonido en el audio original);
-   - destello: la chispa sale de la mano de Santa a los 17,8 s, sube y estalla en un aro de luz (18,9 s) y la escena
-     cambia a los 22,9 s. «track» es la posición de la chispa y luego del centro del aro, medida cada décima de segundo. */
+   Plantilla sin foto: Santa dice el nombre con su voz grabada dos veces —al empezar y justo antes de «¡Felicidades!»— y,
+   cuando lanza su destello al cielo, el nombre se escribe letra por letra desde dentro del aro de luz, en letras grandes,
+   se queda hasta que cambia la escena y se va como humo hacia arriba dejando un destello mágico.
+   Se ve en el lienzo y se graba como video. Todo ocurre en el dispositivo.
+   Los tiempos se midieron en el video original (videos/plantilla 2026/plantilla santa - navidad.mp4):
+   - huecos de la voz donde va el nombre (sin sonido en el audio original): 0–2,18 s y 18,65–21,87 s;
+   - destello: la chispa sale de la mano de Santa a los 17,3 s, sube y forma el aro de luz (18,5 s) y la escena
+     cambia a los 22,97 s. «track» es la posición de la chispa y luego del centro del aro, medida en el video. */
 const TEMPLATES={
   'saludo-santa-vertical':{title:'Santa dice tu nombre · destello en el cielo',
-    video:'assets/plantillas/saludo-santa-vertical.mp4',voz:'assets/plantillas/saludo-santa-voz.mp3',
-    cover:'assets/plantillas/portadas/saludo-santa-vertical.jpg',w:720,h:1280,dur:30.83,
+    video:'assets/plantillas/saludo-santa-vertical.mp4?v=2',voz:'assets/plantillas/saludo-santa-voz.mp3?v=2',
+    cover:'assets/plantillas/portadas/saludo-santa-vertical.jpg?v=2',w:720,h:1280,dur:31.76,
     // [desde, hasta] del silencio en la voz. end:true = el nombre termina justo antes de la frase siguiente.
-    // (el hueco después de «¡Qué alegría saludarte!», 3,54–4,82 s, queda como pausa: el nombre solo va al inicio y al revelarse)
-    slots:[{from:0,to:1.35,end:true},{from:22.90,to:24.58}],
-    sky:{from:17.8,to:22.9,          // lo que dura el destello
-      formed:19.6,                   // el polvo ya formó el nombre dentro del aro
-      grow:[19.75,21.05],            // crece desde el aro hasta el ancho de la pantalla
-      fade:22.3,                     // empieza a deshacerse en polvo
-      ring:.42,                    // ancho del nombre dentro del aro (fracción de la pantalla)
-      end:{x:.5,y:.345},maxW:.94,size:.17,
-      track:[[17.8,.40,.42],[18.0,.397,.36],[18.2,.419,.32],[18.4,.436,.286],[18.6,.447,.267],[18.8,.464,.216],[19.0,.481,.207],
-        [19.2,.496,.213],[19.5,.509,.214],[19.8,.505,.219],[20.0,.507,.232],[20.5,.509,.25],[21.0,.506,.262],[21.5,.51,.266],[22.9,.515,.27]]}}
+    // (el hueco después de «¡Qué alegría saludarte!», 4,64–6,02 s, queda como pausa)
+    slots:[{from:0,to:2.18,end:true},{from:18.65,to:21.87,end:true}],
+    sky:{from:17.3,to:22.85,         // lo que dura el destello (la escena empieza a cambiar a los 22,6 s)
+      gather:18.55,                  // el polvo se junta dentro del aro y nace la «pluma» de luz
+      write:[18.75,20.75],           // el nombre se escribe letra por letra en 2 segundos
+      smoke:[21.85,22.45],             // se va como humo hacia arriba
+      flash:[22.2,22.8],             // queda un destello mágico
+      x:.5,maxW:.9,size:.16,
+      track:[[17.3,.416,.438],[17.5,.402,.368],[17.7,.411,.327],[17.9,.428,.302],[18.1,.445,.268],[18.3,.453,.254],[18.5,.468,.21],
+        [18.7,.481,.206],[19.0,.504,.209],[19.5,.511,.221],[20.0,.505,.24],[20.5,.504,.254],[21.0,.504,.266],[21.5,.509,.267],[22.95,.508,.268]]}}
 };
 
 const $=s=>document.querySelector(s),SP=window.SANTA_LIST_SPEECH,VC=window.ALDEA_VCACHE;
@@ -40,8 +41,13 @@ function dot(){   // punto de luz con halo (se dibuja con «lighter» para que b
 function track(S,t){const K=S.track;if(t<=K[0][0])return [K[0][1],K[0][2]];
   for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];}
   const z=K[K.length-1];return [z[1],z[2]];}
-/* Prepara el nombre (en su tamaño final, a lo ancho de la pantalla): líneas y los puntos de las letras hacia donde vuela el polvo.
-   Todo se guarda relativo al centro del nombre, porque el nombre se mueve (del aro al centro) y cambia de tamaño. */
+let puffSpr=null;
+function puff(){   // bocanada de humo suave y cálida
+  if(puffSpr)return puffSpr;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'rgba(255,244,222,.85)');r.addColorStop(.45,'rgba(250,228,190,.35)');r.addColorStop(1,'rgba(240,215,170,0)');
+  g.fillStyle=r;g.fillRect(0,0,64,64);return puffSpr=c;}
+/* Prepara el nombre: tamaño (a lo ancho de la pantalla, en una o dos líneas), dónde está cada letra (para escribirla
+   en orden) y los puntos de las letras (de donde sale el humo). Todo relativo al centro del nombre. */
 function layout(T,nombre){
   const W=T.w,H=T.h,S=T.sky,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const fit=(lines,size)=>{g.font=`700 ${size}px ${FONT}`;const w=Math.max(...lines.map(l=>g.measureText(l).width));return w>S.maxW*W?size*S.maxW*W/w:size;};
@@ -50,76 +56,121 @@ function layout(T,nombre){
   if(size<S.size*H*.6&&words.length>1){   // nombre largo: en dos líneas
     let best=null;for(let i=1;i<words.length;i++){const L=[words.slice(0,i).join(' '),words.slice(i).join(' ')],s=fit(L,S.size*H*.8);if(!best||s>best.size)best={lines:L,size:s};}
     lines=best.lines;size=best.size;}
-  const lh=size*1.0,cx=W/2,cy=H/2,y0=-(lines.length-1)*lh/2;
+  const lh=size*1.02,cx=W/2,cy=H/2,y0=-(lines.length-1)*lh/2;
   g.font=`700 ${size}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  // cada letra: desde dónde hasta dónde va (x), en qué línea; los espacios cuentan poco tiempo
+  const chars=[];let total=0;
+  lines.forEach((l,j)=>{const wl=g.measureText(l).width;let acc='';
+    for(const ch of Array.from(l)){const x0=-wl/2+g.measureText(acc).width;acc+=ch;const x1=-wl/2+g.measureText(acc).width,w=/\s/.test(ch)?.35:1;
+      chars.push({j,x0,x1,w,c0:total});total+=w;}});
   lines.forEach((l,i)=>g.fillText(l,cx,cy+y0+i*lh));
   const width=Math.max(...lines.map(l=>g.measureText(l).width));
   const img=g.getImageData(0,0,W,H).data,pts=[];
-  let step=Math.max(2,Math.round(size/42));
+  let step=Math.max(3,Math.round(size/30));
   const scan=()=>{pts.length=0;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(img[(y*W+x)*4+3]>140)pts.push(x-cx,y-cy);};
-  scan();while(pts.length/2>2800){step++;scan();}
+  scan();while(pts.length/2>1300){step++;scan();}
   const R=rng(hash(nombre)),P=[];
-  for(let i=0;i<pts.length;i+=2){const a=R()*Math.PI*2,d=(.2+R()*.6)*W;
-    P.push({tx:pts[i],ty:pts[i+1],ox:Math.cos(a)*d,oy:Math.sin(a)*d*.6,z0:6+R()*10,delay:R()*.45+(pts[i]/width+.5)*.35,rot:(R()-.5)*3,
-      r:(.55+R()*.8)*step*1.1,ph:R()*7,tw:2+R()*4,vx:(R()-.5)*W*.25,vy:-(.08+R()*.3)*H});}
-  const F=[];for(let i=0;i<80;i++)F.push({x:(R()-.5)*1.15,y:(R()-.5)*2.6,r:1.4+R()*3,ph:R()*7,sp:.4+R()*1.2});   // chispas libres (en tamaños del nombre)
-  const layer=document.createElement('canvas');layer.width=W;layer.height=H;
-  return {lines,size,lh,y0,width,P,F,step,layer,s0:Math.min(1,S.ring*W/width)};
+  for(let i=0;i<pts.length;i+=2)P.push({tx:pts[i],ty:pts[i+1],ph:R()*7,vx:R()-.5,vy:R(),r:.7+R()*.8,glit:R()<.3});
+  const F=[];for(let i=0;i<90;i++)F.push({a:R()*Math.PI*2,rad:.4+R()*.9,d:R(),x:(R()-.5)*1.2,y:(R()-.5)*2.2,r:1.4+R()*3,ph:R()*7,sp:.5+R()*1.2});
+  const trail=[];for(let i=0;i<70;i++)trail.push({u:(i+R())/70,vx:(R()-.5)*1.6,vy:-.2+R()*.5,r:1.5+R()*2.5,life:.5+R()*.6});
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+  return {lines,size,lh,y0,width,chars,total,P,F,trail,layer:mk(),smk:mk()};
 }
-/* Dibuja el nombre de polvo mágico en el segundo t del video (el lienzo ya tiene el cuadro del video).
-   1) 17,8 s: el polvo nace en la chispa de Santa y sube con ella, girando como desde el fondo.
-   2) Dentro del aro de luz el polvo forma el nombre, pequeño.  3) El nombre crece hasta el ancho de la pantalla.
-   4) Al final se deshace en polvo que sube con el humo y se apaga cuando cambia la escena.
-   Las letras son de luz (se suman al cielo con «screen»), llevan la textura del humo del video y no tienen sombra oscura:
-   así parecen parte del destello y no un texto pegado encima. */
+/* Dónde va la pluma de luz en el segundo t: escribe las letras en orden, cada una con un pequeño respiro al final. */
+function pen(T,L,t){
+  const [w0,w1]=T.sky.write,u=clamp((t-w0)/(w1-w0))*L.total;
+  let k=L.chars.findIndex(c=>u<c.c0+c.w);if(k<0)k=L.chars.length-1;
+  const c=L.chars[k],lp=clamp((u-c.c0)/c.w),e=.5-.5*Math.cos(Math.PI*lp),ly=L.y0+c.j*L.lh;
+  return {j:c.j,x:c.x0+(c.x1-c.x0)*e,y:ly+Math.sin(lp*Math.PI*2.4+k*1.7)*L.size*.2,ly,done:u>=L.total};
+}
+/* Dibuja el nombre en el segundo t del video (el lienzo ya tiene el cuadro del video).
+   1) 17,3 s: chispas de polvo mágico giran y se juntan dentro del aro de luz en un punto brillante.
+   2) Ese punto es una pluma de luz que escribe el nombre letra por letra, grande, en 2 segundos, dejando chispas.
+   3) El nombre se queda brillando con el aro hasta el cambio de escena.  4) Se va como humo hacia arriba
+      (de arriba hacia abajo, ondulando) y queda un destello mágico que se apaga justo cuando cambia la escena.
+   Las letras son de luz dorada con la textura del propio cielo del video: parecen parte del destello. */
 function drawSky(ctx,T,L,t){
   const S=T.sky;if(!L||t<S.from||t>=S.to)return;
-  const W=T.w,H=T.h,spr=dot();
-  const g=inout(clamp((t-S.grow[0])/(S.grow[1]-S.grow[0])));
-  const [ax,ay]=track(S,t),cx=(ax+(S.end.x-ax)*g)*W,cy=(ay+(S.end.y-ay)*g)*H;
-  const sc=(L.s0+(1-L.s0)*g)*(1+.01*Math.sin(t*2.2)),out=clamp((t-S.fade)/(S.to-.04-S.fade)),live=1-out;
-  const ta=clamp((t-(S.formed-.45))/.6)*live;   // brillo de las letras
+  const W=T.w,H=T.h,spr=dot(),[w0,w1]=S.write;
+  const [ax,ay]=track(S,t),rx=ax*W,ry=ay*H,cx=S.x*W,cy=ry;   // el nombre acompaña al aro
+  const sm=clamp((t-S.smoke[0])/(S.smoke[1]-S.smoke[0])),smRaw=(t-S.smoke[0])/(S.smoke[1]-S.smoke[0]);
+  const top=L.y0-L.size*.7,hgt=-2*L.y0+L.size*1.4;   // franja de las letras (relativa al centro)
   ctx.save();ctx.shadowColor='transparent';
-  // halo cálido que acompaña al nombre (más grande cuando el nombre crece)
-  const hr=Math.max(W*.12,L.width*sc*.75),halo=clamp((t-S.from)/.4)*live*(.8+.2*Math.sin(t*3.1));
-  {const rg=ctx.createRadialGradient(cx,cy,0,cx,cy,hr);rg.addColorStop(0,`rgba(255,226,160,${.22*halo})`);rg.addColorStop(.5,`rgba(255,205,120,${.14*halo})`);rg.addColorStop(1,'rgba(255,190,90,0)');
-    ctx.globalCompositeOperation='lighter';ctx.fillStyle=rg;ctx.fillRect(cx-hr,cy-hr,hr*2,hr*2);}
-  if(ta>0){
-    // capa de letras: degradado dorado + la textura del humo del propio video
+  // 1) el polvo se junta girando dentro del aro
+  const pre=clamp((t-S.from)/.3);
+  if(t<w0+.3){ctx.globalCompositeOperation='lighter';
+    for(const f of L.F){const q=clamp((t-S.from-f.d*.5)/(S.gather-S.from-.5));if(q>=1)continue;
+      const rad=(1-ease(q))*W*.26*f.rad+W*.01,an=f.a+(t-S.from)*f.sp*(2+3*q);
+      ctx.globalAlpha=pre*(1-.6*q)*(.6+.4*Math.sin(t*9+f.ph));const r=f.r*(1.2-.5*q);
+      ctx.drawImage(spr,rx+Math.cos(an)*rad-r*2,ry+Math.sin(an)*rad*.8-r*2,r*4,r*4);}}
+  // halo cálido detrás del nombre
+  const hz=clamp((t-w0+.4)/.8)*(1-sm);
+  if(hz>0){const hr=Math.max(W*.15,L.width*.7),rg=ctx.createRadialGradient(cx,cy,0,cx,cy,hr);
+    rg.addColorStop(0,`rgba(255,226,160,${.2*hz})`);rg.addColorStop(.55,`rgba(255,205,120,${.11*hz})`);rg.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;ctx.fillStyle=rg;ctx.fillRect(cx-hr,cy-hr,hr*2,hr*2);}
+  // 2-3) las letras
+  const P=pen(T,L,t);
+  if(t>=w0&&sm<1){
     const lc=L.layer.getContext('2d');lc.setTransform(1,0,0,1,0,0);lc.globalCompositeOperation='source-over';lc.globalAlpha=1;lc.clearRect(0,0,W,H);
-    lc.setTransform(sc,0,0,sc,cx,cy);lc.font=`700 ${L.size}px ${FONT}`;lc.textAlign='center';lc.textBaseline='middle';
-    const top=L.y0-L.size*.55,bot=-L.y0+L.size*.55,gr=lc.createLinearGradient(0,top,0,bot);
+    lc.setTransform(1,0,0,1,cx,cy);lc.font=`700 ${L.size}px ${FONT}`;lc.textAlign='center';lc.textBaseline='middle';
+    const gr=lc.createLinearGradient(0,top,0,top+hgt);
     gr.addColorStop(0,'#fff3c4');gr.addColorStop(.42,'#ffd25e');gr.addColorStop(.78,'#e3951f');gr.addColorStop(1,'#ffdc8a');lc.fillStyle=gr;
     L.lines.forEach((l,i)=>lc.fillText(l,0,L.y0+i*L.lh));
-    // brillo que recorre las letras
-    const sw=((t-S.formed)*.5)%1.5;if(sw>0&&sw<1){lc.globalCompositeOperation='source-atop';const x=(sw-.5)*L.width*1.3,lg=lc.createLinearGradient(x-L.size,0,x+L.size,0);
-      lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.8)');lg.addColorStop(1,'rgba(255,255,255,0)');lc.fillStyle=lg;lc.fillRect(-W,-H,W*2,H*2);}
-    lc.setTransform(1,0,0,1,0,0);lc.globalCompositeOperation='source-atop';lc.globalAlpha=.32;lc.drawImage(ctx.canvas,0,0,W,H);   // textura del humo
-    // al deshacerse, las letras se van comiendo de abajo hacia arriba con un borde de polvo
-    if(out>0){lc.globalAlpha=1;lc.globalCompositeOperation='destination-out';const yb=cy+(-L.y0+L.size*.6)*sc-(L.lh*L.lines.length+L.size*.4)*sc*ease(out)*1.15,fg=lc.createLinearGradient(0,yb-L.size*.5*sc,0,yb+L.size*.2*sc);
-      fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(1,'rgba(0,0,0,1)');lc.fillStyle=fg;lc.fillRect(0,yb-L.size*.5*sc,W,H);}
-    // se suma al cielo: un resplandor amplio, la luz de las letras y un poco de cuerpo para que se lea
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.12+.25*g)*ta;ctx.shadowColor='rgba(255,170,60,1)';ctx.shadowBlur=L.size*sc*.7;ctx.drawImage(L.layer,0,0);
-    // cuerpo con un borde ámbar suave (no sombra negra): se lee incluso sobre el aro blanco (más marcado mientras es pequeño)
-    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.9*ta;ctx.shadowColor=`rgba(140,52,0,${.95-.25*g})`;ctx.shadowBlur=Math.max(4,L.size*sc*.1);ctx.drawImage(L.layer,0,0);
-    if(g<1){ctx.globalAlpha=.8*ta*(1-g);ctx.drawImage(L.layer,0,0);}
-    ctx.shadowColor='transparent';ctx.globalCompositeOperation='screen';ctx.globalAlpha=.35*ta;ctx.drawImage(L.layer,0,0);
+    if(P.done){   // brillo que recorre las letras ya escritas
+      const sw=((t-w1)*.55)%1.6;if(sw<1){lc.globalCompositeOperation='source-atop';const x=(sw-.5)*L.width*1.3,lg=lc.createLinearGradient(x-L.size,0,x+L.size,0);
+        lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.75)');lg.addColorStop(1,'rgba(255,255,255,0)');lc.fillStyle=lg;lc.fillRect(-W,-H,W*2,H*2);}}
+    else{   // lo que la pluma todavía no escribió se borra (con un borde suave, como tinta de luz que va apareciendo)
+      lc.globalCompositeOperation='destination-out';lc.fillStyle='#000';const last=L.lines.length-1;
+      for(let j=P.j+1;j<=last;j++){const a=L.y0+j*L.lh-L.lh*.5;lc.fillRect(-W,a,W*2,j===last?H:L.lh);}
+      const a=P.j===0?-H:P.ly-L.lh*.5,b=P.j===last?H:P.ly+L.lh*.5,soft=L.size*.22,eg=lc.createLinearGradient(P.x-soft*.1,0,P.x+soft,0);
+      eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(0,0,0,1)');lc.fillStyle=eg;lc.fillRect(P.x-soft*.1,a,W*2,b-a);}
+    lc.setTransform(1,0,0,1,0,0);lc.globalCompositeOperation='source-atop';lc.globalAlpha=.3;lc.drawImage(ctx.canvas,0,0,W,H);   // textura del cielo
+    let src=L.layer;
+    if(sm>0){   // 4) humo: las letras se deshacen en franjas que suben ondulando, empezando por arriba
+      const sc2=L.smk.getContext('2d');sc2.setTransform(1,0,0,1,0,0);sc2.globalAlpha=1;sc2.clearRect(0,0,W,H);const st=4,y1=cy+top;
+      for(let y=y1;y<y1+hgt;y+=st){const loc=clamp(sm*1.7-(y-y1)/hgt*.7);if(loc>=1)continue;
+        const lift=Math.pow(loc,1.4)*L.size*2.2,dx=(Math.sin(y*.045+t*7)*.18+Math.sin(y*.013-t*3)*.1)*L.size*loc;
+        sc2.globalAlpha=1-loc;sc2.drawImage(L.layer,0,y,W,st,dx,y-lift,W,st*(1+loc*1.5));}
+      src=L.smk;}
+    const ta=clamp((t-w0)/.15);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32*ta;ctx.shadowColor='rgba(255,170,60,1)';ctx.shadowBlur=L.size*(.6+sm*.9);ctx.drawImage(src,0,0);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.92*ta*(1-sm*.4);ctx.shadowColor=`rgba(140,52,0,${.8*(1-sm)})`;ctx.shadowBlur=Math.max(4,L.size*.1);ctx.drawImage(src,0,0);
+    ctx.shadowColor='transparent';ctx.globalCompositeOperation='screen';ctx.globalAlpha=.35*ta;ctx.drawImage(src,0,0);
   }
-  // el polvo: nace pequeño y lejano en la chispa, la sigue hasta el aro y vuela a su lugar en cada letra
   ctx.globalCompositeOperation='lighter';ctx.shadowColor='transparent';
-  const D=S.formed-S.from-.8;   // el último grano (retraso máx. 0,8 s) llega justo en «formed»
-  for(const p of L.P){
-    const q=clamp((t-S.from-p.delay)/D),pre=clamp((t-S.from)/.3);
-    const e=ease(q),z=p.z0+(1-p.z0)*e,an=p.rot*(1-e),c=Math.cos(an),s=Math.sin(an);
-    const wx=(p.tx*sc+p.ox*(1-e)),wy=(p.ty*sc+p.oy*(1-e));
-    let x=cx+(wx*c-wy*s)/z,y=cy+(wx*s+wy*c)/z;
-    if(out>0){const o=ease(out),lift=clamp(out*1.6-(p.ty*sc+L.size*.6)/(L.size*1.4)*.6);x+=p.vx*o*lift;y+=p.vy*o*lift;}
-    const tw=.55+.45*Math.sin(t*p.tw+p.ph),a=pre*(q<1?.4+.6*q:.3+.5*tw)*(1-out*out)*(1-ta*.6*(1-out));
-    if(a<=.02)continue;const r=p.r*Math.sqrt(sc)*(q<1?1.8-.8*e:1)*(1+out*.4)/Math.pow(z,.3);
-    ctx.globalAlpha=a;ctx.drawImage(spr,x-r*2,y-r*2,r*4,r*4);}
-  // chispas libres alrededor del nombre
-  for(const f of L.F){const a=clamp((t-S.from)/1.2)*live*(.5+.5*Math.sin(t*f.sp*4+f.ph));if(a<=.05)continue;
-    const r=f.r*(.7+.3*Math.sin(t*3+f.ph));ctx.globalAlpha=a;ctx.drawImage(spr,cx+f.x*L.width*sc-r*2,cy+f.y*L.size*sc-r*2-((t-S.from)*f.sp*14)%40,r*4,r*4);}
+  // la pluma de luz: nace en el centro del aro y escribe
+  if(t>S.gather-.9&&t<w1+.25){
+    let px,py;const born=clamp((t-(S.gather-.9))/.9);
+    if(t<w0){const s0=pen(T,L,w0),k=ease(clamp((t-(w0-.2))/.2));px=rx+(cx+s0.x-rx)*k;py=ry+(cy+s0.y-ry)*k;}
+    else{px=cx+P.x;py=cy+P.y;}
+    const fa=born*(t>w1?1-clamp((t-w1)/.25):1),pr=L.size*(.16+.04*Math.sin(t*23));
+    // la «tinta» de luz sale del centro del aro y fluye hasta la pluma (el nombre nace dentro del aro)
+    if(t>w0-.1){const ia=fa*clamp((t-w0+.1)/.2),bx=(rx+px)/2,by=Math.min(ry,py)-L.size*.5;
+      for(let i=0;i<46;i++){const u=(t*1.8+i/46)%1,k=1-u,x=k*k*rx+2*k*u*bx+u*u*px+Math.sin(i*7.3+t*6)*L.size*.04,y=k*k*ry+2*k*u*by+u*u*py+Math.cos(i*5.1+t*5)*L.size*.04;
+        ctx.globalAlpha=ia*(.35+.55*Math.sin(Math.PI*u));const r=1.6+2.2*Math.sin(Math.PI*u)+(i%5===0?1.5:0);ctx.drawImage(spr,x-r*2,y-r*2,r*4,r*4);}}
+    ctx.globalAlpha=.9*fa;ctx.drawImage(spr,px-pr*2,py-pr*2,pr*4,pr*4);
+    ctx.globalAlpha=fa;ctx.drawImage(spr,px-pr*.6,py-pr*.6,pr*1.2,pr*1.2);}
+  // chispas que deja la pluma al escribir
+  for(const s of L.trail){const tb=w0+s.u*(w1-w0),age=t-tb;if(age<0||age>s.life)continue;
+    const q=pen(T,L,tb),k=age/s.life,x=cx+q.x+s.vx*L.size*.5*age,y=cy+q.y+(s.vy*L.size*.6+L.size*1.1*age)*age;
+    ctx.globalAlpha=(1-k)*(.6+.4*Math.sin(t*20+s.u*50));const r=s.r*(1-k*.5);ctx.drawImage(spr,x-r*2,y-r*2,r*4,r*4);}
+  // chispas que titilan alrededor del nombre ya escrito
+  const fz=clamp((t-w0)/.6)*(1-sm);
+  if(fz>0)for(const f of L.F){const a=fz*(.5+.5*Math.sin(t*f.sp*4+f.ph));if(a<=.05)continue;
+    const r=f.r*(.7+.3*Math.sin(t*3+f.ph));ctx.globalAlpha=a;ctx.drawImage(spr,cx+f.x*L.width-r*2,cy+f.y*L.size*.7-r*2-((t-w0)*f.sp*12)%40,r*4,r*4);}
+  // humo que sube desde las letras (bocanadas suaves y algo de purpurina)
+  if(smRaw>0){const pf=puff();
+    for(const p of L.P){const s=smRaw*1.7-(p.ty-top)/hgt*.7;if(s<=0||s>=1.7)continue;const k=s/1.7;
+      const x=cx+p.tx+(Math.sin(p.ph+t*3)*.15+p.vx*.5)*L.size*s,y=cy+p.ty-s*L.size*(1.3+p.vy*.8);
+      if(p.glit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-k)*.7;const r=p.r*2;ctx.drawImage(spr,x-r*2,y-r*2,r*4,r*4);}
+      else{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.1*(1-k)*Math.min(1,s*4);const r=L.size*(.07+.22*s)*p.r;ctx.drawImage(pf,x-r,y-r,r*2,r*2);}}}
+  // el destello mágico que queda
+  const fq=clamp((t-S.flash[0])/(S.flash[1]-S.flash[0]));
+  if(fq>0&&fq<1){const f=Math.sin(Math.PI*Math.pow(fq,.7)),fx=cx,fy=cy-L.size*.9,R=W*.5*f;ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.85*f;ctx.drawImage(spr,fx-R*.35,fy-R*.35,R*.7,R*.7);
+    ctx.translate(fx,fy);ctx.rotate(.2+fq*.6);
+    for(const [sx,sy] of [[1,.035],[.035,1],[.6,.025],[.025,.6]]){ctx.save();if(sx===.6||sx===.025)ctx.rotate(Math.PI/4);ctx.scale(sx,sy);ctx.globalAlpha=.9*f;ctx.drawImage(spr,-R,-R,R*2,R*2);ctx.restore();}
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=f;const c=W*.03*f;ctx.drawImage(spr,fx-c,fy-c,c*2,c*2);}
   ctx.restore();
 }
 
@@ -243,7 +294,7 @@ const opts=()=>({template:tpl,nombre:nameIn.value.trim(),voice:voice(),canvas});
 $('#sn-play').addEventListener('click',async()=>{
   if(busy)return;if(sc){stopScene();drawCover();return;}if(!valid())return;
   $('#sn-loading').hidden=false;status.textContent='Preparando la plantilla…';
-  try{const s=sc=await scene(opts());$('#sn-loading').hidden=true;$('#sn-play').textContent='Detener';status.textContent='▶ Así se verá tu video (dura unos 31 segundos).';
+  try{const s=sc=await scene(opts());$('#sn-loading').hidden=true;$('#sn-play').textContent='Detener';status.textContent='▶ Así se verá tu video (dura unos 32 segundos).';
     s.done.then(()=>{if(sc===s){sc=null;$('#sn-play').textContent='Ver otra vez';status.textContent='¿Te gustó? Genera el video para descargarlo o compartirlo.';drawCover();}});}
   catch(e){$('#sn-loading').hidden=true;sc=null;status.textContent=e.message||'No se pudo preparar la plantilla.';}
 });
@@ -264,7 +315,7 @@ $('#sn-export').addEventListener('click',async()=>{
   if(busy)return;if(blob){save(blob,fileName()+'.mp4');return;}if(!valid())return;
   stopScene();busy=true;progress.hidden=false;progress.value=0;$('#sn-cancel').hidden=false;
   for(const b of root.querySelectorAll('button:not(#sn-cancel)'))b.disabled=true;
-  status.textContent='Grabando tu video… quédate en esta pestaña (dura unos 31 segundos).';
+  status.textContent='Grabando tu video… quédate en esta pestaña (dura unos 32 segundos).';
   try{
     sc=await scene({...opts(),record:true,onProgress:v=>{progress.value=v*70;}});
     const r=await sc.done;sc=null;if(!busy||!r)return;
