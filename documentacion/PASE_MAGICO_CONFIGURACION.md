@@ -3,7 +3,7 @@
 - **Pase Destello:** **S/ 2** en Perú y **US$ 1.50** desde otros países, por 24 horas.
   Incluye toda la aldea (en vivos incluidos) y descargar hasta **5 videos, 5 libros para colorear y 1 cuento**.
   El cliente lo activa solo, al instante, escribiendo el número de operación de su pago.
-- **Pase Mágico Anual:** **S/ 19.90** en Perú y **US$ 5.99** desde otros países, por 12 meses. Tú lo activas.
+- **Pase Mágico Anual:** **S/ 29.90** en Perú, **US$ 9.99** desde otros países y **9,99 €** desde Europa, por 12 meses. Tú lo activas.
 
 ## Qué ve cada persona
 

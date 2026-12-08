@@ -19,7 +19,7 @@ const COUNTRIES=[
 const EURO_REGIONS=['ES','FR','DE','IT','PT','NL','BE','AT','IE','FI','GR','LU'];
 
 /* Pase Mágico Anual: toda la aldea por 12 meses. */
-const PASS={name:'Pase Mágico Anual',pen:19.90,usd:5.99,eur:5.99,months:12};
+const PASS={name:'Pase Mágico Anual',pen:29.90,usd:9.99,eur:9.99,months:12};
 /* Pase Destello: 24 horas de toda la aldea + descargas (lo activa el cliente con su número de operación). */
 /* Pack de los 30 libros para colorear: para siempre en la cuenta del cliente. */
 const PACK={name:'Pack 30 libros para colorear',pen:5,usd:2.99,eur:2.99};
@@ -43,7 +43,7 @@ const TYPES={
 /* Descargar y compartir pide el Pase Mágico (o un código antiguo que incluya esa función).
    Ver y probar lo controla aldea-cuenta.js (5 horas de prueba al registrarse con el correo). */
 const GATES=[
-  ['videos','#pt-export,[data-video-sharing="pt"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
+  ['videos','#pt-export,[data-video-sharing="pt"] button,#sn-export,[data-video-sharing="sn"] button,#pn-export,[data-video-sharing="pn"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
   ['tarjetas','[data-download="card"],[data-pdf="card"],[data-share="card"],[data-download="invite"],[data-pdf="invite"],[data-share="invite"]'],
   ['colorear','#color-download'],
   ['cuentos','#story-stage button']
