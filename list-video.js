@@ -5,8 +5,8 @@
   const voice=$('#lv-voice'),voicePlayer=$('#lv-voice-preview'),music=$('#lv-music'),musicPlayer=$('#lv-music-preview');
   const speechTools=window.SANTA_LIST_SPEECH,voices=speechTools.voices;
   const tracks=window.SANTA_MUSIC,scene=$('#lv-scene');
-  /* Los videos de Santa duran 13 s: la escena original (7,9 s) y, con un fundido, otra vez su propio inicio (Santa con su
-     bolsita), donde Santa dice «¡Feliz Navidad!». CUT = cuando termina el fundido; FELIZ_AT = cuándo empieza esa frase. */
+  /* Los videos de Santa duran 13 s: la escena original (7,9 s) y, con un fundido, Santa saludando con su bolsita
+     (videos/para recorte de escenas..mp4), donde dice «¡Feliz Navidad!». CUT = cuando termina el fundido; FELIZ_AT = cuándo empieza esa frase. */
   const DURATION=13,FPS=24,FRAMES=DURATION*FPS,CUT=7.93,FELIZ_AT=8.2,FELIZ='assets/lista-video/feliz-navidad.wav';
   const nameCatalog=window.SANTA_NAME_AUDIO, nameStatus=$('#lv-name-status'), namePlayer=$('#lv-name-preview');
   const nameRecording=()=>speechTools.find(nameCatalog,text());
@@ -14,11 +14,11 @@
   const writeSeconds=()=>speech?Math.min(2.2,Math.max(1.4,speech.nameEnd-speech.nameAt+.45)):1.4;   // letra por letra, al ritmo del nombre
   let speech=null,speechPromise=null,speechKey='',speechJob=0,playJob=0;
   const scenes={
-    original:{src:'assets/lista-video/santa-polvo.mp4?v=2',poster:'assets/lista-video/poster.jpg',cover:'assets/lista-video/santa-polvo-cover.jpg'},
-    bolsita:{src:'assets/lista-video/santa-bolsita.mp4?v=2',poster:'assets/lista-video/santa-bolsita.jpg',cover:'assets/lista-video/santa-bolsita-cover.jpg'},
-    destellos:{src:'assets/lista-video/santa-destellos.mp4?v=2',poster:'assets/lista-video/santa-destellos.jpg',cover:'assets/lista-video/santa-destellos-cover.jpg'},
-    luna:{src:'assets/lista-video/santa-luna.mp4?v=2',poster:'assets/lista-video/santa-luna.jpg',cover:'assets/lista-video/santa-luna-cover.jpg'},
-    guirnaldas:{src:'assets/lista-video/santa-guirnaldas.mp4?v=2',poster:'assets/lista-video/santa-guirnaldas.jpg',cover:'assets/lista-video/santa-guirnaldas-cover.jpg'}
+    original:{src:'assets/lista-video/santa-polvo.mp4?v=3',poster:'assets/lista-video/poster.jpg',cover:'assets/lista-video/santa-polvo-cover.jpg'},
+    bolsita:{src:'assets/lista-video/santa-bolsita.mp4?v=3',poster:'assets/lista-video/santa-bolsita.jpg',cover:'assets/lista-video/santa-bolsita-cover.jpg'},
+    destellos:{src:'assets/lista-video/santa-destellos.mp4?v=3',poster:'assets/lista-video/santa-destellos.jpg',cover:'assets/lista-video/santa-destellos-cover.jpg'},
+    luna:{src:'assets/lista-video/santa-luna.mp4?v=3',poster:'assets/lista-video/santa-luna.jpg',cover:'assets/lista-video/santa-luna-cover.jpg'},
+    guirnaldas:{src:'assets/lista-video/santa-guirnaldas.mp4?v=3',poster:'assets/lista-video/santa-guirnaldas.jpg',cover:'assets/lista-video/santa-guirnaldas-cover.jpg'}
   };
   let sceneJob=0;
   const selectedScene=()=>scenes[scene.value];
@@ -31,7 +31,7 @@
   /* Nombre escrito letra por letra con polvo de estrellas (en coordenadas 1080 × 1920).
      Una estrella fugaz escribe cada letra; el polvo que suelta vuela a su lugar dentro de la letra y titila.
      Letras gruesas (Playfair Display Black) doradas con borde ámbar y brillo, para que se lean sobre el cielo.
-     Al final, cuando vuelve Santa con su bolsita, el nombre sube y se achica para no taparle la cara. */
+     Al final, cuando aparece Santa saludando, el nombre sube un poco para no taparle el gorro. */
   const NAME_FONT=`'Playfair Display',Georgia,serif`,nameCache=new Map(),cl=n=>Math.max(0,Math.min(1,n)),ez=n=>{n=cl(n);return n*n*(3-2*n);};
   let nameLayer=null;
   function sparkle(c,x,y,r,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.22:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();c.restore();}
@@ -51,7 +51,7 @@
     return {x:c.a+(c.b-c.a)*e,y:L.y-L.size*(.34+.2*Math.sin(f*Math.PI*2.3+k*1.9)),done:p>=1};}
   function drawName(c,text,t,start,dur){
     if(!text||t<=start)return;const L=nameLayout(text),p=cl((t-start)/dur),P=penAt(L,p);
-    const k=ez((t-(CUT-.45))/.7),sc=1-.32*k,dy=-150*k;   // al final sube y se achica
+    const k=ez((t-(CUT-.45))/.7),sc=1-.15*k,dy=-90*k;   // al final sube un poco para no tapar el gorro de Santa
     c.save();c.translate(540,L.y+dy);c.scale(sc,sc);c.translate(-540,-L.y);
     // letras: capa propia (borde, relleno dorado, brillo) y se borra lo que la estrella aún no escribió
     if(!nameLayer){nameLayer=document.createElement('canvas');nameLayer.width=1080;nameLayer.height=700;}
