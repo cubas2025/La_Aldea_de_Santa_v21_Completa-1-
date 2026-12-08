@@ -25,3 +25,5 @@ videos/referencia-no-publicar
 # Originales de plantillas (más de 25 MB: Cloudflare no los acepta). La web usa la versión liviana de assets/plantillas/.
 videos/plantillas nuevas
 videos/plantilla 2026
+# Originales de las portadas de cuentos (la web usa las versiones livianas de assets/portadas-cuentos/)
+videos/portada cuentos
