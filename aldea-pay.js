@@ -229,6 +229,7 @@ function gateFor(el){
     const hit=el.closest(sel);if(!hit)continue;
     if(feature==='cuentos'&&!/Descargar|Compartir|PDF|Imprimir/i.test(hit.textContent))continue;
     if(hit.matches('[data-video-sharing] button')&&isEditButton(hit))continue;
+    if(el.closest('[data-free-share]'))continue;   // el código QR solo lleva a la aldea: compartirlo es libre
     return {feature,el:hit};
   }
   return null;

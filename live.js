@@ -374,12 +374,48 @@ const panel=$('#creador');
 const queue=[];   // {kind:'client'|'santa', url, name, title, consent, file}
 let presenter=null,pIndex=-1,pOrder=[],pTimer=0,pMusic=true,pNames=true,pLang='es',hideTimer=0;
 const baseName=f=>{const words=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\b(saludo|video|para|de|santa|final|mp4)\b/gi,' ').replace(/\s+\d+$/,'').trim().split(/\s+/).filter(Boolean);return words.length?words.map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):f.name.replace(/\.[^.]+$/,'');};
+/* Videos de promoción (assets/promo): 5 anuncios verticales con la voz del narrador, ejemplos reales y un QR al final.
+   No muestran precios: llevan a la aldea, donde cada familia ve el precio en su moneda. */
+const PROMOS=[
+  {n:1,title:'La magia de La aldea',when:'Publícalo primero y fíjalo en tu perfil.',text:'¿Te imaginas que Santa dijera tu nombre? 🎅✨ En La aldea mágica, Santa escribe su nombre con polvo de estrellas, te llama desde su portal y te envía un saludo solo para ti. Entra por el enlace de mi perfil. #laaldeamagica #santaclaus #navidad #cubas.ia'},
+  {n:2,title:'Santa dice su nombre',when:'El más fuerte para vender: úsalo en anuncios y estados.',text:'¡Santa está leyendo su lista de los buenos! 📜✨ Escribe el nombre de tu hijo y en segundos tienes su video con Santa. ¿Estará su nombre? #listadelosbuenos #santaclaus #navidad #laaldeamagica'},
+  {n:3,title:'Santa en vivo y cuentos mágicos',when:'Ideal para familias que aún no conocen la web.',text:'📞 ¡Ring, ring! Es Santa. Llamadas, vuelos en trineo sobre tu país, decenas de cuentos ilustrados, juegos y Santa en vivo. Cada día hay una sorpresa nueva en La aldea mágica. #cuentosdenavidad #santaenvivo #navidad #laaldeamagica'},
+  {n:4,title:'Crea y regala magia',when:'Para abuelos, tíos y padrinos que buscan un regalo.',text:'🎁 El regalo más mágico: escribe un nombre, sube una foto o un video y elige la música. Santa crea un video solo para esa persona. Compártelo por WhatsApp, TikTok o con un código QR. #regalodenavidad #santaclaus #laaldeamagica'},
+  {n:5,title:'Cómo obtener tu Pase Mágico',when:'Mándalo a quien pregunte «¿cómo lo compro?».',text:'✨ Tu Pase Mágico en 5 pasos: 1) entra a La aldea mágica 2) entra con tu correo 3) toca Pase Mágico y elige tu país 4) paga con Yape, Plin, PayPal o Binance 5) escribe tu número de operación. ¡Listo! #pasemagico #laaldeamagica #navidad'}
+];
+const promoSrc=p=>`assets/promo/promo-${p.n}.mp4`;
+function promoCard(){
+  return `<div class="panel cr-card cr-wide cr-promo"><h3>📣 Videos de promoción</h3><p>Cinco anuncios listos para TikTok, Instagram, Facebook y estados de WhatsApp, con la voz del narrador y ejemplos reales (Liam, María, Camila, Adriana…). No muestran precios: invitan a entrar y explican cómo obtener el Pase Mágico. Todos terminan con un código QR de la aldea.</p>
+<div class="cr-promo-grid">${PROMOS.map(p=>`<figure class="cr-promo-item" data-promo="${p.n}"><video src="${promoSrc(p)}" poster="assets/promo/promo-${p.n}.jpg" preload="none" controls playsinline></video><figcaption><strong>${p.n}. ${p.title}</strong><span class="fine">${p.when}</span>
+<div class="cr-row"><button type="button" class="button small" data-promo-share>Compartir</button><a class="button outline small" href="${promoSrc(p)}" download="la-aldea-magica-promo-${p.n}.mp4">Descargar</a><button type="button" class="button outline small" data-promo-copy>Copiar texto</button><button type="button" class="button outline small" data-promo-qr>📲 QR</button></div><img class="cr-promo-qr" alt="Código QR de La aldea mágica" hidden></figcaption></figure>`).join('')}</div>
+<details><summary>Mi recomendación para publicarlos</summary><ol class="cr-steps"><li><strong>Orden:</strong> 1 → 2 → 3 → 4 → 5, uno por día. Vuelve a subir el 2 y el 5 cada semana hasta Nochebuena.</li><li><strong>Horario:</strong> entre 7 y 9 de la noche, cuando los papás miran el celular.</li><li><strong>Texto:</strong> usa «Copiar texto» y pon el enlace de la aldea en tu perfil. El precio no va en el video: cada familia lo ve en su moneda al tocar «Pase Mágico».</li><li><strong>WhatsApp:</strong> sube el 2 o el 4 a tus estados y manda el 5 a quien pregunte cómo comprar.</li><li><strong>Comentarios:</strong> responde con el nombre del niño («¡Santa ya tiene lista la magia de Sofía!») y fija el comentario con el enlace.</li></ol></details>
+<p class="fine" role="status" id="cr-promo-status"></p></div>`;
+}
+function wirePromos(){
+  const box=$('.cr-promo');if(!box)return;const status=$('#cr-promo-status');
+  box.addEventListener('click',async e=>{
+    const item=e.target.closest('[data-promo]');if(!item)return;const p=PROMOS.find(x=>x.n===+item.dataset.promo);
+    if(e.target.closest('[data-promo-copy]')){try{await navigator.clipboard.writeText(p.text);status.textContent=`Texto del video ${p.n} copiado. Pégalo al publicar.`;}catch{status.textContent=p.text;}return;}
+    if(e.target.closest('[data-promo-qr]')){const img=item.querySelector('.cr-promo-qr');if(!img.hidden){img.hidden=true;return;}
+      try{const card=await window.SANTA_VIDEO_SHARE.qrCard(window.SANTA_VIDEO_SHARE.SITE,'Escanea y vive la magia de Santa');img.src=card.src;img.hidden=false;img.onclick=()=>window.SANTA_VIDEO_SHARE.download(card.blob,'codigo-qr-la-aldea-magica.png');status.textContent='Código QR listo: tócalo para guardarlo como imagen.';}
+      catch(err){status.textContent=err.message||'No se pudo crear el código QR.';}return;}
+    const share=e.target.closest('[data-promo-share]');if(!share)return;
+    share.disabled=true;status.textContent='Preparando el video…';
+    try{const blob=await (await fetch(promoSrc(p))).blob(),file=new File([blob],`la-aldea-magica-promo-${p.n}.mp4`,{type:'video/mp4'});
+      try{await navigator.clipboard.writeText(p.text);}catch{}
+      if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:p.title,text:p.text});status.textContent='Video enviado al menú para compartir. El texto también quedó copiado.';}
+      else{window.SANTA_VIDEO_SHARE.download(blob,file.name);status.textContent='Video descargado y texto copiado: súbelo a TikTok, Instagram o tus estados.';}}
+    catch(err){if(err.name!=='AbortError')status.textContent='No se pudo compartir. Usa «Descargar».';else status.textContent='';}
+    finally{share.disabled=false;}
+  });
+}
 function buildCreator(){
   if(!panel)return;
   panel.innerHTML=`<div class="wrap"><div class="section-heading"><div><p class="eyebrow">SOLO PARA TI · CREADOR</p><h2 id="creator-heading">Panel del <em>creador.</em></h2></div><p>Prepara tu en vivo: la cola de saludos de tus clientes, los videos de Santa y el modo presentador para transmitir en TikTok o YouTube.</p></div>
 <div class="cr-grid">
 <div class="panel cr-card cr-wide"><h3>🎬 Modo presentador</h3><p>Reproduce a pantalla completa los saludos de tus clientes intercalados con videos de Santa, con el cartel «EN VIVO», la cuenta regresiva, la fecha, la hora, el cintillo de noticias y el nombre de cada niño o niña en pantalla.</p><div class="cr-row"><button type="button" class="button" id="cr-start">▶ Abrir modo presentador</button><label class="vc-check"><input type="checkbox" id="cr-music" checked>Música navideña en los videos de Santa</label><label class="vc-check"><input type="checkbox" id="cr-names" checked>Santa lee la lista de los buenos (voz + polvo de estrellas)</label><label>Idioma<select id="cr-lang"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select></label></div>
 <details><summary>Cómo transmitirlo en TikTok o YouTube</summary><ol class="cr-steps"><li><strong>TikTok LIVE Studio (PC):</strong> agrega una fuente «Captura de ventana» y elige esta ventana del navegador. Pon el modo presentador en pantalla completa.</li><li><strong>OBS (TikTok con clave de transmisión o YouTube):</strong> agrega «Captura de ventana» o «Navegador», y en «Audio» incluye el sonido del escritorio.</li><li><strong>Desde el celular:</strong> abre el modo presentador y usa «Compartir pantalla» en el en vivo de TikTok, si tu cuenta lo permite.</li><li><strong>YouTube en horizontal:</strong> en OBS agrega una fuente «Navegador» con la dirección de <code>en-vivo-youtube.html</code>, tamaño 1920 × 1080, y marca «Controlar audio mediante OBS». Así salen el video, la voz de Santa y la música sin abrir ventanas.</li><li>Cuando estés en vivo, avísame para activar el cartel «Santa está EN VIVO» en la web con tu usuario de TikTok.</li></ol><p class="fine">TikTok pide requisitos para hacer LIVE (por ejemplo, un mínimo de seguidores y ser mayor de edad).</p></details></div>
+${promoCard()}
 <div class="panel cr-card cr-wide cr-share"><h3>📡 Compartir la transmisión en TikTok y YouTube</h3><p>Todo gratis con <strong>OBS Studio</strong>: carga estas páginas a pantalla completa y las envía a tu cuenta. Una página web no puede iniciar un LIVE por sí sola: TikTok y YouTube lo exigen así.</p>
 <div class="cr-share-grid">
 <div><h4>1 · Abre tus cuentas</h4><div class="cr-row"><a class="button" href="https://www.youtube.com/live_dashboard" target="_blank" rel="noopener noreferrer">▶ YouTube Studio · En vivo</a><a class="button" href="https://www.tiktok.com/studio/download" target="_blank" rel="noopener noreferrer">♪ TikTok LIVE Studio</a><a class="button outline small" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer">Iniciar sesión en TikTok</a></div></div>
@@ -407,6 +443,7 @@ function buildCreator(){
 <div class="panel cr-card"><h3>📬 Panel privado</h3><p>Lee las cartas de los niños, revisa los nombres nuevos y gestiona los códigos de acceso.</p><a class="button" href="admin.html" target="_blank" rel="noopener">Abrir el panel privado</a><p class="fine">Pide tu correo y tu contraseña de administrador de Supabase.</p></div>
 <div class="panel cr-card"><h3>⚙️ Tu acceso</h3><p>Este dispositivo tiene acceso libre de creador: puedes crear, editar, descargar y compartir todo sin códigos.</p><button type="button" class="button outline small" id="cr-logout">Salir del modo creador en este dispositivo</button></div>
 </div></div>`;
+  wirePromos();
   $('#cr-client-files').addEventListener('change',e=>{for(const f of e.target.files)queue.push({kind:'client',file:f,url:URL.createObjectURL(f),name:baseName(f),consent:false});e.target.value='';renderQueue();});
   $('#cr-santa-files').addEventListener('change',e=>{for(const f of e.target.files)queue.push({kind:'santa',file:f,url:URL.createObjectURL(f),title:baseName(f)});e.target.value='';renderQueue();});
   $('#cr-start').addEventListener('click',openPresenter);
