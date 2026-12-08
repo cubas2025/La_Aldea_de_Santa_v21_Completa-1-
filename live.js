@@ -393,7 +393,7 @@ const PROMOS=[
   {n:14,title:'Ingresos desde casa',when:'Para emprendedores: Facebook, grupos y estados.',text:'💼 ¿Ingreso extra esta Navidad? Con el Pase Mágico creas saludos personalizados de Santa en minutos y los ofreces por WhatsApp a familia y vecinos. Empieza hoy desde casa. #emprendimiento #negociodesdecasa #laaldeamagica'},
   {n:15,title:'Tu negocio navideño paso a paso',when:'Mándalo a quien pregunte cómo empezar a vender.',text:'🎁 Tu negocio navideño en 4 pasos: 1) activa tu Pase Mágico 2) pide el nombre y la foto 3) crea el video con Santa 4) envíalo por WhatsApp o QR. Videos, tarjetas, cuentos y libros para colorear en un solo lugar. #emprendedores #navidad #laaldeamagica'}
 ];
-const promoSrc=p=>`assets/promo/promo-${p.n}.mp4`;
+const promoSrc=p=>`assets/promo/promo-${p.n}.mp4?v=voz2`;
 function promoCard(){
   return `<div class="panel cr-card cr-wide cr-promo"><h3>📣 Videos de promoción</h3><p>Quince anuncios listos para TikTok, Instagram, Facebook y estados de WhatsApp, con narrador y ejemplos reales (Liam, María, Camila, Adriana…): la aldea, los en vivo del quiz y de los cuentos, los libros para colorear, Santa en Nochebuena, tu TikTok y el negocio desde casa. No muestran precios. Terminan con un código QR: a la aldea o, los de TikTok (11, 12 y 13), a tu perfil @cubas.ia.</p>
 <div class="cr-promo-grid">${PROMOS.map(p=>`<figure class="cr-promo-item" data-promo="${p.n}"><video src="${promoSrc(p)}" poster="assets/promo/promo-${p.n}.jpg" preload="none" controls playsinline></video><figcaption><strong>${p.n}. ${p.title}</strong><span class="fine">${p.when}</span>
