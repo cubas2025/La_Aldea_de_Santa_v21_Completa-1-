@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Narración de los cuentos · La aldea mágica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#7a1426;--oro:#c9952b;--crema:#fbf3e8;--tinta:#34232a;--verde:#1b7a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--tinta);font:16px/1.55 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+h1{font:700 44px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--vino);margin:0 0 8px}
+.eyebrow{font-weight:800;letter-spacing:.12em;font-size:12px;color:var(--oro);margin:0}
+.box{background:#fff;border:1px solid #ead9c2;border-radius:18px;padding:16px 20px;margin:16px 0;box-shadow:0 8px 24px #7a142610}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button,.btn{font:800 14px 'DM Sans',sans-serif;border:0;border-radius:999px;padding:10px 18px;background:var(--vino);color:#fff;cursor:pointer;text-decoration:none}
+button.outline{background:#fff;color:var(--vino);border:2px solid var(--vino)}
+button.small{padding:6px 12px;font-size:12px}
+button[aria-pressed=true]{background:var(--vino);color:#fff}
+input[type=search],input[type=text]{flex:1;min-width:200px;padding:10px 14px;border-radius:999px;border:2px solid #ead9c2;font:inherit}
+.count{font-weight:800;color:var(--verde)}
+h2.grp{font:700 28px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--vino);margin:28px 0 6px}
+.grp-note{margin:0 0 12px;color:#6b5560;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #ead9c2;border-radius:16px;overflow:hidden;display:flex;gap:12px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;align-items:center;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px #7a142622;outline:none}
+.card[hidden]{display:none}
+.card .th{flex:none;width:62px;aspect-ratio:9/16;border-radius:10px;background:linear-gradient(160deg,#2a1830,#7a1426);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.card .th img{width:100%;height:100%;object-fit:cover}
+.card b{display:block;font:700 19px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--vino)}
+.card small{display:block;color:#7b6470;font-size:12.5px;margin-top:3px}
+.card .n{color:var(--oro);font-weight:800}
+dialog{width:min(860px,96vw);max-height:92vh;border:0;border-radius:20px;padding:0;box-shadow:0 30px 80px #0007;background:var(--crema);color:var(--tinta)}
+dialog::backdrop{background:#1c1014b3}
+.dh{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ead9c2;padding:14px 18px;display:flex;gap:12px;align-items:flex-start}
+.dh h3{margin:0;font:700 30px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--vino)}
+.dh p{margin:2px 0 0;color:#7b6470;font-size:13px}
+.dh .x{margin-left:auto;flex:none}
+.db{padding:16px 18px 24px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.style{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px;font-weight:600}
+.style input{min-width:260px}
+.page{background:#fff;border:1px solid #ead9c2;border-radius:14px;padding:12px 14px;margin:10px 0}
+.page header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.page header strong{color:var(--oro);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.page header button{margin-left:auto}
+.page p{margin:0;white-space:pre-wrap}
+.extra{background:#fff6e6;border-color:#ecd2a0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1}
+</style></head><body>
+<main class="wrap">
+  <p class="eyebrow">SOLO PARA TI · CREADOR</p>
+  <h1>Narración de los cuentos</h1>
+  <p>Aquí está el texto completo que el narrador lee en los en vivo, <b>página por página</b>. Toca un cuento para abrirlo: puedes copiar cada página, todo el cuento o la <b>lista de escenas</b> ya preparada para pedir una imagen por página.</p>
+  <div class="box"><b>Para que el cuento no se vea estático</b>: crea una imagen por página (vertical 9:16, o 16:9 para YouTube horizontal). Copia la «lista de escenas», pégala en tu programa de imágenes y genera una por escena con el mismo estilo y los mismos personajes. Cuando las tengas, avísame y las pongo en el cuento.</div>
+  <div class="bar">
+    <input type="search" id="buscar" placeholder="Buscar un título, autor o palabra del cuento…" aria-label="Buscar cuento">
+    <span class="count" id="cuenta" role="status"></span>
+  </div>
+  <div id="lista"></div>
+</main>
+<dialog id="ver" aria-labelledby="ver-t">
+  <div class="dh"><div><h3 id="ver-t"></h3><p id="ver-sub"></p></div><button type="button" class="outline small x" id="cerrar">✕ Cerrar</button></div>
+  <div class="db">
+    <div class="tools"><button type="button" id="copiar-todo">📋 Copiar todo el cuento</button><button type="button" class="outline" id="copiar-escenas">🎨 Copiar lista de escenas para imágenes</button></div>
+    <label class="style">Estilo de las imágenes:<input type="text" id="estilo" value="Ilustración vertical 9:16 de cuento infantil navideño, estilo mágico y cálido, luces doradas, nieve suave, colores ricos, mismos personajes en todas las escenas, sin texto"></label>
+    <div id="paginas"></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="cuentos-navidad-data.js"></script>
+<script src="cuentos-mundo-data.js"></script>
+<script src="cuentos-mundo-data-2.js"></script>
+<script src="cuentos-mundo-data-3.js"></script>
+<script src="cuentos-mundo-data-4.js"></script>
+<script src="cuentos-mundo-data-5.js"></script>
+<script src="cuentos-mundo-data-6.js"></script>
+<script src="cuentos-mundo-data-7.js"></script>
+<script src="cuentos-mundo-data-8.js"></script>
+<script src="cuentos-portadas.js"></script>
+<script src="content.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), P = window.ALDEA_PORTADAS;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* 1) Cuentos de Navidad (Quiz Niños) y Cuentos del mundo: los mismos y en el mismo orden que el en vivo. */
+  const navidad = new Set((window.ALDEA_CUENTOS_NAVIDAD || []).map(c => String(c.titulo).toLowerCase()));
+  const seen = new Set(), mundo = [];
+  for (const c of [...(window.ALDEA_CUENTOS_NAVIDAD || []), ...(window.CUENTOS_MUNDO || [])]) {
+    const k = String(c.titulo).toLowerCase(); if (!c.paginas?.length || seen.has(k)) continue; seen.add(k);
+    const extra = [];
+    if (c.analisis) extra.push(['Análisis (lo narra al final, en el Quiz Niños)', `Personajes: ${c.analisis.personajes}\nLugar: ${c.analisis.lugar}\nMensaje: ${c.analisis.mensaje}\nValores: ${c.analisis.valores}`]);
+    mundo.push({ g: navidad.has(k) ? 'nav' : 'mun', titulo: c.titulo, autor: c.autor || '', paginas: c.paginas.map(String), extra });
+  }
+  /* 2) Cuentos de la aldea con protagonista: el mismo texto que arma el en vivo (yt-live.js · storyPagesFor),
+        con [Nombre] donde va el nombre del niño. Cada cuento tiene dos finales según la elección. */
+  const who = '[Nombre]';
+  const aldea = (window.SANTA_STORIES || []).map(s => ({ g: 'ald', titulo: s.title, autor: 'Cuento de La aldea mágica · con el nombre del niño',
+    paginas: [`Aquella tarde, ${who}, un niño de siete años, miró el cielo desde su casa. Una chispa dorada cruzó la ventana y dejó una invitación: «Te esperamos en La aldea mágica». En un abrir y cerrar de ojos, un sendero nevado apareció entre faroles y tejados iluminados.`,
+      `${s.discovery} Santa saludó a ${who} con una sonrisa y le invitó a observar con atención. En aquella aldea, las mejores aventuras empezaban con una pregunta.`,
+      `${s.problem} ${who} pensó un momento. Había dos caminos posibles: «${s.choices[0]}» o «${s.choices[1]}». ¿Qué elegirías tú? ¡Escríbelo en el chat!`,
+      `${who} eligió: «${s.choices[s.id % 2]}». ${s.outcomes[s.id % 2]} Santa acompañó la decisión, dejando espacio para que todos aportaran una idea.`,
+      `${s.ending} ${who} comprendió que no hacía falta una varita para hacer algo bueno. A veces una decisión pequeña podía cambiar una tarde entera.`,
+      `Antes de regresar a casa, Santa abrió su bolsito rojo. Una pizca de polvo de estrellas escribió «${who}» en el cielo. «Lleva esta historia contigo —dijo— y mañana busca una nueva ocasión para ayudar».`],
+    extra: [['El otro final (si se elige la otra opción)', `${who} eligió: «${s.choices[1 - s.id % 2]}». ${s.outcomes[1 - s.id % 2]}`]] }));
+  const ALL = [...mundo, ...aldea];
+  const GR = [['nav', '🎄 Cuentos de Navidad', 'Los 12 clásicos que se cuentan en el Quiz Niños y en Cuentos del mundo.'],
+    ['mun', '🌍 Cuentos del mundo', 'Los que se narran en el en vivo «Cuentos del mundo», en el mismo orden.'],
+    ['ald', '✨ Cuentos de la aldea con protagonista', 'Se cuentan en «Un cuento» y «Todos los cuentos» con el nombre que elijas; aquí aparece como [Nombre].']];
+  $('#lista').innerHTML = GR.map(([g, t, n]) => { const L = ALL.map((c, i) => ({ c, i })).filter(x => x.c.g === g); if (!L.length) return '';
+    return `<h2 class="grp">${t} <small style="font:600 16px 'DM Sans'">(${L.length})</small></h2><p class="grp-note">${n}</p><div class="grid">${L.map(({ c, i }) =>
+      `<button type="button" class="card" data-i="${i}"><span class="th" data-th="${i}">📖</span><span><b>${esc(c.titulo)}</b><small>${esc(c.autor)}</small><small class="n">${c.paginas.length} páginas</small></span></button>`).join('')}</div>`; }).join('');
+  /* miniatura con la portada, si ya existe */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const c = ALL[+e.target.dataset.th];
+    if (c.g !== 'ald') P?.find(c.titulo).then(u => { if (u) e.target.innerHTML = `<img src="${esc(u)}" alt="" loading="lazy">`; }); }), { rootMargin: '200px' });
+  document.querySelectorAll('[data-th]').forEach(el => io.observe(el));
+  const cuenta = () => { const v = [...document.querySelectorAll('.card')].filter(c => !c.hidden).length; $('#cuenta').textContent = `${v} de ${ALL.length} cuentos`; };
+  $('#buscar').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.card').forEach(el => { const c = ALL[+el.dataset.i]; el.hidden = !!q && !(c.titulo + ' ' + c.autor + ' ' + c.paginas.join(' ')).toLowerCase().includes(q); });
+    document.querySelectorAll('.grid').forEach(g => { const any = [...g.children].some(c => !c.hidden); g.hidden = !any; g.previousElementSibling.hidden = !any; g.previousElementSibling.previousElementSibling.hidden = !any; });
+    cuenta(); });
+  cuenta();
+  const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); };
+  const copy = async (t, msg) => { try { await navigator.clipboard.writeText(t); toast(msg); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); toast(msg); } };
+  let cur = null;
+  const open = i => { cur = ALL[i]; $('#ver-t').textContent = cur.titulo; $('#ver-sub').textContent = `${cur.autor} · ${cur.paginas.length} páginas`;
+    $('#paginas').innerHTML = cur.paginas.map((p, k) => `<section class="page"><header><strong>Página ${k + 1} de ${cur.paginas.length}</strong><button type="button" class="outline small" data-cp="${k}">Copiar</button></header><p>${esc(p)}</p></section>`).join('') +
+      cur.extra.map(([t, x], k) => `<section class="page extra"><header><strong>${esc(t)}</strong><button type="button" class="outline small" data-cx="${k}">Copiar</button></header><p>${esc(x)}</p></section>`).join('');
+    $('#ver').showModal(); $('#ver .db').scrollTop = 0; };
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) open(+b.dataset.i); });
+  $('#cerrar').addEventListener('click', () => $('#ver').close());
+  $('#ver').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $('#paginas').addEventListener('click', e => { const b = e.target.closest('[data-cp],[data-cx]'); if (!b || !cur) return;
+    if (b.dataset.cp != null) copy(cur.paginas[+b.dataset.cp], `Página ${+b.dataset.cp + 1} copiada`); else copy(cur.extra[+b.dataset.cx][1], 'Copiado'); });
+  $('#copiar-todo').addEventListener('click', () => cur && copy(`${cur.titulo}\n${cur.autor}\n\n` + cur.paginas.map((p, k) => `Página ${k + 1}\n${p}`).join('\n\n'), 'Cuento completo copiado'));
+  $('#copiar-escenas').addEventListener('click', () => { if (!cur) return; const st = $('#estilo').value.trim();
+    copy(`Cuento: «${cur.titulo}» (${cur.autor})\nEstilo para TODAS las imágenes: ${st}.\nCrea ${cur.paginas.length} imágenes, una por escena, con los mismos personajes y el mismo estilo:\n\n` +
+      cur.paginas.map((p, k) => `Escena ${k + 1}: ${p}`).join('\n\n'), `Lista de ${cur.paginas.length} escenas copiada`); });
+})();
+</script>
+</body></html>

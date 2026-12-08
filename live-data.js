@@ -61,8 +61,8 @@ window.ALDEA_LIVE = {
     { src: 'assets/en-vivo/musica/ancient-tales-by-the-fire.mp3', title: 'Ancient Tales by the Fire', gain: 0.75 },
     { src: 'assets/en-vivo/musica/celestial-winter-wonder.mp3', title: 'Celestial Winter Wonder', gain: 0.8 },
     { src: 'assets/en-vivo/musica/kingdom-of-frost.mp3', title: 'The Kingdom of Frost', gain: 0.75 },
-    { src: 'assets/en-vivo/musica/carol-of-the-bells-epic.mp3', title: 'Carol of the Bells · Epic Version', gain: 0.38 }
-,
+    /* «Carol of the Bells · Epic Version» (L'Orchestra Cinématique) quitada de los en vivo: es comercial y YouTube la
+       reclama. El archivo sigue en la carpeta para otros usos. */
     { src: 'assets/en-vivo/musica/christmas-fairytale.mp3', title: 'Christmas Fairytale', gain: 0.87 },
     { src: 'assets/en-vivo/musica/magical-north-workshop.mp3', title: 'Magical North Workshop', gain: 0.86 },
     { src: 'assets/en-vivo/musica/north-workshop.mp3', title: 'North Workshop', gain: 0.8 },
@@ -193,8 +193,10 @@ window.ALDEA_LIVE = {
       { src: 'assets/en-vivo/horizontal/estrella-fugaz.mp4', title: 'Santa dibuja una estrella fugaz', title_en: 'Santa draws a shooting star', title_pt: 'Papai Noel desenha uma estrela cadente', duration: 10, repeat: 1 }
     ],
     /* Canción principal del horizontal: suena primero y vuelve entre cada canción de la lista «musica».
-       Si el archivo todavía no está en la carpeta, se salta sola y sigue con las demás. */
-    musicaDestacada: { src: 'assets/en-vivo/musica/christmas-new-year-2026.mp3', title: 'Christmas & New Year 2026 · Relaxing, Joyful, Enchanting', gain: 0.43 },
+       Si el archivo todavía no está en la carpeta, se salta sola y sigue con las demás.
+       Desactivada: «Christmas & New Year 2026» es de otro canal (EnchantingAI) y puede traer reclamos de derechos en
+       YouTube. El archivo sigue en assets/en-vivo/musica para otros usos. Pon aquí solo música propia. */
+    musicaDestacada: null,
     /* Episodio 1 · Introducción: videos de Santa hablando (con su propio audio) y subtítulos
        sincronizados palabra por palabra: palabras = [[inicio, fin, 'palabra'], ...] en segundos.
        Al terminar la introducción, la transmisión sigue con la lista de los buenos. */

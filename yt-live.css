@@ -1110,3 +1110,11 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 #yt-volpill i{display:block;width:110px;height:8px;border-radius:999px;background:#ffffff33;position:relative;overflow:hidden}
 #yt-volpill i::after{content:'';position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffcf5a,#ff7a59);border-radius:999px}
 #yt-volpill b{min-width:5.5em;text-align:right}
+/* Efectos de ambiente (nieve, luces, destellos) y movimiento lento de las imágenes de los cuentos */
+.yt-fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ys-story .ys-bg{animation:ys-drift 40s ease-in-out infinite alternate}
+@keyframes ys-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,1%)}}
+.yt-stage:not(.vertical) .ys-story .ys-card{animation:ys-breath 14s ease-in-out infinite alternate}
+.yt-stage.vertical .ys-story .ys-card{animation:ys-breathv 14s ease-in-out infinite alternate}
+@keyframes ys-breath{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes ys-breathv{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.045)}}

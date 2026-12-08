@@ -1651,5 +1651,44 @@ checkFeatured().then(()=>{
   if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón
+  startFx();
 });
+/* Efectos de ambiente: nieve que cae, destellos dorados y luces que suben, para que la pantalla nunca se vea quieta.
+   Cuentos → nieve + destellos · Quizzes → luces doradas que suben + poca nieve. ?efectos=0 los apaga. */
+function startFx(){
+  if(params.get('efectos')==='0')return;
+  const cv=document.createElement('canvas');cv.className='yt-fx';cv.width=V?1080:1920;cv.height=V?1920:1080;cv.setAttribute('aria-hidden','true');
+  stage.append(cv);const g=cv.getContext('2d'),Wd=cv.width,Ht=cv.height,R=Math.random;
+  const STORY=['cuento','cuentos','mundo','tarjetas','musica','nochebuena','lista','colores'],QUIZ=['quiz','biblia','ninos'];
+  const flake=(y)=>({x:R()*Wd,y:y??-20,r:1.2+R()**2*5,vy:.5+R()*1.3,ph:R()*6.3,sw:.4+R()*1.2,a:.45+R()*.5});
+  const mote=(y)=>({x:R()*Wd,y:y??Ht+20,r:1.5+R()*3.5,vy:.35+R()*.8,ph:R()*6.3,a:0,life:0,max:400+R()*500,hue:R()<.7?'255,214,92':'255,240,200'});
+  let flakes=[],motes=[],sparks=[],kind='',t=0;
+  function setKind(k){if(k===kind)return;kind=k;
+    const nf=k==='story'?110:k==='quiz'?35:60,nm=k==='quiz'?45:k==='story'?14:20;
+    flakes=Array.from({length:nf},()=>flake(R()*Ht));motes=Array.from({length:nm},()=>mote(R()*Ht));sparks=[];}
+  function star(x,y,s,a){g.globalAlpha=a;g.beginPath();for(let i=0;i<8;i++){const rr=i%2?s*.28:s,an=i*Math.PI/4-Math.PI/2;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}g.closePath();g.fill();}
+  function frame(){
+    requestAnimationFrame(frame);t++;
+    if(t%2)return;   // 30 fps: suave y liviano para OBS
+    setKind(QUIZ.includes(mode)?'quiz':STORY.includes(mode)?'story':'soft');
+    g.clearRect(0,0,Wd,Ht);
+    // nieve
+    g.fillStyle='#fff';
+    for(const f of flakes){f.y+=f.vy*2;f.ph+=.02;f.x+=Math.sin(f.ph)*f.sw;
+      if(f.y>Ht+10||f.x<-20||f.x>Wd+20)Object.assign(f,flake());
+      g.globalAlpha=f.a;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill();
+      if(f.r>4.5){g.globalAlpha=f.a*.25;g.beginPath();g.arc(f.x,f.y,f.r*2.2,0,6.283);g.fill();}}
+    // luces doradas que suben
+    for(const m of motes){m.y-=m.vy*2;m.ph+=.03;m.x+=Math.sin(m.ph)*.6;m.life+=2;
+      m.a=Math.min(1,m.life/60,(m.max-m.life)/80);if(m.life>m.max||m.y<-20)Object.assign(m,mote());
+      const gr=g.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r*4);gr.addColorStop(0,`rgba(${m.hue},${.85*m.a})`);gr.addColorStop(1,`rgba(${m.hue},0)`);
+      g.globalAlpha=1;g.fillStyle=gr;g.beginPath();g.arc(m.x,m.y,m.r*4,0,6.283);g.fill();}
+    // destellos (estrellitas que brillan y se apagan)
+    if(R()<(kind==='quiz'?.05:.035))sparks.push({x:R()*Wd,y:R()*Ht*.85,s:8+R()*16,life:0,max:50+R()*40});
+    g.fillStyle='#fff6d6';
+    sparks=sparks.filter(s=>{s.life+=2;const p=s.life/s.max;if(p>=1)return false;star(s.x,s.y,s.s*Math.sin(p*Math.PI),Math.sin(p*Math.PI)*.9);return true;});
+    g.globalAlpha=1;
+  }
+  requestAnimationFrame(frame);
+}
 })();
