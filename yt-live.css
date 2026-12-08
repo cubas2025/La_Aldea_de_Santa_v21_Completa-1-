@@ -1093,3 +1093,20 @@ body.estudio .yt-controls .yt-row:not(#yt-eps){display:flex}
 .yt-stage:not(.vertical).show-mundo .ys-text h2{font-size:46px;margin:6px 0 10px}
 .yt-stage:not(.vertical).show-mundo .ys-text p{font-size:29px;line-height:1.4}
 .ys-mq-total{margin-top:4px;padding-top:6px;border-top:1px solid #ffffff33;color:#ffe9a8;font-weight:800}
+
+/* Perilla del volumen de la música (yt-live.js · setMusicLevel) */
+.yt-vol{gap:10px;padding:6px 12px;border-radius:14px;background:#fff6e6;border:1px solid #ecd2a0}
+.yt-vol label{font-weight:800;white-space:nowrap}
+.yt-vol input[type=range]{width:200px;height:28px;accent-color:var(--red);cursor:pointer}
+.yt-vol output{min-width:3.4em;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.yt-vol small{flex-basis:100%;text-align:center;font-weight:600;opacity:.75;font-size:11.5px}
+body.estudio .yt-vol{background:#3a2230;border-color:#ffffff33;padding:8px}
+body.estudio .yt-vol label{color:#ffe7b0}
+body.estudio .yt-controls .yt-vol input[type=range]{width:100%;min-height:28px;padding:0;background:none;border:0}
+body.estudio .yt-vol output{color:#fff;text-align:left}
+body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
+#yt-volpill{position:fixed;top:14px;right:14px;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#1c1014e6;color:#fff;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 20px #0008;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+#yt-volpill.on{opacity:1;transform:none}
+#yt-volpill i{display:block;width:110px;height:8px;border-radius:999px;background:#ffffff33;position:relative;overflow:hidden}
+#yt-volpill i::after{content:'';position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffcf5a,#ff7a59);border-radius:999px}
+#yt-volpill b{min-width:5.5em;text-align:right}

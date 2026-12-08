@@ -55,7 +55,12 @@ async function checkFeatured(){
   try{const r=await fetch(featured.src,{method:'HEAD'});featuredOk=r.ok;}catch{featuredOk=false;}
   buildSeq();
 }
-function vol(){const t=seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*(t.gain||1)*duck*fade));}
+/* Volumen de la MÚSICA (0–100 %): la voz del narrador y los videos de Santa no cambian. Se guarda en este equipo;
+   en OBS se fija con &musica=40 en la dirección o con las teclas ↑ ↓ (o + −) y M (silenciar) usando «Interactuar». */
+let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q))return Math.max(0,Math.min(100,+q))/100;
+  try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
+let musicBefore=musicLevel||1;
+function vol(){const t=seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade));}
 function load(i){if(!seq.length)return;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -1585,6 +1590,30 @@ function tapToStart(){
   b.addEventListener('click',()=>{b.remove();enableSound();});document.body.append(b);
 }
 function mute(){hush();soundOn=false;wanted=false;bg.pause();namer?.setSound(false);video.muted=true;tell('sound-off');}
+/* Perilla de la música: en la barra de controles (al costado en modo estudio) y, si no se ve (OBS), con el teclado. */
+function setMusicLevel(v,show){
+  musicLevel=Math.max(0,Math.min(1,Math.round(v*20)/20));if(musicLevel>0)musicBefore=musicLevel;
+  try{localStorage.setItem('aldea-live-musica',String(musicLevel));}catch{}
+  vol();syncVolUI();if(show)volPill();
+  if(EMBED&&parent!==window)parent.postMessage({yt:'musicvol',v:Math.round(musicLevel*100)},'*');
+}
+function syncVolUI(){const r=$('#yt-mvol'),o=$('#yt-mvol-out'),m=$('#yt-mmute'),p=Math.round(musicLevel*100);
+  if(r&&+r.value!==p)r.value=p;if(o)o.textContent=p+' %';if(m){m.textContent=p?'🔇 Silenciar música':'🔊 Volver a poner';m.setAttribute('aria-pressed',String(!p));}
+  if(r)r.style.setProperty('--p',p+'%');}
+let volPillT=0;
+function volPill(){let el=$('#yt-volpill');if(!el){el=document.createElement('div');el.id='yt-volpill';el.setAttribute('role','status');document.body.append(el);}
+  const p=Math.round(musicLevel*100);el.innerHTML=`<span>🎵 Música</span><i style="--p:${p}%"></i><b>${p?p+' %':'Silenciada'}</b>`;el.classList.add('on');clearTimeout(volPillT);volPillT=setTimeout(()=>el.classList.remove('on'),1400);}
+(()=>{const box=$('#yt-controls');if(!box)return;
+  const row=document.createElement('div');row.className='yt-row yt-vol';
+  row.innerHTML=`<label for="yt-mvol">🎵 Volumen de la música</label><input type="range" id="yt-mvol" min="0" max="100" step="5" aria-describedby="yt-mvol-help"><output id="yt-mvol-out" for="yt-mvol"></output><button type="button" id="yt-mmute" aria-pressed="false"></button><small id="yt-mvol-help">Solo la música: la voz y los videos de Santa no cambian.</small>`;
+  const start=$('#yt-start');start?start.after(row):box.prepend(row);
+  $('#yt-mvol').addEventListener('input',e=>setMusicLevel(+e.target.value/100));
+  $('#yt-mmute').addEventListener('click',()=>setMusicLevel(musicLevel>0?0:musicBefore,true));
+  syncVolUI();})();
+addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowUp'||e.key==='+'||e.key==='='){setMusicLevel(musicLevel+.05,true);e.preventDefault();}
+  else if(e.key==='ArrowDown'||e.key==='-'){setMusicLevel(musicLevel-.05,true);e.preventDefault();}
+  else if(e.key==='m'||e.key==='M')setMusicLevel(musicLevel>0?0:musicBefore,true);});
 /* Dentro de la web, los botones de fuera mandan órdenes a esta pantalla. */
 function tell(state){if(EMBED&&parent!==window)parent.postMessage({yt:state},'*');}
 addEventListener('message',e=>{
@@ -1596,6 +1625,7 @@ addEventListener('message',e=>{
   else if(['quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
+  else if(d.cmd==='musicvol'&&Number.isFinite(+d.v))setMusicLevel(+d.v/100,!!d.show);
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
 });
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
