@@ -1,0 +1,2 @@
+﻿Pon aqui los audios del narrador: promo-1.mp3 ... promo-15.mp3
+Guiones: documentacion\GUIONES_VIDEOS_PROMO.md
