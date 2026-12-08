@@ -95,7 +95,7 @@
   }
   function draw(t=0){ctx.clearRect(0,0,1080,1920);if(source.readyState>=2&&!source.ended&&!source.seeking&&source.currentTime!==frameTime){frameContext.drawImage(source,0,0,720,1280);frameTime=source.currentTime;}if(frameTime>=0)ctx.drawImage(frameCanvas,0,0,1080,1920);else if(poster)ctx.drawImage(poster,0,0,1080,1920);overlay(ctx,t);}
   function stop(){++playJob;voicePlayer.pause();namePlayer.pause();musicPlayer.pause();cancelAnimationFrame(raf);playing=false;source.pause();portrait.pause();for(const a of [previewVoice,previewMusic])if(a)a.pause();previewVoice=null;previewMusic=null;$('#lv-play').textContent='Ver mi animación';}
-  function invalidate(){stop();blob=null;window.SANTA_VIDEO_SHARE.update('lv',null,'');if(url)URL.revokeObjectURL(url);url='';$('#lv-result').pause();$('#lv-result').removeAttribute('src');$('#lv-result').hidden=true;status.textContent='Prepara tu nuevo video con el nombre elegido.';draw();}
+  function invalidate(){stop();blob=null;filename='';window.SANTA_VIDEO_SHARE.update('lv',null,'');$('#lv-download').disabled=true;$('#lv-export').textContent='✨ Crear mi video';if(url)URL.revokeObjectURL(url);url='';$('#lv-result').pause();$('#lv-result').removeAttribute('src');$('#lv-result').hidden=true;status.textContent='Prepara tu nuevo video con el nombre elegido.';draw();}
   function changeScene(){
     invalidate();const id=++sceneJob,clip=selectedScene();poster=null;cover=null;frameTime=-1;
     $('#lv-loading').textContent='Preparando el video de Santa…';$('#lv-loading').hidden=false;
@@ -152,7 +152,7 @@
     Promise.all(calls).catch(()=>{stop();status.textContent='No se pudo iniciar la vista previa. Toca de nuevo o genera el MP4 descargable.';});
     function frame(now){if(!playing||playIntent!==playJob)return;const t=audioClock.time(now);portrait.syncPreview(t,revealAt());draw(t);if(t<DURATION)raf=requestAnimationFrame(frame);else{stop();draw(DURATION);status.textContent='Santa termina «es», revela el nombre y lo pronuncia justo después. Puedes descargar y compartir el video.';}}raf=requestAnimationFrame(frame);
   }
-  function lock(v){busy=v;for(const el of form.querySelectorAll('input,select,button'))el.disabled=v;for(const id of ['lv-play','lv-export','lv-image'])$('#'+id).disabled=v;$('#lv-cancel').hidden=!v;progress.hidden=!v;}
+  function lock(v){busy=v;for(const el of form.querySelectorAll('input,select,button'))el.disabled=v;for(const id of ['lv-play','lv-export','lv-image'])$('#'+id).disabled=v;$('#lv-download').disabled=v||!blob;$('#lv-cancel').hidden=!v;progress.hidden=!v;}
   function save(b,file){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
   const canvasBlob=(c,type='image/png')=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('No se pudo crear la imagen.')),type,.94));
   async function bytes(path){const r=await fetch(path);if(!r.ok)throw new Error('No se pudo cargar el video o el audio. Revisa tu conexión.');return new Uint8Array(await r.arrayBuffer());}
@@ -160,7 +160,7 @@
     if(!promise)promise=(async()=>{const {FFmpeg}=await import('./vendor/ffmpeg/index.js');if(id!==job)throw new Error('Cancelado');worker=new FFmpeg();const ff=worker;const parts=await Promise.all([1,2].map(i=>bytes(`vendor/ffmpeg/core-${i}.bin`)));if(id!==job)throw new Error('Cancelado');const wasm=URL.createObjectURL(new Blob(parts,{type:'application/wasm'}));try{await ff.load({coreURL:new URL('vendor/ffmpeg/ffmpeg-core.js',document.baseURI).href,wasmURL:wasm});}finally{URL.revokeObjectURL(wasm);}return ff;})();return promise;
   }
   async function exportVideo(){
-    if(busy||!valid(true))return;if(blob){save(blob,filename);return;}stop();voicePlayer.pause();namePlayer.pause();musicPlayer.pause();const id=++job;lock(true);progress.value=0;status.textContent='Preparando el video de Santa…';
+    if(busy||!valid(true))return;if(blob){$('#lv-result').hidden=false;$('#lv-result').scrollIntoView({block:'center',behavior:'smooth'});status.textContent='✓ Tu video ya está creado. Descárgalo o compártelo con los botones de abajo.';return;}stop();voicePlayer.pause();namePlayer.pause();musicPlayer.pause();const id=++job;lock(true);progress.value=0;status.textContent='Preparando el video de Santa…';
     try{
       const [ff,clip,announcement]=await Promise.all([engine(id),bytes(selectedScene().src),prepareSpeech()]);if(id!==job)return;
       const track=selectedMusic();await ff.writeFile('santa-original.mp4',clip);if(!announcement)throw new Error('La grabación cambió. Vuelve a intentarlo.');await ff.writeFile('voz.wav',announcement.data);if(track)await ff.writeFile('musica.mp3',await bytes(track.src));
@@ -173,7 +173,7 @@
       filter+=track?';[3:a]volume=0.20,atrim=duration=13,afade=t=out:st=12:d=1[music];[voice][music]amix=inputs=2:duration=longest:normalize=0[a]':';[voice]anull[a]';
       args.push('-filter_complex',filter,'-map','[v]','-map','[a]','-t',String(DURATION),'-c:v','libx264','-preset','ultrafast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','lista-buenos.mp4');
       const result=await ff.exec(args,240000);if(id!==job)return;if(result!==0)throw new Error('No se pudo terminar el video. Inténtalo de nuevo.');
-      blob=new Blob([await ff.readFile('lista-buenos.mp4')],{type:'video/mp4'});filename='Lista-de-los-buenos-'+text().replace(/[^\p{L}\p{N}-]/gu,'-')+'-'+scene.value+'.mp4';url=URL.createObjectURL(blob);$('#lv-result').src=url;$('#lv-result').hidden=false;window.SANTA_VIDEO_SHARE.update('lv',blob,filename);progress.value=100;status.textContent='¡Video listo! Santa pronuncia únicamente tu nombre después de «es», sincronizado con las letras doradas. Descárgalo o compártelo.';save(blob,filename);
+      blob=new Blob([await ff.readFile('lista-buenos.mp4')],{type:'video/mp4'});filename='Lista-de-los-buenos-'+text().replace(/[^\p{L}\p{N}-]/gu,'-')+'-'+scene.value+'.mp4';url=URL.createObjectURL(blob);$('#lv-result').src=url;$('#lv-result').hidden=false;window.SANTA_VIDEO_SHARE.update('lv',blob,filename);progress.value=100;$('#lv-export').textContent='✓ Video creado';status.textContent='✓ ¡Tu video está listo! Míralo aquí abajo y luego descárgalo o compártelo (también con código QR).';setTimeout(()=>$('#lv-result').scrollIntoView({block:'center',behavior:'smooth'}),100);
     }catch(e){if(id===job)status.textContent=e.message||'No se pudo crear el video.';}
     finally{if(id===job){worker?.terminate();worker=null;promise=null;lock(false);}}
   }
@@ -184,7 +184,7 @@
   for(const el of [voice,music])el.addEventListener('change',()=>{audioState();invalidate();});
   name.addEventListener('input',()=>{audioState(true);invalidate();canvas.setAttribute('aria-label',`Santa en movimiento. Nombre que se revelará: ${text()||'por completar'}.`);});
   form.addEventListener('submit',e=>{e.preventDefault();if(valid(true)){invalidate();status.textContent='Tu nombre grabado está preparado. Toca Ver mi animación para escuchar el anuncio y únicamente ese nombre.';}});
-  $('#lv-play').addEventListener('click',play);$('#lv-export').addEventListener('click',exportVideo);
+  $('#lv-play').addEventListener('click',play);$('#lv-export').addEventListener('click',exportVideo);$('#lv-download').addEventListener('click',()=>{if(blob)save(blob,filename);});
   $('#lv-cancel').addEventListener('click',()=>{++job;worker?.terminate();worker=null;promise=null;lock(false);status.textContent='Video cancelado. Puedes volver a intentarlo.';});
   $('#lv-image').addEventListener('click',async()=>{if(!valid())return;if(!cover){status.textContent='Espera a que cargue la escena.';return;}stop();const c=document.createElement('canvas');c.width=1080;c.height=1920;const cc=c.getContext('2d');cc.drawImage(cover,0,0,1080,1920);overlay(cc,CUT-.6);save(await canvasBlob(c),'Portada-'+text()+'-'+scene.value+'.png');});
   source.addEventListener('loadeddata',()=>{$('#lv-loading').hidden=true;draw();});source.addEventListener('error',()=>{$('#lv-loading').textContent='No se pudo cargar el video. Revisa tu conexión y recarga la página.';});

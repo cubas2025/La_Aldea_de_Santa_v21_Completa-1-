@@ -36,7 +36,7 @@
   function stopPreview(){++animationId;cancelAnimationFrame(raf);raf=0;animating=false;portrait.pause();for(const a of [previewMusic,previewVoice])if(a){a.pause();a.src='';}previewMusic=null;previewVoice=null;$('#sl-play').textContent='Ver animación de 15 segundos';}
   function invalidate(){
     window.SANTA_VIDEO_SHARE.update('sl',null,'');
-    stopPreview();videoBlob=null;$('#sl-share-video').disabled=true;$('#sl-result').pause();$('#sl-result').hidden=true;$('#sl-result').removeAttribute('src');
+    stopPreview();videoBlob=null;$('#sl-share-video').disabled=true;$('#sl-download').disabled=true;$('#sl-video').textContent='✨ Crear mi video';$('#sl-result').pause();$('#sl-result').hidden=true;$('#sl-result').removeAttribute('src');
     if(videoURL)URL.revokeObjectURL(videoURL);videoURL='';status.textContent='Tu nombre se escribe entre los destellos. Descarga una tarjeta o un video de 15 segundos.';
   }
   async function render(){
@@ -80,7 +80,7 @@
       $('#sl-audio-help').textContent=bad?'Las grabaciones dicen «lista de los buenos». Esta tarjeta conserva la música sin una voz que contradiga su texto.':voice.value==='none'?'El video se generará sin voz. Puedes mantener o quitar la música de fondo.':cleanName()?'No hay una grabación exacta de este nombre. Elige uno de las sugerencias o selecciona «Sin voz».':'Escribe un nombre para escuchar el anuncio seguido únicamente de su grabación.';}
   }
   function valid(requireVoice=false){if(!portrait.ready()){status.textContent="Espera a que termine de cargar la foto.";return false;}if(!cleanName()){name.value='';name.reportValidity();return false;}if(requireVoice&&voice.value!=='none'&&!nameRecording()){status.textContent='Elige un nombre con grabación disponible o selecciona «Sin voz». Tu tarjeta sí puede descargarse con cualquier nombre.';name.focus();return false;}return form.reportValidity();}
-  function lock(value){busy=value;for(const n of form.querySelectorAll('input,select,button'))n.disabled=value;for(const n of $('#sl-gallery').querySelectorAll('button'))n.disabled=value;for(const id of ['sl-play','sl-video','sl-png','sl-pdf','sl-share-image'])$('#'+id).disabled=value;$('#sl-share-video').disabled=value||!videoBlob;$('#sl-cancel').hidden=!value;progress.hidden=!value;}
+  function lock(value){busy=value;for(const n of form.querySelectorAll('input,select,button'))n.disabled=value;for(const n of $('#sl-gallery').querySelectorAll('button'))n.disabled=value;for(const id of ['sl-play','sl-video','sl-png','sl-pdf','sl-share-image'])$('#'+id).disabled=value;$('#sl-share-video').disabled=value||!videoBlob;$('#sl-download').disabled=value||!videoBlob;$('#sl-cancel').hidden=!value;progress.hidden=!value;}
   function save(blob,file){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   function blobOf(c,type='image/png',quality){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('No se pudo crear la imagen.')),type,quality));}
   async function share(blob,file,titleText){const f=new File([blob],file,{type:blob.type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:titleText});return;}catch(err){if(err.name==='AbortError')return;}}save(blob,file);status.textContent='Archivo descargado. Adjúntalo en TikTok, WhatsApp o tu aplicación favorita.';}
@@ -109,7 +109,7 @@
   }
   async function bytes(url){const r=await fetch(url);if(!r.ok)throw new Error('No se pudo cargar el audio. Comprueba tu conexión.');return new Uint8Array(await r.arrayBuffer());}
   async function exportVideo(){
-    if(busy||!valid(true))return;if(videoBlob){save(videoBlob,videoName);return;}stopPreview();const job=++jobId;lock(true);progress.value=0;status.textContent='Preparando tu video. La primera vez se carga el módulo de exportación…';
+    if(busy||!valid(true))return;if(videoBlob){$('#sl-result').hidden=false;$('#sl-result').scrollIntoView({block:'center',behavior:'smooth'});status.textContent='✓ Tu video ya está creado. Descárgalo o compártelo con los botones de abajo.';return;}stopPreview();const job=++jobId;lock(true);progress.value=0;status.textContent='Preparando tu video. La primera vez se carga el módulo de exportación…';
     try{
       if(!await render())throw new Error('Espera a que cargue la escena y vuelve a intentarlo.');
       const voiceFile=voiceFiles[voice.value],musicOn=$('#sl-music').checked,musicTrack=selectedMusic();
@@ -136,7 +136,7 @@
       args.push('-filter_complex',filter,'-map','[v]');if(voiceFile||musicOn)args.push('-map','[a]','-c:a','aac','-b:a','160k');else args.push('-an');
       args.push('-t','15','-c:v','libx264','-preset','ultrafast','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart','santa.mp4');
       const result=await ff.exec(args,240000);if(job!==jobId)return;if(result!==0)throw new Error('El video no pudo terminar. Prueba de nuevo o descarga la imagen.');
-      const out=await ff.readFile('santa.mp4');videoBlob=new Blob([out],{type:'video/mp4'});videoName=filename()+'.mp4';videoURL=URL.createObjectURL(videoBlob);window.SANTA_VIDEO_SHARE.update('sl',videoBlob,videoName);$('#sl-result').src=videoURL;$('#sl-result').hidden=false;progress.value=100;status.textContent='¡Tu video de 15 segundos está listo! El nombre aparece después de «es» y su grabación queda sincronizada con los destellos.';save(videoBlob,videoName);
+      const out=await ff.readFile('santa.mp4');videoBlob=new Blob([out],{type:'video/mp4'});videoName=filename()+'.mp4';videoURL=URL.createObjectURL(videoBlob);window.SANTA_VIDEO_SHARE.update('sl',videoBlob,videoName);$('#sl-result').src=videoURL;$('#sl-result').hidden=false;progress.value=100;$('#sl-video').textContent='✓ Video creado';status.textContent='✓ ¡Tu video está listo! Míralo aquí abajo y luego descárgalo o compártelo (también con código QR).';setTimeout(()=>$('#sl-result').scrollIntoView({block:'center',behavior:'smooth'}),100);
     }catch(err){if(job===jobId)status.textContent=err.message||'No se pudo generar el video. Vuelve a intentarlo.';}
     finally{if(job===jobId){worker?.terminate();worker=null;workerPromise=null;lock(false);draw();}}
   }
@@ -155,7 +155,7 @@
   musicSelect.addEventListener('change',()=>{musicState();invalidate();draw();});
   $('#sl-music').addEventListener('change',()=>{musicState();invalidate();draw();});
   form.addEventListener('submit',async e=>{e.preventDefault();if(valid()){invalidate();if(await render())status.textContent='¡Tu tarjeta está lista! Puedes ver la animación o descargarla.';}});
-  $('#sl-play').addEventListener('click',preview);$('#sl-video').addEventListener('click',exportVideo);
+  $('#sl-play').addEventListener('click',preview);$('#sl-video').addEventListener('click',exportVideo);$('#sl-download').addEventListener('click',()=>{if(videoBlob)save(videoBlob,videoName);});
   $('#sl-cancel').addEventListener('click',()=>{++jobId;worker?.terminate();worker=null;workerPromise=null;lock(false);draw();status.textContent='Video cancelado. Puedes intentarlo de nuevo.';});
   $('#sl-png').addEventListener('click',async()=>{if(!valid())return;stopPreview();if(await render())save(await blobOf(canvas),filename()+'.png');});
   $('#sl-pdf').addEventListener('click',async()=>{if(!valid())return;stopPreview();if(!await render())return;const doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const h=277,w=h*9/16;doc.addImage(canvas.toDataURL('image/jpeg',.94),'JPEG',(210-w)/2,10,w,h);doc.save(filename()+'.pdf');});

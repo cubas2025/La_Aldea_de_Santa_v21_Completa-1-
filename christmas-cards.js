@@ -71,7 +71,7 @@
   }
   function invalidateVideo() {
     window.SANTA_VIDEO_SHARE.update('nc',null,'');
-    videoBlob = null; $('#nc-share').disabled = true;
+    videoBlob = null; $('#nc-share').disabled = true; $('#nc-download').disabled = true; $('#nc-video').textContent = '✨ Crear mi video';
     $('#nc-result').pause(); $('#nc-result').hidden = true; $('#nc-result').removeAttribute('src');
     if (videoURL) URL.revokeObjectURL(videoURL); videoURL = '';
     status.textContent = 'Video vertical 9:16 · 720 × 1280 · 15 segundos con música.';
@@ -156,7 +156,7 @@
     for (const node of form.querySelectorAll('input,select,textarea,button')) node.disabled = value;
     for (const node of $('#nc-gallery').querySelectorAll('button')) node.disabled = value;
     $('#nc-video').disabled = value; $('#nc-image').disabled = value;
-    $('#nc-share').disabled = value;
+    $('#nc-share').disabled = value; $('#nc-download').disabled = value || !videoBlob;
     $('#nc-cancel').hidden = !value; progress.hidden = !value;
   }
   async function getEngine(job) {
@@ -175,7 +175,7 @@
   }
   async function exportVideo(download = true) {
     if (exporting || !valid()) return false;
-    if (videoBlob) { if (download) save(videoBlob, videoName); return true; }
+    if (videoBlob) { if (download) save(videoBlob, videoName); else { $('#nc-result').hidden = false; $('#nc-result').scrollIntoView({block:'center',behavior:'smooth'}); } return true; }
     const job = ++exportJob; lock(true); progress.value = 0;
     musicPreview.pause();
     status.textContent = 'Preparando tu MP4… La primera vez se descarga el módulo de video (32 MB).';
@@ -201,7 +201,8 @@
       videoName = `${fileBase}.mp4`; videoURL = URL.createObjectURL(videoBlob);
       window.SANTA_VIDEO_SHARE.update('nc',videoBlob,videoName,caption());
       $('#nc-result').src = videoURL; $('#nc-result').hidden = false;
-      progress.value = 100; status.textContent = track ? `¡Tu video de 15 segundos está listo con ${track.title}!` : '¡Tu video de 15 segundos sin sonido está listo!';
+      progress.value = 100; $('#nc-video').textContent = '✓ Video creado';
+      status.textContent = (track ? `✓ ¡Tu video de 15 segundos está listo con ${track.title}!` : '✓ ¡Tu video de 15 segundos sin sonido está listo!') + ' Míralo aquí abajo y luego descárgalo o compártelo.';
       if (download) save(videoBlob,videoName);
       return true;
     } catch (err) {
@@ -228,7 +229,8 @@
   $('#nc-new-phrase').addEventListener('click',()=>{automatic=false;phraseIndex=(phraseIndex+7)%25;phrase.value=designs[phraseIndex].phrase;invalidateVideo();render();});
   form.addEventListener('submit',e=>{e.preventDefault();if(valid()){invalidateVideo();render();}});
   $('#nc-image').addEventListener('click',async()=>{if(!valid())return;await render();if(ready)save(await canvasBlob(),`${fileBase}.png`);});
-  $('#nc-video').addEventListener('click',()=>exportVideo(true));
+  $('#nc-video').addEventListener('click',()=>exportVideo(false));
+  $('#nc-download').addEventListener('click',()=>{if(videoBlob)save(videoBlob,videoName);});
   $('#nc-cancel').addEventListener('click',()=>{++exportJob;engine?.terminate();engine=null;enginePromise=null;lock(false);status.textContent='Video cancelado. Puedes volver a intentarlo cuando quieras.';});
   /* Compartir: crea el video de 15 s si hace falta, copia el título con #faltan y abre el menú del celular. */
   const copyCaption=async()=>{const text=caption();$('#nc-caption').value=text;try{await navigator.clipboard.writeText(text);return true;}catch{const area=$('#nc-caption');area.select();try{return document.execCommand('copy');}catch{return false;}}};

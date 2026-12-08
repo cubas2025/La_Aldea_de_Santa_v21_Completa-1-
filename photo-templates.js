@@ -23,7 +23,10 @@ function nameInfo(){const n=nameIn.value.trim();if(!n){nameStatus.textContent='E
   else nameStatus.textContent='Santa todavía no tiene este nombre grabado: el nombre se verá en pantalla y Santa hará una pausa en su lugar.';}
 function drawCover(){const T=C.TEMPLATES[tpl];canvas.width=T.w;canvas.height=T.h;root.querySelector('.pt-canvas-wrap').classList.toggle('wide',!T.vertical);
   const img=new Image();img.onload=()=>{if(scene)return;ctx.drawImage(img,0,0,T.w,T.h);ctx.fillStyle='#0008';ctx.fillRect(0,T.h*.42,T.w,T.h*.12);ctx.fillStyle='#fff3c4';ctx.font=`700 ${Math.round(T.h*.04)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText('Tu foto aparecerá aquí ✨',T.w/2,T.h*.495);ctx.textAlign='left';};img.src=cover(tpl);}
-function invalidate(){stopScene();blob=null;window.SANTA_VIDEO_SHARE?.update('pt',null,'');if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;}
+const CAPTION='¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeamagica #cubas.ai';let blobName='';
+/* Descargar y compartir (también el QR) solo se activan cuando el video ya está creado. */
+function syncReady(){$('#pt-download').disabled=!blob;window.SANTA_VIDEO_SHARE?.update('pt',blob,blobName,CAPTION);}
+function invalidate(){stopScene();blob=null;blobName='';syncReady();$('#pt-export').textContent='✨ Crear mi video';if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;}
 function stopScene(){if(scene){scene.stop();scene=null;}$('#pt-play').textContent='Ver mi animación';}
 function opts(){const lugar=placeIn.value.trim(),code=PAIS?.detect(lugar)||'',girl=genderIn.value==='girl';
   return {template:tpl,photo:photoUrl,nombre:nameIn.value.trim(),lugar,flag:PAIS?.flag(code)||'',voice:voice(),frase1:girl&&FT.frase1Nina?FT.frase1Nina:FT.frase1,frase2:girl&&FT.frase2Nina?FT.frase2Nina:FT.frase2,canvas};}
@@ -56,10 +59,10 @@ async function toMp4(webm,copyVideo=false){   // si el navegador grabó WebM, lo
 function save(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 const fileName=()=>`santa-${(nameIn.value.trim()||'foto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}`;
 $('#pt-export').addEventListener('click',async()=>{
-  if(busy)return;if(blob){save(blob,fileName()+'.mp4');return;}if(!valid())return;
+  if(busy)return;if(blob){result.hidden=false;result.scrollIntoView({block:'center',behavior:'smooth'});status.textContent='✓ Tu video ya está creado. Descárgalo o compártelo con los botones de abajo.';return;}if(!valid())return;
   stopScene();busy=true;progress.hidden=false;progress.value=0;$('#pt-cancel').hidden=false;
   for(const b of root.querySelectorAll('button:not(#pt-cancel)'))b.disabled=true;
-  status.textContent='Grabando tu video… quédate en esta pestaña (dura unos 12 segundos).';
+  status.textContent='Creando tu video… quédate en esta pestaña (dura unos 12 segundos).';
   try{
     scene=await C.felicitacion({...opts(),record:true,onProgress:v=>{progress.value=v*70;}});
     const r=await scene.done;scene=null;if(!busy||!r)return;
@@ -67,13 +70,14 @@ $('#pt-export').addEventListener('click',async()=>{
     if(!r.aac){   // MP4 con sonido AAC: el que aceptan WhatsApp, TikTok e iPhone
       const fast=ext==='mp4';status.textContent=fast?'Preparando el sonido del video…':'Convirtiendo a MP4… (en este navegador tarda un poco más)';
       try{out=await toMp4(r.blob,fast);ext='mp4';}catch{status.textContent=`No se pudo convertir: se descarga tal cual (${ext.toUpperCase()}).`;}}
-    blob=out;const name=`${fileName()}.${ext}`;progress.value=100;
+    blob=out;blobName=`${fileName()}.${ext}`;progress.value=100;
     resultUrl=URL.createObjectURL(out);result.src=resultUrl;result.hidden=false;
-    window.SANTA_VIDEO_SHARE?.update('pt',out,name,'¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeamagica #cubas.ai');
-    save(out,name);status.textContent=`✓ Video listo (${ext.toUpperCase()}): se descargó y ya puedes compartirlo.`;
+    $('#pt-export').textContent='✓ Video creado';status.textContent='✓ ¡Tu video está listo! Míralo aquí abajo y luego descárgalo o compártelo (también con código QR).';
+    setTimeout(()=>result.scrollIntoView({block:'center',behavior:'smooth'}),100);
   }catch(e){status.textContent=e.message||'No se pudo crear el video.';}
-  finally{busy=false;progress.hidden=true;$('#pt-cancel').hidden=true;for(const b of root.querySelectorAll('button'))b.disabled=false;}
+  finally{busy=false;progress.hidden=true;$('#pt-cancel').hidden=true;for(const b of root.querySelectorAll('button'))b.disabled=false;syncReady();}
 });
+$('#pt-download').addEventListener('click',()=>{if(blob)save(blob,blobName||fileName()+'.mp4');});
 $('#pt-cancel').addEventListener('click',()=>{busy=false;stopScene();status.textContent='Video cancelado.';});
 window.addEventListener('aldea:navigate',e=>{if(e.detail?.page!=='lista-buenos')stopScene();});
 nameInfo();drawCover();

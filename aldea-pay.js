@@ -43,7 +43,7 @@ const TYPES={
 /* Descargar y compartir pide el Pase Mágico (o un código antiguo que incluya esa función).
    Ver y probar lo controla aldea-cuenta.js (5 horas de prueba al registrarse con el correo). */
 const GATES=[
-  ['videos','#pt-export,[data-video-sharing="pt"] button,#sn-export,[data-video-sharing="sn"] button,#pn-download,[data-video-sharing="pn"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
+  ['videos','#pt-download,[data-video-sharing="pt"] button,#sn-download,[data-video-sharing="sn"] button,#pn-download,[data-video-sharing="pn"] button,#lv-download,#lv-image,#sl-download,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
   ['tarjetas','[data-download="card"],[data-pdf="card"],[data-share="card"],[data-download="invite"],[data-pdf="invite"],[data-share="invite"]'],
   ['colorear','#color-download'],
   ['cuentos','#story-stage button']
@@ -248,7 +248,7 @@ function unlockKey(g){
   return `${g.feature}:${own}:${extra}`;
 }
 /* El video «El primer destello» de la lista de los buenos se puede ganar con el reto del quiz. */
-const retoEligible=g=>g.feature==='videos'&&!!g.el.closest('#lv-export,#lv-image,[data-video-sharing="lv"]')&&$('#lv-scene')?.value==='original';
+const retoEligible=g=>g.feature==='videos'&&!!g.el.closest('#lv-download,#lv-image,[data-video-sharing="lv"]')&&$('#lv-scene')?.value==='original';
 const retoLeft=()=>Math.max(0,RETO_MAX-(Number(cuenta()?.state?.().gratis?.reto)||0));
 function replay(el){if(el&&document.contains(el)){bypass=true;try{el.click();}finally{bypass=false;}}}
 function grantKey(g,r){
