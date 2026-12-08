@@ -111,6 +111,22 @@ function drawMedia(ctx,media,t){
   ctx.putImageData(img,x0,y0);
 }
 
+/* Sin foto ni video: la ventana mágica muestra un cielo estrellado con el nombre en dorado (nunca la pantalla verde). */
+let fbKey='',fbCv=null;
+function fallbackMedia(info){
+  const name=(info?.nombre||'').trim(),key=name+'|'+(document.fonts?.check(`900 40px 'Playfair Display'`)?1:0);if(fbCv&&fbKey===key)return fbCv;
+  const W=420,H=560,c=fbCv||document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');fbCv=c;fbKey=key;
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1d4a');bg.addColorStop(.55,'#1d3a86');bg.addColorStop(1,'#4a1d5c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W/2,H*.48,10,W/2,H*.48,W*.75);glow.addColorStop(0,'rgba(255,214,120,.55)');glow.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
+  for(let i=0;i<120;i++){const x=(i*157)%W,y=(i*263)%H,r=((i*37)%10)/10;g.globalAlpha=.3+r*.7;g.fillStyle=i%4?'#fff6d6':'#ffd76a';g.beginPath();g.arc(x,y,.8+r*2,0,Math.PI*2);g.fill();}
+  g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
+  if(name){let s=110;const f=n=>`900 ${n}px 'Playfair Display',Georgia,serif`;g.font=f(s);while(g.measureText(name).width>W*.86&&s>30)g.font=f(--s);
+    g.lineJoin='round';g.strokeStyle='#7a3606';g.lineWidth=s*.12;g.strokeText(name,W/2,H*.48);
+    const gr=g.createLinearGradient(0,H*.48-s*.6,0,H*.48+s*.5);gr.addColorStop(0,'#fffbe8');gr.addColorStop(.45,'#ffe08a');gr.addColorStop(1,'#ffb938');g.fillStyle=gr;g.shadowColor='#ffcf66';g.shadowBlur=24;g.fillText(name,W/2,H*.48);g.shadowBlur=0;}
+  g.fillStyle='#fff3c4';g.font=`700 30px Georgia,serif`;g.fillText('✨ Feliz Navidad ✨',W/2,H*.48+(name?110:0));
+  return c;
+}
+
 /* ---------- Voz y escena ---------- */
 const bufs=new Map();
 async function decode(actx,src){if(!bufs.has(src))bufs.set(src,fetch(src).then(r=>{if(!r.ok)throw new Error('No se pudo cargar el audio.');return r.arrayBuffer();}));return actx.decodeAudioData((await bufs.get(src)).slice(0));}
@@ -134,8 +150,9 @@ async function scene({info,voice=null,music=null,media=null,canvas,record=false,
   if(info?.pais)flagImg(info.pais);
   const mv=media?.video||null,still=media?.image||null;if(mv){mv.pause();mv.currentTime=0;}
   const out=canvas||document.createElement('canvas');out.width=T.w;out.height=T.h;const ctx=out.getContext('2d',{willReadFrequently:true});
-  const paint=t=>{ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(video,0,0,T.w,T.h);drawMedia(ctx,mv||still,t);drawCard(ctx,info,t);};
-  const gain=actx.createGain();gain.gain.value=.8;   // margen: la voz original de esta plantilla ya llega muy altoconst dst=record?actx.createMediaStreamDestination():null;gain.connect(dst||actx.destination);
+  const paint=t=>{ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(video,0,0,T.w,T.h);drawMedia(ctx,mv||still||fallbackMedia(info),t);drawCard(ctx,info,t);};
+  const gain=actx.createGain();gain.gain.value=.8;   // margen: la voz original de esta plantilla ya llega muy alto
+  const dst=record?actx.createMediaStreamDestination():null;gain.connect(dst||actx.destination);
   let recorder=null,chunks=[],recStopped=null,mime='';
   if(record){
     if(!window.MediaRecorder||!out.captureStream)throw new Error('Este navegador no puede grabar video. Usa Chrome, Edge o Safari actualizados.');
@@ -203,7 +220,10 @@ function drawCover(){
     else{ctx.fillStyle='#0008';ctx.fillRect(0,T.h*.66,T.w,T.h*.08);ctx.fillStyle='#fff3c4';ctx.font=`700 ${Math.round(T.h*.03)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText('Escribe el nombre ✨',T.w/2,T.h*.71);ctx.textAlign='left';}};
   if(cover?.complete&&cover.naturalWidth)return show(cover);cover=new Image();cover.onload=()=>show(cover);cover.src=T.cover;}
 function stopScene(){musicPrev.pause();namePrev.pause();if(sc){sc.stop();sc=null;}$('#pn-play').textContent='Ver mi animación';}
-function invalidate(){stopScene();blob=null;window.SANTA_VIDEO_SHARE?.update('pn',null,'');if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;drawCover();}
+const CAPTION='¡Recibí una llamada de Santa desde su portal mágico! 🎅✨ #laaldeamagica #cubas.ia';let blobName='';
+/* Descargar y compartir (también el QR) solo se activan cuando el video ya está creado. */
+function syncReady(){$('#pn-download').disabled=!blob;window.SANTA_VIDEO_SHARE?.update('pn',blob,blobName,CAPTION);}
+function invalidate(){stopScene();blob=null;blobName='';syncReady();$('#pn-export').textContent='✨ Crear mi video';if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;drawCover();}
 function valid(){if(!nameIn.value.trim()){status.textContent='Escribe el nombre del niño o niña.';nameIn.focus();return false;}return true;}
 let typing=0;nameIn.addEventListener('input',()=>{nameInfo();clearTimeout(typing);typing=setTimeout(invalidate,180);});
 placeIn.addEventListener('input',()=>{if(!countryManual){const c=PA.detect(placeIn.value);if(c||!placeIn.value.trim())countrySel.value=c;}clearTimeout(typing);typing=setTimeout(invalidate,180);});
@@ -245,21 +265,22 @@ async function toMp4(src,copyVideo=false){   // si el navegador grabó WebM (o M
 function save(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 const fileName=()=>`llamada-de-santa-${(nameIn.value.trim()||'nombre').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}`;
 $('#pn-export').addEventListener('click',async()=>{
-  if(busy)return;if(blob){save(blob,fileName()+'.mp4');return;}if(!valid())return;
+  if(busy)return;if(blob){result.hidden=false;result.scrollIntoView({block:'center',behavior:'smooth'});status.textContent='✓ Tu video ya está creado. Descárgalo o compártelo con los botones de abajo.';return;}if(!valid())return;
   stopScene();busy=true;progress.hidden=false;progress.value=0;$('#pn-cancel').hidden=false;
   for(const b of root.querySelectorAll('button:not(#pn-cancel),input,select'))b.disabled=true;
-  status.textContent='Grabando tu video… quédate en esta pestaña (dura unos 20 segundos).';
+  status.textContent='Creando tu video… quédate en esta pestaña (dura unos 20 segundos).';
   try{
     sc=await scene({...opts(),record:true,onProgress:v=>{progress.value=v*70;}});
     const r=await sc.done;sc=null;if(!busy||!r)return;let out=r.blob,ext=r.ext;
     if(!r.aac){const fast=ext==='mp4';status.textContent=fast?'Preparando el sonido del video…':'Convirtiendo a MP4… (en este navegador tarda un poco más)';
       try{out=await toMp4(r.blob,fast);ext='mp4';}catch{status.textContent=`No se pudo convertir: se descarga tal cual (${ext.toUpperCase()}).`;}}
-    blob=out;const name=`${fileName()}.${ext}`;progress.value=100;resultUrl=URL.createObjectURL(out);result.src=resultUrl;result.hidden=false;
-    window.SANTA_VIDEO_SHARE?.update('pn',out,name,'¡Recibí una llamada de Santa desde su portal mágico! 🎅✨ #laaldeamagica #cubas.ia');
-    save(out,name);status.textContent=`✓ Video listo (${ext.toUpperCase()}): se descargó y ya puedes compartirlo.`;
+    blob=out;blobName=`${fileName()}.${ext}`;progress.value=100;resultUrl=URL.createObjectURL(out);result.src=resultUrl;result.hidden=false;
+    $('#pn-export').textContent='✓ Video creado';status.textContent='✓ ¡Tu video está listo! Míralo aquí abajo y luego descárgalo o compártelo (también con código QR).';
+    setTimeout(()=>result.scrollIntoView({block:'center',behavior:'smooth'}),100);
   }catch(e){status.textContent=e.message||'No se pudo crear el video.';}
-  finally{busy=false;progress.hidden=true;$('#pn-cancel').hidden=true;for(const b of root.querySelectorAll('button,input,select'))b.disabled=false;drawCover();}
+  finally{busy=false;progress.hidden=true;$('#pn-cancel').hidden=true;for(const b of root.querySelectorAll('button,input,select'))b.disabled=false;syncReady();drawCover();}
 });
+$('#pn-download').addEventListener('click',()=>{if(blob)save(blob,blobName||fileName()+'.mp4');});
 $('#pn-cancel').addEventListener('click',()=>{busy=false;stopScene();status.textContent='Video cancelado.';drawCover();});
 window.addEventListener('aldea:navigate',e=>{if(e.detail?.page!=='lista-buenos')stopScene();});
 document.fonts?.load(`900 60px 'Playfair Display'`).then(()=>{cache.clear();drawCover();}).catch(()=>{});

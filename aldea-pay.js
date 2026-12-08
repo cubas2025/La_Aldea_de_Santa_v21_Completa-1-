@@ -43,7 +43,7 @@ const TYPES={
 /* Descargar y compartir pide el Pase Mágico (o un código antiguo que incluya esa función).
    Ver y probar lo controla aldea-cuenta.js (5 horas de prueba al registrarse con el correo). */
 const GATES=[
-  ['videos','#pt-export,[data-video-sharing="pt"] button,#sn-export,[data-video-sharing="sn"] button,#pn-export,[data-video-sharing="pn"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
+  ['videos','#pt-export,[data-video-sharing="pt"] button,#sn-export,[data-video-sharing="sn"] button,#pn-download,[data-video-sharing="pn"] button,#lv-export,#lv-image,#sl-video,#sl-png,#sl-pdf,#sl-share-image,#sl-share-video,#ed-download,[data-video-sharing="lv"] button,[data-video-sharing="sl"] button,[data-video-sharing="ed"] button,#ninos-buenos [data-act="share"],#ninos-buenos [data-act="download"],[data-download="qr"],[data-pdf="qr"],[data-share="qr"]'],
   ['tarjetas','[data-download="card"],[data-pdf="card"],[data-share="card"],[data-download="invite"],[data-pdf="invite"],[data-share="invite"]'],
   ['colorear','#color-download'],
   ['cuentos','#story-stage button']
