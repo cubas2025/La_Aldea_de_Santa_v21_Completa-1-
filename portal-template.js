@@ -26,10 +26,10 @@ const NAME_FONT=`'Playfair Display',Georgia,serif`;
 /* ---------- Nombre escrito con polvo de estrellas ---------- */
 const cache=new Map();let layer=null;
 function sparkle(c,x,y,r,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.22:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();c.restore();}
-function layout(text){
-  const ready=document.fonts?.check(`900 40px 'Playfair Display'`)?1:0,key=text+'|'+ready;if(cache.has(key))return cache.get(key);
+function layout(text,big=false){
+  const ready=document.fonts?.check(`900 40px 'Playfair Display'`)?1:0,key=text+'|'+ready+'|'+big;if(cache.has(key))return cache.get(key);
   const W=T.w,H=T.h,S=T.text,cx=S.x*W,y=S.y*H,mask=document.createElement('canvas');mask.width=W;mask.height=H;const m=mask.getContext('2d',{willReadFrequently:true});
-  let size=Math.round(S.size*H);const font=s=>`900 ${s}px ${NAME_FONT}`;m.font=font(size);while(m.measureText(text).width>S.maxW*W&&size>16)m.font=font(--size);
+  let size=Math.round(S.size*H*(big?1.3:1));const font=s=>`900 ${s}px ${NAME_FONT}`;m.font=font(size);while(m.measureText(text).width>(big?.5:S.maxW)*W&&size>16)m.font=font(--size);
   const width=m.measureText(text).width,x0=cx-width/2,chars=[];let acc='';
   for(const ch of Array.from(text)){const a=x0+m.measureText(acc).width;acc+=ch;chars.push({a,b:x0+m.measureText(acc).width});}
   const N=chars.length,timeAtX=x=>{let k=chars.findIndex(c=>x<c.b);if(k<0)k=N-1;const c=chars[k],e=clamp((x-c.a)/Math.max(1,c.b-c.a));return (k+Math.acos(1-2*e)/Math.PI)/N;};
@@ -43,15 +43,17 @@ function penAt(L,p){const u=clamp(p)*L.N,k=Math.min(L.N-1,Math.floor(u)),c=L.cha
 const flags=new Map();
 function flagImg(code){   // la bandera (SVG) se pasa a una imagen de 240 × 180 para poder cortarla en tiras que ondean
   if(!code)return null;if(!flags.has(code)){const e={cv:null};const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=180;c.getContext('2d').drawImage(im,0,0,240,180);e.cv=c;};im.src=PA.flag(code);flags.set(code,e);}return flags.get(code).cv;}
-/* Nombre + lugar + bandera, de 5:20 a 8:16. */
-function drawCard(c,info,t){
-  const [s0,s1]=T.show;if(!info?.nombre||t<s0||t>=s1+.25)return;
-  const L=layout(info.nombre),W=T.w,H=T.h,S=T.text,dur=Math.min(1.3,Math.max(.8,L.N*.12)),p=clamp((t-s0)/dur),P=penAt(L,p);
-  const out=clamp((t-(s1-.3))/.55),alpha=1-out;   // se apaga justo cuando llega la foto
+/* Nombre + lugar + bandera: escrito en la ventana de 5:20 a 8:16; cuando llega la foto baja bajo la ventana
+   (o.steady: ya escrito, quieto y soltando polvo mágico hasta el final). o.big = letras más grandes (portada), o.res = nitidez. */
+const BELOW=.38;   // cuánto baja (fracción del alto) para quedar debajo de la ventana
+function drawCard(c,info,t,o={}){
+  const [s0,s1]=T.show,st=!!o.steady,big=!!o.big;if(!info?.nombre||(!st&&(t<s0||t>=s1+.25)))return;
+  const L=layout(info.nombre,big),W=T.w,H=T.h,S=T.text,dur=Math.min(1.3,Math.max(.8,L.N*.12)),p=st?1:clamp((t-s0)/dur),P=penAt(L,p);
+  const out=st?0:clamp((t-(s1-.3))/.55),alpha=(st?(o.alpha??1):1)*(1-out);if(alpha<=0)return;   // en la ventana se apaga justo cuando llega la foto
   c.save();c.globalAlpha=1;
   // letras gruesas doradas con borde ámbar; se borra lo que la estrella aún no escribió
-  if(!layer){layer=document.createElement('canvas');layer.width=W;layer.height=H;}
-  const g=layer.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
+  const R=o.res||1;if(!layer||layer.width!==W*R){layer=document.createElement('canvas');layer.width=W*R;layer.height=H*R;}
+  const g=layer.getContext('2d');g.setTransform(R,0,0,R,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
   g.font=L.font;g.textAlign='left';g.textBaseline='alphabetic';g.lineJoin='round';
   g.strokeStyle='#7a3304';g.lineWidth=L.size*.09;g.strokeText(info.nombre,L.x0,L.y);
   g.strokeStyle='#f2a93b';g.lineWidth=L.size*.04;g.strokeText(info.nombre,L.x0,L.y);
@@ -61,33 +63,45 @@ function drawCard(c,info,t){
   if(!P.done){g.globalCompositeOperation='destination-out';const soft=L.size*.18,eg=g.createLinearGradient(P.x-soft*.15,0,P.x+soft,0);
     eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=eg;g.fillRect(P.x-soft*.15,0,W,H);}
   const dy=-out*L.size*.6;c.translate(0,dy);
-  c.globalAlpha=.6*alpha;c.shadowColor='#ffcf66';c.shadowBlur=26;c.drawImage(layer,0,0);
-  c.globalAlpha=alpha;c.shadowColor='#2a1200';c.shadowBlur=8;c.shadowOffsetY=2;c.drawImage(layer,0,0);c.shadowOffsetY=0;c.shadowBlur=0;c.shadowColor='transparent';
+  c.globalAlpha=.6*alpha;c.shadowColor='#ffcf66';c.shadowBlur=26;c.drawImage(layer,0,0,W,H);
+  c.globalAlpha=alpha;c.shadowColor='#2a1200';c.shadowBlur=8;c.shadowOffsetY=2;c.drawImage(layer,0,0,W,H);c.shadowOffsetY=0;c.shadowBlur=0;c.shadowColor='transparent';
   // polvo que sale de la estrella y vuela a cada letra; luego titila
-  for(const d of L.dots){const age=(p-d.bt)*dur;if(age<=0)continue;const f=ez(age/.35);
+  for(const d of L.dots){const age=st?2+d.s:(p-d.bt)*dur;if(age<=0)continue;const f=ez(age/.35);
     if(f<1){const q=penAt(L,d.bt),x=q.x+(d.x-q.x)*f+Math.sin(d.s*40)*(1-f)*L.size*.25,y=q.y+(d.y-q.y)*f-Math.sin(f*Math.PI)*L.size*.18;
       c.globalAlpha=.95*alpha;c.fillStyle=d.s>.6?'#fffbe0':'#ffd96b';c.beginPath();c.arc(x,y,.8+d.s*1.5,0,Math.PI*2);c.fill();}
     else{const tw=Math.pow(Math.abs(Math.sin(t*3+d.s*50)),6),a=Math.max(.1,1-(age-.35)*1.6)*.6+tw*.5;if(a<.15||(d.s<.55&&age>.9))continue;
       c.globalAlpha=Math.min(1,a)*alpha;c.fillStyle='#fff6cc';c.beginPath();c.arc(d.x,d.y-out*L.size*(1+d.s),.6+d.s,0,Math.PI*2);c.fill();}}
   for(let i=0;i<14;i++){const d=L.dots[(i*997)%Math.max(1,L.dots.length)];if(!d||d.bt>p)continue;const a=Math.pow(Math.abs(Math.sin(t*2.2+i*1.7)),10);if(a<.05)continue;
     c.globalAlpha=a*alpha;c.fillStyle='#fffbe6';sparkle(c,d.x,d.y,i%4?6:11,t*.5+i);}
-  if(t<s0+dur+.3){const fa=(P.done?1-clamp((t-s0-dur)/.3):1)*alpha,r=L.size*.17*(1+.15*Math.sin(t*25));
+  // polvo mágico que emana del nombre ya escrito: granitos dorados que suben y se apagan, con alguna estrellita
+  if(p>=1&&L.dots.length){for(let i=0;i<38;i++){const d=L.dots[(i*7919)%L.dots.length],ph=(t*.42+i*.618)%1,e=Math.sin(ph*Math.PI);
+      const x=d.x+Math.sin(t*1.7+i*2.3)*L.size*.3*ph,y=d.y-ph*L.size*1.9;
+      c.globalAlpha=e*.9*alpha;c.fillStyle=i%3?'#ffe08a':'#fffbe6';c.beginPath();c.arc(x,y,(.9+(i%4)*.55)*(1-ph*.5),0,Math.PI*2);c.fill();
+      if(i%6===0){c.globalAlpha=e*.85*alpha;c.fillStyle='#fffdf2';sparkle(c,x,y,4+4*e,t*1.5+i);}}}
+  if(!st&&t<s0+dur+.3){const fa=(P.done?1-clamp((t-s0-dur)/.3):1)*alpha,r=L.size*.17*(1+.15*Math.sin(t*25));
     for(let i=0;i<20;i++){const bt=p-i*.015;if(bt<0)break;const q=penAt(L,bt),age=i*.015*dur;c.globalAlpha=fa*(1-i/20)*.85;c.fillStyle=i%3?'#ffe08a':'#fffaf0';
       c.beginPath();c.arc(q.x+Math.sin(i*2.7+t*9)*3*i/8,q.y+age*age*160+i,1.8*(1-i/24),0,Math.PI*2);c.fill();}
     c.shadowColor='#fff1b0';c.shadowBlur=20;c.globalAlpha=fa;c.fillStyle='#fffdf2';sparkle(c,P.x,P.y,r,t*3);c.globalAlpha=fa*.9;c.fillStyle='#ffe28a';sparkle(c,P.x,P.y,r*.55,-t*4+.4);c.shadowBlur=0;}
   // lugar y bandera, cuando el nombre ya está escrito
-  const pz=ez((t-s0-dur*.7)/.5)*alpha,place=info.lugar||(info.pais?PA.name(info.pais):'');
-  if(pz>0&&place){let ps=Math.round(H*.03);c.font=`700 ${ps}px 'Cormorant Garamond',Georgia,serif`;while(c.measureText(place).width>S.maxW*W&&ps>12)c.font=`700 ${--ps}px 'Cormorant Garamond',Georgia,serif`;
-    c.textAlign='center';c.textBaseline='alphabetic';c.globalAlpha=pz;c.lineJoin='round';c.strokeStyle='rgba(60,25,0,.85)';c.lineWidth=5;c.strokeText(place,S.x*W,S.place*H+(1-pz)*8);
-    c.shadowColor='#ffd27a';c.shadowBlur=10;c.fillStyle='#fff3cf';c.fillText(place,S.x*W,S.place*H+(1-pz)*8);c.shadowBlur=0;}
-  const fl=flagImg(info.pais),fz=ez((t-s0-dur*.85)/.5)*alpha;
-  if(fl&&fz>0){const fw=W*.13,fh=fw*.75,fx=S.x*W-fw/2,fy=S.flag*H-fh/2+(1-fz)*10,strips=18,sw=fw/strips;   // la bandera ondea
+  const pz=(st?1:ez((t-s0-dur*.7)/.5))*alpha,place=info.lugar||(info.pais?PA.name(info.pais):'');
+  const placeY=(S.y+(S.place-S.y)*(big?1.3:1))*H,flagY=(S.y+(S.flag-S.y)*(big?1.38:1))*H;
+  if(pz>0&&place){let ps=Math.round(H*.03*(big?1.45:1));c.font=`700 ${ps}px 'Cormorant Garamond',Georgia,serif`;while(c.measureText(place).width>(big?.5:S.maxW)*W&&ps>12)c.font=`700 ${--ps}px 'Cormorant Garamond',Georgia,serif`;
+    c.textAlign='center';c.textBaseline='alphabetic';c.globalAlpha=pz;c.lineJoin='round';c.strokeStyle='rgba(60,25,0,.85)';c.lineWidth=big?6:5;c.strokeText(place,S.x*W,placeY+(1-pz)*8);
+    c.shadowColor='#ffd27a';c.shadowBlur=10;c.fillStyle='#fff3cf';c.fillText(place,S.x*W,placeY+(1-pz)*8);c.shadowBlur=0;}
+  const fl=flagImg(info.pais),fz=(st?1:ez((t-s0-dur*.85)/.5))*alpha;
+  if(fl&&fz>0){const fw=W*.13*(big?1.35:1),fh=fw*.75,fx=S.x*W-fw/2,fy=flagY-fh/2+(1-fz)*10,strips=18,sw=fw/strips;   // la bandera ondea
     c.globalAlpha=fz;c.shadowColor='rgba(255,210,120,.9)';c.shadowBlur=16;c.fillStyle='rgba(255,236,180,.95)';c.beginPath();c.roundRect(fx-4,fy-4,fw+8,fh+8,8);c.fill();c.shadowBlur=0;
     for(let i=0;i<strips;i++){const off=Math.sin(t*5+i*.5)*fh*.04*(i/strips),sh=1-.12*Math.max(0,Math.sin(t*5+i*.5+1));
       c.drawImage(fl,i*fl.width/strips,0,fl.width/strips,fl.height,fx+i*sw,fy+off,sw+.6,fh);
       if(sh<1){c.globalAlpha=fz*(1-sh)*1.5;c.fillStyle='#000';c.fillRect(fx+i*sw,fy+off,sw+.6,fh);c.globalAlpha=fz;}}}
   c.restore();
 }
+
+/* Cuando llega la foto, el nombre, el lugar y la bandera aparecen debajo de la ventana y se quedan hasta el final. */
+function drawBelow(c,info,t){const s1=T.show[1];if(!info?.nombre||t<s1-.1)return;
+  c.save();c.translate(0,T.h*BELOW);drawCard(c,info,t,{steady:true,alpha:ez((t-s1+.1)/.6)});c.restore();}
+/* La bandera se carga como imagen: espera a que esté lista (portada). */
+function flagReady(code){return new Promise(r=>{if(!code)return r();let n=0;const k=()=>{if(flagImg(code)||n++>40)r();else setTimeout(k,50);};k();});}
 
 /* ---------- La foto o el video, fundido en la ventana ---------- */
 const mediaCv=document.createElement('canvas');
@@ -150,7 +164,7 @@ async function scene({info,voice=null,music=null,media=null,canvas,record=false,
   if(info?.pais)flagImg(info.pais);
   const mv=media?.video||null,still=media?.image||null;if(mv){mv.pause();mv.currentTime=0;}
   const out=canvas||document.createElement('canvas');out.width=T.w;out.height=T.h;const ctx=out.getContext('2d',{willReadFrequently:true});
-  const paint=t=>{ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(video,0,0,T.w,T.h);drawMedia(ctx,mv||still||fallbackMedia(info),t);drawCard(ctx,info,t);};
+  const paint=t=>{ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(video,0,0,T.w,T.h);drawMedia(ctx,mv||still||fallbackMedia(info),t);drawCard(ctx,info,t);drawBelow(ctx,info,t);};
   const gain=actx.createGain();gain.gain.value=.8;   // margen: la voz original de esta plantilla ya llega muy alto
   const dst=record?actx.createMediaStreamDestination():null;gain.connect(dst||actx.destination);
   let recorder=null,chunks=[],recStopped=null,mime='';
@@ -192,7 +206,7 @@ async function scene({info,voice=null,music=null,media=null,canvas,record=false,
     clean();actx.close().catch(()=>{});return result;})();
   return {canvas:out,done,stop(){clean();resolveEnd();}};
 }
-window.ALDEA_PORTAL={T,scene,drawCard,drawMedia,nameStart};
+window.ALDEA_PORTAL={T,scene,drawCard,drawBelow,drawMedia,nameStart};
 
 /* ---------- Estudio en la página ---------- */
 const root=$('#portal-nombre');if(!root)return;
@@ -216,7 +230,7 @@ function drawCover(){
   if(sc)return;canvas.width=T.w;canvas.height=T.h;
   const show=img=>{if(sc)return;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(img,0,0,T.w,T.h);
     if(media)drawMedia(ctx,media.video||media.image,12);
-    const i=info();if(i.nombre){ctx.save();ctx.translate(0,T.h*.36);drawCard(ctx,i,T.show[0]+2);ctx.restore();}   // portada: la foto en la ventana y debajo el nombre, el lugar y la bandera
+    const i=info();if(i.nombre){ctx.save();ctx.translate(0,T.h*BELOW);drawCard(ctx,i,T.show[0]+2,{steady:true});ctx.restore();}   // portada: la foto en la ventana y debajo el nombre, el lugar y la bandera
     else{ctx.fillStyle='#0008';ctx.fillRect(0,T.h*.66,T.w,T.h*.08);ctx.fillStyle='#fff3c4';ctx.font=`700 ${Math.round(T.h*.03)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText('Escribe el nombre ✨',T.w/2,T.h*.71);ctx.textAlign='left';}};
   if(cover?.complete&&cover.naturalWidth)return show(cover);cover=new Image();cover.onload=()=>show(cover);cover.src=T.cover;}
 function stopScene(){musicPrev.pause();namePrev.pause();if(sc){sc.stop();sc=null;}$('#pn-play').textContent='Ver mi animación';}
@@ -281,6 +295,19 @@ $('#pn-export').addEventListener('click',async()=>{
   finally{busy=false;progress.hidden=true;$('#pn-cancel').hidden=true;for(const b of root.querySelectorAll('button,input,select'))b.disabled=false;syncReady();drawCover();}
 });
 $('#pn-download').addEventListener('click',()=>{if(blob)save(blob,blobName||fileName()+'.mp4');});
+/* Portada (1080 × 1920): la foto en la ventana y debajo el nombre, el lugar y la bandera en letras grandes. */
+$('#pn-image')?.addEventListener('click',async()=>{
+  if(busy||!valid())return;status.textContent='Preparando la portada…';
+  try{
+    const img=cover?.complete&&cover.naturalWidth?cover:await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('No se pudo cargar la portada.'));im.src=T.cover;});
+    const base=document.createElement('canvas');base.width=T.w;base.height=T.h;const b=base.getContext('2d',{willReadFrequently:true});
+    b.drawImage(img,0,0,T.w,T.h);if(media)drawMedia(b,media.video||media.image,12);
+    const i=info();try{await document.fonts?.load(`900 60px 'Playfair Display'`);await document.fonts?.load(`700 40px 'Cormorant Garamond'`);}catch{}await flagReady(i.pais);
+    const K=1.5,c=document.createElement('canvas');c.width=T.w*K;c.height=T.h*K;const g=c.getContext('2d');g.drawImage(base,0,0,c.width,c.height);
+    g.save();g.scale(K,K);g.translate(0,T.h*BELOW);drawCard(g,i,2.2,{steady:true,big:true,res:K});g.restore();
+    const bl=await new Promise(r=>c.toBlob(r,'image/png'));save(bl,`portada-${fileName()}.png`);status.textContent='✓ Portada descargada.';
+  }catch(e){status.textContent=e.message||'No se pudo crear la portada.';}
+});
 $('#pn-cancel').addEventListener('click',()=>{busy=false;stopScene();status.textContent='Video cancelado.';drawCover();});
 window.addEventListener('aldea:navigate',e=>{if(e.detail?.page!=='lista-buenos')stopScene();});
 document.fonts?.load(`900 60px 'Playfair Display'`).then(()=>{cache.clear();drawCover();}).catch(()=>{});
