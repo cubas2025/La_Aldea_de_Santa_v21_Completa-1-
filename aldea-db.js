@@ -232,6 +232,16 @@ async function liveStatus(){
   return data?{liveNow:!!data.en_vivo,tiktokUser:data.tiktok_usuario||'',youtube:data.youtube||''}:null;
 }
 
+/* «📺 Programación del canal»: parrilla y «Transmitir ahora» (tabla transmision). Llama a onRow con la fila al abrir,
+   al instante cuando cambias algo en /admin y, por si se corta el aviso, cada 60 s. Sin la actualización SQL: onRow(null). */
+async function watchPrograma(onRow){
+  const sb=await client(),cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta';
+  const load=async()=>{const {data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle();onRow(error?null:data||null);};
+  await load();
+  sb.channel('programa-canal').on('postgres_changes',{event:'UPDATE',schema:'public',table:'transmision'},p=>{if(p.new)onRow(p.new);}).subscribe();
+  setInterval(()=>load().catch(()=>{}),60000);
+}
+
 /* Nombres grabados desde el panel privado: se suman a la lista de Santa (window.SANTA_NAME_AUDIO),
    que comparten el en vivo, las tarjetas, los videos y las llamadas. */
 async function extraNames(){
@@ -248,7 +258,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

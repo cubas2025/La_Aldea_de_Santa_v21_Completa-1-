@@ -47,7 +47,7 @@ $('#ad-logout').addEventListener('click',async()=>{await sb.auth.signOut();show(
 function openTab(name){
   for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===name));
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
-  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),cuentas:()=>loadAcc(true),pases:loadPases,destello:loadDst,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
+  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),cuentas:()=>loadAcc(true),pases:loadPases,destello:loadDst,ranking:loadRk,transmision:()=>{loadLive();loadAir();},programa:loadProg})[name]?.();
 }
 for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
 /* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
@@ -329,6 +329,116 @@ $('#ad-live-form').addEventListener('submit',async e=>{
   st.textContent=row.en_vivo?'✓ Listo: la web ya muestra «Santa está EN VIVO» (en máximo 2 minutos para quien ya la tenía abierta).':'✓ Guardado: el cartel «EN VIVO» está apagado.';
   toast('Transmisión guardada.');
 });
+
+/* 📺 Programación del canal: qué toca ahora, «Transmitir ahora» y la parrilla de horarios (programacion.js) */
+const PG=window.ALDEA_PROGRAMA;
+let pgRow=null,pgData=null,pgDay='semana',pgClockT=0,pgDirty=false,pgTemp=0;
+const PG_DAYS=[['semana','Lunes a viernes'],['sabado','Sábado'],['domingo','Domingo'],['temp','🎉 Temporadas'],['fecha','📅 Fechas especiales']];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mdText=md=>{const [m,d]=String(md).split('-').map(Number);return m&&d?`${d} de ${MESES[m-1]}`:md;};
+const pgModeOpts=sel=>Object.entries(PG.MODOS).map(([k,m])=>`<option value="${k}"${k===sel?' selected':''}>${m.e} ${esc(m.t)}</option>`).join('');
+function pgCopy(o){return JSON.parse(JSON.stringify(o));}
+async function loadProg(){
+  if(!PG)return;const st=$('#ad-pg-status');
+  const base=new URL('./',location.href).href;$('#ad-pg-url-h').value=base+'en-vivo-youtube.html';$('#ad-pg-url-v').value=base+'en-vivo-vertical.html';
+  $('#ad-pg-force-modo').innerHTML=pgModeOpts('cuentos');
+  const {data,error}=await sb.from('transmision').select('programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta').eq('id',1).maybeSingle();
+  if(error){st.textContent='Falta un paso: ejecuta supabase/actualizacion-programacion.sql en el SQL Editor de Supabase. Mientras tanto ves la parrilla sugerida.';pgRow=null;}
+  else{pgRow=data||null;st.textContent=data?.programa?'':'Todavía no guardaste una parrilla: estás viendo la sugerida. Ajústala y toca «Guardar parrilla».';}
+  if(!pgDirty)pgData=pgCopy(PG.normalize(pgRow?.programa||null));delete pgData.__ok;
+  pgRenderDays();pgRender();pgNow();clearInterval(pgClockT);pgClockT=setInterval(pgNow,1000);
+}
+function pgNow(){
+  if(!PG||$('[data-pane="programa"]').hidden){clearInterval(pgClockT);return;}
+  const now=Date.now(),L=PG.lima(now);
+  $('#ad-pg-clock').textContent=`🕒 Hora de Perú: ${PG.hhmm(now)}:${String(L.sec).padStart(2,'0')} · ${PG.DIAS[L.dow]}`;
+  const R=PG.resolve(pgData,now),ov=PG.override(pgRow,now),back=ov?PG.resolve(pgData,ov.end).now:null;
+  const box=$('#ad-pg-now');
+  const html=(ov?`<div class="ad-pg-live ov"><span>🔴 ESPECIAL AL AIRE · hasta las ${esc(PG.ampm(ov.end))}</span><b>${ov.e} ${esc(ov.titulo)}</b><small>Después vuelve la parrilla: ${back.e} ${esc(back.titulo)}</small></div>`
+    :`<div class="ad-pg-live"><span>🔴 AL AIRE AHORA · ${esc(PG.ampm(R.now.start))} – ${esc(PG.ampm(R.now.end))}</span><b>${R.now.e} ${esc(R.now.titulo)}</b><small>${esc(R.now.nombre)}${R.now.temp?` · 🎉 Temporada ${esc(R.now.temp)}`:''}</small></div>`)
+    +`<ol class="ad-pg-next">${R.later.slice(0,4).map(x=>`<li><i>${esc(PG.ampm(x.start))}</i> ${x.e} ${esc(x.titulo)}</li>`).join('')}</ol>`;
+  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html;}
+  $('#ad-pg-unforce').disabled=!ov;
+}
+function pgList(){if(pgDay==='temp')return pgData.temporadas?.[pgTemp]?.bloques||null;
+  if(pgDay!=='fecha')return pgData[pgDay]||(pgData[pgDay]=[]);const k=$('#ad-pg-date').value.trim();if(!/^\d{2}-\d{2}$/.test(k))return null;return pgData.fechas[k]||(pgData.fechas[k]=[]);}
+function pgRenderDays(){
+  const fechas=Object.keys(pgData.fechas||{}).sort();
+  $('#ad-pg-days').innerHTML=PG_DAYS.map(([k,t])=>`<button type="button" data-pgday="${k}" aria-pressed="${k===pgDay}">${t}</button>`).join('')
+    +(fechas.length?` <span class="fine">Guardadas: ${fechas.map(f=>`<button type="button" class="ad-pg-fchip" data-pgdate="${f}">${f}</button>`).join(' ')}</span>`:'');
+  $('#ad-pg-date-row').hidden=pgDay!=='fecha';
+  $('#ad-pg-temp-row').hidden=pgDay!=='temp';
+  if(pgDay==='temp')pgRenderTemps();
+}
+/* Temporadas: chips para elegir, campos de la elegida y la tabla de horarios debajo */
+function pgRenderTemps(){
+  const list=pgData.temporadas||(pgData.temporadas=[]);if(pgTemp>=list.length)pgTemp=Math.max(0,list.length-1);
+  const today=PG.seasonOf({...pgData,temporadas:list});
+  $('#ad-pg-temps').innerHTML=list.map((t,i)=>`<button type="button" data-pgtemp="${i}" aria-pressed="${i===pgTemp}">${esc(t.nombre||'Sin nombre')} <small>${esc(mdText(t.desde))} – ${esc(mdText(t.hasta))}${today&&today.nombre===t.nombre&&today.desde===t.desde?' · al aire hoy':''}</small></button>`).join('')
+    +`<button type="button" data-pgtemp="new">＋ Nueva temporada</button>`;
+  const t=list[pgTemp];$('#ad-pg-temp-fields').hidden=!t;
+  if(t){$('#ad-pg-t-nombre').value=t.nombre||'';$('#ad-pg-t-desde').value=t.desde||'';$('#ad-pg-t-hasta').value=t.hasta||'';$('#ad-pg-t-tipo').value=t.tipo==='estelar'?'estelar':'dia';}
+  pgTempHelp();
+}
+function pgTempHelp(){const t=pgData.temporadas?.[pgTemp],h=$('#ad-pg-t-help');if(!t){h.textContent='Crea una temporada con «＋ Nueva temporada».';return;}
+  const bad=!PG.validMD(t.desde)||!PG.validMD(t.hasta);
+  h.textContent=bad?'⚠️ Escribe las fechas como mes-día: 12-26, 01-06…'
+    :`Del ${mdText(t.desde)} al ${mdText(t.hasta)} (incluido)${t.desde>t.hasta?', cruzando el año nuevo':''}. `+(t.tipo==='estelar'?'Los horarios de abajo deben estar entre las 18:00 y las 22:00; a las 22:00 vuelve la parrilla normal.':'Los horarios de abajo reemplazan el día completo.');}
+$('#ad-pg-temps').addEventListener('click',e=>{const b=e.target.closest('[data-pgtemp]');if(!b)return;
+  if(b.dataset.pgtemp==='new'){pgData.temporadas.push({nombre:'Nueva temporada',desde:'',hasta:'',tipo:'estelar',bloques:[{h:'18:00',modo:'musica',titulo:''},{h:'20:00',modo:'cuentos',titulo:''}]});pgTemp=pgData.temporadas.length-1;pgDirty=true;}
+  else pgTemp=+b.dataset.pgtemp;
+  pgRenderTemps();pgRender();});
+for(const [id,k] of [['#ad-pg-t-nombre','nombre'],['#ad-pg-t-desde','desde'],['#ad-pg-t-hasta','hasta'],['#ad-pg-t-tipo','tipo']])
+  $(id).addEventListener(k==='tipo'?'change':'input',e=>{const t=pgData.temporadas?.[pgTemp];if(!t)return;t[k]=e.target.value.trim();pgDirty=true;
+    if(k==='nombre'){const c=$(`#ad-pg-temps [data-pgtemp="${pgTemp}"]`);if(c)c.firstChild.textContent=(t.nombre||'Sin nombre')+' ';}else pgRenderTemps();pgTempHelp();pgNow();});
+$('#ad-pg-t-del').addEventListener('click',()=>{const t=pgData.temporadas?.[pgTemp];if(!t||!confirm(`¿Borrar la temporada «${t.nombre}»? (Se borra al guardar la parrilla.)`))return;pgData.temporadas.splice(pgTemp,1);pgTemp=0;pgDirty=true;pgRenderTemps();pgRender();pgNow();});
+function pgRender(){
+  const list=pgList(),tb=$('#ad-pg-rows');
+  if(!list&&pgDay==='temp'){tb.innerHTML='<tr><td colspan="4" class="fine">Elige una temporada o crea una nueva para ver sus horarios.</td></tr>';return;}
+  if(!list){tb.innerHTML='<tr><td colspan="4" class="fine">Escribe una fecha (mes-día, por ejemplo 12-24) para ver o crear su programación.</td></tr>';return;}
+  list.sort((a,b)=>PG.toMin(a.h)-PG.toMin(b.h));
+  tb.innerHTML=list.length?list.map((x,i)=>`<tr data-i="${i}"><td><input type="time" value="${esc(x.h)}" data-f="h" aria-label="Hora de inicio"></td><td><select data-f="modo" aria-label="Programa">${pgModeOpts(x.modo)}</select></td><td><input value="${esc(x.titulo)}" maxlength="80" data-f="titulo" placeholder="${esc(PG.MODOS[x.modo]?.t||'')}" aria-label="Título"></td><td><button type="button" class="button outline small" data-pgdel="${i}" aria-label="Quitar este horario">✕</button></td></tr>`).join('')
+    :'<tr><td colspan="4" class="fine">Sin horarios: agrega el primero (por ejemplo 00:00).</td></tr>';
+}
+$('#ad-pg-days').addEventListener('click',e=>{const d=e.target.closest('[data-pgday]'),f=e.target.closest('[data-pgdate]');
+  if(f){pgDay='fecha';$('#ad-pg-date').value=f.dataset.pgdate;}else if(d)pgDay=d.dataset.pgday;else return;pgRenderDays();pgRender();});
+$('#ad-pg-date').addEventListener('input',pgRender);
+$('#ad-pg-date-del').addEventListener('click',()=>{const k=$('#ad-pg-date').value.trim();if(pgData.fechas[k]&&confirm(`¿Quitar la programación especial del ${k}? (Se borra al guardar la parrilla.)`)){delete pgData.fechas[k];pgDirty=true;$('#ad-pg-date').value='';pgRenderDays();pgRender();}});
+$('#ad-pg-rows').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]'),list=pgList();if(!tr||!list)return;const x=list[+tr.dataset.i];x[e.target.dataset.f]=e.target.value;pgDirty=true;if(e.target.dataset.f!=='titulo')pgRender();pgNow();});
+$('#ad-pg-rows').addEventListener('click',e=>{const b=e.target.closest('[data-pgdel]'),list=pgList();if(!b||!list)return;list.splice(+b.dataset.pgdel,1);pgDirty=true;pgRender();pgNow();});
+$('#ad-pg-add').addEventListener('click',()=>{const list=pgList();if(!list){$('#ad-pg-date').focus();return;}const last=list[list.length-1];const h=last?Math.min(1439,PG.toMin(last.h)+120):0;
+  list.push({h:`${String(Math.floor(h/60)).padStart(2,'0')}:${String(h%60).padStart(2,'0')}`,modo:'lista',titulo:''});pgDirty=true;pgRender();});
+$('#ad-pg-reset').addEventListener('click',()=>{if(!confirm('¿Reemplazar toda la parrilla por la sugerida? (Se guarda solo cuando toques «Guardar parrilla».)'))return;pgData=pgCopy(PG.PARRILLA_BASE);pgDirty=true;pgRenderDays();pgRender();pgNow();});
+$('#ad-pg-save').addEventListener('click',async()=>{
+  const st=$('#ad-pg-status');
+  const badT=(pgData.temporadas||[]).find(t=>!PG.validMD(t.desde)||!PG.validMD(t.hasta)||!(t.bloques||[]).length);
+  if(badT){st.textContent=`Revisa la temporada «${badT.nombre||'sin nombre'}»: necesita fechas mes-día (por ejemplo 12-26) y al menos un horario.`;pgDay='temp';pgTemp=pgData.temporadas.indexOf(badT);pgRenderDays();pgRender();return;}
+  const clean=PG.normalize(pgData);delete clean.__ok;
+  if(!clean.semana.length){st.textContent='Lunes a viernes necesita al menos un horario.';return;}
+  st.textContent='Guardando…';
+  const {error}=await sb.from('transmision').update({programa:clean,actualizado:new Date().toISOString()}).eq('id',1);
+  if(error){st.textContent='No se pudo guardar. ¿Ejecutaste supabase/actualizacion-programacion.sql?';return;}
+  pgDirty=false;pgData=pgCopy(clean);pgRow={...(pgRow||{}),programa:clean};pgRenderDays();pgRender();pgNow();
+  st.textContent='✓ Parrilla guardada: las pantallas en Programación la usan en segundos.';toast('Parrilla guardada.');
+});
+$('#ad-pg-force').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,st=$('#ad-pg-force-status'),now=Date.now();
+  const R=PG.resolve(pgData,now),until=f.dur.value==='next'?R.now.end:now+(+f.dur.value)*60000;
+  const row={forzado_modo:f.modo.value,forzado_arg:'',forzado_titulo:f.titulo.value.trim(),forzado_hasta:new Date(until).toISOString(),actualizado:new Date().toISOString()};
+  st.textContent='Enviando…';
+  const {error}=await sb.from('transmision').update(row).eq('id',1);
+  if(error){st.textContent='No se pudo enviar. ¿Ejecutaste supabase/actualizacion-programacion.sql?';return;}
+  pgRow={...(pgRow||{}),...row};pgNow();
+  st.textContent=`✓ Al aire: ${PG.MODOS[row.forzado_modo].e} ${row.forzado_titulo||PG.MODOS[row.forzado_modo].t} hasta las ${PG.ampm(until)} (hora de Perú).`;toast('Las pantallas cambian en segundos.');
+});
+$('#ad-pg-unforce').addEventListener('click',async()=>{
+  const st=$('#ad-pg-force-status');st.textContent='Volviendo a la parrilla…';
+  const row={forzado_modo:'',forzado_titulo:'',forzado_hasta:null,actualizado:new Date().toISOString()};
+  const {error}=await sb.from('transmision').update(row).eq('id',1);
+  if(error){st.textContent='No se pudo cambiar. Inténtalo otra vez.';return;}
+  pgRow={...(pgRow||{}),...row};pgNow();st.textContent='✓ Las pantallas vuelven a la parrilla en segundos.';toast('De vuelta a la parrilla.');
+});
+for(const b of $$('[data-pg-copy]'))b.addEventListener('click',async()=>{const i=$('#'+b.dataset.pgCopy);try{await navigator.clipboard.writeText(i.value);toast('Dirección copiada.');}catch{i.select();}});
 
 /* Resumen */
 async function count(table,filter){let q=sb.from(table).select('*',{count:'exact',head:true});if(filter)q=filter(q);const {count:n}=await q;return n??0;}

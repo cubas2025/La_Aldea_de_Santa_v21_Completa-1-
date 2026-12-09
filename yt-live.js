@@ -1370,7 +1370,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','bib-fit-port','bib-fit-land');}
+function stopShow(){fotoStop();if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','show-mundo','bib-fit-port','bib-fit-land');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -1454,6 +1454,8 @@ function nocheTick(){
     clearTimeout(phraseT);phraseT=setTimeout(()=>{if(mode==='nochebuena'&&soundOn)namer?.setSound(true);},19500);}
 }
 function route(m,arg,fromPase){
+  if(m==='programa'){startPrograma();return;}
+  if(!progRouting&&!fromPase)progOn=false;   // si eliges un modo a mano, la programación se detiene hasta que vuelvas a «📺 Programación»
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
   else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos'||m==='mundo')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
@@ -1461,6 +1463,74 @@ function route(m,arg,fromPase){
   else startLista();
   refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
 }
+
+/* ---------- 📺 Programación: el en vivo como un canal de TV (horarios en hora de Perú, programacion.js) ----------
+   La pantalla cambia sola de programa según la parrilla (editable en /admin). «Transmitir ahora» desde el panel cambia
+   todas las pantallas al instante y, al vencer, vuelven a la parrilla. Cortinilla al cambiar, aviso 5 min antes,
+   guía del día cada 20 min y «AHORA / A CONTINUACIÓN» en la cinta. */
+const PG=window.ALDEA_PROGRAMA;
+let progOn=false,progRouting=false,progKey='',progRow=null,progData=PG?PG.normalize(null):null,progWatch=false,progCardT=0,progLastBump=0;
+const progSaid=new Set();
+const plainT=s=>String(s||'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
+const tempName=s=>/^temporada/i.test(s)?s:'Temporada '+s;
+const progTalk=()=>!['cuento','cuentos','mundo'].includes(mode);   // durante un cuento con voz, el narrador no lo interrumpe
+function progTarget(now=Date.now()){
+  if(!PG||!progData)return null;
+  const R=PG.resolve(progData,now),ov=PG.override(progRow,now);
+  if(!ov)return {...R.now,next:R.next,later:R.later};
+  const A=PG.resolve(progData,ov.end),back={...A.now,start:ov.end};   // al terminar el especial, vuelve la parrilla
+  return {...ov,start:now,ov:true,next:back,later:[back,...A.later]};
+}
+function progBump(t,first){
+  progLastBump=Date.now();$$('.ys-prog-bump').forEach(x=>x.remove());
+  const el=document.createElement('div');el.className='ys-prog-bump';
+  const when=t.ov?`Especial en vivo · hasta las ${PG.ampm(t.end)}`:`${PG.ampm(t.start)} – ${PG.ampm(t.end)} · hora de Perú`;
+  el.innerHTML=`<div class="ys-prog-bump-in"><span class="ys-prog-k">📺 ${t.ov?'Especial en La aldea mágica':t.temp?esc(t.temp)+' · Ahora':'Ahora en La aldea mágica'}</span><b>${esc(t.e)} ${esc(t.titulo)}</b><small>${esc(when)}</small>${t.next?`<em>⏭ Después, a las ${esc(PG.ampm(t.next.start))}: ${esc(t.next.titulo)}</em>`:''}</div>`;
+  stage.append(el);requestAnimationFrame(()=>el.classList.add('in'));
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),900);},first?4500:6000);
+  destello(.5);
+  if(!first&&progTalk())say(`Y ahora, en La aldea mágica: ${plainT(t.titulo)}.`);
+}
+function progCard(kind,t){
+  $('#ys-prog-card')?.remove();
+  const el=document.createElement('div');el.id='ys-prog-card';el.className='ys-prog-card '+kind;
+  if(kind==='next'){const n=t.next;
+    el.innerHTML=`<span class="ys-prog-k">⏰ En 5 minutos</span><b>${esc(n.e)} ${esc(n.titulo)}</b><small>A las ${esc(PG.ampm(n.start))} · hora de Perú · ¡No te vayas!</small>`;
+    if(progTalk())say(`En cinco minutos: ${plainT(n.titulo)}. ¡No te vayas!`);}
+  else{const rows=[{...t,now:true},...(t.later||[]).slice(0,3)];
+    el.innerHTML=`<span class="ys-prog-k">📺 ${t.temp?esc(tempName(t.temp)):'Hoy en La aldea mágica'} · hora de Perú</span><ul>${rows.map(r=>`<li class="${r.now?'now':''}"><i>${r.now?'AHORA':esc(PG.ampm(r.start))}</i><b>${esc(r.e)} ${esc(r.titulo)}</b></li>`).join('')}</ul>`;}
+  stage.append(el);requestAnimationFrame(()=>el.classList.add('in'));
+  clearTimeout(progCardT);progCardT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),800);},kind==='next'?10000:12000);
+}
+function progTicker(){
+  if(!progOn)return '';const t=progTarget();if(!t)return '';
+  return (t.temp&&!t.ov?`🎉 ${tempName(t.temp).toUpperCase()}     ✦     `:'')+`📺 AHORA: ${t.e} ${t.titulo}`+(t.next?`     ✦     ⏭ A LAS ${PG.ampm(t.next.start).toUpperCase()} (hora de Perú): ${t.next.e} ${t.next.titulo}`:'');
+}
+function progTick(){
+  if(!progOn||!PG)return;
+  const now=Date.now(),t=progTarget(now);if(!t)return;
+  const key=t.modo+'|'+(t.arg||'')+'|'+(t.ov?'ov':'');
+  if(key!==progKey){
+    const first=!progKey;progKey=key;
+    if(!(paseOn&&t.modo==='quiz')){progRouting=true;try{route(t.modo,t.arg||undefined);}finally{progRouting=false;}}
+    renderMode('programa');progBump(t,first);refreshTicker(true);return;
+  }
+  const nx=t.next;
+  /* Aviso 5 minutos antes del siguiente programa */
+  if(nx&&!(nx.modo===t.modo&&nx.titulo===t.titulo)){const left=nx.start-now,k='a'+nx.start;
+    if(left<=300000&&left>240000&&!progSaid.has(k)){progSaid.add(k);progCard('next',t);refreshTicker(true);return;}}
+  /* Guía del día: a los :10, :30 y :50 de cada hora (hora de Perú), si no hay otro aviso cerca */
+  const L=PG.lima(now),k='g'+Math.floor(now/60000);
+  if(L.min%20===10&&!progSaid.has(k)&&now-progLastBump>120000&&!(nx&&nx.start-now<420000)){progSaid.add(k);progCard('guide',t);}
+}
+function startPrograma(){
+  if(!PG){startLista();return;}
+  progOn=true;progKey='';
+  if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
+    window.ALDEA_DB.watchPrograma(row=>{progRow=row;progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
+  progTick();
+}
+setInterval(progTick,1000);
 
 /* ---------- Modos ---------- */
 let soundOn=false;
@@ -1573,7 +1643,7 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const k=kidTicker(),t=tickerBase();return k.length?[...k,t].join('     ✦     '):t;}
+function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker();return [pg,...k,t].filter(Boolean).join('     ✦     ');}
 function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
@@ -1634,8 +1704,8 @@ addEventListener('message',e=>{
   if(!desde||!e.data||typeof e.data.cmd!=='string')return;   // solo obedece a la página que la contiene o al panel que la abrió
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
-  else if(d.cmd==='lista')startLista();else if(d.cmd==='episodio')startEpisode(typeof d.which==='string'?d.which:'episodio1');
-  else if(['quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
+  else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
+  else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='musicvol'&&Number.isFinite(+d.v))setMusicLevel(+d.v/100,!!d.show);
@@ -1647,7 +1717,7 @@ $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">�
 if(params.get('nombre'))$('#yt-story-name').value=params.get('nombre');
 for(const b of $$('[data-modo]'))b.addEventListener('click',()=>route(b.dataset.modo));
 $('#yt-full').addEventListener('click',()=>{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='i')route('ninos');if(e.key==='l')startLista();if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;if(e.key==='f')$('#yt-full').click();if(e.key==='i')route('ninos');if(e.key==='l')route('lista');if(e.key==='g')route('programa');if(e.key==='q')route('quiz');if(e.key==='m')route('musica');if(e.key==='t')route('tarjetas');if(e.key==='n')route('nochebuena');if(e.key==='a')route('duende');if(e.key==='p')route('fotos');if(e.key==='o')route('portal');if(e.key==='c')route('cuentos');if(e.key==='k')route('colores');if(e.key==='b')route('biblia');});
 
 /* ---------- Arranque ---------- */
 /* Videos cortos que se repiten: se guardan en memoria al abrir (de a uno, en segundo plano), primero los del pase
@@ -1660,7 +1730,8 @@ setInterval(()=>refreshTicker(),60000);
 texts();
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
-  route(params.get('modo')||(navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
+  /* Sin ?modo: en OBS arranca la «📺 Programación» (canal con horarios); dentro de la web, como antes. */
+  route(params.get('modo')||(!EMBED&&PG?'programa':navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
   if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón

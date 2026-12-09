@@ -1118,3 +1118,42 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-stage.vertical .ys-story .ys-card{animation:ys-breathv 14s ease-in-out infinite alternate}
 @keyframes ys-breath{from{transform:scale(1)}to{transform:scale(1.045)}}
 @keyframes ys-breathv{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.045)}}
+/* ---------- 📺 Programación del canal: cortinilla al cambiar de programa, aviso «En 5 minutos» y guía del día ---------- */
+.ys-prog-bump{position:absolute;inset:0;z-index:26;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#0b0f1fcc 0%,#0b0f1f99 45%,transparent 75%);opacity:0;transition:opacity .6s}
+.ys-prog-bump.in{opacity:1}.ys-prog-bump.out{opacity:0}
+.ys-prog-bump-in{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:1500px;padding:42px 70px;border-radius:36px;text-align:center;
+  background:linear-gradient(135deg,#7a0d1df2,#4a0712f2);border:3px solid #ffd65c;box-shadow:0 0 0 6px #ffd65c33,0 30px 80px #000c,0 0 60px #ffd65c55;
+  transform:scale(.7) translateY(40px);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+.ys-prog-bump.in .ys-prog-bump-in{transform:none}
+.ys-prog-bump.out .ys-prog-bump-in{transform:scale(1.08);transition-duration:.6s}
+.ys-prog-k{font:800 30px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffd65c}
+.ys-prog-bump b{font:700 92px/1.05 'Cormorant Garamond',Georgia,serif;color:#fff3c4;text-shadow:0 0 22px #ffd65c99,0 4px 8px #000}
+.ys-prog-bump small{font:700 32px/1.2 'DM Sans',system-ui,sans-serif;color:#ffe7b0}
+.ys-prog-bump em{margin-top:6px;padding:10px 24px;border-radius:999px;background:#0006;font:700 28px/1.2 'DM Sans',system-ui,sans-serif;font-style:normal;color:#fff}
+.yt-stage.vertical .ys-prog-bump-in{max-width:960px;padding:40px 44px}
+.yt-stage.vertical .ys-prog-bump b{font-size:84px}
+.yt-stage.vertical .ys-prog-bump small,.yt-stage.vertical .ys-prog-bump em{font-size:30px}
+
+.ys-prog-card{position:absolute;left:50%;top:150px;z-index:24;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:720px;max-width:1300px;padding:22px 44px;border-radius:28px;text-align:center;pointer-events:none;
+  background:linear-gradient(135deg,#0b0f1ff2,#1b0e2af2);border:3px solid #ffd65c;box-shadow:0 20px 60px #000c,0 0 40px #ffd65c44;
+  opacity:0;transform:translate(-50%,-30px);transition:opacity .5s,transform .6s cubic-bezier(.2,1.3,.4,1)}
+.ys-prog-card.in{opacity:1;transform:translate(-50%,0)}.ys-prog-card.out{opacity:0;transform:translate(-50%,-20px)}
+.ys-prog-card .ys-prog-k{font-size:26px}
+.ys-prog-card b{font:700 62px/1.05 'Cormorant Garamond',Georgia,serif;color:#fff3c4;text-shadow:0 0 16px #ffd65c88}
+.ys-prog-card small{font:700 28px/1.2 'DM Sans',system-ui,sans-serif;color:#ffe7b0}
+.ys-prog-card.next{animation:ys-prog-pulse 1.6s ease-in-out infinite}
+@keyframes ys-prog-pulse{50%{box-shadow:0 20px 60px #000c,0 0 70px #ffd65caa}}
+.ys-prog-card ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;width:100%}
+.ys-prog-card li{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;padding:10px 18px;border-radius:16px;background:#ffffff10;text-align:left}
+.ys-prog-card li i{font:800 28px/1 'DM Sans',system-ui,sans-serif;font-style:normal;color:#ffd65c;font-variant-numeric:tabular-nums}
+.ys-prog-card li b{font:700 40px/1.1 'Cormorant Garamond',Georgia,serif;color:#fff}
+.ys-prog-card li.now{background:#c4142bcc;border:2px solid #ffd65c}
+.ys-prog-card li.now i{color:#fff}
+.yt-stage.vertical .ys-prog-card{top:250px;min-width:0;width:960px;padding:22px 30px}
+.yt-stage.vertical .ys-prog-card b{font-size:56px}
+.yt-stage.vertical .ys-prog-card li{grid-template-columns:140px 1fr}
+.yt-stage.vertical .ys-prog-card li b{font-size:36px}
+/* En los quizzes el aviso va abajo (sobre la cinta) para no tapar la pregunta */
+.yt-stage.show-quiz .ys-prog-card,.yt-stage.show-biblia .ys-prog-card,.yt-stage.show-ninos .ys-prog-card{top:auto;bottom:150px;padding:16px 36px}
+.yt-stage.show-quiz .ys-prog-card b,.yt-stage.show-biblia .ys-prog-card b,.yt-stage.show-ninos .ys-prog-card b{font-size:50px}
+.yt-stage.vertical.show-quiz .ys-prog-card,.yt-stage.vertical.show-biblia .ys-prog-card,.yt-stage.vertical.show-ninos .ys-prog-card{bottom:180px}

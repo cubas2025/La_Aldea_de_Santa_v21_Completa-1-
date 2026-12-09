@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
 <script defer src="name-audio-data.js"></script>
-<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="libros-promo.js"></script><script defer src="admin.js?v=cu1"></script>
+<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="libros-promo.js"></script><script defer src="programacion.js"></script><script defer src="admin.js?v=tv1"></script>
 <link rel="stylesheet" href="saved-live-panel.css">
 </head>
 <body class="admin-body">
@@ -33,7 +33,48 @@
       <button type="button" role="tab" data-tab="ranking" aria-selected="false">Ranking</button>
       <button type="button" role="tab" data-tab="codigos" aria-selected="false">Códigos</button>
       <button type="button" role="tab" data-tab="transmision" aria-selected="false">Transmisión</button>
+      <button type="button" role="tab" data-tab="programa" aria-selected="false">📺 Programación</button>
     </nav>
+    <div class="admin-pane" data-pane="programa" hidden>
+      <div class="admin-grid">
+        <section class="panel admin-card ad-pg-now"><h2>📺 Ahora en el canal</h2>
+          <p class="ad-pg-clock" id="ad-pg-clock"></p>
+          <div id="ad-pg-now" class="ad-pg-onair"></div>
+          <p class="fine">Las pantallas en modo <b>«📺 Programación»</b> siguen esta parrilla solas. En OBS, la dirección sin <code>?modo=</code> ya arranca en Programación:</p>
+          <div class="ad-pg-links"><input readonly id="ad-pg-url-h" aria-label="Dirección horizontal para OBS"><button type="button" class="button outline small" data-pg-copy="ad-pg-url-h">Copiar horizontal (YouTube)</button></div>
+          <div class="ad-pg-links"><input readonly id="ad-pg-url-v" aria-label="Dirección vertical para OBS"><button type="button" class="button outline small" data-pg-copy="ad-pg-url-v">Copiar vertical (TikTok)</button></div>
+        </section>
+        <form id="ad-pg-force" class="panel admin-card"><h2>▶ Transmitir ahora</h2>
+          <p class="fine">Cambia <b>todas las pantallas</b> en Programación (OBS incluido) en segundos. Al terminar el tiempo, vuelven solas a la parrilla.</p>
+          <label>Programa<select name="modo" id="ad-pg-force-modo"></select></label>
+          <label>Título en pantalla <span class="optional">opcional</span><input name="titulo" maxlength="80" placeholder="Ej.: Especial con Santa"></label>
+          <label>Durante<select name="dur"><option value="next">Hasta el siguiente programa de la parrilla</option><option value="30">30 minutos</option><option value="60" selected>1 hora</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>
+          <button type="submit" class="button green">▶ Transmitir ahora en todas las pantallas</button>
+          <button type="button" class="button outline" id="ad-pg-unforce">↩ Volver a la parrilla</button>
+          <p id="ad-pg-force-status" class="fine" role="status"></p>
+        </form>
+      </div>
+      <section class="panel admin-card ad-pg-grid"><h2>🗓 Parrilla de horarios <small>(hora de Perú)</small></h2>
+        <p class="fine">Cada fila es la hora en que <b>empieza</b> un programa; dura hasta la fila siguiente. Las <b>temporadas</b> cubren un rango de fechas (por ejemplo del 26 de diciembre al 6 de enero) y cambian todo el día o solo el horario estelar. Las fechas especiales (por ejemplo 12-24) reemplazan ese día completo y van por encima de todo. Ideas para que el público no se aburra: cambia de programa cada 2 o 3 horas, deja los cuentos para la noche (es cuando las familias acuestan a los niños) y anuncia los estrenos con un título llamativo.</p>
+        <div class="admin-chips" role="group" aria-label="Día de la parrilla" id="ad-pg-days"></div>
+        <div class="ad-pg-date" id="ad-pg-date-row" hidden><label>Fecha especial (mes-día)<input id="ad-pg-date" maxlength="5" placeholder="12-24" pattern="\d{2}-\d{2}"></label><button type="button" class="button outline small" id="ad-pg-date-del">Borrar esta fecha</button></div>
+        <div class="ad-pg-temp" id="ad-pg-temp-row" hidden>
+          <div class="ad-pg-temps" id="ad-pg-temps" role="group" aria-label="Temporadas"></div>
+          <div class="ad-pg-temp-fields" id="ad-pg-temp-fields">
+            <label>Nombre de la temporada<input id="ad-pg-t-nombre" maxlength="60" placeholder="Regalos de los Reyes"></label>
+            <label>Desde (mes-día)<input id="ad-pg-t-desde" maxlength="5" placeholder="12-26"></label>
+            <label>Hasta (mes-día, incluido)<input id="ad-pg-t-hasta" maxlength="5" placeholder="01-06"></label>
+            <label>Qué cambia<select id="ad-pg-t-tipo"><option value="dia">Todo el día (su propia parrilla)</option><option value="estelar">Solo el horario estelar (6 pm a 10 pm)</option></select></label>
+            <button type="button" class="button outline small" id="ad-pg-t-del">Borrar esta temporada</button>
+          </div>
+          <p class="fine" id="ad-pg-t-help"></p>
+        </div>
+        <div class="admin-table-wrap"><table class="ad-pg-table"><thead><tr><th>Empieza</th><th>Programa</th><th>Título en pantalla</th><th></th></tr></thead><tbody id="ad-pg-rows"></tbody></table></div>
+        <div class="ad-pg-actions"><button type="button" class="button outline small" id="ad-pg-add">＋ Agregar horario</button><button type="button" class="button" id="ad-pg-save">💾 Guardar parrilla</button><button type="button" class="button outline small" id="ad-pg-reset">Restaurar la parrilla sugerida</button></div>
+        <p id="ad-pg-status" class="fine" role="status"></p>
+        <p class="fine">Si al guardar sale un error, ejecuta una vez <code>supabase/actualizacion-programacion.sql</code> en el SQL Editor de Supabase.</p>
+      </section>
+    </div>
     <div class="admin-pane" data-pane="resumen">
       <div class="admin-stats" id="ad-stats"></div>
       <p class="fine">Los contadores públicos se actualizan solos en la página de inicio. El público solo ve los números.</p>
