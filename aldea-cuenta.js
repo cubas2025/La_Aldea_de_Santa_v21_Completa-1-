@@ -261,7 +261,7 @@ function render(){
   applyLock();
 }
 
-window.ALDEA_CUENTA={state:()=>({...st}),configured,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,packColorear,canView,mundoOnly,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
+window.ALDEA_CUENTA={state:()=>({...st}),configured,sb:client,hasPass,isAdmin,trialLeft,destelloActive,destelloLeft,destelloCredits,freeCredits,useDownload,activateDestello,packColorear,canView,mundoOnly,open,refresh,signOut,panelHtml:()=>panelHtml(),bindPanel};
 render();
 if(st.email)window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));
 /* Sesión guardada o regreso desde el enlace del correo: confirmamos con el servidor. */

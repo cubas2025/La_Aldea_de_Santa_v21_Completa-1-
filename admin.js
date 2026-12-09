@@ -47,7 +47,7 @@ $('#ad-logout').addEventListener('click',async()=>{await sb.auth.signOut();show(
 function openTab(name){
   for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===name));
   for(const p of $$('[data-pane]'))p.hidden=p.dataset.pane!==name;
-  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),pases:loadPases,destello:loadDst,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
+  ({resumen:loadStats,cartas:()=>loadLetters(true),nombres:loadNames,lista:loadCatalog,codigos:()=>loadCodes(true),cuentas:()=>loadAcc(true),pases:loadPases,destello:loadDst,ranking:loadRk,transmision:()=>{loadLive();loadAir();}})[name]?.();
 }
 for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{openTab(b.dataset.tab);try{localStorage.setItem('aldea-admin-tab',b.dataset.tab);}catch{}});
 /* Alturas reales de la cabecera y las pestañas (para que las barras fijas no se tapen en el celular) */
@@ -443,6 +443,46 @@ $('#ad-pase-copy').addEventListener('click',async()=>{try{await navigator.clipbo
 $('#ad-pases-refresh').addEventListener('click',loadPases);
 let paseTimer=0;$('#ad-pase-search').addEventListener('input',()=>{clearTimeout(paseTimer);paseTimer=setTimeout(loadPases,350);});
 
+/* Cuentas registradas: correo o celular y con qué está activa cada una. Ver supabase/actualizacion-cuentas.sql */
+const ACC_PAGE=300,ACC_TRIAL=5*3600000,CODE_TYPES={...TYPES,6:'Pase Mágico (código)',9:'Creador'};
+let accFilter='all',accRows=[],accTotal=0;
+const accLeft=ms=>{const m=Math.ceil(ms/60000);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;};
+function accInfo(a){
+  const now=Date.now(),out=[],codes=a.codigos||[];
+  const pase=a.pase_vence&&Date.parse(a.pase_vence)>now;
+  const paid=!!(a.admin||pase||a.destello||a.pack||codes.some(c=>c.activo));
+  const trial=!paid&&Date.parse(a.creado)+ACC_TRIAL>now;
+  if(a.admin)out.push('👑 Creador');
+  if(pase)out.push(`✨ Pase Mágico hasta el ${fechaLarga(a.pase_vence)}`);else if(a.pase_vence)out.push(`⛔ Pase Mágico venció el ${fechaLarga(a.pase_vence)}`);
+  if(a.destello)out.push(`⚡ Destello hasta ${horaCorta(a.destello.vence)} · op. <code>${esc(a.destello.operacion)}</code>`);
+  if(a.pack)out.push('🖍️ Pack 30 libros');
+  for(const c of codes)out.push(`🔑 <code class="admin-code">${esc(c.codigo)}</code> ${esc(CODE_TYPES[c.tipo]||'')} <small>(${esc(c.usos)}/${esc(c.max_usos)} dispositivos${c.activo?'':' · desactivado'})</small>`);
+  if(a.bloqueado)out.push('🚫 Tiene una compra anulada');
+  if(trial)out.push(`⏳ Prueba gratis: le quedan ${accLeft(Date.parse(a.creado)+ACC_TRIAL-now)}`);
+  if(!out.length)out.push('Sin pase (solo lo gratis)');
+  return {html:out.join('<br>'),paid,trial};
+}
+async function loadAcc(reset=true){
+  const box=$('#ad-acc');if(reset){accRows=[];box.innerHTML='<p class="fine">Cargando…</p>';}
+  const {data,error}=await sb.rpc('admin_cuentas',{p_buscar:$('#ad-acc-search').value.trim(),p_limite:ACC_PAGE,p_desde:accRows.length});
+  if(error){box.innerHTML='<p class="fine">No se pudieron cargar las cuentas. Ejecuta una vez <code>supabase/actualizacion-cuentas.sql</code> en Supabase.</p>';$('#ad-acc-count').textContent='';return;}
+  const rows=data?.filas||[];accTotal=Number(data?.total)||0;accRows=accRows.concat(rows);
+  $('#ad-acc-more').hidden=rows.length<ACC_PAGE;renderAcc();
+}
+function renderAcc(){
+  const box=$('#ad-acc'),list=accRows.map(a=>({a,i:accInfo(a)})).filter(({i})=>accFilter==='all'||(accFilter==='paid'&&i.paid)||(accFilter==='trial'&&i.trial)||(accFilter==='free'&&!i.paid&&!i.trial));
+  const paid=accRows.filter(a=>accInfo(a).paid).length;
+  $('#ad-acc-count').textContent=`${accTotal.toLocaleString('es-PE')} cuentas registradas en total · ${paid} con pase o código entre las ${accRows.length} cargadas · mostrando ${list.length}`;
+  if(!list.length){box.innerHTML='<p class="admin-empty">No hay cuentas con ese filtro.</p>';return;}
+  box.innerHTML=`<table class="admin-table"><thead><tr><th>Correo o celular</th><th>Se registró</th><th>Último ingreso</th><th>Activo con</th></tr></thead><tbody>${list.map(({a,i})=>`<tr><td>${esc(a.email||'—')}</td><td>${esc(date(a.creado))}</td><td>${esc(date(a.ultimo_ingreso))}</td><td>${i.html}</td></tr>`).join('')}</tbody></table>`;
+}
+for(const b of $$('[data-acc]'))b.addEventListener('click',()=>{accFilter=b.dataset.acc;for(const x of $$('[data-acc]'))x.setAttribute('aria-pressed',String(x===b));renderAcc();});
+$('#ad-acc-refresh').addEventListener('click',()=>loadAcc(true));
+$('#ad-acc-more').addEventListener('click',()=>loadAcc(false));
+let accTimer=0;$('#ad-acc-search').addEventListener('input',()=>{clearTimeout(accTimer);accTimer=setTimeout(()=>loadAcc(true),350);});
+$('#ad-acc-copy').addEventListener('click',async()=>{const m=accRows.filter(a=>{const i=accInfo(a);return accFilter==='all'||(accFilter==='paid'&&i.paid)||(accFilter==='trial'&&i.trial)||(accFilter==='free'&&!i.paid&&!i.trial);}).map(a=>a.email).filter(e=>e&&e.includes('@'));
+  try{await navigator.clipboard.writeText(m.join('\n'));toast(`${m.length} correos copiados.`);}catch{toast('No se pudo copiar.');}});
+
 /* Ranking del gran reto: revisar y moderar apodos. Ver supabase/actualizacion-ranking-quiz.sql */
 /* Pases Destello: el cliente lo activa solo con su número de operación; aquí se revisa. Ver supabase/actualizacion-pase-destello.sql */
 let dstFilter='activo';
@@ -500,7 +540,7 @@ $('#ad-rk-refresh').addEventListener('click',loadRk);
 let rkTimer=0;$('#ad-rk-search').addEventListener('input',()=>{clearTimeout(rkTimer);rkTimer=setTimeout(loadRk,350);});
 
 /* Códigos */
-let codePage=0;
+let codePage=0;const codeAccounts={};   /* código → correos que lo usan (supabase/actualizacion-cuentas.sql) */
 async function loadCodes(reset){
   if(reset){codePage=0;$('#ad-codes').innerHTML='';}
   let q=sb.from('codigos_acceso').select('*').order('creado_en',{ascending:false}).range(codePage*PAGE,codePage*PAGE+PAGE-1);
@@ -510,13 +550,14 @@ async function loadCodes(reset){
   if(error){$('#ad-codes').innerHTML='<p class="fine">No se pudieron cargar los códigos.</p>';return;}
   let table=$('#ad-codes table tbody');
   if(!table){$('#ad-codes').innerHTML=data.length?'<table class="admin-table"><thead><tr><th>Código</th><th>Paquete</th><th>Cliente</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table>':'<p class="admin-empty">No hay códigos con ese filtro.</p>';table=$('#ad-codes table tbody');}
+  if(data.length){try{const {data:links}=await sb.from('codigos_cuenta').select('codigo,email').in('codigo',data.map(c=>c.codigo));for(const l of links||[])(codeAccounts[l.codigo]||=new Set()).add(l.email);}catch{}}
   for(const c of data)table?.append(codeRow(c));
   $('#ad-codes-more').hidden=data.length<PAGE;codePage++;
 }
 function codeRow(c){
   const tr=document.createElement('tr');
   const state=!c.activo?'⛔ Desactivado':c.entregado?'📦 Entregado':'🆓 Libre';
-  tr.innerHTML=`<td><code class="admin-code">${esc(c.codigo)}</code></td><td>${esc(TYPES[c.tipo]||c.paquete)}</td><td>${esc(c.cliente||'—')}${c.whatsapp?`<br><small>${esc(c.whatsapp)}</small>`:''}</td><td>${esc(c.usos)}/${esc(c.max_usos)}</td><td>${state}</td><td class="admin-row-actions"><button type="button" data-a="copy">Copiar</button><button type="button" data-a="give">${c.entregado?'Editar cliente':'Entregar'}</button><button type="button" data-a="toggle">${c.activo?'Desactivar':'Activar'}</button>${c.usos?'<button type="button" data-a="reset">Reiniciar usos</button>':''}${c.whatsapp?`<a href="https://wa.me/${esc(c.whatsapp.replace(/\D/g,''))}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea mágica es: ${c.codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>`:''}</td>`;
+  tr.innerHTML=`<td><code class="admin-code">${esc(c.codigo)}</code></td><td>${esc(TYPES[c.tipo]||c.paquete)}</td><td>${esc(c.cliente||'—')}${c.whatsapp?`<br><small>${esc(c.whatsapp)}</small>`:''}${codeAccounts[c.codigo]?.size?`<br><small>✉️ ${[...codeAccounts[c.codigo]].map(esc).join(', ')}</small>`:''}</td><td>${esc(c.usos)}/${esc(c.max_usos)}</td><td>${state}</td><td class="admin-row-actions"><button type="button" data-a="copy">Copiar</button><button type="button" data-a="give">${c.entregado?'Editar cliente':'Entregar'}</button><button type="button" data-a="toggle">${c.activo?'Desactivar':'Activar'}</button>${c.usos?'<button type="button" data-a="reset">Reiniciar usos</button>':''}${c.whatsapp?`<a href="https://wa.me/${esc(c.whatsapp.replace(/\D/g,''))}?text=${encodeURIComponent(`¡Hola! 🎅 Tu código de La aldea mágica es: ${c.codigo}\nEscríbelo al tocar «Descargar» o en «Paquetes y precios».`)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>`:''}</td>`;
   const update=async(patch,msg)=>{const {data,error}=await sb.from('codigos_acceso').update(patch).eq('codigo',c.codigo).select().single();if(error)return toast('No se pudo actualizar el código.');tr.replaceWith(codeRow(data));toast(msg);};
   tr.addEventListener('click',async e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;

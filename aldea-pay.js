@@ -134,6 +134,11 @@ function verifySaved(){
       try{const tipos=await db.validateCodes(codes);codes.forEach((c,i)=>{const e=TYPES[tipos[i]];if(e)next=withEntry(next,e,c);});}
       catch{next=EMPTY();next.codes=codes;}   /* sin conexión: no se desbloquea, pero el código se conserva para el próximo intento */
     }
+    /* Con cuenta: los códigos quedan unidos al correo y se activan solos en cada dispositivo, sin gastar usos
+       (supabase/actualizacion-cuentas.sql). */
+    if(db?.configured&&db.syncCodes&&window.ALDEA_CUENTA?.state?.().email){
+      try{const mine=await db.syncCodes(next.codes);for(const r of mine||[]){const e=TYPES[r.tipo],c=String(r.codigo||'');if(e&&!next.codes.includes(c))next=withEntry(next,e,c);}}catch{}
+    }
     access=next;store.set('aldea-access',{codes:next.codes});
     try{adminOk=!!(db?.configured&&await db.adminVerified?.());}catch{adminOk=false;}
     refreshLocks();window.dispatchEvent(new CustomEvent('aldea:access',{detail:access}));
@@ -629,6 +634,9 @@ function flagFont(){
 (window.ALDEA_WHEN_SHOWN||((i,f)=>f()))(['paquetes','pedido','catalogo','buzon'],flagFont);
 
 /* Cuando cambia la cuenta (entrar, salir, pase activado), aldea-cuenta.js avisa con «aldea:cuenta». */
+/* Al entrar con la cuenta: se traen sus códigos (una vez por correo). */
+let syncedEmail='';
+window.addEventListener('aldea:cuenta',e=>{const m=e.detail?.email||'';if(m===syncedEmail)return;syncedEmail=m;if(m)(verifying||Promise.resolve()).catch(()=>{}).then(()=>verifySaved());});
 window.addEventListener('aldea:cuenta',()=>{refreshLocks();if(payDlg?.open)renderPayDialog();refreshWaLinks();window.dispatchEvent(new CustomEvent('aldea:access',{detail:access}));setTimeout(retryPending,0);});
 
 window.ALDEA_PAY={PACK,packPrice,COUNTRIES,PASS,DESTELLO,TYPES,EJEMPLOS_URL,country,setCountry,currency,fmt,passPrice,destelloPrice,openPay,payName,whatsappUrl,waMessage,refreshWaLinks,renderMethods,hasAccess,isCreator,unlocked,openGate,lookup,redeem,clearAccess,toast,copy,shareBar};

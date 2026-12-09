@@ -39,8 +39,10 @@ async function registerName(name,recorded){
   try{const sb=await client();await sb.rpc('registrar_nombre',{p_nombre:name,p_grabado:!!recorded});}catch{}
 }
 /* Devuelve el tipo de paquete (1-5), null si no existe, o lanza error si no hay conexión. */
+/* Con la sesión de la cuenta (si entró con su correo): así el código queda unido a su correo. */
+async function userClient(){const c=window.ALDEA_CUENTA;if(c?.state?.().email&&c.sb){try{return await c.sb();}catch{}}return client();}
 async function redeemCode(code){
-  const sb=await client();
+  const sb=await userClient();
   const {data,error}=await sb.rpc('canjear_codigo',{p_codigo:code});
   if(error)throw new Error(/demasiados_intentos/.test(error.message||'')?'Demasiados intentos con códigos equivocados. Espera 15 minutos y vuelve a intentarlo, o escríbenos por WhatsApp.':'No se pudo comprobar el código. Revisa tu conexión.');
   return data??null;
@@ -50,6 +52,15 @@ async function validateCodes(codes){
   const sb=await client();
   const {data,error}=await sb.rpc('validar_codigos',{p_codigos:codes});
   if(error)throw new Error('No se pudo comprobar tu código.');
+  return Array.isArray(data)?data:[];
+}
+/* Une a la cuenta los códigos de este dispositivo y devuelve todos los de la cuenta: [{codigo,tipo}].
+   null si no hay sesión o falta supabase/actualizacion-cuentas.sql. */
+async function syncCodes(codes){
+  const c=window.ALDEA_CUENTA;if(!c?.state?.().email||!c.sb)return null;
+  const sb=await c.sb();
+  const {data,error}=await sb.rpc('sincronizar_codigos',{p_codigos:(codes||[]).slice(0,10)});
+  if(error)return null;
   return Array.isArray(data)?data:[];
 }
 /* ¿La sesión del panel /admin guardada en este navegador es real y de un administrador? Lo confirma el servidor. */
@@ -237,7 +248,7 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;
