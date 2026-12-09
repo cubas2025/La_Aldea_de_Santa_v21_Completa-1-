@@ -175,6 +175,16 @@
   .live-modes button,.live-modes .live-pick{width:100%;max-width:none;min-height:32px;padding:5px 9px;font-size:.78rem;text-align:left;border-radius:10px}
   .live-v .live-layout{grid-template-columns:1fr}
 }
+/* Columna de botones con su propia barra para deslizar de arriba abajo: la rueda del ratón mueve solo los botones, no toda la página */
+@media (min-width:560px){
+  .live-h>.live-modes,.live-v>.live-modes{max-height:calc(100dvh - 96px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#ffd65c #ffffff14;scrollbar-gutter:stable}
+  .live-h>.live-modes>*,.live-v>.live-modes>*{flex:none}
+  .live-h>.live-modes::-webkit-scrollbar,.live-v>.live-modes::-webkit-scrollbar{width:10px}
+  .live-h>.live-modes::-webkit-scrollbar-track,.live-v>.live-modes::-webkit-scrollbar-track{background:#ffffff14;border-radius:10px}
+  .live-h>.live-modes::-webkit-scrollbar-thumb,.live-v>.live-modes::-webkit-scrollbar-thumb{background:#ffd65c;border-radius:10px;border:2px solid #2a0f18}
+}
+@media (min-width:900px){.live-h>.live-modes,.live-v>.live-modes{max-height:calc(100dvh - 104px)}}
 @media (min-width:560px){
   body[data-page="en-vivo"] .tabbar{display:none}
   body[data-page="en-vivo"]{padding-bottom:0}
