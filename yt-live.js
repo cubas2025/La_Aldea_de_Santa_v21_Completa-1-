@@ -406,12 +406,25 @@ function bagRise(name){
   const total=PASE_VIDS.reduce((s,v)=>s+v.dur*v.rep,0);if(!total)return;
   let t=(((posMs-PT.lista)/1000)%total+total)%total,it=PASE_VIDS[0];
   for(const v of PASE_VIDS){if(t<v.dur*v.rep){it=v;break;}t-=v.dur*v.rep;}
-  const off=t%it.dur,el=act;
-  if(el.dataset.src!==it.src){el.src=vcSrc(it.src);el.dataset.src=it.src;el.loop=true;el.muted=true;   // desde la memoria si ya se descargó
-    if(el.src.startsWith('blob:'))el.addEventListener('error',()=>{if(el.dataset.src===it.src&&el.src.startsWith('blob:')){el.src=it.src;el.play().catch(()=>{});}},{once:true});   // si falla, la dirección normal
-    const go=()=>{el.currentTime=off;el.play().catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
-    showVid(el);idle.pause();current=-1;$('#yt-title').textContent='🎅 Santa saluda a los niños del mundo';}
-  else softSync(el,off,it.dur);
+  const off=t%it.dur,el=act,now=Date.now();
+  const setSrc=(url,stage)=>{el.src=url;el.dataset.src=it.src;el.dataset.pv=stage;el._pvAt=now;el.loop=true;el.muted=true;
+    const go=()=>{el.currentTime=(((Date.now()-now)/1000)+off)%it.dur;el.play().catch(()=>{});};if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});};
+  if(el.dataset.src!==it.src){setSrc(vcSrc(it.src),'1');   // desde la memoria si ya se descargó
+    idle.pause();current=-1;$('#yt-title').textContent='🎅 Santa saluda a los niños del mundo';}
+  else if(el.dataset.pv==='alt'){}   // video de respaldo: corre solo, sin sincronizar
+  else if(el.dataset.pv!=='ok'){
+    /* Vigilante: si el video del pase no arranca en 4 s (o da error), se pide por la dirección normal;
+       si tampoco, se muestra un video normal de Santa para que la pantalla nunca quede negra. */
+    const bad=el.error||(el.readyState<2&&now-(el._pvAt||now)>4000);
+    if(el.readyState>=2&&!el.error)el.dataset.pv='ok';
+    else if(bad&&el.dataset.pv==='1'){console.warn('[pase] el video no carga, uso la dirección normal',it.src);setSrc(it.src,'2');}
+    else if(bad&&el.dataset.pv==='2'){const alt=items[0]||LAP[0];console.warn('[pase] el video del pase no carga, muestro otro video de Santa');
+      if(alt){el.src=alt.src;el.dataset.pv='alt';el.loop=true;el.muted=true;el.play().catch(()=>{});}}
+  }else{
+    if(el.readyState<2||el.error){el._stall=el._stall||now;if(now-el._stall>6000){el._stall=0;console.warn('[pase] el video se trabó, lo recargo');setSrc(it.src,'2');}}   // se trabó a mitad: se recarga
+    else{el._stall=0;softSync(el,off,it.dur);}
+  }
+  if(el.classList.contains('off')||!idle.classList.contains('off'))showVid(el);   // el video del pase siempre visible
   el.muted=true;el.loop=true;if(el.paused&&el.readyState>=2)el.play().catch(()=>{});
 }
 const paseAt=(P,i,list)=>list[(P.round*7+i)%list.length];
