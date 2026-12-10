@@ -206,3 +206,19 @@
 .live-player video.lv-off{opacity:0;pointer-events:none}
 /* Videos de promoción en el panel del creador */
 .cr-promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin:14px 0}.cr-promo-item{margin:0;display:flex;flex-direction:column;gap:8px}.cr-promo-item video{width:100%;aspect-ratio:9/16;border-radius:16px;background:#0b1d4a;object-fit:cover}.cr-promo-item figcaption{display:flex;flex-direction:column;gap:6px}.cr-promo-item .cr-row{gap:6px;flex-wrap:wrap}.cr-promo-qr{width:100%;border-radius:12px;cursor:pointer}
+
+/* 📺 Hoy en el canal (horarios del día debajo del reproductor) */
+.live-agenda{margin-top:22px;padding:18px 20px;border-radius:16px;background:#ffffff12;border:1px solid #ffe7b033}
+.live-ag-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:10px}
+.live-ag-head h3{margin:0;color:#fff;font-size:1.15rem}
+.live-ag-head span{color:#ffe7b0;font-size:.85rem}
+.live-ag-ov{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#e5153a;color:#fff;font-size:.9rem}
+.live-ag-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px}
+.live-ag-list li{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:10px;color:#fff}
+.live-ag-list li time{flex:0 0 72px;color:#ffe7b0;font-weight:700;font-size:.9rem}
+.live-ag-list li b{font-weight:700;font-size:.95rem}
+.live-ag-list li small{display:block;color:#ffffffa8;font-size:.78rem;line-height:1.35;margin-top:2px}
+.live-ag-list li em{margin-left:6px;padding:1px 7px;border-radius:5px;background:#e5153a;color:#fff;font-style:normal;font-size:.7rem;font-weight:800;letter-spacing:.06em;vertical-align:2px}
+.live-ag-list li.on{background:#ffe7b026;outline:1px solid #ffe7b066}
+.live-ag-list li.past{opacity:.5}
+.live-ag-list li.past small{display:none}

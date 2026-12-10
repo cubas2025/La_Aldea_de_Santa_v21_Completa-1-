@@ -144,7 +144,7 @@ function buildChannel(){
   if(!root)return;
   root.innerHTML=`<div class="wrap"><div class="section-heading"><div><p class="eyebrow" data-s="eyebrow"></p><h2 id="live-heading" data-h="h2"></h2></div><p data-s="intro"></p></div>
 <div class="live-format" role="group" aria-label="Formato"><button type="button" data-fmt="v" data-s="fmtV"></button><button type="button" data-fmt="h" data-s="fmtH"></button></div><button type="button" class="live-estudio-btn" id="live-studio" title="Abre una ventana solo con la transmisión y los botones al costado, para recortar en TikTok Studio u OBS">🎥 Modo estudio</button>
-<div class="live-h" id="live-h" hidden><div class="live-modes" role="tablist" aria-label="Qué ver"><button type="button" role="tab" data-hcmd="lista" aria-selected="true" data-s="hList"></button><button type="button" role="tab" data-hcmd="programa">📺 Programación</button><button type="button" role="tab" data-hcmd="nochebuena">🎄 Nochebuena</button><button type="button" role="tab" data-hcmd="reyes">👑 Reyes</button><button type="button" role="tab" data-hcmd="quiz">🎯 Quiz</button><button type="button" role="tab" data-hcmd="biblia">📖 Quiz Bíblico</button><button type="button" role="tab" data-hcmd="ninos">🧒 Quiz Niños</button><button type="button" role="tab" data-hcmd="mundo">🌍 Cuentos del mundo</button><button type="button" role="tab" data-hcmd="cuentos">📖 Cuentos</button><select class="live-pick" data-hpick="cuento" aria-label="Elegir el cuento"></select><button type="button" role="tab" data-hcmd="musica">🎵 Música</button><button type="button" role="tab" data-hcmd="duende">📜 Nombres</button><button type="button" role="tab" data-hcmd="fotos">📷 Fotos</button><button type="button" role="tab" data-hcmd="portal">✨ Portal mágico</button><button type="button" role="tab" data-hcmd="colores">🖍 Colores</button></div><div class="live-h-frame"><iframe id="live-h-frame" title="Santa en vivo · horizontal" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div><div class="live-h-bar"><button type="button" class="button small" id="live-h-sound" data-s="hSound"></button><span class="live-h-lang" role="group" aria-label="Idioma"><button type="button" data-hlang="es">ES</button><button type="button" data-hlang="en">EN</button><button type="button" data-hlang="pt">PT</button></span><button type="button" class="button outline small" id="live-h-full" data-s="hFull"></button><a class="button outline small" id="live-h-open" target="_blank" rel="noopener" data-s="hOpen"></a></div></div>
+<div class="live-h" id="live-h" hidden><div class="live-modes" role="tablist" aria-label="Qué ver"><button type="button" role="tab" data-hcmd="lista" data-s="hList"></button><button type="button" role="tab" data-hcmd="programa" aria-selected="true">📺 Programación</button><button type="button" role="tab" data-hcmd="nochebuena">🎄 Nochebuena</button><button type="button" role="tab" data-hcmd="reyes">👑 Reyes</button><button type="button" role="tab" data-hcmd="quiz">🎯 Quiz</button><button type="button" role="tab" data-hcmd="biblia">📖 Quiz Bíblico</button><button type="button" role="tab" data-hcmd="ninos">🧒 Quiz Niños</button><button type="button" role="tab" data-hcmd="mundo">🌍 Cuentos del mundo</button><button type="button" role="tab" data-hcmd="cuentos">📖 Cuentos</button><select class="live-pick" data-hpick="cuento" aria-label="Elegir el cuento"></select><button type="button" role="tab" data-hcmd="musica">🎵 Música</button><button type="button" role="tab" data-hcmd="duende">📜 Nombres</button><button type="button" role="tab" data-hcmd="fotos">📷 Fotos</button><button type="button" role="tab" data-hcmd="portal">✨ Portal mágico</button><button type="button" role="tab" data-hcmd="colores">🖍 Colores</button></div><div class="live-h-frame"><iframe id="live-h-frame" title="Santa en vivo · horizontal" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div><div class="live-h-bar"><button type="button" class="button small" id="live-h-sound" data-s="hSound"></button><span class="live-h-lang" role="group" aria-label="Idioma"><button type="button" data-hlang="es">ES</button><button type="button" data-hlang="en">EN</button><button type="button" data-hlang="pt">PT</button></span><button type="button" class="button outline small" id="live-h-full" data-s="hFull"></button><a class="button outline small" id="live-h-open" target="_blank" rel="noopener" data-s="hOpen"></a></div></div>
 <div class="live-v" id="live-v"><div class="live-modes" role="tablist" aria-label="Canal"><button type="button" role="tab" data-mode="lista" data-s="tabLista"></button><button type="button" role="tab" data-mode="retrans" data-s="tabRetrans"></button><button type="button" role="tab" data-show="programa">📺 Programación</button><button type="button" role="tab" data-show="nochebuena">🎄 Nochebuena</button><button type="button" role="tab" data-show="reyes">👑 Reyes</button><button type="button" role="tab" data-show="quiz">🎯 Quiz</button><button type="button" role="tab" data-show="biblia">📖 Quiz Bíblico</button><button type="button" role="tab" data-show="ninos">🧒 Quiz Niños</button><button type="button" role="tab" data-show="mundo">🌍 Cuentos del mundo</button><button type="button" role="tab" data-show="cuentos">📖 Cuentos</button><select class="live-pick" data-vpick="cuento" aria-label="Elegir el cuento"></select><button type="button" role="tab" data-show="musica">🎵 Música</button><button type="button" role="tab" data-show="duende">📜 Nombres</button><button type="button" role="tab" data-show="fotos">📷 Fotos</button><button type="button" role="tab" data-show="portal">✨ Portal mágico</button><button type="button" role="tab" data-show="colores">🖍 Colores</button></div>
 <div class="live-vshow" id="live-vshow" hidden><div class="live-v-frame"><iframe id="live-v-frame" title="Santa en vivo · vertical" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div><div class="live-h-bar"><button type="button" class="button small" id="live-v-sound">🔇 Silenciar</button><button type="button" class="button outline small" id="live-v-full">⛶ Pantalla completa</button></div></div>
 <div class="live-layout"><div class="live-player" id="live-player"><div class="aldea-border" aria-hidden="true"></div><video id="live-video" muted playsinline autoplay loop preload="auto" aria-label="Canal en vivo de Santa"></video><video id="live-video2" class="lv-off" muted playsinline preload="auto" aria-hidden="true"></video><canvas id="live-sky" class="live-sky" width="1080" height="1920" aria-hidden="true"></canvas><p class="sr-only" id="live-name-said" aria-live="polite"></p><span class="live-badge" id="live-badge"><i></i><b></b></span><span class="live-clock" id="live-clock"></span><div class="live-lower"><small id="live-kicker"></small><strong id="live-now"></strong></div></div>
@@ -257,9 +257,11 @@ function setFmt(next,ep){
   const h=fmt==='h',frame=$('#live-h-frame');
   $('#live-h').hidden=!h;$('#live-v').hidden=h;
   $('#live-h-open').href=hUrl(false,false);hSound=false;hSoundBtn();
-  for(const x of $$('[data-hcmd]'))x.setAttribute('aria-selected',String(x.dataset.hcmd===(ep?'episodio':'lista')));
+  for(const x of $$('[data-hcmd]'))x.setAttribute('aria-selected',String(x.dataset.hcmd===(ep?'episodio':'programa')));
   if(h&&pageOn){stopChannel();const url=hUrl(ep);const cur=frame.getAttribute('src')||'';if(ep||!cur||cur==='about:blank')frame.src=url;}
-  else{frame.removeAttribute('src');frame.src='about:blank';if(pageOn)startChannel();}
+  else{frame.removeAttribute('src');frame.src='about:blank';
+    /* En vertical también arranca la «📺 Programación» (sin pase, applyGo lo lleva a Cuentos del mundo) */
+    if(pageOn){if(!vShow&&!mundoOnly())setShow('programa');else if(!vShow)startChannel();}}
 }
 function renderTexts(){
   const T=STR[lang];
@@ -578,8 +580,30 @@ function openPresenter(){
   if(skipped)pay.toast(`${skipped} saludo(s) sin autorización no se mostrarán.`);
 }
 
+/* ---------- 📺 Hoy en el canal: los horarios del día (hora de Perú), debajo del reproductor ----------
+   Usa la misma parrilla que las pantallas de OBS (programacion.js + /admin) y marca lo que está AHORA.
+   Si desde el panel se usó «Transmitir ahora», lo avisa arriba. */
+const PGM=window.ALDEA_PROGRAMA;
+let agRow=null,agData=null,agWatch=false;
+function renderAgenda(){
+  if(!PGM||!root)return;
+  let box=$('#live-agenda');
+  if(!box&&!pageOn)return;
+  if(!box){const anchor=$('#live-v');if(!anchor)return;box=document.createElement('section');box.id='live-agenda';box.className='live-agenda';box.setAttribute('aria-label','Programación de hoy');anchor.after(box);}
+  if(!agWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){agWatch=true;
+    window.ALDEA_DB.watchPrograma(row=>{agRow=row;agData=PGM.normalize(row?.programa||null);renderAgenda();}).catch(()=>{agWatch=false;});}
+  const now=Date.now(),p=agData||PGM.normalize(null),ov=PGM.override(agRow,now),list=PGM.dayList(p,now);
+  const rows=list.map((x,i)=>{const st=PGM.limaAt(now,PGM.toMin(x.h)),en=list[i+1]?PGM.limaAt(now,PGM.toMin(list[i+1].h)):PGM.limaAt(now,0,1),M=PGM.MODOS[x.modo];
+    return {st,en,e:M.e,t:x.titulo||M.t,d:M.d,on:!ov&&st<=now&&now<en,past:en<=now};});
+  box.innerHTML=`<div class="live-ag-head"><h3>📺 Hoy en el canal</h3><span>Hora de Perú · ahora son las ${esc(PGM.ampm(now))}</span></div>`+
+    (ov?`<p class="live-ag-ov">🔴 Especial en vivo: <b>${esc(ov.e)} ${esc(ov.titulo)}</b> hasta las ${esc(PGM.ampm(ov.end))}. Después vuelve la programación.</p>`:'')+
+    `<ol class="live-ag-list">${rows.map(r=>`<li class="${r.on?'on':''}${r.past?' past':''}"><time>${esc(PGM.ampm(r.st))}</time><span><b>${esc(r.e)} ${esc(r.t)}</b>${r.on&&!ov?' <em>AHORA</em>':''}<small>${esc(r.d)}</small></span></li>`).join('')}</ol>`;
+  box.hidden=!pageOn;
+}
+setInterval(()=>{if(pageOn)renderAgenda();},30000);
+
 /* ---------- Arranque ---------- */
 buildChannel();buildCreator();liveBanner();
 if(panel)renderQueue();
-window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;if(pageOn){setFmt(fmt);if(mundoOnly()&&!goMode)goMode='mundo';applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}mundoNote();});
+window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;renderAgenda();if(pageOn){setFmt(fmt);if(mundoOnly()&&!goMode)goMode='mundo';applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}mundoNote();});
 })();

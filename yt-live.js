@@ -1880,8 +1880,8 @@ setInterval(()=>refreshTicker(),60000);
 texts();
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
-  /* Sin ?modo: en OBS arranca la «📺 Programación» (canal con horarios); dentro de la web, como antes. */
-  route(params.get('modo')||(!EMBED&&PG?'programa':navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
+  /* Sin ?modo: arranca la «📺 Programación» (canal con horarios), en OBS y también dentro de la web. */
+  route(params.get('modo')||(PG?'programa':navidad?'nochebuena':'lista'),params.get('cuento')||undefined);startKidWatch();   // la cinta de todos los en vivos anuncia los cuentos nuevos
   if(params.get('carta'))setTimeout(()=>{const [n,l]=params.get('carta').split('|');playLetter({nombre:n,lugar:l||''});},2500);   // prueba: ?modo=quiz&carta=Nombre|Lugar
   const watchAll=()=>{startScoreWatch();startMsgWatch();};watchAll();setTimeout(watchAll,3000);
   enableSound();   // en OBS suena solo; en el navegador, si lo bloquea, aparece el botón
