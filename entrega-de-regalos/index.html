@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El viaje de Santa</title>
 <meta name="claude:search" content="Transmisión «Entrega de regalos»: globo terráqueo 3D de noche con fronteras iluminadas donde Santa recorre en su trineo miles de ciudades y regiones de 195 países, llegando a cada lugar a la hora real de su medianoche de Navidad. Tiene modo en vivo sincronizado con el reloj, modo ensayo en cámara rápida, contador de regalos entregados, banderas, luces que se encienden en cada entrega, el clima actual de cada lugar y la opción de cargar un video propio de Santa con fondo verde. Parecido a un rastreador de Santa para un canal en vivo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:600;font-display:swap;src:url(fuentes/playfair-display-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:700;font-display:swap;src:url(fuentes/playfair-display-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:800;font-display:swap;src:url(fuentes/playfair-display-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url(fuentes/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(fuentes/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url(fuentes/montserrat-latin-700-normal.woff2) format('woff2')}
 /* VOICE: cálido y mágico, para niños y familias, como la tele en Nochebuena
    IDEA: el rastreador de Santa de un canal de TV: el globo es el estudio
    PICTURE: la Tierra de noche; cada entrega enciende una luz dorada
@@ -188,8 +192,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
   <div class="grp"><label for="zoom" class="lbl">Acercamiento</label><input id="zoom" type="range" min="0.4" max="2.2" step="0.05"><p class="note">Más a la izquierda, más cerca. También con la rueda del mouse.</p></div>
 
   <div class="grp"><span class="lbl">Mapa</span>
-    <div class="seg two" id="map"><button type="button" data-v="noche">Noche con luces</button><button type="button" data-v="dia">Día</button><button type="button" data-v="nasa" class="hd">Noche real NASA</button><button type="button" data-v="sat" class="hd">Satélite detallado</button></div>
-    <p class="note" id="hdNote">Los mapas en alta resolución cargan imágenes satelitales desde internet a medida que la cámara se acerca.</p>
+    <div class="seg two" id="map"><button type="button" data-v="noche">Noche con luces</button><button type="button" data-v="dia">Día</button></div>
     <label class="chk"><input type="checkbox" id="names"> Nombres de los lugares</label>
     <label class="chk"><input type="checkbox" id="lights"> Puntos de luz extra en ciudades</label>
     <label class="chk"><input type="checkbox" id="dots"> Luces de regalos entregados</label>
@@ -278,8 +281,9 @@ function lima(sec,withSec){const d=new Date(sec*1000-5*3600e3);let h=d.getUTCHou
   return d.getUTCDate()+' '+MES[d.getUTCMonth()]+', '+h+':'+String(d.getUTCMinutes()).padStart(2,'0')+(withSec?':'+String(d.getUTCSeconds()).padStart(2,'0'):'')+' '+ap}
 const offTxt=o=>{const s=o<0?'−':'+',a=Math.abs(o),h=Math.floor(a),m=Math.round((a-h)*60);return 'UTC'+s+h+(m?':'+String(m).padStart(2,'0'):'')};
 
-let st={luces:false,trips:true,sound:false,mode:'vivo',zoom:1,map:'nasa',names:true,dots:true,bann:true,key:true,tol:45,flipFix:false,size:190,spd:60};
+let st={luces:false,trips:true,sound:false,mode:'vivo',zoom:1,map:'noche',names:true,dots:true,bann:true,key:true,tol:45,flipFix:false,size:190,spd:60};
 try{Object.assign(st,JSON.parse(localStorage.getItem('viajeSanta2')||'{}'))}catch(e){}
+if(st.map==='nasa')st.map='noche';if(st.map==='sat')st.map='dia';
 const save=()=>{try{localStorage.setItem('viajeSanta2',JSON.stringify(st))}catch(e){}};
 
 if(typeof Globe!=='function'){$('loadMsg').textContent='No se pudo cargar el globo. Revisa tu conexión y recarga la página.'}
@@ -453,19 +457,11 @@ function start(D){
     setT('wxPlace','Clima ahora en '+label);setT('wxT',Math.round(w.temp_c)+' °C');setT('wxD',wxEs(w.weather_primary));
     setT('wxM','Sensación '+Math.round(w.feels_like_c)+' °C · Viento '+Math.round(w.wind_speed_kph)+' km/h · Humedad '+Math.round(w.humidity_percent)+' %');
     const ic=icoOf(w.weather_primary,w.is_day);const sv=$('wxIco');if(sv.dataset.i!==ic){sv.dataset.i=ic;sv.innerHTML=ICO[ic]}}
-  const WMO=c=>c===0?'clear':c<=2?'partly cloudy':c===3?'overcast':c<=48?'fog':c<=55?'drizzle':c<=57?'freezing drizzle':c===61?'light rain':c===63?'rain':c===65?'heavy rain':c<=67?'freezing rain':c===71?'light snow':c===73?'snow':c===75?'heavy snow':c===77?'snow':c<=82?'rain showers':c<=86?'snow showers':'thunderstorm';
-  function openMeteo(lat,lng){
-    return fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lng.toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day')
-      .then(r=>r.ok?r.json():null).then(j=>{const c=j&&j.current;if(!c)return null;
-        return {weather:{temp_c:c.temperature_2m,feels_like_c:c.apparent_temperature,wind_speed_kph:c.wind_speed_10m,humidity_percent:c.relative_humidity_2m,weather_primary:WMO(c.weather_code),is_day:!!c.is_day}}})}
   function wxFor(key,lat,lng,label,ci){
     const c=wxCache.get(key);
     if(c&&Date.now()-c.at<20*60e3){if(wxKey!==key){wxKey=key;showWx(c.d,label)}return}
-    if(wxBusy||performance.now()-wxLastCall<6000)return;
+    if(!mcp||wxBusy||performance.now()-wxLastCall<6000)return;
     wxBusy=true;wxLastCall=performance.now();
-    if(!mcp){ /* Fuera de Claude: Open-Meteo (gratis, sin clave) */
-      openMeteo(lat,lng).then(d=>{if(d){wxCache.set(key,{d,at:Date.now()});if(ci>=0)ctyTemp.set(ci,Math.round(d.weather.temp_c));wxKey=key;showWx(d,label)}})
-        .catch(()=>{}).finally(()=>{wxBusy=false});return}
     mcp.callTool('Vaisala Xweather','xweather_get_current_weather',{location:lat.toFixed(3)+','+lng.toFixed(3)})
       .then(r=>{const d=parseWx(r);if(d){wxCache.set(key,{d,at:Date.now()});if(ci>=0)ctyTemp.set(ci,Math.round(d.weather.temp_c));wxKey=key;showWx(d,label)}})
       .catch(()=>{}).finally(()=>{wxBusy=false});
@@ -632,16 +628,10 @@ function start(D){
   let dragTL=false;const tl=$('tl');tl.addEventListener('input',()=>{dragTL=true;jump(T0-120+(D.end+120)*tl.value/1000)});tl.addEventListener('change',()=>dragTL=false);
   $('spd').value=String(st.spd);$('spd').addEventListener('change',e=>{st.spd=+e.target.value;save()});
   $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Seguir':'Pausar'};
-  // mapas en alta resolución por mosaicos (NASA Black Marble y Esri World Imagery), si el navegador puede cargarlos
-  const HD={nasa:{u:(x,y,l)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${l}/${y}/${x}.png`,max:8,att:'Imagen nocturna: NASA Black Marble (GIBS)'},
-    sat:{u:(x,y,l)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`,max:18,att:'Imagen satelital: Esri, Maxar, Earthstar Geographics'}};
-  let hdOk={nasa:false,sat:false};
-  const probe=(k,src)=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';const to=setTimeout(()=>r(false),8000);im.onload=()=>{clearTimeout(to);r(true)};im.onerror=()=>{clearTimeout(to);r(false)};im.src=src}).then(ok=>{hdOk[k]=ok;sync();if(ok&&st.map===k)applyMap()});
-  probe('nasa',HD.nasa.u(0,0,0));probe('sat',HD.sat.u(0,0,0));
+  // mapas: solo las imágenes incluidas en la carpeta (sin internet)
   setTimeout(()=>applyMap(),0);
-  function applyMap(){const h=HD[st.map];
-    if(h&&hdOk[st.map]){g.globeTileEngineMaxLevel(h.max).globeTileEngineUrl(h.u);setT('att',h.att)}
-    else{g.globeTileEngineUrl(null);g.globeImageUrl(st.map==='dia'||st.map==='sat'?'tierra-dia.jpg':'tierra-noche.jpg');setT('att',st.map==='dia'||st.map==='sat'?'Imagen: NASA Blue Marble':'Imagen nocturna: NASA Earth Observatory (Black Marble 2016)')}
+  function applyMap(){
+    {g.globeImageUrl(st.map==='dia'||st.map==='sat'?'tierra-dia.jpg':'tierra-noche.jpg');setT('att',st.map==='dia'||st.map==='sat'?'Imagen: NASA Blue Marble':'Imagen nocturna: NASA Earth Observatory (Black Marble 2016)')}
     curCountry=-9}
   $('map').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.map=b.dataset.v;save();applyMap();sync()});
   const bindRange=(id,k,f)=>{const i=$(id);i.value=st[k];i.addEventListener('input',()=>{st[k]=+i.value;save();f&&f()})};
@@ -649,7 +639,7 @@ function start(D){
   bindRange('zoom','zoom');bindRange('tol','tol');bindRange('size','size',()=>sync());
   bindChk('names','names',()=>lastK=-2);bindChk('trips','trips');bindChk('sound','sound',()=>{tv.muted=!st.sound});
   $('vpick').onclick=()=>$('vfile').click();$('vfile').addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length){VIDS=fs.map(f=>URL.createObjectURL(f));vidI=0;vidCount()}});bindChk('dots','dots',()=>{dotsK=-2});bindChk('lights','luces',()=>{dotsK=-2});bindChk('bann','bann');bindChk('key','key');bindChk('flipFix','flipFix');
-  function sync(){document.querySelectorAll('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map);if(b.classList.contains('hd'))b.disabled=!hdOk[b.dataset.v]});$('hdNote').textContent=(hdOk.nasa||hdOk.sat)?'Los mapas en alta resolución cargan imágenes satelitales a medida que la cámara se acerca.':'Los mapas en alta resolución no están disponibles en esta vista: el navegador no deja cargar imágenes de otros sitios. Funcionan en tu app.';santaEl.style.setProperty('--sz',st.size+'px')}
+  function sync(){document.querySelectorAll('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map)});santaEl.style.setProperty('--sz',st.size+'px')}
   el.addEventListener('wheel',e=>{if(st.mode==='libre')return;e.preventDefault();st.zoom=Math.min(2.2,Math.max(0.4,st.zoom*(e.deltaY>0?1.08:0.93)));$('zoom').value=st.zoom;save()},{passive:false});
 
   // video de Santa con recorte de fondo verde

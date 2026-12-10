@@ -16,18 +16,17 @@ Globo 3D donde Santa recorre 11.683 lugares de 195 países, cada uno a su median
 | `tierra-noche.jpg` | Globo de noche en 8K a partir de NASA Black Marble 2016 |
 | `tierra-dia.jpg` | Globo de día (NASA Blue Marble) |
 | `cielo.jpg` | Fondo de estrellas |
+| `fuentes/` | Playfair Display y Montserrat (OFL), incluidas |
 | `lib/globe.gl.min.js` | Librería del globo 3D (incluida, no depende de internet) |
 | `videos/lista.json` | Lista de videos para los viajes largos |
 
-## Cómo integrarla en tu app
+## Integración en La aldea mágica
 
-1. Copia la carpeta `entrega-de-regalos` completa dentro de tu repositorio, por ejemplo en `public/entrega-de-regalos/`.
-2. Ábrela desde tu servidor web: `https://tu-sitio/entrega-de-regalos/`. No funciona abriendo el archivo con doble clic, porque necesita cargar `ruta.json` por la web.
-3. Para mostrarla dentro de otra página de tu app:
-   ```html
-   <iframe src="/entrega-de-regalos/" style="width:100%;height:100vh;border:0" allow="fullscreen"></iframe>
-   ```
-4. Para OBS: agrega una fuente de navegador con la dirección de la página, a 1920×1080.
+Ya está integrada: botón **🎁 Entrega de regalos** en la cabecera, que abre la página `#entrega-regalos` dentro de la app (código en `entrega-regalos.js`). El globo solo se carga al entrar en esa página y se descarga al salir.
+
+Todo es local: mapas, fuentes (`fuentes/`, licencia OFL), banderas, contornos y la librería del globo están en esta carpeta. No depende de ningún servicio externo.
+
+Para OBS: fuente «Navegador» a 1920×1080 con la dirección `https://tu-sitio/entrega-de-regalos/` (en el Panel del creador hay un botón para copiarla).
 
 ## Videos de los viajes largos
 
@@ -37,18 +36,9 @@ Copia tus videos MP4 en la carpeta `videos/` y escribe sus nombres en `videos/li
 ["santa-vuela-1.mp4", "santa-vuela-2.mp4"]
 ```
 
-## Clima en tiempo real
+## Clima
 
-Dentro de Claude, el clima viene del conector Vaisala Xweather. **Fuera de Claude ese conector no existe**, así que en tu app la tarjeta del clima no aparece (el resto funciona igual). Para tener clima en tu app hay que conectarla a un servicio del clima con tu propia clave (por ejemplo Open-Meteo, que es gratuito); la función que lo pide está en `index.html`, en el bloque «clima en tiempo real».
-
-## Mapas en alta resolución
-
-En **Controles → Mapa** hay dos opciones de alta resolución que se cargan desde internet a medida que la cámara se acerca:
-
-- **Noche real NASA**: luces nocturnas reales de NASA Black Marble (dominio público). Es la opción por defecto.
-- **Satélite detallado**: imagen satelital de Esri World Imagery, con detalle hasta nivel de calles. Requiere mostrar la atribución (ya aparece en pantalla) y revisar los términos de uso de Esri si el canal es comercial.
-
-Si el navegador no puede cargarlas (sin internet, o dentro de Claude), la app usa los mapas incluidos en la carpeta.
+La tarjeta del clima solo aparece cuando el globo se abre dentro de Claude (conector Vaisala Xweather). En la app no se muestra, para no depender de servicios externos; el resto funciona igual.
 
 ## Teclas
 

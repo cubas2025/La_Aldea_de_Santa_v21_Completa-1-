@@ -13,7 +13,7 @@
      se puede crear con cualquier nombre: se descarga ganando el reto (3 descargas en total por cuenta).
    Base de datos: supabase/actualizacion-pase-magico.sql, actualizacion-pase-destello.sql y actualizacion-celular.sql */
 const TRIAL_MS=5*60*60*1000;
-const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador','juegos','quiz-certificate']);
+const FREE=new Set(['inicio','ranking','magia','catalogo','pedido','paquetes','gratis','juego-santa','buzon','tarjeta-navidad','preguntas','creador','juegos','quiz-certificate','entrega-regalos']);
 /* Se pueden abrir siempre (crear y ver); descargar lo controla aldea-pay.js. */
 const LIMITED=new Set(['lista-buenos','colorear','cuentos']);
 const ONE_FREE={lv:{name:'#lv-name',label:'video con nombre'},pt:{name:'#pt-name',label:'video con foto'}};
