@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El viaje de Santa</title>
+<meta name="claude:search" content="Transmisión «Entrega de regalos»: globo terráqueo 3D de noche con fronteras iluminadas donde Santa recorre en su trineo miles de ciudades y regiones de 195 países, llegando a cada lugar a la hora real de su medianoche de Navidad. Tiene modo en vivo sincronizado con el reloj, modo ensayo en cámara rápida, contador de regalos entregados, banderas, luces que se encienden en cada entrega, el clima actual de cada lugar y la opción de cargar un video propio de Santa con fondo verde. Parecido a un rastreador de Santa para un canal en vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y mágico, para niños y familias, como la tele en Nochebuena
+   IDEA: el rastreador de Santa de un canal de TV: el globo es el estudio
+   PICTURE: la Tierra de noche; cada entrega enciende una luz dorada
+   COLOUR and TYPE: azul noche, oro de estrellas, rojo Santa; Playfair Display + Montserrat
+   LAYOUT: globo a pantalla completa, rótulo inferior de TV, marcador arriba a la derecha, panel plegable */
+:root{--fd:'Playfair Display',Georgia,serif;--fs:Montserrat,system-ui,sans-serif;color-scheme:dark;--bg:#050a1e;--ink:#f6f1e4;--gold:#ffcf6b;--red:#e0313f;--panel:rgba(10,20,52,.93);--card:rgba(8,16,44,.86);--line:rgba(255,207,107,.25)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fs);overflow:hidden}
+.f{font-family:var(--fd);font-weight:600}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#globe{position:fixed;inset:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:40;transition:opacity .8s;text-align:center}
+#load p{font-family:var(--fd);font-size:22px;color:var(--gold);margin:0}
+#load.out{opacity:0;pointer-events:none}
+</style>
+<div id="globe"></div>
+<canvas id="fx"></canvas>
+<div id="load"><div><p id="loadMsg">Preparando la Tierra…</p></div></div>
+
+<style>
+.ui{transition:opacity .5s}
+body.clean .ui{opacity:0;pointer-events:none}
+#brand{position:fixed;top:18px;left:22px;z-index:10}
+#brand .top{display:flex;align-items:center;gap:12px;text-shadow:0 2px 10px #000a}
+#brand .top b{font:600 clamp(18px,1.8vw,24px) var(--fd);color:var(--gold)}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font:600 15px var(--fd);letter-spacing:.04em;padding:5px 12px 5px 10px;border-radius:8px;box-shadow:0 4px 16px #e0313f66}
+.live i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+#ribbon{margin-top:10px;display:inline-block;background:linear-gradient(90deg,#b51d2c,#e0313f 60%,#b51d2c);border-bottom:4px solid var(--gold);padding:8px 26px 8px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);box-shadow:0 8px 24px #0007;animation:rib 32s ease-in-out infinite}
+#ribbon h1{margin:0;font:600 clamp(26px,3.2vw,42px)/1.1 var(--fd);color:#fff;text-shadow:0 2px 0 #7a0f19}
+@keyframes rib{0%,4%{clip-path:polygon(0 0,0 0,0 100%,0 100%)}10%,72%{clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}78%,100%{clip-path:polygon(0 0,0 0,0 100%,0 100%)}}
+#side{position:fixed;top:18px;right:22px;z-index:10;width:min(300px,40vw);display:grid;gap:10px}
+.card{background:linear-gradient(180deg,rgba(4,10,30,.38),rgba(4,10,30,.18));border:1px solid rgba(255,207,107,.28);border-radius:16px;padding:12px 16px;text-shadow:0 2px 6px #000,0 0 2px #000}
+#clock{text-align:right}
+#clock small,.score small{color:var(--gold);font-weight:700;font-size:13px;display:block}
+#clockT{font:600 clamp(20px,2.2vw,28px)/1.15 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.score .big{grid-column:1/-1}
+.score .big b{font-size:clamp(26px,2.6vw,36px);color:#ffe3a6}
+.score b{display:block;font:600 clamp(20px,2.2vw,28px)/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.score span{font-size:12px;opacity:.75}
+#recent{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#recent li{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25}
+#recent li.new{animation:inn .5s ease-out}
+#recentCard:has(#recent:empty){display:none}
+#recent li img{width:24px;height:18px;border-radius:3px;flex:none;object-fit:cover}
+#recent li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes inn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+#wx .row{display:flex;align-items:center;gap:12px;margin-top:4px}
+#wx svg{width:46px;height:46px;flex:none}
+#wx b{font:600 clamp(26px,2.8vw,36px)/1 var(--fd);font-variant-numeric:tabular-nums}
+#wxD{font-weight:700;font-size:15px;line-height:1.2}
+#wxM{display:block;font-size:12px;opacity:.75;margin-top:4px}
+#wx small{color:var(--gold);font-weight:700;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){#side{width:calc(100vw - 44px);top:84px}#recentCard{display:none}}
+</style>
+<div id="brand" class="ui"><div class="top"><span class="live"><i></i>EN VIVO</span><b>La aldea mágica</b></div><div id="ribbon"><h1>Entrega de regalos</h1></div></div>
+<div id="side" class="ui">
+  <div class="card" id="clock"><small id="clockLbl">Hora de Perú</small><div id="clockT">--:--</div></div>
+  <div class="card score">
+    <div class="big"><small>Regalos entregados</small><b id="nGift">0</b></div>
+    <div><small>Lugares visitados</small><b id="nPl">0</b><span id="nPlT">de 0</span></div>
+    <div><small>Países visitados</small><b id="nCty">0</b><span>de 195</span></div>
+  </div>
+  <div class="card" id="wx" hidden><small id="wxPlace">Clima ahora</small><div class="row"><svg id="wxIco" viewBox="0 0 48 48" aria-hidden="true"></svg><div><b id="wxT"></b><div id="wxD"></div></div></div><span id="wxM"></span></div>
+  <div class="card" id="recentCard"><small style="color:var(--gold);font-weight:700;font-size:13px">Últimas entregas</small><ul id="recent"></ul></div>
+</div>
+
+<style>
+#third{position:fixed;left:22px;bottom:76px;z-index:10;max-width:min(700px,calc(100vw - 44px));display:flex;align-items:stretch;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0008}
+#tag{position:absolute;top:10px;right:12px;font:600 12px var(--fd);color:var(--gold);letter-spacing:.05em;opacity:.8}
+#third .body{position:relative}
+#third .body{background:linear-gradient(180deg,rgba(6,12,36,.72),rgba(6,12,36,.5));text-shadow:0 2px 6px #000;padding:14px 22px 14px 18px;border-top:3px solid var(--gold)}
+#st{color:var(--gold);font-weight:700;font-size:15px}
+#city{display:flex;align-items:center;gap:12px;font:600 clamp(28px,3.6vw,48px)/1.05 var(--fd);margin:2px 0 4px}
+#city img{height:.8em;width:auto;border-radius:4px;box-shadow:0 0 0 2px #ffffff33}
+#info{font-size:16px}
+#info2{font-size:14px;opacity:.8}
+#bar{height:5px;background:#ffffff22;margin-top:10px;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+#ann{display:grid;gap:6px;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s ease,opacity .6s ease,margin .6s ease}
+#ann.on{max-height:90px;opacity:1;margin-bottom:10px}
+#ann .pill{justify-self:start;background:var(--red);color:#fff;font:700 14px var(--fs);padding:3px 12px;border-radius:999px}
+#ann .row{display:flex;align-items:center;gap:10px;min-width:0}
+#ann .fl{display:flex;gap:4px;flex:none}
+#ann .fl img{height:16px;border-radius:2px;box-shadow:0 1px 4px #0008}
+#b2{font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tog{position:fixed;bottom:76px;right:22px;z-index:12;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;transition:opacity .4s}
+#tog:focus-visible,.ctl :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body.idle #tog{opacity:0}
+@media(max-width:700px){#tog{bottom:auto;top:18px}#third{bottom:64px}}
+#ticker{position:fixed;left:0;right:0;bottom:0;height:52px;z-index:10;display:flex;background:rgba(6,12,36,.94);border-top:2px solid var(--gold);box-shadow:0 -6px 24px #0007}
+#ticker .tk{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+#track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;will-change:transform}
+#track .it{display:inline-flex;align-items:center;gap:10px;padding:0 18px;font:600 20px var(--fd)}
+#track .it img{height:20px;border-radius:3px}
+#track .it em{font-style:normal;color:var(--gold);font-size:16px}
+#track .sep{color:var(--gold);font-size:16px}
+#ticker .tkl{flex:none;display:flex;align-items:center;gap:8px;padding:0 20px;background:var(--red);font:600 18px var(--fd);letter-spacing:.04em}
+#ticker .tkl i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+#ticker .tkl span{font-size:14px;opacity:.9;letter-spacing:0;font-variant-numeric:tabular-nums}
+</style>
+<div id="third" class="ui"><div class="body"><div id="tag"></div><div id="ann" aria-live="polite"><span class="pill">¡Es medianoche! ¡Feliz Navidad!</span><div class="row"><span class="fl" id="bfl"></span><span id="b2"></span></div></div>
+  <div id="st">Santa se prepara</div>
+  <div id="city"><img id="flag" alt="" hidden><span id="cityT">Polo Norte</span></div>
+  <div id="info">La aldea de Santa</div>
+  <div id="info2"></div>
+  <div id="bar"><i id="barI"></i></div>
+</div></div>
+<style>
+#trip{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#trip.on{opacity:1}
+#trip video{width:100%;height:100%;object-fit:cover}
+#trip .cap{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(6,12,36,.6);border:1px solid var(--line);padding:10px 20px;border-radius:14px;text-shadow:0 2px 6px #000;white-space:nowrap}
+#trip .cap b{font:700 clamp(18px,2vw,26px) var(--fd)}
+#trip .cap span{font-size:15px;color:var(--gold);font-weight:700}
+</style>
+<div id="trip" aria-hidden="true"><video id="tripV" muted playsinline></video><div class="cap"><b id="tripT"></b><span id="tripR"></span></div></div>
+<div id="att"></div>
+<div id="ticker" class="ui"><div class="tk"><div id="track"></div></div><div class="tkl"><i></i>EN VIVO<span id="tkTime"></span></div></div>
+
+<button id="tog" class="ui" type="button" aria-expanded="false" aria-controls="panel">Controles</button>
+
+<style>
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100vw);z-index:20;background:var(--panel);backdrop-filter:blur(8px);border-left:1px solid var(--line);padding:20px 20px 40px;overflow-y:auto;transform:translateX(105%);transition:transform .35s}
+#panel.open{transform:none}
+#panel h2{margin:0;font:600 22px var(--fd)}
+#panel .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#panel .x{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:20px}
+.grp{margin-top:18px}
+.lbl{display:block;font-weight:700;font-size:14px;color:var(--gold);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button,.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;cursor:pointer;font-weight:700;font-size:14px;padding:4px 8px}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+#att{position:fixed;right:12px;bottom:58px;z-index:10;font-size:11px;opacity:.7;text-shadow:0 1px 3px #000}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+.btn{width:100%;margin-top:8px}.btn.red{background:var(--red);border-color:var(--red)}
+select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0b1736;padding:0 10px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.note{font-size:13px;opacity:.75;margin:6px 0 0}
+#ens[hidden]{display:none}
+#simT{font:600 18px var(--fd);color:var(--ink)}
+#file{display:none}
+</style>
+<aside id="panel" class="ctl" aria-label="Controles">
+  <div class="hd"><h2>Controles</h2><button class="x" id="close" type="button" aria-label="Cerrar">×</button></div>
+  <p class="note">Tecla H: ocultar todo para transmitir · Espacio: pausar el ensayo · El botón se esconde si no mueves el mouse.</p>
+
+  <div class="grp"><span class="lbl">Modo</span>
+    <div class="seg" id="mode">
+      <button type="button" data-v="vivo">En vivo</button>
+      <button type="button" data-v="ensayo">Ensayo</button>
+      <button type="button" data-v="libre">Libre</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+  </div>
+
+  <div class="grp" id="ens" hidden>
+    <span class="lbl">Ensayo en cámara rápida</span>
+    <div id="simT">--</div>
+    <label for="tl" class="note">Línea de tiempo (24 dic 4:30 am → 25 dic 6:30 am, hora de Perú)</label>
+    <input id="tl" type="range" min="0" max="1000" step="1">
+    <label for="spd" class="note">Velocidad</label>
+    <select id="spd"><option value="1">Tiempo real ×1</option><option value="10">×10</option><option value="60">×60 (todo el viaje en 26 min)</option><option value="300">×300</option><option value="1000">×1000</option></select>
+    <label for="goG" class="note">Ir a una medianoche</label><select id="goG"></select>
+    <label for="goC" class="note">Ir a un país</label><select id="goC"></select>
+    <button class="btn" id="pause" type="button">Pausar</button>
+  </div>
+
+  <div class="grp"><label for="zoom" class="lbl">Acercamiento</label><input id="zoom" type="range" min="0.4" max="2.2" step="0.05"><p class="note">Más a la izquierda, más cerca. También con la rueda del mouse.</p></div>
+
+  <div class="grp"><span class="lbl">Mapa</span>
+    <div class="seg two" id="map"><button type="button" data-v="noche">Noche con luces</button><button type="button" data-v="dia">Día</button><button type="button" data-v="nasa" class="hd">Noche real NASA</button><button type="button" data-v="sat" class="hd">Satélite detallado</button></div>
+    <p class="note" id="hdNote">Los mapas en alta resolución cargan imágenes satelitales desde internet a medida que la cámara se acerca.</p>
+    <label class="chk"><input type="checkbox" id="names"> Nombres de los lugares</label>
+    <label class="chk"><input type="checkbox" id="lights"> Puntos de luz extra en ciudades</label>
+    <label class="chk"><input type="checkbox" id="dots"> Luces de regalos entregados</label>
+    <label class="chk"><input type="checkbox" id="bann"> Aviso de medianoche en el rótulo</label>
+  </div>
+
+  <div class="grp"><span class="lbl">Tu video de Santa</span>
+    <button class="btn red" id="pick" type="button">Cargar video o imagen de Santa</button>
+    <input id="file" type="file" accept="video/*,image/*">
+    <button class="btn" id="reset" type="button">Volver al Santa dibujado</button>
+    <label class="chk"><input type="checkbox" id="key"> Quitar fondo verde</label>
+    <label for="tol" class="note">Fuerza del recorte del verde</label><input id="tol" type="range" min="10" max="120" step="1">
+    <label class="chk"><input type="checkbox" id="flipFix"> Mi video mira a la derecha</label>
+    <label for="size" class="note">Tamaño de Santa</label><input id="size" type="range" min="80" max="420" step="5">
+    <p class="note">El video se ve solo en este navegador mientras la página esté abierta. Para dejarlo fijo, envíaselo a Claude.</p>
+  </div>
+  <div class="grp"><span class="lbl">Videos de Santa en viajes largos</span>
+    <p class="note" id="vidN">Aún no hay videos</p>
+    <button class="btn red" id="vpick" type="button">Cargar videos de viaje</button>
+    <input id="vfile" type="file" accept="video/*" multiple hidden>
+    <label class="chk"><input type="checkbox" id="trips"> Mostrar videos en los viajes largos</label>
+    <label class="chk"><input type="checkbox" id="sound"> Con sonido</label>
+    <p class="note">Si cargas videos, en los vuelos de más de 4 minutos la pantalla pasa a tus videos y vuelve al globo antes de que Santa llegue. Sin videos, se ve a Santa volando sobre el globo todo el trayecto.</p>
+  </div>
+  <div class="grp"><button class="btn" id="fs" type="button">Pantalla completa</button>
+  <p class="note">El clima en vivo viene del conector Vaisala Xweather de tu cuenta de Claude; si no está conectado, la tarjeta del clima no aparece.</p><p class="note">11.683 lugares de 195 países. Cada grupo de países empieza exactamente a su medianoche del 25 de diciembre de 2026; Santa recorre ese grupo durante su primera hora. Algunos lugares pequeños se ubicaron en la capital de su país por falta de coordenadas. Los regalos son un cálculo aproximado: un regalo por habitante de cada país, repartido entre sus lugares.</p></div>
+</aside>
+
+<style>
+#santa{position:fixed;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
+#santa.off{display:none}
+#santa.hid .in{visibility:hidden}
+#santa.pout .in{animation:pout .9s ease-in forwards}
+#santa.pin .in{animation:pin 1s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pout{to{transform:translate(-50%,-30%) scale(0) rotate(-540deg);opacity:0}}
+@keyframes pin{from{transform:translate(-50%,-30%) scale(0) rotate(540deg);opacity:0}to{transform:translate(-50%,-72%) scale(1) rotate(0);opacity:1}}
+#santa .in{transform:translate(-50%,-72%);filter:drop-shadow(0 0 14px rgba(255,214,120,.55))}
+#santa .in>*{display:block;width:var(--sz,190px);height:auto}
+#santa.flip .in>*{transform:scaleX(-1)}
+.spark{animation:tw 1.2s ease-in-out infinite alternate}
+.spark:nth-child(2n){animation-delay:.4s}.spark:nth-child(3n){animation-delay:.8s}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.lab{width:10px;height:10px;pointer-events:none;position:relative}
+.lab .d{position:absolute;inset:0;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #ffcf6b;animation:dot .7s cubic-bezier(.2,1.5,.4,1) both}
+.lab b{position:absolute;top:14px;left:50%;white-space:nowrap;font:700 20px var(--fd);color:#fff;text-shadow:0 2px 8px #000,0 0 3px #000;animation:nm .9s ease-out both}
+.lab{transition:opacity .9s ease}.lab.out{opacity:0}
+@keyframes dot{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes nm{from{opacity:0;transform:translate(-50%,8px);filter:blur(4px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
+#fx{position:fixed;inset:0;z-index:4;pointer-events:none}
+</style>
+<template id="sleigh">
+<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" aria-label="Santa en su trineo">
+  <g fill="#ffe7a3"><circle class="spark" cx="268" cy="70" r="3"/><circle class="spark" cx="284" cy="58" r="2"/><circle class="spark" cx="292" cy="80" r="2.5"/><circle class="spark" cx="276" cy="90" r="1.8"/><circle class="spark" cx="296" cy="66" r="1.5"/></g>
+  <g stroke="#c9a35a" stroke-width="1.5" fill="none"><path d="M70 62 Q120 70 176 72"/><path d="M28 60 Q60 66 70 62"/></g>
+  <g id="deer" fill="#8a5a36">
+    <ellipse cx="78" cy="66" rx="20" ry="9"/><path d="M62 62 l-8 -12 l6 -2 l8 10z"/><circle cx="54" cy="47" r="6"/>
+    <path d="M52 42 l-4 -10 M50 36 l-6 -2 M56 41 l2 -10 M57 35 l5 -3" stroke="#e9d3a6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M64 72 l-10 10 M70 74 l-4 13 M88 73 l8 11 M93 70 l12 6" stroke="#8a5a36" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <use href="#deer" x="-48" y="-6"/>
+  <path d="M168 60 h80 q8 0 6 10 l-6 24 q-2 6 -10 6 h-58 q-10 0 -14 -10z" fill="#d7263d"/>
+  <path d="M170 64 h76" stroke="#ffcf6b" stroke-width="3"/>
+  <path d="M150 108 h102 q14 0 14 -12" stroke="#ffcf6b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M180 100 v8 M236 100 v8" stroke="#ffcf6b" stroke-width="3"/>
+  <rect x="222" y="40" width="20" height="20" rx="2" fill="#2f9e6e"/><path d="M232 40 v20" stroke="#ffcf6b" stroke-width="3"/>
+  <rect x="236" y="48" width="16" height="13" rx="2" fill="#3a6fd8"/>
+  <circle cx="200" cy="52" r="15" fill="#d7263d"/>
+  <circle cx="196" cy="30" r="10" fill="#f6c9a8"/>
+  <path d="M186 32 q10 22 20 0 q-2 10 -10 12 q-8 -2 -10 -12z" fill="#fff"/>
+  <path d="M186 26 q6 -18 22 -6 q-8 -2 -14 2z" fill="#d7263d"/><path d="M185 26 h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="208" cy="16" r="3.5" fill="#fff"/>
+</svg>
+</template>
+
+<script src="lib/globe.gl.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const vec=(la,ln)=>[Math.cos(la*R)*Math.cos(ln*R),Math.cos(la*R)*Math.sin(ln*R),Math.sin(la*R)];
+const ang=(a,b)=>Math.acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
+function slerp(a,b,t){const w=ang(a,b);if(w<1e-7)return a;const s=Math.sin(w),p=Math.sin((1-t)*w)/s,q=Math.sin(t*w)/s;return[a[0]*p+b[0]*q,a[1]*p+b[1]*q,a[2]*p+b[2]*q]}
+const ll=v=>({lat:Math.asin(Math.max(-1,Math.min(1,v[2])))/R,lng:Math.atan2(v[1],v[0])/R});
+const ease=u=>(1-Math.cos(Math.PI*u))/2;
+const nf=new Intl.NumberFormat('es-PE');
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function lima(sec,withSec){const d=new Date(sec*1000-5*3600e3);let h=d.getUTCHours();const ap=h<12?'am':'pm';h=h%12||12;
+  return d.getUTCDate()+' '+MES[d.getUTCMonth()]+', '+h+':'+String(d.getUTCMinutes()).padStart(2,'0')+(withSec?':'+String(d.getUTCSeconds()).padStart(2,'0'):'')+' '+ap}
+const offTxt=o=>{const s=o<0?'−':'+',a=Math.abs(o),h=Math.floor(a),m=Math.round((a-h)*60);return 'UTC'+s+h+(m?':'+String(m).padStart(2,'0'):'')};
+
+let st={luces:false,trips:true,sound:false,mode:'vivo',zoom:1,map:'nasa',names:true,dots:true,bann:true,key:true,tol:45,flipFix:false,size:190,spd:60};
+try{Object.assign(st,JSON.parse(localStorage.getItem('viajeSanta2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('viajeSanta2',JSON.stringify(st))}catch(e){}};
+
+if(typeof Globe!=='function'){$('loadMsg').textContent='No se pudo cargar el globo. Revisa tu conexión y recarga la página.'}
+else fetch('ruta.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{$('loadMsg').textContent='No se pudo cargar la ruta de Santa. Recarga la página.'});
+
+function start(D){
+  const C=D.countries,P=D.places,G=D.groups,T0=D.start,N=P.length;
+  const flag=i=>'banderas/'+C[i][1]+'.svg';
+  // waypoints: Polo Norte → lugares → Polo Norte
+  const W=[{n:'Polo Norte',c:-1,lat:84,lng:-157,t:T0,pole:1}];
+  P.forEach((p,i)=>W.push({n:p[0],c:p[1],lat:p[2],lng:p[3],t:T0+p[4],i}));
+  W.push({n:'Polo Norte',c:-1,lat:84,lng:-157,t:T0+D.end,pole:1});
+  W.forEach(w=>w.v=vec(w.lat,w.lng));
+  const TT=Float64Array.from(W,w=>w.t),HOP=W.map((w,i)=>i?ang(W[i-1].v,w.v)*6371:0);
+  const SPREAD=new Float32Array(W.length);
+  for(let i=0;i<W.length;i++){let s=0,n=0;for(let j=i+1;j<Math.min(W.length,i+12);j++){s+=Math.min(HOP[j],1500);n++}SPREAD[i]=n?s/n:500}
+  // tramos por país: la cámara encuadra el país completo
+  const CH=new Int32Array(W.length).fill(-1),FR=[];
+  for(let i=1;i<W.length-1;){let j=i;const v=[0,0,0];while(j<W.length-1&&W[j].c===W[i].c){v[0]+=W[j].v[0];v[1]+=W[j].v[1];v[2]+=W[j].v[2];CH[j]=FR.length;j++}
+    const n=Math.hypot(...v)||1,cv=[v[0]/n,v[1]/n,v[2]/n];let rs=[];for(let q=i;q<j;q++)rs.push(ang(cv,W[q].v));rs.sort((x,y)=>x-y);
+    const r85=rs[Math.min(rs.length-1,Math.floor(rs.length*0.85))],r=Math.min(0.55,Math.max(...rs.filter(x=>x<=r85*1.8+0.02))+0.004),c=ll(cv),alt=Math.sin(r)/0.36+Math.cos(r)-1;FR.push({lat:c.lat,lng:c.lng,alt:Math.min(1.4,Math.max(0.035,alt)),c:W[i].c,i0:i,i1:j,idx:FR.length});i=j}
+  const POLEF={lat:84,lng:-157,alt:1.5,c:-1};
+  const frameOf=k=>CH[k]>=0?FR[CH[k]]:POLEF;
+  const firstOf=new Map();P.forEach((p,i)=>{if(!firstOf.has(p[1]))firstOf.set(p[1],i)});
+  const FIRSTS=Float64Array.from([...firstOf.values()].sort((a,b)=>a-b));
+  const GT=Float64Array.from(G,g=>T0+g[0]);
+  const perC=new Map();P.forEach(p=>perC.set(p[1],(perC.get(p[1])||0)+1));
+  const CUM=new Float64Array(W.length);for(let i=1;i<W.length;i++){const w=W[i];CUM[i]=CUM[i-1]+(w.pole?0:C[w.c][3]/perC.get(w.c))}
+  const TOTALG=CUM[W.length-1];
+  const bs=(A,x)=>{let lo=0,hi=A.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(A[m]<=x){r=m;lo=m+1}else hi=m-1}return r};
+
+  // globo
+  const el=$('globe');
+  const g=new Globe(el,{animateIn:false})
+    .globeImageUrl(st.map==='dia'||st.map==='sat'?'tierra-dia.jpg':'tierra-noche.jpg').backgroundImageUrl('cielo.jpg')
+    .showAtmosphere(true).atmosphereColor('#ffd98a').atmosphereAltitude(0.2)
+    .width(innerWidth).height(innerHeight)
+    .htmlLat('lat').htmlLng('lng').htmlAltitude(0.004).htmlElement('el').htmlTransitionDuration(0)
+    .particlesList('p').particleLat(p=>p[2]).particleLng(p=>p[3]).particleAltitude(0.003)
+    .particlesColor('c').particlesSize('s').particlesSizeAttenuation(false)
+    .polygonGeoJsonGeometry('g').polygonCapColor(d=>d.fill).polygonSideColor(()=>'rgba(0,0,0,0)').polygonStrokeColor(()=>'#ffe6a0').polygonAltitude(d=>d.alt).polygonCapCurvatureResolution(3).polygonsTransitionDuration(0)
+    .tileLat('lat').tileLng('lng').tileWidth('w').tileHeight('h').tileAltitude(0.0012).tileUseGlobeProjection(true).tileMaterial('mat').tilesTransitionDuration(0)
+    .ringLat('lat').ringLng('lng').ringColor(()=>t=>`rgba(255,207,107,${1-t})`).ringMaxRadius(1.6).ringPropagationSpeed(1.6).ringRepeatPeriod(700)
+    .pathPoints('p').pathPointLat(p=>p[0]).pathPointLng(p=>p[1]).pathPointAlt(p=>p[2]).pathColor(()=>['rgba(255,200,90,0)','rgba(255,230,150,.7)','rgba(255,255,255,1)']).pathStroke(1.3).pathDashLength(0.06).pathDashGap(0.025).pathDashAnimateTime(900).pathTransitionDuration(0)
+    .enablePointerInteraction(false).onGlobeReady(()=>$('load').classList.add('out'));
+  setTimeout(()=>$('load').classList.add('out'),9000);
+  addEventListener('resize',()=>g.width(innerWidth).height(innerHeight));
+  const ctr=g.controls();ctr.autoRotateSpeed=0.35;ctr.enableDamping=true;
+
+  // Santa
+  const santaEl=document.createElement('div');santaEl.id='santa';santaEl.innerHTML='<div class="in"></div>';document.body.appendChild(santaEl);
+  const inner=santaEl.firstChild,drawn=()=>{inner.innerHTML='';inner.appendChild($('sleigh').content.cloneNode(true))};drawn();
+
+  // reloj del ensayo
+  let sim=T0-120,paused=false,lastNow=performance.now();
+  const clockNow=()=>st.mode==='ensayo'?sim:Date.now()/1000;
+
+  // cámara y estado
+  let curFrameAlt=1,wasGap=false,cam={lat:84,lng:-157,alt:1.4},camInit=false,curFrame=null,camReady=true,curCountry=-9,portalAt=-1e9,sState='shown',facing=1,trail=[],lastTrail=0,lastK=-2,lastDots=0,dotsK=-2,lastGroup=-1,bannerT=0;
+  function where(t){
+    const k=bs(TT,t);
+    if(k<0)return{ph:'wait',k:0,pos:W[0],alt:0.03};
+    if(k>=W.length-1)return{ph:'home',k:W.length-1,pos:W[W.length-1],alt:0.03};
+    const a=W[k],b=W[k+1],gap=b.t-a.t,dist=HOP[k+1];
+    if(a.c!==b.c){const dep=a.t+Math.min(gap*0.25,3);
+      if(t<dep)return{ph:'hover',k,pos:a,alt:0.03};
+      const u=(t-dep)/(b.t-dep),e=u*0.7+ease(u)*0.3,p=ll(slerp(a.v,b.v,e));
+      return{ph:'gap',k,u,e,pos:{lat:p.lat,lng:p.lng},alt:0.03+Math.min(0.12,dist/30000)*Math.sin(Math.PI*u),a,b,remain:b.t-t,len:gap,dist}}
+    const fly=Math.min(gap,Math.max(1.2,dist/8)),t0=b.t-fly;
+    if(t<t0)return{ph:'hover',k,pos:a,alt:0.03+0.004*Math.sin(t*2)};
+    const u=(t-t0)/fly,e=ease(u),p=ll(slerp(a.v,b.v,e));
+    return{ph:'fly',k,u,e,dist,pos:{lat:p.lat,lng:p.lng},alt:0.03+Math.min(0.08,dist/40000)*Math.sin(Math.PI*u),a,b};
+  }
+  function tick(now){
+    const dt=Math.min(0.1,(now-lastNow)/1000);lastNow=now;
+    if(st.mode==='ensayo'&&!paused){sim+=dt*st.spd;if(sim>T0+D.end+60)sim=T0-120}
+    const t=clockNow(),s=where(t),free=st.mode==='libre';
+    // cámara
+    if(!free){
+      // al llegar a un país: su mapa completo; al viajar a otro país: se aleja hasta ver el globo
+      const since=now-portalAt,spd=st.mode==='ensayo'?st.spd:1,realLeft=s.ph==='gap'?s.remain/spd:0;
+      let F,glob=false;
+      if(s.ph==='wait'||s.ph==='home')F=POLEF;
+      else if(s.ph==='gap'){
+        const realLen=(s.b.t-s.a.t)/spd;
+        if(realLen<7||realLeft<3)F=frameOf(s.k+1);
+        else{const ga=Math.min(2.3,Math.max(0.8,0.5+s.dist/5000));F={lat:s.pos.lat+ga*6,lng:s.pos.lng,alt:ga,c:-2};glob=true}
+      }else F=frameOf(s.k);
+      let tgtAlt=glob?F.alt:F.alt*st.zoom;
+      const k=1-Math.exp(-dt*(glob?1.8:2.2));
+      if(!camInit){cam={lat:F.lat-F.alt*4,lng:F.lng,alt:tgtAlt};camInit=true}
+      const tl0=glob?F.lat-tgtAlt*6:F.lat-tgtAlt*2.5;
+      const tlng=glob?F.lng:F.lng+tgtAlt*6/Math.max(0.3,Math.cos(F.lat*R));
+      let dl=tlng-cam.lng;if(dl>180)dl-=360;if(dl<-180)dl+=360;
+      cam.lat+=(tl0-cam.lat)*k;cam.lng+=dl*k;cam.alt+=(tgtAlt-cam.alt)*k;
+      camReady=!glob&&Math.abs(dl)<1.5&&Math.abs(tl0-cam.lat)<1.5&&Math.abs(tgtAlt-cam.alt)<tgtAlt*0.15;
+      const showC=glob?-1:F.c;if(showC!==curCountry){curCountry=showC;curFrameAlt=F.alt;setCountry(showC);setCrop(glob||F.idx===undefined?-1:F.idx);g.ringMaxRadius(Math.min(1.6,Math.max(0.08,F.alt*3)))}
+      if(s.ph==='wait')cam.lng+=dt*3;
+      g.pointOfView({lat:Math.max(-85,Math.min(85,cam.lat)),lng:cam.lng,altitude:cam.alt},0);
+    }
+    // Santa en pantalla (su altura se ajusta al acercamiento para no salirse del cuadro)
+    s.alt*=Math.min(1,Math.max(0.08,cam.alt/0.45));
+    const sc=g.getScreenCoords(s.pos.lat,s.pos.lng,s.alt);
+    if(sc)santaEl.style.transform=`translate(${sc.x}px,${sc.y}px)`;
+    if(s.ph==='fly'||s.ph==='gap'){const ah=ll(slerp(s.a.v,s.b.v,Math.min(1,s.e+0.02))),s2=g.getScreenCoords(ah.lat,ah.lng,s.alt);if(sc&&s2&&Math.abs(s2.x-sc.x)>0.5)facing=s2.x>sc.x?-1:1}
+    santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
+    if(s.ph==='gap'&&!wasGap){wasGap=true;portalAt=now;if(labCur)labCur.el.classList.add('out')}else if(s.ph!=='gap')wasGap=false;
+    if(cropMat&&cropMat.opacity<1){cropMat.opacity=Math.min(1,cropMat.opacity+dt*1.4)}
+    trip(s,now);
+    fxTick(dt,sc,s,facing<0);labTick(now);
+    // estela
+    if(now-lastTrail>120){lastTrail=now;const lp=trail[trail.length-1];if(lp&&ang(vec(lp[0],lp[1]),vec(s.pos.lat,s.pos.lng))*6371>(s.ph==='gap'?3000:800))trail=[];trail.push([s.pos.lat,s.pos.lng,s.alt]);if(trail.length>(st.mode==='ensayo'&&st.spd>10?8:30))trail.shift();
+      g.pathsData(free||s.ph==='hover'&&trail.length<2?[]:[{p:trail.length>1?trail:[trail[0],trail[0]]}])}
+    // entregas
+    const delivered=Math.max(0,Math.min(N,s.k+(s.ph==='home'?0:0)-(s.ph==='wait'?0:0)));
+    const dk=s.ph==='wait'?0:(s.ph==='home'?N:s.k);
+    if(dk!==lastK){onDeliver(dk,s);lastK=dk}
+    if((dk!==dotsK)&&now-lastDots>700){lastDots=now;dotsK=dk;drawDots(dk)}
+    // banner de medianoche
+    const gi=bs(GT,t);
+    if(gi!==lastGroup){if(lastGroup!==-1&&gi>=0&&t-GT[gi]<40*Math.max(1,st.mode==='ensayo'?st.spd:1))showBanner(gi);lastGroup=gi}
+    if(bannerT&&now>bannerT){$('ann').classList.remove('on');bannerT=0}
+    ui(t,s,dk,gi);tkStep(dt,t,s);wxTick(s);
+    if(chroma)chroma();
+    const mat=g.globeMaterial();if(mat&&mat.map&&mat.emissiveMap!==mat.map){mat.emissiveMap=mat.map;mat.emissive.set(0xffffff);mat.needsUpdate=true}if(mat)mat.emissiveIntensity=st.map==='dia'||st.map==='sat'?0.3:0.95;if(mat.shininess!==0){mat.shininess=0;if(mat.specular)mat.specular.set(0x000000);mat.needsUpdate=true}
+    requestAnimationFrame(tick);
+  }
+  // luces reales de ciudades (nítidas a cualquier acercamiento) + regalos entregados
+  let LIGHTS=[];
+  fetch('luces.json').then(r=>r.ok?r.json():null).then(L=>{if(!L)return;const sty=[[1.1,'rgba(255,214,150,.55)'],[1.7,'rgba(255,222,165,.8)'],[2.7,'rgba(255,232,185,.95)'],[4,'#fff4dc']];
+    LIGHTS=L.map((a,i)=>{const p=[];for(let k=0;k<a.length;k+=2)p.push([0,0,a[k],a[k+1]]);return{p,s:sty[i][0],c:sty[i][1]}});dotsK=-2}).catch(()=>{});
+  function drawDots(dk){
+    const done=P.slice(0,dk);
+    g.particlesData([...(st.luces?LIGHTS:[]),...(st.dots?[{p:done,c:'rgba(255,205,90,.75)',s:2.2}]:[])]);
+  }
+  const track=$('track'),tkBox=track.parentNode;let tkX=tkBox.clientWidth,tkLast=0,tkIdle=0;
+  function tkAdd(text,ci,extra){const it=document.createElement('span');it.className='it';
+    if(ci>=0){const im=document.createElement('img');im.src=flag(ci);im.alt='';it.appendChild(im)}
+    const b=document.createElement('span');b.textContent=text;it.appendChild(b);
+    if(extra){const e=document.createElement('em');e.textContent=extra;it.appendChild(e)}
+    const sp=document.createElement('span');sp.className='sep';sp.textContent='★';it.appendChild(sp);track.appendChild(it)}
+  function tkStep(dt,t,s){
+    tkX-=dt*70;
+    const f=track.firstElementChild;if(f&&tkX+f.offsetWidth<0){tkX+=f.offsetWidth;f.remove()}
+    track.style.transform=`translateX(${tkX}px)`;
+    const backlog=tkX+track.scrollWidth-tkBox.clientWidth;
+    if(backlog<tkBox.clientWidth*0.6){
+      if(s.ph==='hover'||s.ph==='fly'||s.ph==='gap'){const k=s.ph==='gap'?s.k+1:s.k,w=W[k];
+        if(w&&!w.pole&&k!==tkLast){tkLast=k;tkAdd(w.n+', '+C[w.c][0],w.c,(s.ph==='gap'?'próxima parada':'regalos entregados')+(ctyTemp.has(w.c)?' · '+ctyTemp.get(w.c)+' °C':''));return}}
+      if(backlog<0&&performance.now()-tkIdle>1500){tkIdle=performance.now();
+        const msgs=s.ph==='wait'?['Santa despega el 24 de diciembre a las 4:30 am, hora de Perú','Más de 8.000 millones de regalos para 195 países','Sigue el viaje en vivo en La aldea mágica']:s.ph==='home'?['¡Misión cumplida! Más de 8.000 millones de regalos entregados','¡Feliz Navidad desde La aldea mágica!']:['Santa entrega regalos a medianoche en cada país','Sigue el viaje en vivo en La aldea mágica'];
+        tkAdd(msgs[Math.floor(Math.random()*msgs.length)],-1)}
+    }
+  }
+  // clima en tiempo real (conector Vaisala Xweather del espectador)
+  const WXES=[['thunder','Tormenta'],['storm','Tormenta'],['freezing','Lluvia helada'],['sleet','Aguanieve'],['heavy snow','Nevada fuerte'],['light snow','Nieve ligera'],['snow','Nieve'],['flurr','Copos de nieve'],['heavy rain','Lluvia fuerte'],['light rain','Lluvia ligera'],['shower','Chubascos'],['drizzle','Llovizna'],['rain','Lluvia'],['fog','Niebla'],['mist','Neblina'],['haze','Bruma'],['smoke','Humo'],['dust','Polvo'],['mostly cloudy','Mayormente nublado'],['partly cloudy','Parcialmente nublado'],['mostly sunny','Mayormente soleado'],['mostly clear','Mayormente despejado'],['overcast','Cubierto'],['cloudy','Nublado'],['sunny','Soleado'],['clear','Despejado'],['fair','Despejado'],['wind','Ventoso']];
+  const wxEs=t=>{const l=String(t||'').toLowerCase();for(const [k,v] of WXES)if(l.includes(k))return v;return String(t||'')};
+  const ICO={sun:'<circle cx="24" cy="24" r="9" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="3" stroke-linecap="round"><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></g>',
+    moon:'<path d="M30 8a16 16 0 1 0 10 24A13 13 0 0 1 30 8z" fill="#ffe7a3"/>',
+    cloud:'<path d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#dfe7f5"/>',
+    part:'<circle cx="17" cy="17" r="8" fill="#ffd24a"/><path d="M16 38h20a7 7 0 0 0 0-14 10 10 0 0 0-19-1 7.5 7.5 0 0 0-1 15z" fill="#dfe7f5"/>',
+    rain:'<path d="M14 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#c9d4e8"/><g stroke="#6fb2ff" stroke-width="3" stroke-linecap="round"><path d="M17 33l-3 7M25 33l-3 7M33 33l-3 7"/></g>',
+    storm:'<path d="M14 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#aab5cc"/><path d="M25 29l-6 10h6l-3 8 9-12h-6l3-6z" fill="#ffd24a"/>',
+    snow:'<path d="M14 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#e6edf8"/><g fill="#fff"><circle cx="16" cy="36" r="2.5"/><circle cx="24" cy="40" r="2.5"/><circle cx="32" cy="36" r="2.5"/></g>',
+    fog:'<g stroke="#dfe7f5" stroke-width="3.5" stroke-linecap="round"><path d="M9 18h30M6 26h36M10 34h28"/></g>'};
+  const icoOf=(t,day)=>{const l=String(t||'').toLowerCase();if(/thunder|storm/.test(l))return'storm';if(/snow|sleet|flurr|freezing/.test(l))return'snow';if(/rain|shower|drizzle/.test(l))return'rain';if(/fog|mist|haze|smoke|dust/.test(l))return'fog';if(/mostly cloudy|overcast|^cloudy/.test(l))return'cloud';if(/partly|mostly sunny|mostly clear/.test(l))return day?'part':'cloud';return day?'sun':'moon'};
+  let mcp=null,wxBusy=false,wxLastCall=0,wxKey='',wxShownAt=0;const wxCache=new Map(),ctyTemp=new Map();
+  try{if(window.claude&&claude.use)claude.use('mcp').then(m=>{mcp=m}).catch(()=>{})}catch(e){}
+  function parseWx(r){let p=r&&('payload' in r)?r.payload:r;if(p&&Array.isArray(p.content)){const tx=p.content.find(c=>c.type==='text');p=tx?tx.text:p}if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return null}}if(p&&p.structuredContent)p=p.structuredContent;return p&&p.weather?p:null}
+  function showWx(d,label){const w=d.weather;$('wx').hidden=false;
+    setT('wxPlace','Clima ahora en '+label);setT('wxT',Math.round(w.temp_c)+' °C');setT('wxD',wxEs(w.weather_primary));
+    setT('wxM','Sensación '+Math.round(w.feels_like_c)+' °C · Viento '+Math.round(w.wind_speed_kph)+' km/h · Humedad '+Math.round(w.humidity_percent)+' %');
+    const ic=icoOf(w.weather_primary,w.is_day);const sv=$('wxIco');if(sv.dataset.i!==ic){sv.dataset.i=ic;sv.innerHTML=ICO[ic]}}
+  const WMO=c=>c===0?'clear':c<=2?'partly cloudy':c===3?'overcast':c<=48?'fog':c<=55?'drizzle':c<=57?'freezing drizzle':c===61?'light rain':c===63?'rain':c===65?'heavy rain':c<=67?'freezing rain':c===71?'light snow':c===73?'snow':c===75?'heavy snow':c===77?'snow':c<=82?'rain showers':c<=86?'snow showers':'thunderstorm';
+  function openMeteo(lat,lng){
+    return fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lng.toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day')
+      .then(r=>r.ok?r.json():null).then(j=>{const c=j&&j.current;if(!c)return null;
+        return {weather:{temp_c:c.temperature_2m,feels_like_c:c.apparent_temperature,wind_speed_kph:c.wind_speed_10m,humidity_percent:c.relative_humidity_2m,weather_primary:WMO(c.weather_code),is_day:!!c.is_day}}})}
+  function wxFor(key,lat,lng,label,ci){
+    const c=wxCache.get(key);
+    if(c&&Date.now()-c.at<20*60e3){if(wxKey!==key){wxKey=key;showWx(c.d,label)}return}
+    if(wxBusy||performance.now()-wxLastCall<6000)return;
+    wxBusy=true;wxLastCall=performance.now();
+    if(!mcp){ /* Fuera de Claude: Open-Meteo (gratis, sin clave) */
+      openMeteo(lat,lng).then(d=>{if(d){wxCache.set(key,{d,at:Date.now()});if(ci>=0)ctyTemp.set(ci,Math.round(d.weather.temp_c));wxKey=key;showWx(d,label)}})
+        .catch(()=>{}).finally(()=>{wxBusy=false});return}
+    mcp.callTool('Vaisala Xweather','xweather_get_current_weather',{location:lat.toFixed(3)+','+lng.toFixed(3)})
+      .then(r=>{const d=parseWx(r);if(d){wxCache.set(key,{d,at:Date.now()});if(ci>=0)ctyTemp.set(ci,Math.round(d.weather.temp_c));wxKey=key;showWx(d,label)}})
+      .catch(()=>{}).finally(()=>{wxBusy=false});
+  }
+  function wxTick(s){
+    if(st.mode==='libre'){return}
+    if(s.ph==='wait'||s.ph==='home'){wxFor('lima',-12.046,-77.043,'Lima, Perú',-1);return}
+    const w=s.ph==='gap'?null:W[s.k];
+    if(!w||w.pole)return;
+    wxFor('p'+w.i,w.lat,w.lng,w.n+', '+C[w.c][0],w.c);
+  }
+  let labCur=null,labPrev=null,labAt=0,labWant=-1;
+  function setLabel(dk){labWant=dk}
+  function labTick(now){
+    if(labWant<0||now-labAt<1300)return;const w=W[labWant];labWant=-1;
+    if(!w||w.pole||!st.names){if(!st.names){labCur=labPrev=null;g.htmlElementsData([])}return}
+    if(labCur&&labCur.i===w.i)return;labAt=now;
+    if(labCur)labCur.el.classList.add('out');
+    const el=document.createElement('div');el.className='lab';const d=document.createElement('i');d.className='d';const b=document.createElement('b');b.textContent=w.n;el.append(d,b);
+    labPrev=labCur;labCur={lat:w.lat,lng:w.lng,i:w.i,el};g.htmlElementsData(labPrev?[labPrev,labCur]:[labCur]);
+  }
+  // estela mágica
+  const fx=$('fx'),fc=fx.getContext('2d');let parts=[],emitAcc=0;
+  const fit=()=>{const r=devicePixelRatio||1;fx.width=innerWidth*r;fx.height=innerHeight*r;fc.setTransform(r,0,0,r,0,0)};fit();addEventListener('resize',fit);
+  function fxTick(dt,sc,s,flipped){
+    if(sc&&st.mode!=='libre'){const moving=s.ph==='fly'||s.ph==='gap',rate=0;emitAcc+=dt*rate;
+      const back=(flipped?-1:1)*st.size*0.36,ry=-st.size*0.16;
+      while(emitAcc>=1){emitAcc--;const a=Math.random()*Math.PI*2,hov=!moving;
+        parts.push({x:sc.x+(hov?Math.cos(a)*st.size*0.5:back+(Math.random()-.5)*10),y:sc.y+ry+(hov?Math.sin(a)*st.size*0.18:(Math.random()-.5)*10),vx:(hov?0:(flipped?-1:1)*(10+Math.random()*30)),vy:8+Math.random()*22,l:0,L:1.1+Math.random()*1.3,r:1+Math.random()*2.6,h:Math.random()<.75?45:Math.random()<.5?320:200,star:Math.random()<.18})}}
+    fc.clearRect(0,0,innerWidth,innerHeight);fc.globalCompositeOperation='lighter';
+    parts=parts.filter(p=>(p.l+=dt)<p.L);
+    for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;const k=1-p.l/p.L,tw=.6+.4*Math.sin(p.l*18+p.x);
+      const a=k*tw,r=p.r*(0.6+k*.6);fc.fillStyle=`hsla(${p.h},100%,${p.h===45?72:80}%,${a})`;
+      fc.beginPath();fc.arc(p.x,p.y,r,0,7);fc.fill();
+      fc.fillStyle=`hsla(${p.h},100%,70%,${a*.18})`;fc.beginPath();fc.arc(p.x,p.y,r*3.2,0,7);fc.fill();
+      if(p.star){fc.strokeStyle=`rgba(255,250,220,${a})`;fc.lineWidth=1;fc.beginPath();fc.moveTo(p.x-r*4,p.y);fc.lineTo(p.x+r*4,p.y);fc.moveTo(p.x,p.y-r*4);fc.lineTo(p.x,p.y+r*4);fc.stroke()}}
+    portals=portals.filter(P=>now0()-P.t0<P.d);
+    for(const P of portals){const c=g.getScreenCoords(P.lat,P.lng,0.03);if(!c)continue;const u=(now0()-P.t0)/P.d,open=Math.sin(Math.PI*Math.min(1,u*1.15)),R=st.size*0.62*open,rot=u*14;
+      fc.save();fc.translate(c.x,c.y-st.size*0.12);fc.scale(1,0.5);
+      const gr=fc.createRadialGradient(0,0,0,0,0,R*1.25);gr.addColorStop(0,`rgba(255,255,255,${.85*open})`);gr.addColorStop(.35,`rgba(190,120,255,${.55*open})`);gr.addColorStop(.7,`rgba(255,200,90,${.35*open})`);gr.addColorStop(1,'rgba(255,200,90,0)');
+      fc.fillStyle=gr;fc.beginPath();fc.arc(0,0,R*1.25,0,7);fc.fill();
+      for(let i=0;i<7;i++){const rr=R*(0.25+i*0.12);fc.strokeStyle=i%2?`hsla(275,100%,78%,${open})`:`hsla(45,100%,70%,${open})`;fc.lineWidth=2.5;fc.beginPath();fc.arc(0,0,rr,rot+i*0.9,rot+i*0.9+2.2);fc.stroke()}
+      fc.restore();
+      if(Math.random()<.8)parts.push({x:c.x+(Math.random()-.5)*R*2,y:c.y-st.size*0.12+(Math.random()-.5)*R*.6,vx:(Math.random()-.5)*40,vy:-20-Math.random()*40,l:0,L:.8+Math.random(),r:1+Math.random()*2.5,h:Math.random()<.5?275:45,star:Math.random()<.3})}
+    fc.globalCompositeOperation='source-over';
+  }
+  let SHAPES=null;fetch('paises.json').then(r=>r.ok?r.json():null).then(j=>{SHAPES=j;fitShapes();setCountry(curCountry)}).catch(()=>{});
+  // encuadre con el mapa completo del país (la parte donde está Santa), aunque allí aún no sea medianoche
+  function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+  function fitShapes(){
+    for(const f of FR){const gm=SHAPES[C[f.c][1]];if(!gm)continue;
+      const parts=gm.type==='Polygon'?[gm.coordinates]:gm.coordinates,used=new Set();
+      for(let q=f.i0;q<f.i1;q++){const w=W[q];let hit=parts.findIndex(pp=>inRing(w.lng,w.lat,pp[0]));
+        if(hit<0){let best=1e9;parts.forEach((pp,pi)=>{const r=pp[0];for(let m=0;m<r.length;m+=Math.max(1,r.length>>5)){const d=Math.abs(r[m][1]-w.lat)+Math.abs(r[m][0]-w.lng);if(d<best){best=d;hit=pi}}})}
+        used.add(hit)}
+      const pts=[];used.forEach(pi=>{const r=parts[pi][0];for(let m=0;m<r.length;m+=Math.max(1,r.length>>7))pts.push(r[m])});
+      if(!pts.length)continue;
+      let wrap=false;{let mn=180,mx=-180;for(const p of pts){mn=Math.min(mn,p[0]);mx=Math.max(mx,p[0])}wrap=mx-mn>180}
+      let a=90,b=-90,cL=999,dL=-999;for(const p of pts){const x=wrap&&p[0]<0?p[0]+360:p[0];a=Math.min(a,p[1]);b=Math.max(b,p[1]);cL=Math.min(cL,x);dL=Math.max(dL,x)}
+      const clat=(a+b)/2,clng=((cL+dL)/2+540)%360-180,cv=vec(clat,clng);let r=0;for(const p of pts)r=Math.max(r,ang(cv,vec(p[1],p[0])));
+      r=Math.min(0.62,r*0.95+0.002);const alt=Math.sin(r)/0.37+Math.cos(r)-1;
+      f.lat=clat;f.lng=clng;f.alt=Math.min(1.5,Math.max(0.035,alt))}
+  }
+  // contorno detallado del país (1:10 millones), cargado solo cuando hace falta
+  const OUT=new Map(),GRP=new Map();let GIDX=null;
+  async function loadGroup(cc){if(!GIDX)GIDX=await fetch('contornos/indice.json').then(r=>r.json());const f=GIDX[cc];if(!f)return null;
+    if(!GRP.has(f))GRP.set(f,fetch('contornos/'+f).then(r=>r.json()));const d=await GRP.get(f);return d[cc]||null}
+  function thin(gm,maxPts){const polys=gm.type==='Polygon'?[gm.coordinates]:gm.coordinates;let n=0;polys.forEach(pp=>pp.forEach(r=>n+=r.length));
+    const st_=Math.max(1,Math.ceil(n/maxPts));if(st_===1)return gm;
+    const out=polys.map(pp=>pp.map(r=>{const q=r.filter((_,i)=>i%st_===0);if(q.length<4)return r.length<4?r:[r[0],r[Math.floor(r.length/3)],r[Math.floor(2*r.length/3)],r[0]];q.push(q[0]);return q}));
+    return{type:'MultiPolygon',coordinates:out}}
+  function setCountry(ci){
+    if(ci<0||!C[ci]||st.mode==='libre'){g.polygonsData([]);return}
+    const cc=C[ci][1],fr=curFrameAlt,alt=Math.min(0.002,Math.max(0.0004,fr*0.02)),fill=fr<0.7?'rgba(10,22,50,0.72)':'rgba(255,214,130,0.06)';
+    const show=gm=>{if(curCountry===ci){lastPoly={g:gm,alt,fill:cropOn?'rgba(0,0,0,0)':fill};g.polygonsData([lastPoly])}};
+    if(OUT.has(cc)){show(OUT.get(cc));return}
+    if(SHAPES&&SHAPES[cc])show(SHAPES[cc]);
+    loadGroup(cc).then(gm=>{if(gm){gm=thin(gm,9000);OUT.set(cc,gm);show(gm)}}).catch(()=>{});
+  }
+  // imagen nocturna real de la NASA (Black Marble 2016) recortada para cada país
+  let NOCHE=null,cropOn=false,cropMat=null,cropReq=-1,lastPoly=null;
+  fetch('noche.json').then(r=>r.ok?r.json():null).then(j=>{NOCHE=j}).catch(()=>{});
+  function setCrop(fi){cropReq=fi;
+    if(fi<0||!NOCHE||st.map==='dia'||st.map==='sat'){g.tilesData([]);cropOn=false;cropMat=null;return}
+    const ci=NOCHE.chunk[fi];if(ci===undefined){g.tilesData([]);cropOn=false;return}
+    const [file,w,s,e,n]=NOCHE.crops[ci];const img=new Image();
+    img.onload=()=>{if(cropReq!==fi)return;const base=g.globeMaterial();if(!base||!base.map){setTimeout(()=>{if(cropReq===fi)img.onload()},800);return}
+      const tex=new base.map.constructor(img);tex.colorSpace=base.map.colorSpace;tex.anisotropy=8;tex.needsUpdate=true;
+      const mat=new base.constructor({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:1.0,specular:0x000000,shininess:0,transparent:true,opacity:0});
+      cropMat=mat;cropOn=true;g.tilesData([{lat:(s+n)/2,lng:((w+e)/2+540)%360-180,w:e-w,h:n-s,mat}]);
+      if(lastPoly){lastPoly={...lastPoly,fill:'rgba(0,0,0,0)'};g.polygonsData([lastPoly])}};
+    img.src='noche/'+file}
+  // videos de Santa para los viajes largos
+  let VIDS=[],vidI=0,tripOn=false;
+  fetch('videos/lista.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&!VIDS.length)VIDS=a.map(n=>'videos/'+String(n).replace(/[^\w.\-]/g,''));vidCount()}).catch(()=>{});
+  const tv=$('tripV');
+  function trip(s,now){
+    const spd=st.mode==='ensayo'?st.spd:1,realLeft=s.ph==='gap'?s.remain/spd:0;
+    const want=st.trips&&VIDS.length&&st.mode!=='libre'&&s.ph==='gap'&&s.len>=240&&realLeft>8&&now-portalAt>4000;
+    if(want&&!tripOn){tripOn=true;tv.src=VIDS[vidI%VIDS.length];vidI++;tv.loop=true;tv.muted=!st.sound;tv.play().catch(()=>{tv.muted=true;tv.play().catch(()=>{})});$('trip').classList.add('on')}
+    if(!want&&tripOn){tripOn=false;$('trip').classList.remove('on');setTimeout(()=>{if(!tripOn)tv.pause()},1300)}
+    if(tripOn){setT('tripT','Santa vuela hacia '+C[s.b.c][0]);const r=Math.max(0,s.remain);setT('tripR','Llega en '+(r>=3600?Math.floor(r/3600)+' h ':'')+Math.floor(r%3600/60)+' min '+String(Math.floor(r%60)).padStart(2,'0')+' s')}
+  }
+  function vidCount(){setT('vidN',VIDS.length?VIDS.length+' video'+(VIDS.length>1?'s':'')+' listo'+(VIDS.length>1?'s':''):'Aún no hay videos')}
+  const now0=()=>performance.now();let portals=[];
+  const recent=[];
+  function onDeliver(dk,s){
+    // etiquetas: el lugar actual y los anteriores
+    setLabel(dk);
+    const cur=W[dk];g.ringsData(cur&&!cur.pole&&dk>0?[cur]:[]);
+    if(dk>0&&dk<=N&&recent.length&&dk>=recent[0].k&&dk-recent[0].k<50){
+      for(let j=(recent[0]?.k??dk-1)+1;j<=dk;j++)recent.unshift({k:j});
+      recent.splice(5);
+    }else{recent.length=0;for(let j=dk;j>Math.max(0,dk-5);j--)recent.push({k:j})}
+    $('recent').innerHTML='';
+    for(const r of recent){const w=W[r.k];if(!w||w.pole)continue;const li=document.createElement('li');if(r===recent[0]&&(st.mode!=='ensayo'||st.spd<=10))li.className='new';const im=document.createElement('img');im.src=flag(w.c);im.alt='';const sp=document.createElement('span');sp.textContent=w.n+' · '+C[w.c][0];li.append(im,sp);$('recent').appendChild(li)}
+  }
+  function showBanner(gi){
+    if(!st.bann)return;const gr=G[gi],names=gr[3].map(i=>C[i][0]);
+    $('b2').textContent=names.length>3?names.slice(0,3).join(', ')+' y '+(names.length-3)+' países más':names.join(', ');
+    const fl=$('bfl');fl.innerHTML='';gr[3].slice(0,6).forEach(i=>{const im=document.createElement('img');im.src=flag(i);im.alt=C[i][0];fl.appendChild(im)});
+    $('ann').classList.add('on');bannerT=performance.now()+(st.mode==='ensayo'&&st.spd>60?4000:12000);
+  }
+  const setT=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+  let lastFlag='';
+  function ui(t,s,dk,gi){
+    setT('clockT',lima(t,true));setT('clockLbl',st.mode==='ensayo'?'Hora de Perú (ensayo)':'Hora de Perú');
+    setT('tag',st.mode==='ensayo'?'ENSAYO':'');{const d=new Date(t*1000-5*3600e3),h=d.getUTCHours();setT('tkTime',(h%12||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' am':' pm'))}
+    {let gv=0;if(s.ph==='home')gv=TOTALG;else if(s.ph!=='wait'){const k=s.k,a=TT[k],b=TT[k+1]||a,f=b>a?Math.min(1,Math.max(0,(t-a)/(b-a))):1;gv=CUM[k]+(CUM[k+1]-CUM[k])*f}
+      setT('nGift',nf.format(Math.floor(gv)))}setT('nPl',nf.format(dk));setT('nPlT','de '+nf.format(N));setT('nCty',String(bs(FIRSTS,dk-1)+1));
+    $('barI').style.width=(100*dk/N)+'%';
+    let a,b,c,d='',fc=-1;
+    if(st.mode==='libre'){a='La Tierra en Nochebuena';b='Explora el mundo';c='Arrastra para girar y acerca con la rueda del mouse'}
+    else if(s.ph==='wait'){a='Santa se prepara en el Polo Norte';b='Polo Norte';const r=T0-t,dd=Math.floor(r/86400),hh=Math.floor(r%86400/3600),mm=Math.floor(r%3600/60),ss=Math.floor(r%60);
+      c='Sale en '+(dd?dd+' d ':'')+hh+' h '+mm+' min '+ss+' s';d='Despega el 24 de diciembre a las 4:30 am (hora de Perú). Primera parada: Kiribati, a las 5:00 am.'}
+    else if(s.ph==='home'){a='¡Misión cumplida!';b='Polo Norte';c=nf.format(Math.round(TOTALG))+' regalos entregados en 195 países';d='¡Feliz Navidad desde la aldea mágica!'}
+    else{
+      const w=s.ph==='fly'||s.ph==='gap'?s.b:W[s.k];
+      if(w.pole){a='Santa vuela de regreso a';b='Polo Norte';c='La aldea de Santa'}
+      else if(s.k===0){a='Santa despegó y vuela hacia';b=C[w.c][0];fc=w.c;c='Primera parada: '+w.n;d='Llega a las '+lima(w.t)+' (hora de Perú)'}
+      else if(s.ph==='gap'){fc=w.c;a='Santa vuela hacia';b=C[w.c][0];const r=Math.max(0,s.remain);c='Próxima parada: '+w.n+(r>60?' · llega en '+(r>=3600?Math.floor(r/3600)+' h ':'')+Math.floor(r%3600/60)+' min':'');
+        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1])+' · en Perú eran las '+lima(GT[gi])}
+      else{const cw=W[s.k],cc=cw.c;fc=cc;a='Santa está en';b=C[cc][0];
+        c=cw.pole?'':'Regalos entregados en '+cw.n;
+        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1])+' · en Perú eran las '+lima(GT[gi]);}
+    }
+    setT('st',a);setT('cityT',b);setT('info',c);setT('info2',d);
+    const fs=fc>=0?flag(fc):'';if(fs!==lastFlag){lastFlag=fs;const im=$('flag');if(fs){im.src=fs;im.hidden=false;im.alt=b}else im.hidden=true}
+    if(st.mode==='ensayo'){setT('simT',lima(t,true));if(!dragTL)$('tl').value=Math.round(1000*(t-T0+120)/(D.end+120))}
+  }
+
+  // controles
+  const notes={vivo:'Sigue la hora real de Perú. El 24 de diciembre a las 4:30 am Santa sale del Polo Norte y recorre el mundo hasta el 25 a las 6:30 am. Antes muestra la cuenta regresiva.',ensayo:'Simula la Nochebuena en cámara rápida para revisar el recorrido hoy. Puedes saltar a cualquier hora o país.',libre:'La Tierra gira sola. Arrastra para moverla y acerca con la rueda.'};
+  function setMode(m){st.mode=m;save();document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('modeNote').textContent=notes[m];
+    const free=m==='libre';ctr.enabled=free;ctr.autoRotate=free;santaEl.classList.toggle('off',free);$('ens').hidden=m!=='ensayo';lastK=-2;dotsK=-2;lastGroup=-1;
+    if(free){g.pointOfView({altitude:2.3},1800);g.polygonsData([])}else{camInit=false;curFrame=null;curCountry=-9}}
+  $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
+  $('goG').innerHTML=G.map((gr,i)=>`<option value="${i}">${lima(T0+gr[0])} · ${offTxt(gr[1])} · ${gr[3].length} país${gr[3].length>1?'es':''}</option>`).join('');
+  const cOrder=[...firstOf.entries()].sort((a,b)=>C[a[0]][0].localeCompare(C[b[0]][0],'es'));
+  $('goC').innerHTML='<option value="">Elige un país…</option>'+cOrder.map(([ci,i])=>{const o=document.createElement('option');o.value=i;o.textContent=C[ci][0];return o.outerHTML}).join('');
+  const jump=t=>{sim=t;trail=[];track.innerHTML='';tkX=tkBox.clientWidth;tkLast=0;lastK=-2;dotsK=-2;lastGroup=-1;camInit=false;curFrame=null;curCountry=-9;sState='shown';santaEl.classList.remove('pout','pin','hid')};
+  $('goG').addEventListener('change',e=>jump(GT[+e.target.value]-5));
+  $('goC').addEventListener('change',e=>{if(e.target.value!=='')jump(T0+P[+e.target.value][4]-8)});
+  let dragTL=false;const tl=$('tl');tl.addEventListener('input',()=>{dragTL=true;jump(T0-120+(D.end+120)*tl.value/1000)});tl.addEventListener('change',()=>dragTL=false);
+  $('spd').value=String(st.spd);$('spd').addEventListener('change',e=>{st.spd=+e.target.value;save()});
+  $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Seguir':'Pausar'};
+  // mapas en alta resolución por mosaicos (NASA Black Marble y Esri World Imagery), si el navegador puede cargarlos
+  const HD={nasa:{u:(x,y,l)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${l}/${y}/${x}.png`,max:8,att:'Imagen nocturna: NASA Black Marble (GIBS)'},
+    sat:{u:(x,y,l)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`,max:18,att:'Imagen satelital: Esri, Maxar, Earthstar Geographics'}};
+  let hdOk={nasa:false,sat:false};
+  const probe=(k,src)=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';const to=setTimeout(()=>r(false),8000);im.onload=()=>{clearTimeout(to);r(true)};im.onerror=()=>{clearTimeout(to);r(false)};im.src=src}).then(ok=>{hdOk[k]=ok;sync();if(ok&&st.map===k)applyMap()});
+  probe('nasa',HD.nasa.u(0,0,0));probe('sat',HD.sat.u(0,0,0));
+  setTimeout(()=>applyMap(),0);
+  function applyMap(){const h=HD[st.map];
+    if(h&&hdOk[st.map]){g.globeTileEngineMaxLevel(h.max).globeTileEngineUrl(h.u);setT('att',h.att)}
+    else{g.globeTileEngineUrl(null);g.globeImageUrl(st.map==='dia'||st.map==='sat'?'tierra-dia.jpg':'tierra-noche.jpg');setT('att',st.map==='dia'||st.map==='sat'?'Imagen: NASA Blue Marble':'Imagen nocturna: NASA Earth Observatory (Black Marble 2016)')}
+    curCountry=-9}
+  $('map').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.map=b.dataset.v;save();applyMap();sync()});
+  const bindRange=(id,k,f)=>{const i=$(id);i.value=st[k];i.addEventListener('input',()=>{st[k]=+i.value;save();f&&f()})};
+  const bindChk=(id,k,f)=>{const i=$(id);i.checked=st[k];i.addEventListener('change',()=>{st[k]=i.checked;save();f&&f()})};
+  bindRange('zoom','zoom');bindRange('tol','tol');bindRange('size','size',()=>sync());
+  bindChk('names','names',()=>lastK=-2);bindChk('trips','trips');bindChk('sound','sound',()=>{tv.muted=!st.sound});
+  $('vpick').onclick=()=>$('vfile').click();$('vfile').addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length){VIDS=fs.map(f=>URL.createObjectURL(f));vidI=0;vidCount()}});bindChk('dots','dots',()=>{dotsK=-2});bindChk('lights','luces',()=>{dotsK=-2});bindChk('bann','bann');bindChk('key','key');bindChk('flipFix','flipFix');
+  function sync(){document.querySelectorAll('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map);if(b.classList.contains('hd'))b.disabled=!hdOk[b.dataset.v]});$('hdNote').textContent=(hdOk.nasa||hdOk.sat)?'Los mapas en alta resolución cargan imágenes satelitales a medida que la cámara se acerca.':'Los mapas en alta resolución no están disponibles en esta vista: el navegador no deja cargar imágenes de otros sitios. Funcionan en tu app.';santaEl.style.setProperty('--sz',st.size+'px')}
+  el.addEventListener('wheel',e=>{if(st.mode==='libre')return;e.preventDefault();st.zoom=Math.min(2.2,Math.max(0.4,st.zoom*(e.deltaY>0?1.08:0.93)));$('zoom').value=st.zoom;save()},{passive:false});
+
+  // video de Santa con recorte de fondo verde
+  let chroma=null;
+  $('pick').onclick=()=>$('file').click();
+  $('reset').onclick=()=>{chroma=null;drawn()};
+  $('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;const url=URL.createObjectURL(f);inner.innerHTML='';
+    if(f.type.startsWith('image/')){const im=new Image();im.src=url;im.alt='Santa';inner.appendChild(im);chroma=null;return}
+    const v=document.createElement('video');v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.play().catch(()=>{});
+    const cv=document.createElement('canvas');inner.appendChild(cv);const cx=cv.getContext('2d',{willReadFrequently:true});
+    chroma=()=>{if(v.readyState<2)return;const Wd=Math.min(480,v.videoWidth),H=Math.round(Wd*v.videoHeight/v.videoWidth);if(cv.width!==Wd){cv.width=Wd;cv.height=H}
+      cx.drawImage(v,0,0,Wd,H);if(!st.key)return;const d=cx.getImageData(0,0,Wd,H),p=d.data,tl=st.tol;
+      for(let k=0;k<p.length;k+=4){const m=Math.max(p[k],p[k+2]),x=p[k+1]-m;if(x>tl)p[k+3]=0;else if(x>tl*0.5){p[k+3]=255*(tl-x)/(tl*0.5);p[k+1]=m}else if(x>0)p[k+1]=m}
+      cx.putImageData(d,0,0)}});
+
+  // panel, ocultar y teclado
+  const openP=o=>{$('panel').classList.toggle('open',o);$('tog').setAttribute('aria-expanded',o)};
+  $('tog').onclick=()=>openP(!$('panel').classList.contains('open'));$('close').onclick=()=>openP(false);
+  $('fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+  let idleT;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),3000)};
+  addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
+  addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='h'||e.key==='H'){document.body.classList.toggle('clean');openP(false)}if(e.key===' '&&st.mode==='ensayo'){$('pause').click();e.preventDefault()}});
+
+  sync();setMode(st.mode);
+  requestAnimationFrame(t=>{lastNow=t;tick(t)});
+}
+}
+</script>
+</body>
+</html>
