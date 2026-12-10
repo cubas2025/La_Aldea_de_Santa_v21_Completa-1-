@@ -24,6 +24,27 @@ const MODOS={
   reyes:      {e:'👑',t:'Regalos de los Reyes',d:'Melchor, Gaspar y Baltasar traen regalos y leen los nombres de la Lista de los buenos.'}
 };
 const b=(h,modo,titulo)=>({h,modo,titulo});
+/* Temporadas preparadas pero EN PAUSA (por ahora el canal se queda con Santa).
+   Para activarlas: pásalas a «temporadas» de PARRILLA_BASE, o créalas en /admin → «📺 Programación» → Temporadas. */
+const TEMPORADAS_EN_PAUSA=[
+  {nombre:'Regalos de los Reyes',desde:'12-26',hasta:'01-06',tipo:'dia',bloques:[
+    b('00:00','musica','Noche de Reyes'),
+    b('07:00','tarjetas','Buenos días con los Reyes'),
+    b('09:00','ninos','Quiz de los Reyes Magos'),
+    b('11:00','reyes','👑 Los Reyes leen la lista'),
+    b('13:00','colores','Hora de colorear'),
+    b('14:00','quiz','Academia de genios'),
+    b('16:00','reyes','👑 Regalos de los Reyes'),
+    b('18:00','reyes','⭐ Horario estelar: Regalos de los Reyes'),
+    b('19:30','cuentos','⭐ Cuentos de la estrella de Belén'),
+    b('21:00','mundo','Cuentos del mundo'),
+    b('22:00','musica','Música para dormir')
+  ]},
+  {nombre:'Mes del amor y la amistad',desde:'02-01',hasta:'02-14',tipo:'estelar',bloques:[
+    b('18:00','musica','💕 Música romántica y dedicatorias'),
+    b('20:00','cuentos','Cuentos de amistad')
+  ]}
+];
 const PARRILLA_BASE={
   v:1,
   /* Lunes a viernes */
@@ -65,25 +86,7 @@ const PARRILLA_BASE={
   ],
   /* Temporadas (rango mes-día, puede cruzar el año): tipo 'dia' reemplaza el día completo;
      tipo 'estelar' solo cambia el horario estelar (de 18:00 a 22:00) y el resto del día sigue la parrilla normal. */
-  temporadas:[
-    {nombre:'Regalos de los Reyes',desde:'12-26',hasta:'01-06',tipo:'dia',bloques:[
-      b('00:00','musica','Noche de Reyes'),
-      b('07:00','tarjetas','Buenos días con los Reyes'),
-      b('09:00','ninos','Quiz de los Reyes Magos'),
-      b('11:00','reyes','👑 Los Reyes leen la lista'),
-      b('13:00','colores','Hora de colorear'),
-      b('14:00','quiz','Academia de genios'),
-      b('16:00','reyes','👑 Regalos de los Reyes'),
-      b('18:00','reyes','⭐ Horario estelar: Regalos de los Reyes'),
-      b('19:30','cuentos','⭐ Cuentos de la estrella de Belén'),
-      b('21:00','mundo','Cuentos del mundo'),
-      b('22:00','musica','Música para dormir')
-    ]},
-    {nombre:'Mes del amor y la amistad',desde:'02-01',hasta:'02-14',tipo:'estelar',bloques:[
-      b('18:00','musica','💕 Música romántica y dedicatorias'),
-      b('20:00','cuentos','Cuentos de amistad')
-    ]}
-  ],
+  temporadas:[],   // ninguna activa: ver TEMPORADAS_EN_PAUSA arriba
   /* Fechas especiales (mes-día): reemplazan el día completo y van por encima de las temporadas */
   fechas:{
     '12-24':[b('00:00','nochebuena','🎄 Nochebuena: Santa recorre el mundo')],
