@@ -6,20 +6,22 @@
    - Desde el panel también puedes «Transmitir ahora» otro programa por un rato: todas las pantallas cambian al instante
      y, al terminar el tiempo, vuelven solas a la parrilla.
    Lo usan: en-vivo-youtube.html, en-vivo-vertical.html (yt-live.js), el panel (admin.js) y la web (live.js). */
+/* d: frase corta para las promos de las tandas («A las 6 pm…»). */
 const MODOS={
-  lista:      {e:'🔴',t:'Lista de los buenos'},
-  quiz:       {e:'🎯',t:'Quiz de genios'},
-  ninos:      {e:'🧒',t:'Quiz Niños'},
-  biblia:     {e:'📖',t:'Quiz Bíblico'},
-  cuentos:    {e:'📚',t:'Cuentos con voz'},
-  mundo:      {e:'🌍',t:'Cuentos del mundo'},
-  musica:     {e:'🎵',t:'Música · Laponia'},
-  tarjetas:   {e:'🖼',t:'Música · Tarjetas'},
-  colores:    {e:'🖍',t:'Hora de colorear'},
-  fotos:      {e:'📷',t:'Fotos en vivo'},
-  portal:     {e:'✨',t:'Portal mágico'},
-  duende:     {e:'📜',t:'Actualización de nombres'},
-  nochebuena: {e:'🎄',t:'Nochebuena'}
+  lista:      {e:'🔴',t:'Lista de los buenos',d:'Santa lee los nombres de los niños buenos y los escribe en el cielo con polvo de estrellas.'},
+  quiz:       {e:'🎯',t:'Quiz de genios',d:'Preguntas de cultura general para toda la familia. Escribe A, B o C en el chat.'},
+  ninos:      {e:'🧒',t:'Quiz Niños',d:'Preguntas fáciles de primaria y cuentos de Navidad. ¡Juega desde casa!'},
+  biblia:     {e:'📖',t:'Quiz Bíblico',d:'Preguntas de la Biblia, de Génesis a Malaquías, con su cita bíblica.'},
+  cuentos:    {e:'📚',t:'Cuentos con voz',d:'Cuentos de Navidad narrados, con imágenes y el texto palabra por palabra.'},
+  mundo:      {e:'🌍',t:'Cuentos del mundo',d:'Cuentos clásicos y los cuentos que crean los niños en la web.'},
+  musica:     {e:'🎵',t:'Música · Laponia',d:'Música navideña con paisajes de Laponia.'},
+  tarjetas:   {e:'🖼',t:'Música · Tarjetas',d:'Música navideña con tarjetas de la aldea.'},
+  colores:    {e:'🖍',t:'Hora de colorear',d:'Las páginas de los libros para colorear de La aldea mágica.'},
+  fotos:      {e:'📷',t:'Fotos en vivo',d:'Las fotos y saludos que nos envían las familias, en vivo.'},
+  portal:     {e:'✨',t:'Portal mágico',d:'Los nombres de los niños aparecen en el portal mágico de la aldea.'},
+  duende:     {e:'📜',t:'Actualización de nombres',d:'Estelvia lee los nombres que llegan y los envía a Santa.'},
+  nochebuena: {e:'🎄',t:'Nochebuena',d:'Santa recorre el mundo repartiendo regalos.'},
+  reyes:      {e:'👑',t:'Regalos de los Reyes',d:'Melchor, Gaspar y Baltasar traen regalos y leen los nombres de la Lista de los buenos.'}
 };
 const b=(h,modo,titulo)=>({h,modo,titulo});
 const PARRILLA_BASE={
@@ -68,10 +70,13 @@ const PARRILLA_BASE={
       b('00:00','musica','Noche de Reyes'),
       b('07:00','tarjetas','Buenos días con los Reyes'),
       b('09:00','ninos','Quiz de los Reyes Magos'),
-      b('12:00','lista','Cartas a los Reyes'),
-      b('15:00','quiz','Academia de genios'),
-      b('18:00','cuentos','⭐ Cuentos de la estrella de Belén'),
-      b('20:00','mundo','Cuentos del mundo'),
+      b('11:00','reyes','👑 Los Reyes leen la lista'),
+      b('13:00','colores','Hora de colorear'),
+      b('14:00','quiz','Academia de genios'),
+      b('16:00','reyes','👑 Regalos de los Reyes'),
+      b('18:00','reyes','⭐ Horario estelar: Regalos de los Reyes'),
+      b('19:30','cuentos','⭐ Cuentos de la estrella de Belén'),
+      b('21:00','mundo','Cuentos del mundo'),
       b('22:00','musica','Música para dormir')
     ]},
     {nombre:'Mes del amor y la amistad',desde:'02-01',hasta:'02-14',tipo:'estelar',bloques:[
@@ -127,7 +132,7 @@ function dayList(p,ms){const L=lima(ms),k=`${p2(L.mo)}-${p2(L.d)}`;
   const base=L.dow===6&&p.sabado.length?p.sabado:L.dow===0&&p.domingo.length?p.domingo:p.semana;
   const t=seasonOf(p,ms);if(!t)return base;
   return t.tipo==='estelar'?mergeEstelar(base,t):t.bloques.map(x=>({...x,temp:t.nombre}));}
-const deco=(x,startMs,endMs)=>({...x,e:MODOS[x.modo].e,nombre:MODOS[x.modo].t,titulo:x.titulo||MODOS[x.modo].t,temp:x.temp||'',start:startMs,end:endMs});
+const deco=(x,startMs,endMs)=>({...x,e:MODOS[x.modo].e,nombre:MODOS[x.modo].t,d:MODOS[x.modo].d||'',titulo:x.titulo||MODOS[x.modo].t,temp:x.temp||'',start:startMs,end:endMs});
 /* Qué toca ahora y qué sigue (con hora de inicio y fin en ms) */
 function resolve(prog,ms=Date.now()){
   const p=prog&&prog.__ok?prog:normalize(prog);
@@ -153,7 +158,7 @@ function resolve(prog,ms=Date.now()){
 function override(row,ms=Date.now()){
   const m=String(row?.forzado_modo||''),h=row?.forzado_hasta?Date.parse(row.forzado_hasta):0;
   if(!MODOS[m]||!(h>ms))return null;
-  return {modo:m,arg:String(row.forzado_arg||''),titulo:String(row.forzado_titulo||'')||MODOS[m].t,e:MODOS[m].e,nombre:MODOS[m].t,end:h};
+  return {modo:m,arg:String(row.forzado_arg||''),titulo:String(row.forzado_titulo||'')||MODOS[m].t,e:MODOS[m].e,nombre:MODOS[m].t,d:MODOS[m].d||'',end:h};
 }
 const hhmm=ms=>{const L=lima(ms);return `${p2(Math.floor(L.min/60))}:${p2(L.min%60)}`;};
 /* 6:00 pm (formato que entiende todo el público) */

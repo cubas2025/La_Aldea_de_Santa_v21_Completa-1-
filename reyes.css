@@ -1,0 +1,63 @@
+/* «👑 Regalos de los Reyes» (reyes.js). Escenario 1920 × 1080 (horizontal) o 1080 × 1920 (vertical, .v). */
+.yt-stage.show-reyes .yt-video,.yt-stage.show-reyes .yt-music{visibility:hidden}
+.ys-reyes{position:absolute;inset:0;overflow:hidden;color:#fff}
+.rk-sky{position:absolute;inset:0;background:linear-gradient(180deg,#070a24 0%,#141a4a 38%,#3a2a66 66%,#7a4a5e 86%,#b0684a 100%)}
+.rk-stars{position:absolute;inset:0 0 30% 0;opacity:.85;
+  background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 28% 8%,#fff 98%,transparent),radial-gradient(2px 2px at 44% 26%,#fff6c8 98%,transparent),
+  radial-gradient(1.4px 1.4px at 61% 12%,#fff 98%,transparent),radial-gradient(1.8px 1.8px at 77% 30%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 89% 9%,#fff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 6% 40%,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 53% 44%,#fff 98%,transparent),radial-gradient(1.7px 1.7px at 95% 46%,#fff6c8 98%,transparent);
+  background-size:520px 360px;animation:rk-twinkle 4s ease-in-out infinite alternate}
+@keyframes rk-twinkle{to{opacity:.45}}
+/* Estrella de Belén */
+.rk-star{position:absolute;left:12%;top:120px;width:120px;height:120px;filter:drop-shadow(0 0 28px #fff3b0) drop-shadow(0 0 70px #ffd65c)}
+.rk-star i{position:absolute;inset:0;background:#fffbe6;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);animation:rk-pulse 3s ease-in-out infinite}
+.rk-star b{position:absolute;left:50%;top:60%;width:6px;height:520px;transform:translateX(-50%) rotate(-18deg);transform-origin:top;background:linear-gradient(#fff7cfcc,#ffd65c33 60%,transparent);border-radius:6px}
+@keyframes rk-pulse{50%{transform:scale(1.18) rotate(8deg)}}
+.rk-dunes{position:absolute;left:0;bottom:0;width:100%;height:420px}
+.rk-caravan{position:absolute;left:0;bottom:300px;display:flex;gap:18px;color:#1d1433;animation:rk-walk 120s linear infinite}
+.rk-caravan svg{width:110px;height:64px}
+@keyframes rk-walk{from{transform:translateX(-420px)}to{transform:translateX(2000px)}}
+/* Encabezado y nombre */
+.rk-head{position:absolute;left:0;right:0;top:118px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.rk-chip{display:inline-block;padding:7px 20px;border-radius:999px;background:linear-gradient(90deg,#7a0d6b,#b8860b);color:#fff;font-size:22px;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 16px #0007}
+.rk-who{margin:0;font:700 44px 'Cormorant Garamond',serif;color:#ffe7b0;text-shadow:0 2px 12px #000}
+.rk-name{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.rk-sub{position:absolute;left:0;right:0;top:478px;z-index:3;margin:0;text-align:center;font-size:36px;font-weight:800;color:#fff3c4;text-shadow:0 2px 10px #000;animation:rk-sub .6s ease-out}
+@keyframes rk-sub{from{opacity:0;transform:translateY(12px)}}
+/* Los tres Reyes */
+.rk-card[hidden]{display:none}
+.rk-kings{position:absolute;left:50%;bottom:calc(var(--tk-b,44px) + var(--tk-h,82px) + 26px);z-index:2;display:flex;align-items:flex-end;gap:40px;transform:translateX(-50%)}
+.rk-king{margin:0;display:flex;flex-direction:column;align-items:center;transition:transform .7s cubic-bezier(.2,1.3,.4,1),opacity .6s,filter .6s}
+.rk-king svg{width:205px;height:328px;animation:rk-sway 4s ease-in-out infinite;transform-origin:50% 100%}
+.rk-king:nth-child(2) svg{animation-delay:-1.3s}.rk-king:nth-child(3) svg{animation-delay:-2.6s}
+@keyframes rk-sway{50%{transform:rotate(1.4deg) translateY(-3px)}}
+.rk-king figcaption{margin-top:-8px;padding:6px 18px;border-radius:999px;background:#0b0f1fcc;border:2px solid #ffd65c88;font:700 28px 'Cormorant Garamond',serif;color:#ffe7b0;display:flex;gap:10px;align-items:baseline}
+.rk-king figcaption small{font:600 18px 'DM Sans',sans-serif;color:#ffd9a0}
+.rk-king.dim{opacity:.6;filter:brightness(.72) saturate(.8)}
+.rk-king.on{transform:translateY(-26px) scale(1.14);filter:drop-shadow(0 0 26px #ffd65c99)}
+.rk-lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.rk-glow{opacity:0;transition:opacity .5s}
+.rk-king.open .rk-lid{transform:rotate(-38deg) translate(-4px,-6px)}
+.rk-king.open .rk-glow{opacity:1;animation:rk-glow 1.2s ease-in-out infinite alternate}
+@keyframes rk-glow{to{opacity:.55}}
+.ys-reyes.all .rk-king{opacity:1;filter:none}
+/* Cuenta regresiva y tarjeta de curiosidades */
+.rk-count{position:absolute;right:56px;top:118px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:12px 22px;border-radius:18px;background:#0b0f1fcc;border:2px solid #ffd65c88}
+.rk-count small{font-size:18px;font-weight:800;letter-spacing:.08em;color:#ffd9a0;text-transform:uppercase}
+.rk-count b{font-size:34px;font-weight:900;color:#ffe7b0;font-variant-numeric:tabular-nums}
+.rk-card{position:absolute;left:50%;top:210px;z-index:4;width:1180px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 50px;border-radius:30px;text-align:center;
+  background:linear-gradient(160deg,#fffaf0f5,#fdebd0f0);color:#3a1a20;border:3px solid #ffd65c;box-shadow:0 26px 60px #000a;transform:translateX(-50%)}
+.rk-card.in{animation:rk-card .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rk-card{from{opacity:0;transform:translateX(-50%) translateY(30px) scale(.95)}}
+.rk-card p{margin:0;font:600 38px/1.35 'DM Sans',sans-serif}
+/* Vertical (TikTok) */
+.ys-reyes.v .rk-star{left:9%;top:250px}
+.ys-reyes.v .rk-head{top:230px}
+.ys-reyes.v .rk-sub{top:720px;font-size:42px}
+.ys-reyes.v .rk-dunes{height:720px}
+.ys-reyes.v .rk-caravan{bottom:520px}
+.ys-reyes.v .rk-kings{bottom:calc(var(--tk-b,44px) + var(--tk-h,82px) + 40px);gap:4px}
+.ys-reyes.v .rk-king svg{width:330px;height:528px}
+.ys-reyes.v .rk-count{left:50%;right:auto;top:840px;align-items:center;transform:translateX(-50%)}
+.ys-reyes.v .rk-card{top:380px;width:960px;padding:36px 36px}
+.ys-reyes.v .rk-card p{font-size:42px}

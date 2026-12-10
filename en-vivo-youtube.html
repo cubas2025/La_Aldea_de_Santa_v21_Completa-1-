@@ -3,11 +3,11 @@
 <title>Santa en vivo · YouTube 16:9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="yt-live.css?v=tv1">
+<link rel="stylesheet" href="yt-live.css?v=tv2"><link rel="stylesheet" href="reyes.css?v=r1">
 <link rel="stylesheet" href="saved-live-panel.css">
 </head><body>
 <!-- Transmisión horizontal 1920 × 1080 para YouTube. En OBS: fuente «Navegador», 1920 × 1080,
-     «Controlar audio mediante OBS». Opciones en la dirección: ?lang=es|en|pt  ?modo=ninos (Quiz Niños), ?modo=biblia, ?modo=nochebuena, ?modo=quiz, ?modo=musica (Laponia), ?modo=tarjetas, ?modo=cuentos, ?modo=cuento&cuento=3&nombre=Ana  ?obs=1 (sin controles) -->
+     «Controlar audio mediante OBS». Opciones en la dirección: ?lang=es|en|pt  ?modo=ninos (Quiz Niños), ?modo=biblia, ?modo=nochebuena, ?modo=reyes (Regalos de los Reyes), ?modo=quiz, ?modo=musica (Laponia), ?modo=tarjetas, ?modo=cuentos, ?modo=cuento&cuento=3&nombre=Ana  ?obs=1 (sin controles) -->
 <main class="yt-stage" id="yt-stage" aria-label="Santa en vivo">
   <video class="yt-bg" id="yt-bg" muted playsinline preload="auto" aria-hidden="true"></video>
   <video class="yt-video" id="yt-video" muted playsinline autoplay preload="auto"></video>
@@ -45,7 +45,7 @@
   <div class="yt-row"><span>Idioma de la lista:</span><button type="button" data-lang="es">🇪🇸 Español</button><button type="button" data-lang="en">🇺🇸 English</button><button type="button" data-lang="pt">🇧🇷 Português</button></div>
   <div class="yt-row"><button type="button" data-modo="programa">📺 Programación (canal)</button><button type="button" data-modo="lista">🔴 Nombres guardados en vivo</button><button type="button" id="yt-full">⛶ Pantalla completa</button></div>
   <div class="yt-row" id="yt-eps"></div>
-  <div class="yt-row"><button type="button" data-modo="nochebuena">🎄 Nochebuena</button><button type="button" data-modo="biblia">📖 Quiz Bíblico</button><button type="button" data-modo="ninos">🧒 Quiz Niños</button><button type="button" data-modo="mundo">🌍 Cuentos del mundo</button><button type="button" data-modo="quiz">🎯 Quiz</button><button type="button" data-modo="duende">📜 Actualización de nombres</button><button type="button" data-modo="fotos">📷 Fotos</button><button type="button" data-modo="portal">✨ Portal mágico</button><button type="button" id="yt-narr" aria-pressed="true">🗣 Narrador: sí</button><button type="button" data-modo="musica">🎵 Música · Laponia</button><button type="button" data-modo="tarjetas">🖼 Música · Tarjetas</button><button type="button" data-modo="colores">🖍 Colores</button><select id="yt-story" aria-label="Cuento"></select><input id="yt-story-name" maxlength="20" placeholder="Protagonista (opcional)" aria-label="Nombre del protagonista"><button type="button" data-modo="cuento">📖 Contar cuento</button><button type="button" data-modo="cuentos">📚 Todos los cuentos</button></div>
+  <div class="yt-row"><button type="button" data-modo="nochebuena">🎄 Nochebuena</button><button type="button" data-modo="reyes">👑 Reyes</button><button type="button" data-modo="biblia">📖 Quiz Bíblico</button><button type="button" data-modo="ninos">🧒 Quiz Niños</button><button type="button" data-modo="mundo">🌍 Cuentos del mundo</button><button type="button" data-modo="quiz">🎯 Quiz</button><button type="button" data-modo="duende">📜 Actualización de nombres</button><button type="button" data-modo="fotos">📷 Fotos</button><button type="button" data-modo="portal">✨ Portal mágico</button><button type="button" id="yt-narr" aria-pressed="true">🗣 Narrador: sí</button><button type="button" data-modo="musica">🎵 Música · Laponia</button><button type="button" data-modo="tarjetas">🖼 Música · Tarjetas</button><button type="button" data-modo="colores">🖍 Colores</button><select id="yt-story" aria-label="Cuento"></select><input id="yt-story-name" maxlength="20" placeholder="Protagonista (opcional)" aria-label="Nombre del protagonista"><button type="button" data-modo="cuento">📖 Contar cuento</button><button type="button" data-modo="cuentos">📚 Todos los cuentos</button></div>
   <p class="yt-note" id="yt-note"></p>
 </div>
 
@@ -85,6 +85,6 @@
 <script defer src="fotos-frases.js"></script>
 <script defer src="nombres-frases.js"></script>
 <script defer src="yt-chat.js?v=chat1"></script>
-<script defer src="programacion.js"></script>
-<script defer src="yt-live.js?v=tv1"></script>
+<script defer src="programacion.js?v=tv2"></script><script defer src="reyes.js?v=r1"></script>
+<script defer src="yt-live.js?v=tv2"></script>
 </body></html>

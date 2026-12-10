@@ -1157,3 +1157,34 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-stage.show-quiz .ys-prog-card,.yt-stage.show-biblia .ys-prog-card,.yt-stage.show-ninos .ys-prog-card{top:auto;bottom:150px;padding:16px 36px}
 .yt-stage.show-quiz .ys-prog-card b,.yt-stage.show-biblia .ys-prog-card b,.yt-stage.show-ninos .ys-prog-card b{font-size:50px}
 .yt-stage.vertical.show-quiz .ys-prog-card,.yt-stage.vertical.show-biblia .ys-prog-card,.yt-stage.vertical.show-ninos .ys-prog-card{bottom:180px}
+
+/* ===== 📺 Tandas (cortes de ~30 s) ===== */
+.ys-corte{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2a0d1aee 0%,#12081ef2 55%,#05070ff8 100%);opacity:0;transition:opacity .6s}
+.ys-corte.in{opacity:1}.ys-corte.out{opacity:0}
+.ys-corte::before{content:'';position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent 0 20deg,#ffd65c14 20deg 30deg,transparent 30deg 60deg,#ffd65c10 60deg 70deg,transparent 70deg 120deg,#ffd65c14 120deg 130deg,transparent 130deg 200deg,#ffd65c10 200deg 210deg,transparent 210deg 280deg,#ffd65c14 280deg 290deg,transparent 290deg);animation:ys-corte-spin 40s linear infinite}
+@keyframes ys-corte-spin{to{transform:rotate(360deg)}}
+.ys-corte-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:34px;width:1300px;text-align:center}
+.ys-corte-logo{display:flex;align-items:center;gap:16px;padding:12px 30px;border-radius:999px;background:#0b0f1fcc;border:2px solid #ffd65c88;box-shadow:0 0 40px #ffd65c33}
+.ys-corte-logo span{font-size:40px}
+.ys-corte-logo b{font:700 46px 'Cormorant Garamond',serif;color:var(--gold)}
+.ys-corte-logo small{padding:6px 14px;border-radius:999px;background:var(--red);font-size:20px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.ys-corte-card{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;min-height:330px;justify-content:center;padding:40px 56px;border-radius:32px;background:linear-gradient(160deg,#fffaf0f7,#ffefd6f2);color:#3a1a20;border:3px solid #ffe7b0;box-shadow:0 30px 70px #000b}
+.ys-corte-card.pop{animation:ys-corte-pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ys-corte-pop{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.ys-corte-big{font:700 76px/1.08 'Cormorant Garamond',serif;color:#7a0d1d}
+.ys-corte-card p{margin:0;font-size:36px;line-height:1.35;font-weight:600}
+.ys-corte-card small{font-size:24px;font-weight:700;color:#8a5a3a}
+.ys-corte-text{max-width:1100px}
+.ys-corte-agenda{display:grid;gap:14px;width:100%;margin:0;padding:0;list-style:none}
+.ys-corte-agenda li{display:flex;align-items:center;gap:24px;padding:14px 26px;border-radius:20px;background:#fff;border:2px solid #ecd9b8;text-align:left}
+.ys-corte-agenda i{flex:none;min-width:190px;padding:8px 14px;border-radius:14px;background:#7a0d1d;color:#ffe7b0;font-style:normal;font-size:30px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.ys-corte-agenda b{font-size:40px;font-weight:800}
+.ys-corte-bar{width:640px;height:10px;border-radius:999px;background:#ffffff22;overflow:hidden}
+.ys-corte-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd65c,#e5153a);transform-origin:left;animation:ys-corte-bar linear forwards}
+@keyframes ys-corte-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.yt-stage.vertical .ys-corte-in{width:960px;gap:40px}
+.yt-stage.vertical .ys-corte-card{min-height:620px;padding:46px 40px}
+.yt-stage.vertical .ys-corte-big{font-size:84px}
+.yt-stage.vertical .ys-corte-card p{font-size:40px}
+.yt-stage.vertical .ys-corte-agenda li{flex-direction:column;gap:8px;text-align:center}
+.yt-stage.show-reyes .yt-mini{display:none}
