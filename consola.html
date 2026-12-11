@@ -384,6 +384,18 @@ table.q td .tt{display:inline-block;max-width:calc(100% - 74px);vertical-align:m
 .air.dropok{outline:3px dashed #ff8a3d;outline-offset:-4px}
 @media (max-width:1480px){.emi .mid.exc{grid-template-columns:44px minmax(0,2fr)}}
 #exPane .ph h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+/* 📐 Emisión alineada: Mezclador (izq.) · En el aire sobre la Lista (centro) · Siguiente sobre «En vivo ahora» (der.).
+   Las dos filas comparten columnas: «En el aire» y la Lista quedan exactamente una encima de la otra (un solo recorte en OBS). */
+.page.emi{--c1:minmax(318px,.95fr);--c2:minmax(0,2.25fr);--c3:minmax(270px,1fr)}
+.emi .top,.emi .mid{grid-template-columns:var(--c1) var(--c2) var(--c3)!important}
+.emi .top>.mxbox{grid-column:1;grid-row:1}.emi .top>.air{grid-column:2;grid-row:1}.emi .top>.nxt{grid-column:3;grid-row:1}
+.emi .mid>.exPh,.emi .mid>#exPane{grid-column:1}.emi .mid>.list-pane{grid-column:2}.emi .mid>.side{grid-column:3;display:flex;flex-direction:column}
+.emi .mid.exc>#exPane{width:44px;justify-self:start}
+.emi .mxbox .mxb{gap:8px}.emi .mxbox .obsmx{width:auto;flex:1 1 200px;min-width:0}
+.emi .mxbox .amx-b{min-width:0;width:96px;flex:none;gap:6px}
+.emi .mxbox .amx-b>button{padding:7px 6px;font-size:12px;white-space:normal;line-height:1.15}
+.emi .mxbox .amx-b .chk{font-size:11px}.emi .mxbox .amx-b .amx-st{display:none}
+@media (max-width:1480px){.page.emi{--c1:minmax(300px,.95fr);--c3:minmax(240px,.85fr)}.emi .mid>.side{grid-column:3}}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
