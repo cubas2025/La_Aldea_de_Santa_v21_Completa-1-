@@ -614,8 +614,8 @@ window.addEventListener('pagehide',()=>{vwStop();});
 /* Panel del creador: quiénes están conectados ahora */
 const MODO_TXT={programa:'📺 Programación',mundo:'🌍 Cuentos del mundo',ninos:'🧒 Quiz Niños',biblia:'📖 Quiz Bíblico'};
 function wireViewers(){
-  const list=$('#cr-vw-list'),stx=$('#cr-vw-status');if(!list)return;const db=window.ALDEA_DB;
-  const load=async()=>{if(!$('#cr-vw-list'))return;
+  const list=$('#cr-vw-list'),stx=$('#cr-vw-status');if(!list)return;
+  const load=async()=>{if(!$('#cr-vw-list'))return;const db=window.ALDEA_DB;
     try{if(!db?.configured||!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador para ver quiénes están conectados.');
       const sb=await db.adminClient();const desde=new Date(Date.now()-75000).toISOString();
       const {data,error}=await sb.from('viendo_en_vivo').select('cuenta,modo,visto').gt('visto',desde).order('visto',{ascending:false}).limit(500);
@@ -634,8 +634,8 @@ function giftCode(){const b=new Uint8Array(8);for(;;){crypto.getRandomValues(b);
 const giftMsg=c=>{const base=new URL('.',location.href).href;return `¡Hola! 🎅🎁 Te regalo un *Pase Mágico de por vida* de La aldea mágica.\n\n1️⃣ Entra a ${base} y toca «Entrar» con tu correo.\n2️⃣ Luego toca este enlace y se activa solo:\n${base}?pase=${c}#inicio\n\nTu código es: *${c}* (guárdalo). Al activarlo con tu correo queda en tu cuenta para siempre: en otro celular o computadora solo entra con el mismo correo.\n\n¡Feliz Navidad!`;};
 function wireGifts(){
   const form=$('#cr-gift-form'),list=$('#cr-gift-list'),stx=$('#cr-gift-status'),btn=$('#cr-gift-btn');if(!form)return;
-  const db=window.ALDEA_DB;let rows=[];
-  const sbAdmin=async()=>{if(!db?.configured||!db.adminClient)throw new Error('Supabase no está conectado.');if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador con tu correo de administrador.');return db.adminClient();};
+  let rows=[];
+  const sbAdmin=async()=>{const db=window.ALDEA_DB;if(!db?.configured||!db.adminClient)throw new Error('Supabase no está conectado.');if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador con tu correo de administrador.');return db.adminClient();};
   const paint=()=>{const left=Math.max(0,GIFT_MAX-rows.length);btn.disabled=!left;btn.textContent=left?`Generar pase de regalo (quedan ${left})`:'Ya regalaste los 10 pases';
     list.innerHTML=rows.map(r=>`<li data-c="${esc(r.codigo)}"><code class="cr-gift-code">${esc(r.codigo)}</code><span>${esc(r.cliente||'Sin nombre')}${r.activo?'':' · <b>desactivado</b>'} · ${Number(r.usos)||0}/${Number(r.max_usos)||3} dispositivos</span><span class="cr-row"><button type="button" class="button outline small" data-gift="copy">Copiar mensaje</button><a class="button small" data-gift="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(String(r.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent(giftMsg(r.codigo))}">WhatsApp</a></span></li>`).join('');};
   const load=async()=>{try{const sb=await sbAdmin();const {data,error}=await sb.from('codigos_acceso').select('codigo,cliente,whatsapp,activo,usos,max_usos,creado_en').eq('paquete',GIFT_PKG).order('creado_en',{ascending:true});if(error)throw error;rows=data||[];stx.textContent='';paint();}
@@ -651,6 +651,8 @@ function wireGifts(){
   list.addEventListener('click',async e=>{const b=e.target.closest('[data-gift="copy"]');if(!b)return;const c=b.closest('li').dataset.c;
     try{await navigator.clipboard.writeText(giftMsg(c));pay.toast('Mensaje copiado. Pégalo en WhatsApp.');}catch{prompt('Copia este mensaje:',giftMsg(c));}});
   load();
+  window.addEventListener('aldea:navigate',e=>{if(e.detail.page==='creador'&&$('#cr-gift-list'))load();});
+  window.addEventListener('aldea:access',()=>{if($('#cr-gift-list')&&!rows.length)load();});
 }
 function renderAgenda(){
   if(!PGM||!root)return;
