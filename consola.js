@@ -32,7 +32,7 @@ function render(d){if(d.solo)last=d;
   $('#pp').innerHTML=paused||!d.song?'<i>▶</i><span>Reproducir</span>':'<i>⏸</i><span>Pausa</span>';$('#noSnd').hidden=d.snd!==false;
   const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#npEnd').textContent=d.dur&&d.song&&!paused?hhmmss(Date.now()+left*1000):'--:--:--';airTrack(d);$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
-  $('#camErr').textContent=d.camErr||'';
+  $('#camErr').textContent=d.camErr||'';if(d.mode!==undefined&&!d.solo){curMode=d.mode;$('.mon-bg').textContent=(d.titulo?'📺 '+d.titulo:'📺 '+(MODO_N[d.mode]||'Programa del canal'));$$('#camModos [data-cm]').forEach(b=>b.classList.toggle('on',!!S.lay&&(b.dataset.cm?b.dataset.cm===d.mode:S.lay==='full'&&!b.dataset.cm)));}
   for(const id of ['#mvol','#mvol2'])if(document.activeElement!==$(id))$(id).value=d.musica;volTxt(d.musica);
   if(d.prox){$('#proxH').textContent=d.prox.h;$('#proxT').textContent=`${d.prox.e||''} ${d.prox.t}`.trim();}
   if(d.ahora)$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;
@@ -436,4 +436,15 @@ function hablaLocal(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='es-PE
 /* 🎚 Mesa DJ (ventana aparte) */
 $('#djOpen').addEventListener('click',()=>{const w=window.open('dj.html','cubastv-dj','popup=yes,width=1600,height=940');if(!w)location.href='dj.html';});
 treeList(true);
+
+/* 📺 Cámara en cada en vivo: elige el programa y la cámara sale encima con el diseño sugerido */
+let curMode='';const MODO_N={programa:'Programación',colores:'Taller en vivo',musica:'Música',mundo:'Cuentos del mundo',ninos:'Quiz Niños',biblia:'Quiz Bíblico',quiz:'Quiz de genios',biblioteca:'La Biblioteca',terror:'Cuentos de terror',medianoche:'Relatos de misterio'};
+$$('#camModos [data-cm]').forEach(b=>b.addEventListener('click',async()=>{
+  if(!tvOk()){$('#openTv').click();$('#pvMsg').textContent='Abriendo la ventana de transmisión… tócala una vez, permite la cámara y vuelve a elegir el programa.';}
+  S.control=true;if($('#camSug').checked||!S.lay)S.lay=b.dataset.lay2;paint();hola();await camList();
+  if(b.dataset.cm)setTimeout(()=>cmdTV(b.dataset.cm),tvOk()?0:2500);
+  pvPaint();setTimeout(()=>webSync?.(true),50);
+  $$('#camModos [data-cm]').forEach(x=>x.classList.toggle('on',x===b));
+  $('#pvMsg').textContent=tvOk()?`🔴 En cámara · ${b.textContent.replace(b.querySelector('small').textContent,'').trim()} · ${b.querySelector('small').textContent}`:$('#pvMsg').textContent;}));
+$('#camOff').addEventListener('click',()=>{S.lay='';paint();hola();pvPaint();$$('#camModos [data-cm]').forEach(x=>x.classList.remove('on'));$('#pvMsg').textContent='Cámara quitada. El programa sigue en pantalla.';});
 })();

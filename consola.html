@@ -165,6 +165,8 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:420px;overflow:
 .mon-rot.on{display:flex}.mon-rot b{font-size:15px}.mon-rot span{font-size:11px;opacity:.9}
 .mon[data-lay=baja] .mon-rot{left:50%;transform:translateX(-50%);bottom:50%;border-left:0;border-radius:8px;text-align:center}
 .mon-tag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:6px;background:#0009;color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em}
+.camprog{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.camprog h3{margin:0 0 4px;font-size:16px}
+.cpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.cpg button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px}.cpg button small{font-weight:500;font-size:12px;color:var(--mut)}.cpg button.on{background:#3a1f16;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.cpg button.on small{color:var(--acc2)}
 .pasos{padding-left:18px}.pasos li{margin:4px 0}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px 18px;max-width:1760px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
 #estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
@@ -336,7 +338,24 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <section class="card" style="grid-column:1/-1"><h2>📹 Cámara en vivo</h2>
 <div class="camgrid"><div>
 <div class="mon" id="mon" data-lay=""><video id="pv1" muted playsinline autoplay></video><video id="pv2" muted playsinline autoplay></video><div class="mon-bg">🎄 Programa del canal</div><div class="mon-rot" id="pvRot"><b></b><span></span></div><span class="mon-tag" id="monTag">VISTA PREVIA · solo tú la ves</span></div>
-<div class="row" style="margin-top:10px"><button type="button" class="big" id="goCam">🎥 Salir en cámara ahora</button><span class="fine" id="pvMsg"></span></div>
+<div class="row" style="margin-top:10px"><button type="button" class="big acc" id="goCam">🎥 Salir en cámara ahora</button><button type="button" id="camOff">⏹ Quitar cámara</button><span class="fine" id="pvMsg"></span></div>
+<div class="camprog"><h3>📺 ¿En qué en vivo sales con la cámara?</h3>
+<p class="hint">Elige el programa: la transmisión cambia a ese en vivo y tu cámara aparece encima con el diseño sugerido. Así pruebas cada en vivo con tu cámara.</p>
+<div class="cpg" id="camModos">
+<button type="button" data-cm="programa" data-lay2="pip">📺 Programación<small>Ventanita</small></button>
+<button type="button" data-cm="colores" data-lay2="dos">🎨 Taller en vivo<small>Dos cámaras</small></button>
+<button type="button" data-cm="musica" data-lay2="baja">🎵 Música<small>Abajo</small></button>
+<button type="button" data-cm="mundo" data-lay2="pip">🌍 Cuentos<small>Ventanita</small></button>
+<button type="button" data-cm="ninos" data-lay2="pip">🧒 Quiz Niños<small>Ventanita</small></button>
+<button type="button" data-cm="biblia" data-lay2="pip">📖 Quiz Bíblico<small>Ventanita</small></button>
+<button type="button" data-cm="quiz" data-lay2="pip">🎯 Quiz de genios<small>Ventanita</small></button>
+<button type="button" data-cm="biblioteca" data-lay2="pip">📚 La Biblioteca<small>Ventanita</small></button>
+<button type="button" data-cm="terror" data-lay2="pip">🕯️ Terror<small>Ventanita</small></button>
+<button type="button" data-cm="medianoche" data-lay2="pip">🌒 Misterio<small>Ventanita</small></button>
+<button type="button" data-cm="" data-lay2="full">🎥 Solo mi cámara<small>Pantalla completa</small></button>
+</div>
+<label class="chk"><input type="checkbox" id="camSug" checked> Usar el diseño sugerido de cada programa (puedes cambiarlo después con los botones de arriba)</label>
+</div>
 <div id="camSolo" class="solo"><span>📺 <strong>La ventana de transmisión no está abierta.</strong> Tu cámara sale al aire en esa ventana (la que captura OBS). Aquí solo ves la vista previa.</span><button type="button" class="openTv2">📺 Abrir ventana de transmisión</button></div>
 </div><div>
 <div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
@@ -363,5 +382,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs10"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs11"></script>
 </body></html>
