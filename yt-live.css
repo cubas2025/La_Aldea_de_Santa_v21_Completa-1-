@@ -1234,3 +1234,21 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .kw-box:has(k-w.kw-now) k-w{opacity:.42}
 .kw-box:has(k-w.kw-now) k-w.kw-on,.kw-box k-w.kw-on{opacity:1}
 .kw-box:has(k-w.kw-now) k-w.kw-now{opacity:1;background:rgba(255,196,40,.8);box-shadow:0 0 0 .14em rgba(255,196,40,.8),0 0 .7em rgba(255,180,30,.6)}
+/* 🎛 Consola del presentador: cámara en vivo y rótulo */
+.yt-cam{position:absolute;inset:0;z-index:2;background:#05070f;overflow:hidden}
+.yt-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yt-cam video.c2{display:none}
+.yt-cam.mirror video.c1{transform:scaleX(-1)}
+.yt-cam-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;max-width:80%;text-align:center;font:700 34px/1.3 'DM Sans',sans-serif;color:#fff}
+.yt-stage.cam-full .yt-panel,.yt-stage.cam-full .yt-music{display:none}
+.yt-stage.cam-pip .yt-cam{inset:auto;right:44px;bottom:96px;width:600px;height:338px;z-index:4;border:5px solid #ffd76a;border-radius:24px;box-shadow:0 18px 50px #000c}
+.yt-stage.vertical.cam-pip .yt-cam{right:40px;bottom:330px;width:560px;height:315px}
+.yt-stage.cam-dos .yt-cam video.c2{display:block}
+.yt-stage.cam-dos .yt-cam video.c1{inset:auto;right:44px;top:130px;width:520px;height:292px;z-index:1;border:5px solid #ffd76a;border-radius:22px;box-shadow:0 14px 40px #000b}
+.yt-stage.vertical.cam-dos .yt-cam video.c1{right:40px;top:150px;width:420px;height:236px}
+.yt-rotulo{position:absolute;left:44px;bottom:96px;z-index:5;display:flex;flex-direction:column;gap:2px;max-width:70%;padding:14px 30px 16px 26px;border-left:10px solid #ffd76a;border-radius:6px 18px 18px 6px;background:linear-gradient(90deg,#b9142bf2,#7a0d1de6);box-shadow:0 12px 34px #000a;color:#fff;animation:yt-rot .6s ease-out}
+.yt-rotulo b{font:800 46px/1.1 'DM Sans',sans-serif}.yt-rotulo span{font:600 28px/1.25 'DM Sans',sans-serif;opacity:.92}
+.yt-stage.vertical .yt-rotulo{left:40px;bottom:300px;max-width:88%}
+@keyframes yt-rot{from{transform:translateX(-40px);opacity:0}}
+.yt-stage.cam-full .yt-fx{opacity:.35}.yt-stage.cam-full #yt-sky{display:none}
+.yt-rotulo{bottom:112px}

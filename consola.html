@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>🎛 Consola del presentador · La aldea mágica</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4f1ea;font:15px/1.45 system-ui,'Segoe UI',sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:#111a33;border-bottom:1px solid #ffffff1f}
+h1{margin:0;font-size:19px;color:#ffd76a;flex:1 1 220px}h2{margin:0 0 8px;font-size:16px;color:#ffd76a}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:14px}
+section{background:#141c33;border:1px solid #ffffff1a;border-radius:14px;padding:14px}
+button{padding:9px 13px;border-radius:10px;border:0;background:#2a3554;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#1f6f43}button.big{font-size:17px;padding:12px 18px}
+#take.on{background:#d3233a}#talk{width:100%;padding:18px;font-size:19px;margin-top:6px}#talk.on{background:#d3233a;box-shadow:0 0 0 6px #d3233a55}
+label{display:block;margin:8px 0 3px;font-weight:600}select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid #ffffff40;background:#1a2238;color:#fff;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine{font-size:13px;opacity:.8;margin:6px 0}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+.meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf73,#ffd76a,#d3233a)}
+#estado{font-size:14px}#estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}
+ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#songs li{padding:3px 4px;border-radius:6px;cursor:pointer}ol#songs li:hover{background:#ffffff14}ol#songs li.now{background:#2a3554;font-weight:700}
+.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
+.modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.modos button{font-size:13px;text-align:left}
+</style></head><body>
+<header><h1>🎛 Consola del presentador</h1><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span>
+<button type="button" class="big" id="take">🎛 Tomar el control</button></header>
+<main>
+<section><h2>🎙 Tu voz</h2>
+<p class="fine">Tu micrófono entra a la transmisión por <strong>OBS</strong> (fuente «Mic/Aux»). Aquí solo se detecta cuándo hablas: la música baja sola y el narrador del sistema calla.</p>
+<button type="button" id="talk">🎙 Hablar (mantén la barra espaciadora)</button>
+<label class="chk"><input type="checkbox" id="auto" checked> Bajar la música sola cuando detecte mi voz</label>
+<div class="row"><span class="meter"><i id="lvl"></i></span><span class="fine" id="lvlTxt"></span></div>
+<label>Sensibilidad <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
+<label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
+<label class="chk"><input type="checkbox" id="narra"> Que el narrador del sistema siga hablando mientras conduzco</label>
+</section>
+<section><h2>📹 Cámara en vivo</h2>
+<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button></div>
+<label>Cámara 1 · tu cara <select id="cam1"></select></label>
+<label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
+<label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
+<p class="fine">El celular como cámara: con «Cámara del teléfono» de Windows (Enlace móvil) o la app gratis DroidCam aparece aquí como una cámara más. La primera vez, la ventana de transmisión pedirá permiso: toca «Permitir» allí.</p>
+<p class="fine" id="camErr" style="color:#ff9a9a"></p>
+<h2 style="margin-top:12px">🏷 Rótulo</h2>
+<input type="text" id="n1" maxlength="40" placeholder="Nombre, ej. cubas.ia" aria-label="Nombre del rótulo">
+<input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
+<label class="chk"><input type="checkbox" id="rot" checked> Mostrar el rótulo</label>
+</section>
+<section><h2>🎧 Música · como locutor</h2>
+<p class="fine" id="song">—</p>
+<div class="row"><button type="button" data-dj="dj-prev">⏮ Anterior</button><button type="button" id="pp">⏯ Pausa</button><button type="button" data-dj="dj-next">⏭ Siguiente</button></div>
+<label>Volumen de la música <input type="range" id="mvol" min="0" max="100" step="5" style="width:100%"></label>
+<p class="fine">Toca una canción para que suene ahora:</p><ol id="songs"></ol>
+</section>
+<section><h2>📺 Programa en pantalla</h2>
+<p class="fine">Cambia lo que se ve en la transmisión. «Programación» vuelve a la parrilla del canal.</p>
+<div class="modos"><button data-m="programa">📺 Programación</button><button data-m="colores">🎨 Taller en vivo</button><button data-m="musica">🎵 Música</button><button data-m="mundo">🌍 Cuentos</button><button data-m="ninos">🧒 Quiz Niños</button><button data-m="biblia">📖 Quiz Bíblico</button><button data-m="quiz">🎯 Quiz de genios</button><button data-m="biblioteca">📚 La Biblioteca</button><button data-m="terror">🕯️ Terror</button><button data-m="medianoche">🌒 Misterio</button></div>
+<p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p>
+</section>
+</main>
+<script src="consola.js?v=cs1"></script>
+</body></html>

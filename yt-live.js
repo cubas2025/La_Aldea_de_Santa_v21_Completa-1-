@@ -28,7 +28,9 @@ if(params.get('obs')==='1')document.body.classList.add('obs');
 const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
 const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
-const SILENCIO=params.get('silencio')==='1';   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
+const SILENCIO=params.get('silencio')==='1';
+/* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
+const CONDUCTOR={on:false,hablar:false,narra:false,last:0,cam:null,rot:null};let hostDuck=1;   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
 
 /* ---------- Escenario a escala de la ventana ---------- */
 /* Sin OBS y fuera de la web, los controles van en una barra debajo de la pantalla de transmisión. */
@@ -63,7 +65,7 @@ async function checkFeatured(){
 let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q))return Math.max(0,Math.min(100,+q))/100;
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
-function vol(){const t=seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade));}
+function vol(){const t=seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck));}
 function load(i){if(!seq.length)return;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -273,6 +275,7 @@ let sayGen=0,sayId=0,sayQ=[],sayCur=null;const sayWait=new Map();
 const speechBusy=()=>sayWait.size>0||sayQ.length>0;
 let corte=null,sayCorte=false;   // tanda en curso (ver «📺 Tandas»): mientras dura, solo habla la tanda
 function say(text,pitch=.95,quiz=false){
+  if(CONDUCTOR.on&&!CONDUCTOR.narra)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
   if(!soundOn||!narr||!text||(corte&&!sayCorte))return Promise.resolve();
   return new Promise(res=>{
     const it={text,pitch,quiz,res,gen:sayGen,again:0};
@@ -1704,7 +1707,7 @@ const MISTERIO=['Cuando la casa duerme, despiertan los libros que guardan secret
   'Hay preguntas que la humanidad lleva miles de años susurrando. Esta noche, las escuchamos juntos.','Apaga las luces y enciende la curiosidad: se abre la puerta de lo desconocido.',
   'Piedras grabadas, libros prohibidos y voces del pasado. Lo que nunca te contaron, a la luz de una vela.','Hay historias que solo se cuentan de madrugada. Quédate, y abre tu mente.'];
 const misterioDe=n=>MISTERIO[Math.abs(Math.floor(n/60000))%MISTERIO.length];
-const fixProg=x=>x?{...x,titulo:String(x.titulo||'').replace(/\s*\(\s*solo\s+(para\s+)?adultos\s*\)/ig,'').replace(/biblioteca de medianoche/ig,'Relatos de misterio: abre tu mente'),
+const fixProg=x=>x?{...x,titulo:String(x.titulo||'').replace(/^(🖍\s*)?hora de colorear$/i,'🎨 Taller en vivo').replace(/\s*\(\s*solo\s+(para\s+)?adultos\s*\)/ig,'').replace(/biblioteca de medianoche/ig,'Relatos de misterio: abre tu mente'),
   d:x.modo==='medianoche'?(PG?.MODOS?.medianoche?.d||x.d):x.d}:x;
 const plainT=s=>String(s||'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
 const tempName=s=>/^temporada/i.test(s)?s:'Temporada '+s;
@@ -2161,7 +2164,9 @@ function tell(state){if(EMBED&&parent!==window)parent.postMessage({yt:state},'*'
 addEventListener('message',e=>{
   const desde=(parent!==window&&e.source===parent)||(window.opener&&e.source===window.opener);
   if(!desde||!e.data||typeof e.data.cmd!=='string')return;   // solo obedece a la página que la contiene o al panel que la abrió
-  const d=e.data;
+  onCmd(e.data);
+});
+function onCmd(d){
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
   else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos','biblioteca','terror','medianoche'].includes(d.cmd))route(d.cmd);
@@ -2169,7 +2174,71 @@ addEventListener('message',e=>{
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='musicvol'&&Number.isFinite(+d.v))setMusicLevel(+d.v/100,!!d.show);
   else if(d.cmd==='lang'&&STR[d.lang]){lang=d.lang;namer?.setLang(lang);texts();renderMode();}
-});
+  /* 🎧 Locutor: el presentador pasa la música como en la radio */
+  else if(d.cmd==='dj-next'){load(bgI+1);musicPlay().catch(()=>{});}
+  else if(d.cmd==='dj-prev'){load(bgI-1);musicPlay().catch(()=>{});}
+  else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);musicPlay().catch(()=>{});}
+  else if(d.cmd==='dj-pause'){wanted=false;bg.pause();}
+  else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
+  hostState(true);
+}
+/* ---------- 🎛 Consola del presentador ----------
+   La consola (consola.html) se abre en OTRA ventana del mismo navegador y no sale en la transmisión. Se comunica con esta
+   ventana por BroadcastChannel. Mientras el presentador tiene el control:
+   - el narrador del sistema calla (salvo que pida que siga) y la música baja sola cuando él habla;
+   - su cámara (webcam o el celular como cámara) sale dentro del diseño del canal, con su rótulo;
+   - maneja la música como locutor (siguiente, anterior, elegir canción, pausa).
+   Si suelta el control o cierra la consola (12 s sin señal), todo vuelve al sistema automáticamente.
+   El micrófono no pasa por aquí: va directo a OBS («Mic/Aux»), así se escucha limpio y sin eco. */
+const CAMS=new Map();
+let camBox=null,hostCh=null,hostListSent='';
+function camEl(){if(camBox)return camBox;camBox=document.createElement('div');camBox.className='yt-cam';camBox.hidden=true;
+  camBox.innerHTML='<video class="c1" autoplay muted playsinline></video><video class="c2" autoplay muted playsinline></video><p class="yt-cam-msg"></p>';
+  stage.insertBefore(camBox,stage.querySelector('.yt-top'));
+  const r=document.createElement('div');r.className='yt-rotulo';r.id='yt-rotulo';r.hidden=true;r.innerHTML='<b></b><span></span>';stage.insertBefore(r,stage.querySelector('.yt-ticker'));
+  return camBox;}
+async function camStream(id){
+  if(CAMS.has(id))return CAMS.get(id);
+  const p=navigator.mediaDevices.getUserMedia({audio:false,video:{...(id?{deviceId:{exact:id}}:{}),width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
+  CAMS.set(id,p);p.catch(()=>CAMS.delete(id));return p;}
+function camStopAll(keep=[]){for(const [id,p] of CAMS)if(!keep.includes(id)){p.then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{});CAMS.delete(id);}}
+let camKey='';
+async function hostCam(){
+  const c=CONDUCTOR.on?CONDUCTOR.cam:null,box=camEl(),lay=c?.on?c.layout||'full':'';
+  stage.classList.toggle('cam-full',lay==='full'||lay==='dos');stage.classList.toggle('cam-pip',lay==='pip');stage.classList.toggle('cam-dos',lay==='dos');
+  box.hidden=!lay;box.classList.toggle('mirror',!!c?.mirror);
+  const R=$('#yt-rotulo');const rot=CONDUCTOR.on&&CONDUCTOR.rot?.on&&(CONDUCTOR.rot.n1||CONDUCTOR.rot.n2);R.hidden=!rot;
+  if(rot){R.querySelector('b').textContent=CONDUCTOR.rot.n1||'';R.querySelector('span').textContent=CONDUCTOR.rot.n2||'';}
+  const k=lay?`${lay}|${c.d1||''}|${c.d2||''}`:'';if(k===camKey)return;camKey=k;
+  const v1=box.querySelector('.c1'),v2=box.querySelector('.c2'),msg=box.querySelector('.yt-cam-msg');msg.textContent='';
+  if(!lay){v1.srcObject=v2.srcObject=null;camStopAll();CONDUCTOR.camErr='';return;}
+  const ids=[c.d1||''];if(lay==='dos')ids.push(c.d2||'');camStopAll(ids);
+  try{v1.srcObject=await camStream(ids[0]);v1.play().catch(()=>{});
+    if(lay==='dos'){v2.srcObject=await camStream(ids[1]);v2.play().catch(()=>{});}else v2.srcObject=null;CONDUCTOR.camErr='';}
+  catch(e){CONDUCTOR.camErr=e.name==='NotAllowedError'?'Permite la cámara en esta ventana (candado de la barra de direcciones).':'No se pudo abrir la cámara: '+(e.message||e.name);msg.textContent='📷 '+CONDUCTOR.camErr;camKey='';}
+  hostState(true);
+}
+function hostSet(on){
+  if(on===CONDUCTOR.on)return;CONDUCTOR.on=on;
+  if(on){hush();}else{CONDUCTOR.hablar=false;hostDuck=1;vol();}
+  document.body.classList.toggle('host-on',on);hostCam();hostState(true);
+}
+function hostState(force){
+  if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
+  const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:seq[bgI]?.title||'',i:bgI,paused:bg.paused||!wanted,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
+  if(force||lk!==hostListSent){msg.lista=list;hostListSent=lk;}
+  hostCh.postMessage(msg);
+}
+if(!EMBED&&window.BroadcastChannel&&!REC){
+  hostCh=new BroadcastChannel('aldea-conductor');
+  hostCh.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;
+    if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
+      const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;hostDuck=h?.22:1;vol();if(h&&!CONDUCTOR.narra)hush();}
+      hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
+    else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
+    else if(d.t==='quien')hostState(true);};
+  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);hostState(false);},2000);
+}
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
 $('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»
 $('#yt-story').innerHTML=[...AUDIO_STORIES.map((a,i)=>`<option value="a${i}">🔊 ${esc(a.titulo)}</option>`),...STORIES.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`)].join('');
