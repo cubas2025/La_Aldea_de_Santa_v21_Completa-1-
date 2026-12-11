@@ -235,8 +235,10 @@ async function liveStatus(){
 /* «📺 Programación del canal»: parrilla y «Transmitir ahora» (tabla transmision). Llama a onRow con la fila al abrir,
    al instante cuando cambias algo en /admin y, por si se corta el aviso, cada 60 s. Sin la actualización SQL: onRow(null). */
 async function watchPrograma(onRow){
-  const sb=await client(),cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta';
-  const load=async()=>{const {data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle();onRow(error?null:data||null);};
+  const sb=await client();let cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta,conduce_hasta,conduce_video';
+  const load=async()=>{let {data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle();
+    if(error&&/conduce_/.test(cols)){cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta';({data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle());}   // aún sin actualizacion-en-vivo-web.sql
+    onRow(error?null:data||null);};
   await load();
   sb.channel('programa-canal').on('postgres_changes',{event:'UPDATE',schema:'public',table:'transmision'},p=>{if(p.new)onRow(p.new);}).subscribe();
   setInterval(()=>load().catch(()=>{}),60000);

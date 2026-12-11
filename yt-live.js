@@ -30,6 +30,7 @@ const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classLi
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
 const SILENCIO=params.get('silencio')==='1';
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
+let webLive=false;   // 🔴 en la web: se ve el en vivo de YouTube del creador mientras conduce
 const CONDUCTOR={on:false,hablar:false,narra:false,last:0,cam:null,rot:null};let hostDuck=1;   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
 
 /* ---------- Escenario a escala de la ventana ---------- */
@@ -275,7 +276,7 @@ let sayGen=0,sayId=0,sayQ=[],sayCur=null;const sayWait=new Map();
 const speechBusy=()=>sayWait.size>0||sayQ.length>0;
 let corte=null,sayCorte=false;   // tanda en curso (ver «📺 Tandas»): mientras dura, solo habla la tanda
 function say(text,pitch=.95,quiz=false){
-  if(CONDUCTOR.on&&!CONDUCTOR.narra)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
+  if((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
   if(!soundOn||!narr||!text||(corte&&!sayCorte))return Promise.resolve();
   return new Promise(res=>{
     const it={text,pitch,quiz,res,gen:sayGen,again:0};
@@ -1781,7 +1782,7 @@ function startPrograma(){
   if(!PG){startLista();return;}
   progOn=true;progKey='';
   if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
-    window.ALDEA_DB.watchPrograma(row=>{progRow=row;progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
+    window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
   progTick();
 }
 setInterval(progTick,1000);
@@ -2182,6 +2183,25 @@ function onCmd(d){
   else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
   hostState(true);
 }
+/* ---------- 🔴 El en vivo del creador dentro de la web ----------
+   Mientras el creador conduce desde la consola, ella renueva transmision.conduce_hasta (+2 min) y conduce_video (su en vivo
+   de YouTube). En la web (embed=1) se ve ese en vivo encima de la programación y se calla todo lo automático; al vencer
+   o al soltar el control, vuelve la programación. En OBS (las ventanas de transmisión) nunca se muestra: sería un eco. */
+function ytEmbed(u){u=String(u||'').trim();
+  const id=(u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/)||[])[1];
+  if(id)return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+  const ch=(u.match(/(UC[\w-]{22})/)||[])[1];return ch?`https://www.youtube.com/embed/live_stream?channel=${ch}&autoplay=1&playsinline=1`:'';}
+function webLiveCheck(){
+  if(!EMBED)return;const r=progRow,src=r?.conduce_hasta&&Date.parse(r.conduce_hasta)>Date.now()?ytEmbed(r.conduce_video):'';
+  let el=$('#yt-envivo');
+  if(!src){if(el){el.remove();webLive=false;hostDuck=1;vol();refreshTicker(true);}return;}
+  if(el&&el.dataset.src===src)return;
+  el?.remove();el=document.createElement('div');el.id='yt-envivo';el.className='yt-envivo';el.dataset.src=src;
+  el.innerHTML=`<iframe src="${esc(src)}" title="En vivo ahora" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><span class="yt-envivo-tag">🔴 EN VIVO AHORA · cubas.ia</span>`;
+  stage.append(el);webLive=true;hush();hostDuck=0;vol();
+}
+setInterval(webLiveCheck,5000);
+
 /* ---------- 🎛 Consola del presentador ----------
    La consola (consola.html) se abre en OTRA ventana del mismo navegador y no sale en la transmisión. Se comunica con esta
    ventana por BroadcastChannel. Mientras el presentador tiene el control:

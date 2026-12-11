@@ -1252,3 +1252,7 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 @keyframes yt-rot{from{transform:translateX(-40px);opacity:0}}
 .yt-stage.cam-full .yt-fx{opacity:.35}.yt-stage.cam-full #yt-sky{display:none}
 .yt-rotulo{bottom:112px}
+/* 🔴 El en vivo del creador dentro de la web */
+.yt-envivo{position:absolute;inset:0;z-index:40;background:#000}
+.yt-envivo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-envivo-tag{position:absolute;top:34px;left:44px;padding:10px 20px;border-radius:12px;background:#d3233a;color:#fff;font:800 30px/1 'DM Sans',sans-serif;box-shadow:0 8px 24px #000a;pointer-events:none}

@@ -48,11 +48,17 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <label>Volumen de la música <input type="range" id="mvol" min="0" max="100" step="5" style="width:100%"></label>
 <p class="fine">Toca una canción para que suene ahora:</p><ol id="songs"></ol>
 </section>
+<section><h2>🌐 Tu en vivo también dentro de la web</h2>
+<p class="fine">Mientras tienes el control, todos los que ven el en vivo en la web ven tu transmisión de YouTube (con unos segundos de retraso). Al devolver el control vuelve sola la programación.</p>
+<label>Enlace de tu en vivo de YouTube (o el ID de tu canal, empieza con UC…) <input type="text" id="ytl" placeholder="https://www.youtube.com/live/…"></label>
+<label class="chk"><input type="checkbox" id="web" checked> Mostrar mi en vivo en la web mientras tengo el control</label>
+<p class="fine" id="webSt"></p>
+</section>
 <section><h2>📺 Programa en pantalla</h2>
 <p class="fine">Cambia lo que se ve en la transmisión. «Programación» vuelve a la parrilla del canal.</p>
 <div class="modos"><button data-m="programa">📺 Programación</button><button data-m="colores">🎨 Taller en vivo</button><button data-m="musica">🎵 Música</button><button data-m="mundo">🌍 Cuentos</button><button data-m="ninos">🧒 Quiz Niños</button><button data-m="biblia">📖 Quiz Bíblico</button><button data-m="quiz">🎯 Quiz de genios</button><button data-m="biblioteca">📚 La Biblioteca</button><button data-m="terror">🕯️ Terror</button><button data-m="medianoche">🌒 Misterio</button></div>
 <p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p>
 </section>
 </main>
-<script src="consola.js?v=cs1"></script>
+<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs2"></script>
 </body></html>

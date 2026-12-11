@@ -74,5 +74,24 @@ $('#songs').addEventListener('click',e=>{const li=e.target.closest('[data-i]');i
 $('#mvol').addEventListener('input',e=>cmd('musicvol',{v:+e.target.value,show:true}));
 $$('[data-m]').forEach(b=>b.addEventListener('click',()=>cmd(b.dataset.m)));
 addEventListener('pagehide',()=>{S.control=false;S.lay='';hola();});
+/* 🌐 En la web: renueva transmision.conduce_hasta cada 45 s mientras tienes el control (vence a los 2 min si cierras). */
+$('#ytl').value=LS('ytl')||'';$('#web').checked=LS('web')!=='0';
+$('#ytl').addEventListener('change',e=>{LS('ytl',e.target.value.trim());webSync(true);});
+$('#web').addEventListener('change',e=>{LS('web',e.target.checked?'1':'0');webSync(true);});
+let webOn=false,webT=0,sbA=null;
+async function adm(){if(sbA)return sbA;const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');
+  if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador para mostrar tu en vivo en la web.');return sbA=await db.adminClient();}
+async function webSync(force){
+  const want=S.control&&$('#web').checked&&!!$('#ytl').value.trim(),w=$('#webSt');
+  if(!want&&!webOn&&!force){w.textContent=S.control&&$('#web').checked&&!$('#ytl').value.trim()?'Pega el enlace de tu en vivo de YouTube para que salga en la web.':'';return;}
+  try{const c=await adm();
+    const {error}=await c.from('transmision').update(want?{conduce_hasta:new Date(Date.now()+120000).toISOString(),conduce_video:$('#ytl').value.trim()}:{conduce_hasta:null}).eq('id',1);
+    if(error)throw error;webOn=want;w.style.color='';w.textContent=want?'🔴 Tu en vivo se está viendo dentro de la web.':'La web muestra la programación automática.';}
+  catch(e){w.style.color='#ff9a9a';w.textContent=/conduce_|column/i.test(e.message||'')?'Falta preparar Supabase: ejecuta supabase/actualizacion-en-vivo-web.sql.':(e.message||String(e));}
+}
+setInterval(()=>webSync(false),45000);
+const take0=$('#take');take0.addEventListener('click',()=>setTimeout(()=>webSync(true),50));
+$$('[data-lay]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>webSync(true),50)));
+addEventListener('pagehide',()=>{if(webOn&&sbA)sbA.from('transmision').update({conduce_hasta:null}).eq('id',1).then(()=>{},()=>{});});
 paint();devs().catch(()=>{});micOn();
 })();
