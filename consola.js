@@ -33,7 +33,7 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   const songKey=d.local?'m:'+d.song:d.src?'u:'+d.src:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
   $('#song').textContent=d.song||'—';
   $('#npK').textContent=!d.song?'⏹ DETENIDO':paused?'⏸ EN PAUSA':'⏵ REPRODUCIENDO';$('#npK').style.color=paused||!d.song?'var(--mut)':'';
-  $('#npSub').textContent=d.song?(d.local?'💻 Música de tu laptop':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
+  $('#npSub').textContent=d.song?(d.local?'':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
   {const h=paused||!d.song?'<i>▶</i><span>Reproducir</span>':'<i>⏸</i><span>Pausa</span>';if($('#pp')._h!==h){$('#pp')._h=h;$('#pp').innerHTML=h;}}$('#noSnd').hidden=d.snd!==false;
   const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#npEnd').textContent=d.dur&&d.song&&!paused?hhmmss(Date.now()+left*1000):'--:--:--';airTrack(d);$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
@@ -564,4 +564,33 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   P.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){const w=b.dataset.w;set(st===w?'':w);return;}if(e.target.closest('#exTab'))set('');});
   addEventListener('resize',()=>{if(st==='max')place();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='max')set('');});
+  set(st);})();
+
+/* 🪟 Estudio: minimizar · ventana vertical independiente con borde de luces · cerrar a la barra de abajo */
+(()=>{const page=document.querySelector('.page.emi');if(!page)return;const air=page.querySelector('.top>.air'),lp=page.querySelector('.mid>.list-pane');if(!air||!lp)return;
+  const L=window.CONSOLA?.LS||((k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola-'+k);localStorage.setItem('aldea-consola-'+k,v);}catch{}return null;});
+  const dock=document.getElementById('stDock'),back=document.getElementById('stBack'),fx=document.getElementById('stFx');
+  let st=L('stWin')||'',ph1=null,ph2=null;
+  const ft=document.querySelector('body>footer');
+  function place(){const hd=document.querySelector('header'),top=(hd?hd.getBoundingClientRect().bottom:0)+18,bot=(ft?ft.getBoundingClientRect().height:0)+18;
+    const W=Math.min(980,Math.max(560,innerWidth*.56)),left=Math.round((innerWidth-W)/2),H=innerHeight-top-bot,ah=Math.min(Math.round(H*.42),300);
+    Object.assign(air.style,{left:left+'px',top:top+'px',width:W+'px',height:ah+'px'});
+    Object.assign(lp.style,{left:left+'px',top:(top+ah-1)+'px',width:W+'px',height:(H-ah+1)+'px'});
+    const pad=26;Object.assign(fx.style,{left:(left-pad)+'px',top:(top-pad)+'px',width:(W+pad*2)+'px',height:(H+pad*2)+'px'});}
+  function clear(){[air,lp,fx].forEach(e=>e.style.cssText='');ph1?.remove();ph2?.remove();ph1=ph2=null;}
+  function set(v){st=v;L('stWin',v);page.classList.remove('stmin','stmax','stclose');clear();back.hidden=true;fx.hidden=true;try{fx.pause();}catch{}dock.hidden=v!=='close';
+    if(v==='min')page.classList.add('stmin');
+    else if(v==='close')page.classList.add('stclose');
+    else if(v==='max'){ph1=document.createElement('div');ph1.className='stph';ph1.style.gridColumn='2';ph1.style.gridRow='1';air.before(ph1);
+      ph2=document.createElement('div');ph2.className='stph';ph2.style.gridColumn='2';lp.before(ph2);
+      page.classList.add('stmax');back.hidden=false;fx.hidden=false;place();try{fx.play().catch(()=>{});}catch{}}
+    const mx=air.querySelector('[data-sw="max"]');if(mx){mx.textContent=v==='max'?'❐':'▢';mx.title=v==='max'?'Volver a la consola':'Ventana vertical independiente';}
+    const mn=air.querySelector('[data-sw="min"]');if(mn){mn.textContent=v==='min'?'▭':'–';mn.title=v==='min'?'Restaurar':'Minimizar';}
+    dispatchEvent(new Event('resize'));}
+  air.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;e.stopPropagation();const w=b.dataset.sw;set(st===w?'':w);});
+  document.getElementById('stDockOpen').addEventListener('click',()=>set(''));
+  back.addEventListener('click',()=>set(''));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='max')set('');});
+  addEventListener('resize',()=>{if(st==='max')place();});
+  setInterval(()=>{if(st==='close'){const t=document.getElementById('song')?.textContent||'—';const d=document.getElementById('stDockT');if(d&&d.textContent!==t)d.textContent=t;}},1000);
   set(st);})();

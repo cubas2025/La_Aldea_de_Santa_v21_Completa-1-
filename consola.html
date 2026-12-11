@@ -416,6 +416,21 @@ table.q tr.nx .sig{background:#06240f!important;color:#b9f5d2!important;border-c
 input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 /* El aviso flota como notificación y no separa «En el aire» de la Lista */
 .page.emi #djMsg{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:70;margin:0;max-width:min(680px,90vw);padding:9px 16px;border-radius:10px;background:#201a16f2;border:1px solid #ff7a3d77;box-shadow:0 10px 30px #000a;font-size:14px}
+/* 🪟 Estudio (En el aire + Lista): minimizar, ventana vertical con borde de luces y cerrar a la barra de abajo */
+.air-h .stw{margin-left:10px}.air-h #npK{margin-left:auto}
+.page.emi.stmin .top>.air .vu2,.page.emi.stmin .top>.air .wave{display:none!important}.page.emi.stmin .top>.air{align-self:start}.page.emi.stmin .mid>.list-pane{margin-top:0;border-top:1px solid var(--line);border-radius:14px}
+.page.emi.stmin .mid>.list-pane>*:not(.ph){display:none!important}.page.emi.stmin .mid>.list-pane{align-self:start}
+.page.emi.stclose .top>.air,.page.emi.stclose .mid>.list-pane{display:none!important}
+.page.emi.stclose .top,.page.emi.stclose .mid{grid-template-columns:var(--c1) 0px var(--c3)!important;column-gap:7px}
+.stdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ftH,36px) + 8px);z-index:65;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:12px;background:#1b1512f2;border:1px solid #ff7a3d88;box-shadow:0 10px 30px #000b;max-width:min(720px,92vw)}
+.stdock[hidden]{display:none}.stdock .dot{width:9px;height:9px;border-radius:50%;background:#ff4d55;box-shadow:0 0 8px #ff4d55;flex:none}
+.stdock b{font-size:12px;letter-spacing:.08em;color:#ff8a92;flex:none}.stdock span#stDockT{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.stdock button{flex:none;background:#ff7a3d;color:#1a0d06;border-color:transparent;padding:6px 12px}
+.stback{position:fixed;inset:0;z-index:58;background:#000b;backdrop-filter:blur(3px)}.stback[hidden]{display:none}
+.page.emi.stmax .top>.air,.page.emi.stmax .mid>.list-pane{position:fixed;z-index:60;margin:0}
+.page.emi.stmax .mid>.list-pane{display:flex;flex-direction:column}
+.stfx{position:fixed;z-index:62;pointer-events:none;mix-blend-mode:screen;object-fit:fill;opacity:.95}.stfx[hidden]{display:none}
+.stph{min-height:0}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -451,7 +466,7 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 
 <div class="top">
 <section class="air" aria-label="En el aire">
-<div class="air-h"><span class="lbl red"><i class="dot"></i>EN EL AIRE</span><span class="lbl" id="npK">⏹ DETENIDO</span></div>
+<div class="air-h"><span class="lbl red"><i class="dot"></i>EN EL AIRE</span><span class="lbl" id="npK">⏹ DETENIDO</span><span class="wbtn stw" role="group" aria-label="Ventana del estudio"><button type="button" data-sw="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" data-sw="max" title="Ventana vertical independiente" aria-label="Maximizar">▢</button><button type="button" data-sw="close" class="wx" title="Cerrar (baja a la barra de abajo)" aria-label="Cerrar">✕</button></span></div>
 <div class="air-b">
 <div class="air-t"><h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la lista o del explorador.</div>
 <div class="vu2" aria-label="Nivel de salida"><span>L</span><div class="leds" id="vuMus"></div><span>R</span><div class="leds" id="vuMusR"></div></div></div>
@@ -746,5 +761,8 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs27"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs28"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
+<div id="stBack" class="stback" hidden></div>
+<video id="stFx" class="stfx" src="assets/marca/borde-dorado.mp4" muted loop playsinline preload="none" hidden aria-hidden="true"></video>
 </body></html>
