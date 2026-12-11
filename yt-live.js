@@ -741,7 +741,7 @@ const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.lengt
 const PRES=window.ALDEA_PRESENTADOR||{},presOf=t=>PRES[String(t||'').toLowerCase()]||null;
 const P_SALUDO=['¡Hola, hola, Genios de la Aldea! Qué alegría tenerlos aquí otra vez.','Buenas, buenas, familia de La aldea mágica. Acomódense, que empieza la hora del cuento.','¡Bienvenidos! Si acabas de llegar, saluda en el chat y dinos desde qué país nos acompañas.','Aquí estamos de nuevo, junto a la chimenea de la Aldea, con una historia nueva para compartir.','Hola a todos los que nos escuchan desde casa, desde el carro o antes de dormir. Qué bueno que estén aquí.','¡Atención, Genios de la Aldea! El libro mágico se vuelve a abrir.','Bienvenidos a esta noche de cuentos. Bajen un poquito la luz y prepárense para viajar.','Hola, familia. Les tengo guardada una historia muy especial.'];
 const P_PUENTE=['Pónganse cómodos, abracen su almohada o su taza de chocolate, y escuchen con el corazón.','Si están en familia, siéntense juntos: los cuentos se disfrutan más compartidos.','Cierren un momento los ojos e imaginen el lugar donde empieza esta historia.','Escriban en el chat un emoji de libro si ya están listos para escuchar.','Y recuerden: en un buen cuento, cada detalle tiene un porqué.','Esta historia ha viajado de boca en boca durante muchos años, y hoy llega hasta ustedes.'];
-const P_DESP=['Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. En un momento, el siguiente cuento.','Gracias por quedarse conmigo. No se vayan, que en un ratito abrimos otro libro.','Si les gustó, dejen un corazón en el chat y compártanlo con alguien que quieran. Ya viene la próxima historia.','Y no lo olviden: el veinticuatro de diciembre seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos! Ahora, el siguiente cuento.'];
+const P_DESP=['Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. En un momento, el siguiente cuento.','Gracias por quedarse conmigo. No se vayan, que en un ratito abrimos otro libro.','Si les gustó, dejen un corazón en el chat y compártanlo con alguien que quieran. Ya viene la próxima historia.','Y una nota de programación: el veinticuatro de diciembre, a las cuatro y media de la mañana, hora de Perú, abrimos señal en vivo para seguir en tiempo real el recorrido de Santa por el mundo. Ahora, el siguiente cuento.'];
 function autorFrase(a){a=String(a||'').trim();if(!a)return 'un cuento de siempre';const l=a[0].toLowerCase()+a.slice(1);
   if(/^(Leyenda|Fábula|Tradición|Historia)\b/.test(a))return 'una '+l;
   if(/^(Cuento|Relato|Poema)\b/.test(a))return 'un '+l;
@@ -1614,15 +1614,23 @@ function route(m,arg,fromPase){
 const PG=window.ALDEA_PROGRAMA;
 let progOn=false,progRouting=false,progKey='',progRow=null,progData=PG?PG.normalize(null):null,progWatch=false,progCardT=0,progLastBump=0;
 const progSaid=new Set();
+/* Relatos de misterio (1 a 3 am): sus avisos se dicen con palabras de misterio, nunca con «solo adultos»
+   (también limpia una parrilla vieja guardada en /admin que todavía diga «Biblioteca de medianoche» o «solo adultos»). */
+const MISTERIO=['Cuando la casa duerme, despiertan los libros que guardan secretos.','Textos antiguos, enigmas y leyendas que cruzaron los siglos… ¿te atreves a abrir tu mente?',
+  'Hay preguntas que la humanidad lleva miles de años susurrando. Esta noche, las escuchamos juntos.','Apaga las luces y enciende la curiosidad: se abre la puerta de lo desconocido.',
+  'Piedras grabadas, libros prohibidos y voces del pasado. Lo que nunca te contaron, a la luz de una vela.','Hay historias que solo se cuentan de madrugada. Quédate, y abre tu mente.'];
+const misterioDe=n=>MISTERIO[Math.abs(Math.floor(n/60000))%MISTERIO.length];
+const fixProg=x=>x?{...x,titulo:String(x.titulo||'').replace(/\s*\(\s*solo\s+(para\s+)?adultos\s*\)/ig,'').replace(/biblioteca de medianoche/ig,'Relatos de misterio: abre tu mente'),
+  d:x.modo==='medianoche'?(PG?.MODOS?.medianoche?.d||x.d):x.d}:x;
 const plainT=s=>String(s||'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
 const tempName=s=>/^temporada/i.test(s)?s:'Temporada '+s;
 const progTalk=()=>!['cuento','cuentos','mundo'].includes(mode);   // durante un cuento con voz, el narrador no lo interrumpe
 function progTarget(now=Date.now()){
   if(!PG||!progData)return null;
   const R=PG.resolve(progData,now),ov=PG.override(progRow,now);
-  if(!ov)return {...R.now,next:R.next,later:R.later};
-  const A=PG.resolve(progData,ov.end),back={...A.now,start:ov.end};   // al terminar el especial, vuelve la parrilla
-  return {...ov,start:now,ov:true,next:back,later:[back,...A.later]};
+  if(!ov)return {...fixProg(R.now),next:fixProg(R.next),later:(R.later||[]).map(fixProg)};
+  const A=PG.resolve(progData,ov.end),back=fixProg({...A.now,start:ov.end});   // al terminar el especial, vuelve la parrilla
+  return {...fixProg(ov),start:now,ov:true,next:back,later:[back,...(A.later||[]).map(fixProg)]};
 }
 function progBump(t,first){
   progLastBump=Date.now();$$('.ys-prog-bump').forEach(x=>x.remove());
@@ -1637,7 +1645,7 @@ function progBump(t,first){
 function progCard(kind,t){
   $('#ys-prog-card')?.remove();
   /* El público ve qué sigue solo en la cinta de abajo: sin tarjetas en pantalla (queda el aviso con voz). */
-  if(kind==='next'){if(progTalk())say(`En cinco minutos: ${plainT(t.next.titulo)}. ¡No te vayas!`);refreshTicker(true);}
+  if(kind==='next'){if(progTalk())say(t.next.modo==='medianoche'?`En cinco minutos… ${misterioDe(t.next.start)} Llegan los Relatos de misterio. Abre tu mente.`:`En cinco minutos: ${plainT(t.next.titulo)}. ¡No te vayas!`);refreshTicker(true);}
   return;
   const el=document.createElement('div');el.id='ys-prog-card';el.className='ys-prog-card '+kind;
   if(kind==='next'){const n=t.next;
@@ -1718,7 +1726,7 @@ function horaDicha(ms){const L=PG.lima(ms),h=Math.floor(L.min/60),m=L.min%60;
   return `${h%12||12}${m?` y ${m}`:''} ${h<12?(h<1?'de la noche':'de la mañana'):h<19?'de la tarde':'de la noche'}`;}
 /* «mañana» si el programa es del día siguiente (hora de Perú) */
 const esManana=ms=>{const a=PG.lima(),b=PG.lima(ms);return a.d!==b.d||a.mo!==b.mo;};
-const cuandoDicho=ms=>`${esManana(ms)?'mañana ':''}a las ${horaDicha(ms)}`;
+const cuandoDicho=ms=>{const h=horaDicha(ms);return `${esManana(ms)?'mañana ':''}${/^1(\D|$)/.test(h)?'a la '+h.replace(/^1/,'una'):'a las '+h}`;};
 const cuandoTxt=ms=>`${esManana(ms)?'Mañana · ':''}${PG.ampm(ms)}`;
 const corteSay=t=>{sayCorte=true;try{return say(t);}finally{sayCorte=false;}};
 function upcoming(){const t=progTarget();return t?(t.later||[]).filter(r=>r.start>Date.now()).slice(0,3):[];}
@@ -1726,6 +1734,8 @@ function cardAgenda(){const rows=upcoming();if(!rows.length)return null;
   return {k:'📺 Más tarde en La aldea mágica · hora de Perú',html:`<ul class="ys-corte-agenda">${rows.map(r=>`<li><i>${esc(cuandoTxt(r.start))}</i><b>${esc(r.e)} ${esc(r.titulo)}</b></li>`).join('')}</ul>`,
     speech:'Más tarde en La aldea mágica: '+rows.map(r=>`${cuandoDicho(r.start)}, ${plainT(r.titulo)}`).join('; ')+'.'};}
 function cardPromo(n){const rows=upcoming();if(!rows.length)return null;const r=rows[n%rows.length];
+  if(r.modo==='medianoche'){const m=misterioDe(r.start+n*60000);return {k:`🌒 ${esManana(r.start)?'Mañana a':'A'} ${/^1:/.test(PG.ampm(r.start))?'la':'las'} ${PG.ampm(r.start)} · hora de Perú`,html:`<b class="ys-corte-big">🌒 Relatos de misterio: abre tu mente</b><p>${esc(m)}</p>`,
+    speech:`${m} Relatos de misterio: abre tu mente, ${cuandoDicho(r.start)}.`};}
   return {k:`⏰ ${esManana(r.start)?'Mañana a':'A'} las ${PG.ampm(r.start)} · hora de Perú`,html:`<b class="ys-corte-big">${esc(r.e)} ${esc(r.titulo)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}`,
     speech:`No te pierdas ${plainT(r.titulo)}, ${cuandoDicho(r.start)}. ${r.d||''}`};}
 function cardTema(n){
@@ -1737,6 +1747,8 @@ function cardTema(n){
   const [h,s]=CORTE_TEMAS[n%CORTE_TEMAS.length];return {k:h,html:`<p class="ys-corte-text">${esc(s)}</p>`,speech:s};
 }
 function cardSigue(nx,prev){
+  if(nx.modo==='medianoche'){const m=misterioDe(nx.start);return {k:'🌒 A continuación',html:`<b class="ys-corte-big">🌒 Relatos de misterio: abre tu mente</b><p>${esc(m)}</p>${prev?`<small>Gracias por acompañarnos en ${esc(prev.titulo)}</small>`:''}`,
+    speech:`${prev?`Gracias por acompañarnos en ${plainT(prev.titulo)}. `:''}${m} A continuación: Relatos de misterio. Abre tu mente.`};}
   return {k:'⏭ A continuación',html:`<b class="ys-corte-big">${esc(nx.e)} ${esc(nx.titulo)}</b>${nx.d?`<p>${esc(nx.d)}</p>`:''}${prev?`<small>Gracias por acompañarnos en ${esc(prev.titulo)}</small>`:''}`,
     speech:`${prev?`Gracias por acompañarnos en ${plainT(prev.titulo)}. `:''}A continuación: ${plainT(nx.titulo)}. ${nx.d||''}`};
 }
@@ -1772,10 +1784,10 @@ function corteEnd(silent){
 /* Tanda normal (~30 s): agenda del día + promo de un programa o un tema */
 /* Anuncios del recorrido de Santa por el mundo (24 de diciembre en vivo): salen hasta que termina el recorrido */
 const RECORRIDO=[
-  ['🛷 Santa recorre el mundo','El veinticuatro de diciembre, desde las cuatro y media de la mañana, hora de Perú, seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos a la transmisión!'],
+  ['🛷 Santa recorre el mundo','El veinticuatro de diciembre, desde las cuatro y media de la mañana, hora de Perú, inicia nuestra transmisión especial en vivo: seguimiento del recorrido completo de Santa, país por país, con su posición en tiempo real.'],
   ['🌍 Vuelo mágico por el mundo','Más de once mil lugares y ciento noventa y cinco países: el veinticuatro verás en vivo cómo Santa entrega regalos en cada rincón del planeta. ¡No te lo pierdas!'],
   ['🎁 Entrega de regalos en vivo','¿Cuándo pasará Santa por tu país? Descúbrelo el veinticuatro de diciembre en nuestra transmisión en vivo. Activa la campanita y comparte con tu familia.'],
-  ['⏰ Activa el recordatorio','El veinticuatro de diciembre Santa despega del Polo Norte y nosotros lo seguimos en vivo durante todo su viaje. ¡Pon tu alarma y estén atentos!'],
+  ['⏰ Activa el recordatorio','Veinticuatro de diciembre, cuatro y media de la mañana, hora de Perú: apertura de señal desde el Polo Norte y cobertura en vivo de todo el viaje de Santa. Activa la campanita para recibir el aviso.'],
   ['🗺️ ¿Por dónde va Santa?','En Nochebuena, mira en el globo mágico por dónde va Santa, cuántos regalos lleva entregados y cuánto falta para que llegue a tu ciudad.'],
   ['🦌 Rudolph ya calienta motores','Los renos ya practican su gran vuelo. El veinticuatro de diciembre, acompáñanos en vivo en el recorrido de Santa por el mundo.']];
 function cardRecorrido(n){
@@ -1808,7 +1820,7 @@ function storyGate(){
   return false;
 }
 
-/* ---------- 📚 Series por capítulos: La Biblioteca (8:15 pm), Cuentos de terror (9 pm) y Biblioteca de medianoche (1 am) ----------
+/* ---------- 📚 Series por capítulos: La Biblioteca (8:15 pm), Cuentos de terror (9 pm) y Relatos de misterio: abre tu mente (1 am) ----------
    Las obras están en obras/*.js (adaptaciones propias de obras de dominio público). Cada noche de estreno avanza un episodio
    (Medianoche: dos). El bloque se llena como un canal de TV: estreno → tanda → repetición del anterior → tanda → repetición del estreno.
    Si el bloque se llama «Repetición…», pasa el episodio de la noche anterior. Los domingos (Biblioteca y Terror): «Ponte al día»
@@ -1820,9 +1832,9 @@ const SERIES={
   terror:{n:'Cuentos de terror',e:'🕯️',k:1,dom:true,base:0,cuando:'mañana a las nueve de la noche',
     saludo:'Bienvenidos a Cuentos de terror, aquí en La aldea mágica.',
     aviso:'Un aviso antes de empezar: este programa es para mayores de doce años. Si eres pequeño, pide a un adulto que te acompañe. Y ahora… apaguen la luz, si se atreven.'},
-  medianoche:{n:'Biblioteca de medianoche',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
-    saludo:'Bienvenidos a la Biblioteca de medianoche.',
-    aviso:'Este es un programa para adultos, fuera del horario infantil: textos antiguos, filosofía, misterio y amor, para quienes disfrutan de las lecturas de madrugada.'}
+  medianoche:{n:'Relatos de misterio: abre tu mente',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
+    saludo:'Bienvenidos a Relatos de misterio. Esta noche, abre tu mente.',
+    aviso:'Esta noche viajamos por textos antiguos, enigmas y leyendas que han hecho pensar a la humanidad durante siglos, contados como historia y literatura, con respeto por todas las creencias.'}
 };
 const SER_SKIP=['12-24','12-25'],SER_DESDE=Date.UTC(2026,11,11);   // primer estreno: viernes 11 de diciembre de 2026
 const serLima=ms=>{const d=new Date(ms-5*3600000);return {day:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),dow:d.getUTCDay()};};
@@ -1877,7 +1889,7 @@ function serialTick(){
   let e=now-it.t0,sg=it.segs.at(-1);for(const g of it.segs){if(e<g.d){sg=g;break;}e-=g.d;}
   const key=it.key+'@'+it.t0+':'+it.segs.indexOf(sg);if(key===serKey)return;serKey=key;
   const o=it.x.o,ep=it.x.ep,tag=it.kind==='rep'?'Repetición':it.kind==='resumen'?'Ponte al día':'Estreno';
-  const body=sg.part==='open'?`<b class="ys-ser-ep">${esc(ep.t)}</b><br><br>${esc(ep.gancho||'')}${S.aviso?`<br><br><small class="ys-ser-aviso">⚠️ ${esc(S.aviso.split('.')[0])}.</small>`:''}`
+  const body=sg.part==='open'?`<b class="ys-ser-ep">${esc(ep.t)}</b><br><br>${esc(ep.gancho||'')}${S.aviso&&mode==='terror'?`<br><br><small class="ys-ser-aviso">⚠️ ${esc(S.aviso.split('.')[0])}.</small>`:''}`
     :sg.part==='close'?`${ep.valor?`💡 ${esc(ep.valor)}`:''}${ep.pregunta?`<br><br>💬 ${esc(ep.pregunta)}`:''}`:esc(sg.text);
   show.innerHTML=`<div class="ys-story ys-serie tema-${esc(o.tema||mode)}"><div class="ys-bg"></div><div class="ys-ser-fog"></div>
     <div class="ys-card ys-ser-cover"><small>${S.e} ${esc(S.n)}</small><b>${esc(o.titulo)}</b><em>${esc(o.autor)}</em><span>Episodio ${it.num}${it.de}</span><i>${esc(ep.t)}</i>${sg.part==='page'?`<u style="--p:${Math.round((sg.k+1)/sg.nb*100)}%"></u>`:''}</div>
@@ -1888,7 +1900,7 @@ function serialTick(){
 }
 function serTicker(){const S=SERIES[mode];const L=serEps(mode);const {n}=serNight(mode,Date.now());const x=L.length?L[(n*S.k)%L.length]:null;
   return [`${S.e} ${S.n}`,x?`📖 Esta noche: «${x.o.titulo}», de ${x.o.autor} · Episodio ${x.i+1} de ${x.n}: ${x.ep.t}`:'',
-    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Biblioteca de medianoche: de 1:00 a 3:00 am · Solo para adultos',
+    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Relatos de misterio: abre tu mente · de 1:00 a 3:00 am (hora de Perú) · Textos antiguos, enigmas y leyendas',
     '💬 Escribe en el chat qué te pareció el episodio','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].filter(Boolean).join('     ✦     ');}
 
 /* ---------- Modos ---------- */
@@ -2002,7 +2014,7 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): ¡sigue EN VIVO el recorrido de Santa por el mundo! Estén atentos a la transmisión':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
+function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
 function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',

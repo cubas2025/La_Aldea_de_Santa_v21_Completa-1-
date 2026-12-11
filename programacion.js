@@ -25,7 +25,7 @@ const MODOS={
   reyes:      {e:'👑',t:'Regalos de los Reyes',d:'Melchor, Gaspar y Baltasar traen regalos y leen los nombres de la Lista de los buenos.'},
   biblioteca: {e:'📚',t:'La Biblioteca de La Aldea Mágica',d:'Cada noche, un capítulo nuevo de una gran obra de la literatura.'},
   terror:     {e:'🕯️',t:'Cuentos de terror',d:'Suspenso para valientes: Poe, fantasmas y misterios. Para mayores de 12 años.'},
-  medianoche: {e:'🌒',t:'Biblioteca de medianoche',d:'Textos antiguos, filosofía, misterio y amor. Solo para adultos.'}
+  medianoche: {e:'🌒',t:'Relatos de misterio: abre tu mente',d:'Textos antiguos, enigmas, leyendas y grandes preguntas de la historia.'}
 };
 const b=(h,modo,titulo)=>({h,modo,titulo});
 /* Temporadas preparadas pero EN PAUSA (por ahora el canal se queda con Santa).
@@ -54,7 +54,7 @@ const PARRILLA_BASE={
   /* Lunes a viernes */
   semana:[
     b('00:00','musica','Noche en la aldea'),
-    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
     b('03:00','musica','Noche en la aldea'),
     b('06:00','tarjetas','Buenos días, aldea'),
     b('09:00','ninos','Mañana de juegos'),
@@ -74,7 +74,7 @@ const PARRILLA_BASE={
   ],
   sabado:[
     b('00:00','musica','Noche en la aldea'),
-    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
     b('03:00','musica','Noche en la aldea'),
     b('07:00','tarjetas','Buenos días, aldea'),
     b('09:00','ninos','Sábado de juegos'),
@@ -92,7 +92,7 @@ const PARRILLA_BASE={
   ],
   domingo:[
     b('00:00','musica','Noche en la aldea'),
-    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
     b('03:00','musica','Noche en la aldea'),
     b('07:00','tarjetas','Buenos días, aldea'),
     b('09:00','biblia','Domingo bíblico'),
