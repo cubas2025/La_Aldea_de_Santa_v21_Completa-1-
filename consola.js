@@ -122,5 +122,60 @@ setInterval(()=>webSync(false),45000);
 const take0=$('#take');take0.addEventListener('click',()=>setTimeout(()=>webSync(true),50));
 $$('[data-lay]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>webSync(true),50)));
 addEventListener('pagehide',()=>{if(webOn&&sbA)sbA.from('transmision').update({conduce_hasta:null}).eq('id',1).then(()=>{},()=>{});});
+
+/* 🌦 Clima y hora en vivo (Open-Meteo, sin clave): el narrador de la transmisión dice lugar, hora, clima y temperatura. */
+const WMO={0:['Despejado','el cielo está despejado'],1:['Mayormente despejado','el cielo está mayormente despejado'],2:['Parcialmente nublado','el cielo está parcialmente nublado'],3:['Nublado','el cielo está nublado'],45:['Niebla','hay niebla'],48:['Niebla helada','hay niebla helada'],51:['Llovizna ligera','cae una llovizna ligera'],53:['Llovizna','cae una llovizna'],55:['Llovizna intensa','cae una llovizna intensa'],56:['Llovizna helada','cae una llovizna helada'],57:['Llovizna helada','cae una llovizna helada'],61:['Lluvia ligera','cae una lluvia ligera'],63:['Lluvia','está lloviendo'],65:['Lluvia fuerte','llueve con fuerza'],66:['Lluvia helada','cae una lluvia helada'],67:['Lluvia helada','cae una lluvia helada fuerte'],71:['Nevada ligera','cae una nevada ligera'],73:['Nieve','está nevando'],75:['Nevada fuerte','nieva con fuerza'],77:['Granizo fino','cae granizo fino'],80:['Chubascos','hay chubascos'],81:['Chubascos','hay chubascos'],82:['Chubascos fuertes','hay chubascos fuertes'],85:['Chubascos de nieve','hay chubascos de nieve'],86:['Chubascos de nieve','hay chubascos de nieve fuertes'],95:['Tormenta eléctrica','hay tormenta eléctrica'],96:['Tormenta con granizo','hay tormenta con granizo'],99:['Tormenta con granizo','hay tormenta con granizo']};
+const WICO=(c,day)=>c>=95?'⛈️':c>=71&&c<=77||c===85||c===86?'❄️':c>=51&&c<=67||c>=80?'🌧️':c===45||c===48?'🌫️':c===3?'☁️':c===2||c===1?(day?'⛅':'☁️'):(day?'☀️':'🌙');
+const WX_PLACES=[['santa','🛷 Donde está Santa ahora (24 de diciembre)'],['-12.046,-77.043','Lima, Perú'],['-13.532,-71.967','Cusco, Perú'],['-16.409,-71.537','Arequipa, Perú'],['-8.112,-79.029','Trujillo, Perú'],['-3.749,-73.253','Iquitos, Perú'],['-6.771,-79.841','Chiclayo, Perú'],['-15.84,-70.02','Puno, Perú'],
+ ['66.503,25.729','Rovaniemi, Laponia (Finlandia)'],['89.9,0','Polo Norte'],['19.433,-99.133','Ciudad de México, México'],['4.711,-74.072','Bogotá, Colombia'],['-0.18,-78.468','Quito, Ecuador'],['-16.5,-68.15','La Paz, Bolivia'],['-33.449,-70.669','Santiago, Chile'],['-34.604,-58.382','Buenos Aires, Argentina'],['-23.55,-46.633','São Paulo, Brasil'],['10.481,-66.904','Caracas, Venezuela'],['40.417,-3.704','Madrid, España'],['40.713,-74.006','Nueva York, Estados Unidos'],['25.762,-80.192','Miami, Estados Unidos'],['31.778,35.235','Jerusalén'],['35.68,139.69','Tokio, Japón']];
+let wxExtra=[],wxLast=null,wxRuta=null;
+const wxSel=$('#wxSel');
+function wxOpts(){const v=wxSel.value||LS('wx')||'santa';wxSel.innerHTML=[...wxExtra,...WX_PLACES].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');wxSel.value=[...wxExtra,...WX_PLACES].some(x=>x[0]===v)?v:'santa';}
+wxOpts();wxSel.addEventListener('change',()=>LS('wx',wxSel.value));
+async function wxSanta(){
+  if(!wxRuta)wxRuta=await fetch('entrega-de-regalos/ruta.json').then(r=>r.json());
+  const R=wxRuta,t=Date.now()/1e3-R.start;
+  if(t<0||t>R.end)return{lat:89.9,lon:0,name:'el Polo Norte',label:'Polo Norte',santa:t<0?'antes':'despues'};
+  let lo=0,hi=R.places.length-1;if(t<R.places[0][4])return{lat:89.9,lon:0,name:'el Polo Norte',label:'Polo Norte',santa:'despega'};
+  while(lo<hi){const m=(lo+hi+1)>>1;if(R.places[m][4]<=t)lo=m;else hi=m-1;}
+  const p=R.places[lo],c=R.countries[p[1]][0];return{lat:p[2],lon:p[3],name:`${p[0]}, ${c}`,label:`${p[0]}, ${c}`,santa:'vuela'};
+}
+async function wxPlace(){
+  const v=wxSel.value;if(v==='santa')return wxSanta();
+  const [lat,lon]=v.split(',').map(Number);const n=wxSel.selectedOptions[0]?.textContent||'';return{lat,lon,name:n.replace(/ \(.*\)$/,''),label:n};
+}
+function wxHora(off){const d=new Date(Date.now()+off*1e3);const h=d.getUTCHours(),m=d.getUTCMinutes();const h12=h%12||12,ap=h<12?'am':'pm';
+  return{txt:`${h12}:${String(m).padStart(2,'0')} ${ap}`,dicho:`${h12===1?'Es la':'Son las'} ${h12}:${String(m).padStart(2,'0')} ${ap}`};}
+async function wxGet(){
+  const P=await wxPlace();$('#wxBox').textContent='Consultando el clima de '+P.label+'…';
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${P.lat}&longitude=${P.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&timezone=auto`;
+  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const c=j.current;if(!c)throw new Error('sin datos');
+  const w={lugar:P.label,t:Math.round(c.temperature_2m),st:Math.round(c.apparent_temperature),hum:Math.round(c.relative_humidity_2m),vto:Math.round(c.wind_speed_10m),code:c.weather_code,day:!!c.is_day};
+  const [lab,frase]=WMO[w.code]||['',''];w.desc=lab;w.ico=WICO(w.code,w.day);const H=wxHora(j.utc_offset_seconds||0);w.hora=H.txt;
+  const g=x=>Math.abs(x)===1?`${x} grado`:`${x} grados`;
+  const intro=P.santa==='vuela'?`¡Santa va volando ahora mismo sobre ${P.name}! `:P.santa==='antes'?'Santa todavía está en el Polo Norte, preparando el trineo. ':P.santa==='despues'?'Santa ya volvió a casa, al Polo Norte. ':P.santa==='despega'?'¡Santa está por despegar del Polo Norte! ':'';
+  const lugar=P.santa==='vuela'?'Allí':P.santa?'En el Polo Norte':`En ${P.name},`;
+  const hora=$('#wxHora').checked?H.dicho.replace(/^Es/,'es').replace(/^Son/,'son'):'';
+  const cielo=frase?(hora?` y ${frase}`:` ${frase}`):'';
+  w.dicho=`${intro}${lugar} ${hora}${cielo}. La temperatura es de ${g(w.t)}, con una sensación térmica de ${g(w.st)}. Humedad del ${w.hum} por ciento y viento de ${w.vto} kilómetros por hora.`.replace(/\s+/g,' ').replace(/, \./,'.').replace(/ \./,'.');
+  wxLast=w;$('#wxBox').innerHTML=`${w.ico} <b>${w.t} °C</b> · ${esc(w.lugar)}<br>${esc(w.desc)} · sensación ${w.st} °C · humedad ${w.hum} % · viento ${w.vto} km/h${$('#wxHora').checked?' · 🕒 '+esc(w.hora):''}`;
+  $('#wxTxt').textContent='🗣 '+w.dicho;return w;
+}
+async function wxGo(decir){
+  const b=$('#wxSay');b.disabled=true;
+  try{const w=await wxGet();cmd('clima',{w:{lugar:w.lugar,t:w.t,st:w.st,hum:w.hum,vto:w.vto,ico:w.ico,desc:w.desc,hora:$('#wxHora').checked?w.hora:'',dicho:decir?w.dicho:'',card:$('#wxCard').checked}});}
+  catch(e){$('#wxBox').textContent='No se pudo consultar el clima ('+(e.message||e)+'). Revisa tu internet y vuelve a intentar.';}
+  finally{b.disabled=false;}
+}
+$('#wxSay').addEventListener('click',()=>wxGo(true));$('#wxShow').addEventListener('click',()=>wxGo(false));$('#wxHide').addEventListener('click',()=>cmd('clima-off'));
+async function wxFind(){const q=$('#wxQ').value.trim();const ol=$('#wxRes');if(q.length<2)return;ol.innerHTML='<li>Buscando…</li>';
+  try{const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=es&format=json`).then(r=>r.json());
+    const rs=j.results||[];if(!rs.length){ol.innerHTML='<li>No encontré ese lugar. Prueba con otro nombre.</li>';return;}
+    ol.innerHTML=rs.map((x,i)=>`<li data-i="${i}"><span>${esc([x.name,x.admin1,x.country].filter(Boolean).filter((v,k,a)=>a.indexOf(v)===k).join(', '))}</span></li>`).join('');
+    ol.querySelectorAll('li').forEach(li=>li.addEventListener('click',()=>{const x=rs[+li.dataset.i];const k=`${x.latitude.toFixed(3)},${x.longitude.toFixed(3)}`;
+      wxExtra=[[k,`${x.name}, ${x.country||''}`.replace(/, $/,'')],...wxExtra.filter(e=>e[0]!==k)].slice(0,6);wxSel.value='';wxOpts();wxSel.value=k;LS('wx',k);ol.innerHTML='';$('#wxQ').value='';}));}
+  catch{ol.innerHTML='<li>No se pudo buscar. Revisa tu internet.</li>';}}
+$('#wxFind').addEventListener('click',wxFind);$('#wxQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wxFind();}});
+let wxAutoT=0;setInterval(()=>{if(!$('#wxAuto').checked||!S.control){wxAutoT=Date.now();return;}if(Date.now()-wxAutoT>=(+$('#wxMin').value||15)*60e3){wxAutoT=Date.now();wxGo(true);}},5000);
 paint();devs().catch(()=>{});micOn();
 })();

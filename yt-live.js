@@ -278,8 +278,9 @@ function bestVoice(){
 let sayGen=0,sayId=0,sayQ=[],sayCur=null;const sayWait=new Map();
 const speechBusy=()=>sayWait.size>0||sayQ.length>0;
 let corte=null,sayCorte=false;   // tanda en curso (ver «📺 Tandas»): mientras dura, solo habla la tanda
+let sayForce=false;   // 🌦 el clima pedido desde la consola habla aunque el presentador tenga el control
 function say(text,pitch=.95,quiz=false){
-  if((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
+  if(((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive)&&!sayForce)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
   if(!soundOn||!narr||!text||(corte&&!sayCorte))return Promise.resolve();
   return new Promise(res=>{
     const it={text,pitch,quiz,res,gen:sayGen,again:0};
@@ -2170,7 +2171,24 @@ addEventListener('message',e=>{
   if(!desde||!e.data||typeof e.data.cmd!=='string')return;   // solo obedece a la página que la contiene o al panel que la abrió
   onCmd(e.data);
 });
+/* 🌦 Clima y hora en vivo pedido desde la Consola del presentador: tarjeta en pantalla + el narrador lo dice. */
+let wxT=0;
+function climaOff(){clearTimeout(wxT);const c=$('#yt-clima');if(c){c.classList.remove('on');setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true;},600);}}
+function climaShow(w){
+  if(!w||typeof w!=='object')return;const T=v=>String(v??'').slice(0,80);
+  let c=$('#yt-clima');if(!c){c=document.createElement('div');c.id='yt-clima';c.className='yt-clima';c.hidden=true;c.setAttribute('aria-live','polite');stage.appendChild(c);}
+  if(w.card!==false){
+    c.innerHTML=`<small>🌦 Clima ahora en</small><b class="yt-clima-l"></b><div class="yt-clima-r"><span class="yt-clima-i"></span><strong class="yt-clima-t"></strong><span class="yt-clima-d"></span></div><p class="yt-clima-m"></p>`;
+    c.querySelector('.yt-clima-l').textContent=T(w.lugar);c.querySelector('.yt-clima-i').textContent=T(w.ico);
+    c.querySelector('.yt-clima-t').textContent=Number.isFinite(+w.t)?Math.round(+w.t)+' °C':'';
+    c.querySelector('.yt-clima-d').textContent=T(w.desc)+(w.hora?` · 🕒 ${T(w.hora)}`:'');
+    c.querySelector('.yt-clima-m').textContent=`Sensación ${Math.round(+w.st||0)} °C · Humedad ${Math.round(+w.hum||0)} % · Viento ${Math.round(+w.vto||0)} km/h`;
+    c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));clearTimeout(wxT);wxT=setTimeout(climaOff,25000);
+  }
+  if(w.dicho&&typeof w.dicho==='string'){if(CONDUCTOR.on)hush();sayForce=true;try{say(w.dicho.slice(0,600));}finally{sayForce=false;}}
+}
 function onCmd(d){
+  if(d.cmd==='clima'){climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
   else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos','biblioteca','terror','medianoche'].includes(d.cmd))route(d.cmd);

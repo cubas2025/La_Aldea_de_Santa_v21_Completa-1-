@@ -21,6 +21,7 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 .lst{margin:0;padding-left:24px;max-height:360px;overflow:auto}.lst li{padding:4px 4px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center}.lst li span{flex:1}.lst li:hover{background:#ffffff14}.lst li.now{background:#2a3554;font-weight:700}
 .lst li button,.mini{padding:2px 8px;font-size:13px;border-radius:7px}.np #song{margin:4px 0;font-size:17px}.bar{height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:#ffd76a}
 .filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:10px;background:#2a3554;font-weight:700;cursor:pointer}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#1a2238;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
 </style></head><body>
 <header><h1>🎛 Consola del presentador</h1><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span>
 <button type="button" class="big" id="take">🎛 Tomar el control</button></header>
@@ -59,6 +60,22 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 </div>
 <p class="fine">Tu música suena en la ventana de transmisión, con la misma mezcla: baja sola cuando hablas y entra con un fundido suave. Usa audífonos para no acoplar el micrófono. Asegúrate de tener los derechos de las canciones que transmites (YouTube y Facebook las detectan).</p>
 </section>
+<section style="grid-column:1/-1" id="clima"><h2>🌦 Clima y hora en vivo · el narrador lo dice al aire</h2>
+<p class="fine">Elige un lugar y toca <strong>«🗣 Decir el clima al aire»</strong>: el narrador dice el lugar, la hora, el clima y la temperatura en tiempo real, y sale la tarjeta del clima en pantalla. El 24 de diciembre, «🛷 Donde está Santa ahora» sigue al trineo país por país.</p>
+<div class="wx-grid">
+<div><label for="wxSel">Lugar</label><select id="wxSel"></select>
+<label for="wxQ">…o busca cualquier ciudad del mundo</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wxQ" placeholder="Ej. Cusco, Madrid, Tokio" autocomplete="off"><button type="button" id="wxFind">🔎 Buscar</button></div>
+<ol id="wxRes" class="lst"></ol>
+<label class="chk"><input type="checkbox" id="wxCard" checked> Mostrar la tarjeta del clima en pantalla</label>
+<label class="chk"><input type="checkbox" id="wxHora" checked> Decir también la hora del lugar</label>
+<label class="chk"><input type="checkbox" id="wxAuto"> Decirlo solo cada <select id="wxMin" style="width:auto;display:inline-block;padding:2px 6px"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> minutos (mientras tienes el control)</label>
+</div>
+<div><div class="row"><button type="button" class="big" id="wxSay">🗣 Decir el clima al aire</button><button type="button" id="wxShow">👁 Solo mostrar</button><button type="button" id="wxHide">✕ Quitar tarjeta</button></div>
+<div id="wxBox" class="wx-box">Toca «Decir el clima al aire» o «Solo mostrar».</div>
+<p class="fine" id="wxTxt"></p></div>
+</div>
+<p class="fine">Datos del clima: Open-Meteo, gratis y en tiempo real. Funciona aunque no tengas el control: el narrador lo dice igual. Con el control, lo dice aunque esté apagada la casilla «el narrador sigue».</p>
+</section>
 <section><h2>🌐 Tu en vivo también dentro de la web</h2>
 <p class="fine">Mientras tienes el control, todos los que ven el en vivo en la web ven tu transmisión de YouTube (con unos segundos de retraso). Al devolver el control vuelve sola la programación.</p>
 <label>Enlace de tu en vivo de YouTube (o el ID de tu canal, empieza con UC…) <input type="text" id="ytl" placeholder="https://www.youtube.com/live/…"></label>
@@ -71,5 +88,5 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p>
 </section>
 </main>
-<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs3"></script>
+<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs4"></script>
 </body></html>

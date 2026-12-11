@@ -227,7 +227,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
     <p class="note">Si cargas videos, en los vuelos de más de 4 minutos la pantalla pasa a tus videos y vuelve al globo antes de que Santa llegue. Sin videos, se ve a Santa volando sobre el globo todo el trayecto.</p>
   </div>
   <div class="grp"><button class="btn" id="fs" type="button">Pantalla completa</button>
-  <p class="note">El clima en vivo viene del conector Vaisala Xweather de tu cuenta de Claude; si no está conectado, la tarjeta del clima no aparece.</p><p class="note">11.683 lugares de 195 países. Cada grupo de países empieza exactamente a su medianoche del 25 de diciembre de 2026; Santa recorre ese grupo durante su primera hora. Algunos lugares pequeños se ubicaron en la capital de su país por falta de coordenadas. Los regalos son un cálculo aproximado: un regalo por habitante de cada país, repartido entre sus lugares.</p></div>
+  <p class="note">El clima en vivo viene de Open-Meteo (gratis y en tiempo real); dentro de Claude usa el conector Vaisala Xweather.</p><p class="note">11.683 lugares de 195 países. Cada grupo de países empieza exactamente a su medianoche del 25 de diciembre de 2026; Santa recorre ese grupo durante su primera hora. Algunos lugares pequeños se ubicaron en la capital de su país por falta de coordenadas. Los regalos son un cálculo aproximado: un regalo por habitante de cada país, repartido entre sus lugares.</p></div>
 </aside>
 
 <style>
@@ -466,12 +466,16 @@ function start(D){
     setT('wxPlace','Clima ahora en '+label);setT('wxT',Math.round(w.temp_c)+' °C');setT('wxD',wxEs(w.weather_primary));
     setT('wxM','Sensación '+Math.round(w.feels_like_c)+' °C · Viento '+Math.round(w.wind_speed_kph)+' km/h · Humedad '+Math.round(w.humidity_percent)+' %');
     const ic=icoOf(w.weather_primary,w.is_day);const sv=$('wxIco');if(sv.dataset.i!==ic){sv.dataset.i=ic;sv.innerHTML=ICO[ic]}}
+  // fuera de Claude: Open-Meteo (gratis, sin clave), con el mismo formato que usa la tarjeta
+  const OMW={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow',80:'Showers',81:'Showers',82:'Showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+  function omWx(lat,lng){return fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lng.toFixed(3)+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day')
+    .then(r=>r.ok?r.json():null).then(j=>{const c=j&&j.current;return c?{weather:{temp_c:c.temperature_2m,feels_like_c:c.apparent_temperature,humidity_percent:c.relative_humidity_2m,wind_speed_kph:c.wind_speed_10m,weather_primary:OMW[c.weather_code]||'',is_day:!!c.is_day}}:null})}
   function wxFor(key,lat,lng,label,ci){
     const c=wxCache.get(key);
     if(c&&Date.now()-c.at<20*60e3){if(wxKey!==key){wxKey=key;showWx(c.d,label)}return}
-    if(!mcp||wxBusy||performance.now()-wxLastCall<6000)return;
+    if(wxBusy||performance.now()-wxLastCall<6000)return;
     wxBusy=true;wxLastCall=performance.now();
-    mcp.callTool('Vaisala Xweather','xweather_get_current_weather',{location:lat.toFixed(3)+','+lng.toFixed(3)})
+    (mcp?mcp.callTool('Vaisala Xweather','xweather_get_current_weather',{location:lat.toFixed(3)+','+lng.toFixed(3)}):omWx(lat,lng))
       .then(r=>{const d=parseWx(r);if(d){wxCache.set(key,{d,at:Date.now()});if(ci>=0)ctyTemp.set(ci,Math.round(d.weather.temp_c));wxKey=key;showWx(d,label)}})
       .catch(()=>{}).finally(()=>{wxBusy=false});
   }
