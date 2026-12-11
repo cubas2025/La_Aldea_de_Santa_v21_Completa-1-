@@ -205,7 +205,7 @@ function shareBar({heading,text,hash='',shareKey=''}){
 <button type="button" class="ap-sh ap-sh-link" data-link>${icons.link}<span>Copiar enlace</span></button></div>`;
   el.querySelector('[data-link]').addEventListener('click',async()=>toast(await copy(url)?'Enlace copiado. Pégalo donde quieras compartirlo.':'No se pudo copiar el enlace.'));
   el.querySelector('[data-social]').addEventListener('click',async()=>{
-    const copied=await copy(`${text} ${url} #cubas.ai #laaldeamagica`);
+    const copied=await copy(`${text} ${url} #cubas.ia #laaldeamagica`);
     const fileButton=shareKey&&document.querySelector(`[data-share="${shareKey}"]`);
     if(fileButton&&!fileButton.closest('[hidden]')){fileButton.click();toast(copied?'Elige TikTok o Instagram. El texto con el enlace ya está copiado para pegarlo.':'Elige TikTok o Instagram en el menú de tu celular.');return;}
     if(navigator.share){try{await navigator.share({title:'La aldea mágica',text,url});return;}catch(err){if(err.name==='AbortError')return;}}
@@ -361,11 +361,11 @@ function protectMedia(){
     if(open){v.removeAttribute('controlslist');v.disablePictureInPicture=false;}else{v.setAttribute('controlslist','nodownload noplaybackrate');v.disablePictureInPicture=true;}
   }
 }
-/* ---------- Marca de agua «Producción original de cubas.ai» ----------
+/* ---------- Marca de agua «Producción original de cubas.ia» ----------
    Sale pequeña en el centro de las vistas previas y del en vivo mientras no haya un pase pagado,
    para que grabar la pantalla no sirva como descarga. El video de «La lista de los buenos» la lleva
    dibujada en el propio video (list-video.js), también en la descarga ganada con el reto. */
-const MARK='Producción original de cubas.ai';
+const MARK='Producción original de cubas.ia';
 const markOn=()=>!(unlocked()||cuenta()?.destelloActive?.());
 const MARK_TARGETS='#pt-canvas,#pt-result,#sl-result,#ed-preview,#ed-result,#nc-result,.nb-media video,#lp-video,#live-h-frame,#live-v-frame';
 function placeMarks(){

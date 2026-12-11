@@ -280,7 +280,7 @@ function end(){
   msgEl.innerHTML=`<strong>${record?'¡Nuevo récord! 🏆':'¡Tiempo!'}</strong><span class="game-stars" aria-label="${starsN} de 3 estrellas">${'⭐'.repeat(starsN)}${'☆'.repeat(3-starsN)}</span><span>${who?who+', entregaste':'Entregaste'} ${delivered} regalo${delivered===1?'':'s'} y sumaste ${score} punto${score===1?'':'s'}. Llegaste al escenario «${STAGES[stage].name}».</span>`;
   startBtn.textContent='Jugar otra vez';overlay.hidden=false;
   window.dispatchEvent(new CustomEvent('aldea:game-over',{detail:{score,delivered}}));
-  shareText=`🎅🎁 ${who?who+' entregó':'Entregué'} ${delivered} regalos con Santa y sumó ${score} puntos en La aldea mágica. ¿Puedes superarlo? #cubas.ai #laaldeamagica`;
+  shareText=`🎅🎁 ${who?who+' entregó':'Entregué'} ${delivered} regalos con Santa y sumó ${score} puntos en La aldea mágica. ¿Puedes superarlo? #cubas.ia #laaldeamagica`;
 }
 function pause(){if(state==='play'){state='paused';cancelAnimationFrame(raf);draw();overlay.hidden=false;msgEl.innerHTML='<strong>Pausa</strong><span>Toca «Seguir jugando» para continuar.</span>';startBtn.textContent='Seguir jugando';}}
 function resume(){state='play';overlay.hidden=true;last=performance.now();raf=requestAnimationFrame(loop);}
@@ -291,7 +291,7 @@ canvas.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='
 document.addEventListener('keydown',e=>{if(document.body.dataset.page!=='juego-santa'||state!=='play')return;if(e.target.closest('input,textarea,select'))return;if(e.key===' '){e.preventDefault();drop();}});
 soundBtn.addEventListener('click',()=>{sound=!sound;soundBtn.textContent=sound?'🔊 Sonido':'🔇 Sin sonido';soundBtn.setAttribute('aria-pressed',String(sound));});
 $('#game-share')?.addEventListener('click',async()=>{
-  const text=shareText||'🎅🎁 Juega gratis a entregar regalos con Santa en La aldea mágica #cubas.ai #laaldeamagica';const url=location.origin+location.pathname+'#juego-santa';
+  const text=shareText||'🎅🎁 Juega gratis a entregar regalos con Santa en La aldea mágica #cubas.ia #laaldeamagica';const url=location.origin+location.pathname+'#juego-santa';
   if(navigator.share){try{await navigator.share({title:'Regalos en los techos',text,url});return;}catch(err){if(err.name==='AbortError')return;}}
   window.open(`https://wa.me/?text=${encodeURIComponent(text+' '+url)}`,'_blank','noopener');
 });

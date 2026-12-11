@@ -2,7 +2,7 @@
    y agrega una línea aquí. Los hashtags fijos se añaden siempre al final del título. */
 window.NINOS_BUENOS=(() => {
   'use strict';
-  const HASHTAGS=['#cubas.ai','#laaldeamagica','#navidad','#santaclaus','#niñosbuenos','#fyp','#parati'];
+  const HASHTAGS=['#cubas.ia','#laaldeamagica','#navidad','#santaclaus','#niñosbuenos','#fyp','#parati'];
   const ONE=[
     n=>`🎅 ¡Santa acaba de confirmar que ${n} está en la lista de los niños buenos! ✨`,
     n=>`${n}, Santa tiene un mensaje solo para ti 🎄❤️ ¡Míralo hasta el final!`,
