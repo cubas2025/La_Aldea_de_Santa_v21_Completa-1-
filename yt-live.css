@@ -1353,3 +1353,5 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 /* 🎞 Películas: la película tapa todo el programa; encima solo quedan el logo, las placas y el fundido a negro */
 .yt-stage.cine #yt-multi{z-index:80}.yt-stage.cine #yt-multi .mh{display:none}
 #yt-multi .mm .ms>video.aud{object-fit:contain;padding:22% 30%;background:radial-gradient(circle,#1c2c4d,#000 70%)}
+
+#yt-names,.ys-names{display:none!important}

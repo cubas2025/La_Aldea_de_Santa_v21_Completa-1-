@@ -472,24 +472,14 @@ function champText(list,max=6){const t=list.slice(0,max).map(r=>`${r.nombre}${r.
   const mas=list.length-t.length,y=mas?`; y a ${mas===1?'1 campeón más':mas+' campeones más'}: ¡miren sus nombres en pantalla!`:'.';
   return `¡Campeones de la partida! Felicidades a ${mas||t.length<2?t.join('; a '):t.slice(0,-1).join('; a ')+' y a '+t.at(-1)}${y} ¡Los estamos escuchando y Santa está muy orgulloso!`;}
 function startElfWatch(){if(!elfWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchElf){elfWatch=true;window.ALDEA_DB.watchElf(elfRow).catch(()=>{elfWatch=false;});}}
+/* 📺 Cinta única: la antigua franja «Lista de los buenos» ya no se muestra.
+   Los nombres que llegan pasan a la cinta principal (verde «📜 EN VIVO») durante 15 minutos. */
+let tkNames=[];
 function renderBand(){
-  let band=$('#yt-names');
-  if(!band){band=document.createElement('div');band.id='yt-names';band.className='ys-names';
-    band.innerHTML=`<b></b><div class="ys-names-track"></div><div class="ys-archive"><span class="ys-archive-ico">📖</span><span><strong>Archivo mágico de Santa</strong><em></em></span></div>`;stage.append(band);}
-  band.hidden=mode!=='quiz';if(band.hidden)return;
-  band.querySelector('.ys-archive em').textContent=`${archived} ${archived===1?'carta guardada':'cartas guardadas'}`;
-  const lab=band.querySelector('b'),track=band.querySelector('.ys-names-track');
-  // Los nombres enviados desde /admin pasan UNA sola vez; después vuelven las frases para compartir la aldea.
-  if(bandPass){if(bandKey!=='pass')bandKey='pass';return;}
-  if(bandQ.length&&!letterBusy){const list=bandQ.splice(0);bandPass=true;bandKey='pass';lab.textContent='📜 ¡Ya están en la Lista de los buenos!';
-    const items=list.map(r=>`<span class="new">✨ ${esc(r.nombre)}${r.lugar?` <small>(${esc(r.lugar)})</small>`:''}</span>`).join('<i>✦</i>');
-    track.innerHTML=`<div class="ys-names-move once">${items}</div>`;const mv=track.querySelector('.ys-names-move');
-    const dist=mv.scrollWidth+track.clientWidth;mv.style.setProperty('--from',track.clientWidth+'px');mv.style.animationDuration=Math.max(8,dist/170)+'s';
-    mv.addEventListener('animationend',()=>{bandPass=false;bandKey='';renderBand();},{once:true});return;}
-  if(bandKey==='gift')return;bandKey='gift';
-  lab.textContent='🎁 Lista de los buenos';const one=BAND_EMPTY.map(t=>`<span class="ys-gift">${esc(t)}</span>`).join('<i>✦</i>')+'<i>✦</i>';
-  track.innerHTML=`<div class="ys-names-move ys-gifts">${one}${one}</div>`;const mv=track.querySelector('.ys-gifts');
-  requestAnimationFrame(()=>{mv.style.animationDuration=Math.max(40,mv.scrollWidth/2/70)+'s';});
+  const band=$('#yt-names');if(band)band.hidden=true;
+  if(bandQ.length&&!letterBusy){const list=bandQ.splice(0);const now=Date.now();
+    list.forEach(r=>tkNames.unshift({texto:r.nombre,lugar:r.lugar,t:now}));tkNames.length=Math.min(tkNames.length,30);
+    try{refreshTicker(true);}catch(e){}}
 }
 /* Especial de la Academia Mágica (cada 5 partidas, en lugar de la animación de 3 minutos):
    biografías, culturas del mundo, obras literarias y cuentos cortos (segmentos-data.js).
@@ -1280,7 +1270,7 @@ function playLetter(r){
         el.style.setProperty('--dx',ndx+'px');el.style.setProperty('--dy',ndy+'px');
         el.querySelectorAll('.ys-trail').forEach((t,i)=>{const f=(i+1)/10;t.style.setProperty('--x',((f*ndx)|0)+'px');t.style.setProperty('--y',((-4*190*f*(1-f)+ndy*f*f)|0)+'px');});}
     }catch{}
-    setTimeout(()=>{archived++;bandKey='';renderBand();const a=band?.querySelector('.ys-archive');if(a){a.classList.remove('got');void a.offsetWidth;a.classList.add('got');}},9500);
+    setTimeout(()=>{archived++;bandKey='';renderBand();try{refreshTicker();}catch(e){}const a=band?.querySelector('.ys-archive');if(a){a.classList.remove('got');void a.offsetWidth;a.classList.add('got');}},9500);
     setTimeout(()=>{el.remove();band?.classList.remove('busy');next();},10000);};
   next();
 }
@@ -2119,7 +2109,7 @@ let tkSaved=false;
 const svRecent=()=>savedRows.filter(r=>!r.creado||Date.now()-Date.parse(r.creado)<6*3600e3);
 const svHtml=r=>r.tipo==='gracias'?`<span class="tk-thanks">💝 ${esc(r.texto)}</span>`:r.tipo==='frase'?`<span class="tk-phrase">💬 ${esc(r.texto)}</span>`
   :`<span class="tk-name">✨ ${esc(r.texto)}${r.lugar?` <small>📍 ${esc(r.lugar)}</small>`:''}</span>`;
-function tickerText(){const sv=paseOn?[]:svRecent();let k0=Math.floor(Date.now()/60000);const promo=()=>`<span class="tk-promo">${esc(CANAL_PROMO[k0++%CANAL_PROMO.length])}</span>`;
+function tickerText(){const nw=tkNames.filter(r=>Date.now()-r.t<15*60e3);const sv=paseOn?[]:[...nw,...svRecent()];let k0=Math.floor(Date.now()/60000);const promo=()=>`<span class="tk-promo">${esc(CANAL_PROMO[k0++%CANAL_PROMO.length])}</span>`;
   tkSaved=sv.length>0;
   if(tkSaved){const out=[];sv.slice(0,24).forEach((r,i)=>{out.push(svHtml(r));if(i%3===2)out.push(promo());});out.push(promo());return out.join(TK_SEP)+TK_SEP;}
   const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';
@@ -2131,7 +2121,7 @@ function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')retur
   if(mode==='reyes'){const R=window.ALDEA_REYES?.reyesInfo?.()||{};return ['👑 Regalos de los Reyes: Melchor, Gaspar y Baltasar leen la Lista de los buenos',R.today?'🎁 ¡Hoy es Día de Reyes! Feliz Día de Reyes a todas las familias':R.eve?'⭐ ¡Esta noche llegan los Reyes Magos!':`⭐ Faltan ${R.days+1} días para la noche de Reyes`,
     '👟 La noche del 5 de enero, deja tus zapatos junto a la puerta… ¡y agua y hierba para los camellos!','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');}
   if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
-  const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
+  const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'){if(HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);list.push(`📖 Archivo mágico de Santa: ${archived} ${archived===1?'carta guardada':'cartas guardadas'}`,BAND_EMPTY[Math.floor(Date.now()/60000)%BAND_EMPTY.length]);}if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
 function applyTicker(t,sv=tkSaved){move.innerHTML=`<span>${t}</span><span>${t}</span>`;const n=t.replace(/<[^>]+>/g,'').length;move.style.animationDuration=Math.max(36,Math.round(n*.24))+'s';
   const tg=$('#yt-tag');tg.classList.toggle('tk-saved',sv);tg.textContent=sv?'📜 EN VIVO':STR[lang].live;}
 move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending.t,pending.sv);pending=null;}});
