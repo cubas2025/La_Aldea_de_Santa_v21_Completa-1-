@@ -93,6 +93,7 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
 .wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#101828;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
 .big{font-size:16px;padding:11px 16px}
+.warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a1218;border:1px solid #e5484d77;color:#ffc2c4}#djMsg{font-size:14px;margin:10px 0 0}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;max-width:1700px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
 #estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
 @media (max-width:1100px){.grid{grid-template-columns:1fr}.left{position:static;text-align:left;margin-top:10px}.np h3{font-size:28px}}
@@ -128,6 +129,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><span id="volPct">--%</span></span>
 <button type="button" id="fade" title="Baja la música en 3 segundos y entra la siguiente de la cola">⤳ Fundir y seguir</button>
 </div>
+<p id="noSnd" class="warn" hidden>🔇 La ventana de transmisión está <strong>sin sonido</strong>: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Hasta entonces no se escucha ninguna canción.</p>
+<p id="djMsg" class="fine" role="status" hidden></p>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo salvo el «Modo automático»)</label>
 </section>
 <section class="card" aria-label="Cola de emisión">
@@ -224,5 +227,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs6"></script>
+<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs7"></script>
 </body></html>

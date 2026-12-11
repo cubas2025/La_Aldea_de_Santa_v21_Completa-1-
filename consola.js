@@ -17,13 +17,16 @@ function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra
   cam:{on:!!S.lay,layout:S.lay,d1:S.d1,d2:S.d2,mirror:S.mirror},rot:{on:S.rot,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
-ch.onmessage=e=>{const d=e.data;if(d?.t==='fin'){if(d.fundido||$('#djAuto').checked)next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
+ch.onmessage=e=>{const d=e.data;
+  if(d?.t==='dj-ok'){clearTimeout(djWait);aviso(`▶ Suena «${d.title}» en la transmisión.`);return;}
+  if(d?.t==='dj-err'){clearTimeout(djWait);aviso(d.why==='bloqueo'?'🔇 La ventana de transmisión no tiene permiso de sonido: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Luego vuelve a tocar la canción.':d.why==='vacio'?`⚠️ «${d.title}» llegó vacía. Vuelve a abrir la carpeta.`:`⚠️ La transmisión no pudo reproducir «${d.title}»: el formato no es compatible. Prueba con MP3 o M4A.`,true);return;}
+  if(d?.t==='fin'){if(d.fundido||$('#djAuto').checked)next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
   if(d.lista){lista=d.lista;srcs=d.srcs||srcs;sysList();qList();}if(d.i!==cur){cur=d.i;sysList();}paused=!!d.paused;
   const songKey=d.local?'m:'+d.song:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
   $('#song').textContent=d.song||'—';
   $('#npK').textContent=!d.song?'⏹ DETENIDO':paused?'⏸ EN PAUSA':'⏵ REPRODUCIENDO';$('#npK').style.color=paused||!d.song?'var(--mut)':'';
   $('#npSub').textContent=d.song?(d.local?'💻 Música de tu laptop':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
-  $('#pp').textContent=paused?'▶':'⏸';
+  $('#pp').textContent=paused?'▶':'⏸';$('#noSnd').hidden=d.snd!==false;
   const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
   $('#camErr').textContent=d.camErr||'';
@@ -139,7 +142,14 @@ function qList(){Q.forEach(durLoad);let t=Date.now()+(last&&last.dur&&!paused?Ma
     return `<tr data-q="${k}" class="${k===0?'nx':''}"><td class="h">${h}</td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td><td class="ac"><button type="button" data-up="${k}" title="Subir" aria-label="Subir">↑</button> <button type="button" data-rm="${k}" title="Quitar" aria-label="Quitar">✕</button></td></tr>`;}).join('');
   const k=rows;if(k===qKey)return;qKey=k;$('#queue').innerHTML=rows;$('#qempty').hidden=Q.length>0;$('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');}
 async function playItem(x){if(!S.control){S.control=true;paint();hola();}
-  if(x.k==='s')cmd('dj-song',{i:x.i});else{const m=MINE[x.i];if(!m)return;const f=m.f||await m.h.getFile();cmd('dj-file',{file:f,title:m.t});}}
+  if(x.k==='s')cmd('dj-song',{i:x.i});else{const m=MINE[x.i];if(!m)return;try{const f=m.f||await m.h.getFile();aviso(`⏳ Cargando «${m.t}»…`);
+    // copia en memoria: así la ventana de transmisión la recibe siempre, venga de una carpeta o de «Agregar canciones»
+    const buf=await f.arrayBuffer(),ext=(f.name.split('.').pop()||'').toLowerCase();
+    const type=f.type||({mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',webm:'audio/webm'}[ext]||'audio/mpeg');
+    cmd('dj-file',{file:new Blob([buf],{type}),title:m.t});djWait=setTimeout(()=>aviso('⚠️ La ventana de transmisión no respondió. ¿Está abierta en este mismo navegador?',true),5000);}
+  catch(e){aviso(`⚠️ No pude leer «${m.t}» de tu laptop (${e.name||e}). Vuelve a abrir la carpeta o agrégala con «➕ Agregar canciones».`,true);}}}
+let djWait=0;
+function aviso(t,mal){const el=$('#djMsg');if(!el)return;el.textContent=t;el.style.color=mal?'#ff9a9a':'';el.hidden=!t;clearTimeout(el._t);if(!mal)el._t=setTimeout(()=>{el.hidden=true;},4000);}
 function next(){if(Q.length){playItem(Q.shift());qList();}else cmd('dj-next');}
 const itemOf=code=>code[0]==='s'?{k:'s',i:+code.slice(1),t:lista[+code.slice(1)]||''}:{k:'m',i:+code.slice(1),t:MINE[+code.slice(1)]?.t||''};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){e.stopPropagation();Q.push({...itemOf(a.dataset.add),id:++qid});qList();return;}
