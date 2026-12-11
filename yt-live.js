@@ -69,8 +69,8 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)));}
-let dispDuck=1,extDJ=0,extTitle='';   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)));}
+let dispDuck=1,extDJ=0,extTitle='',rzMute=0;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -2277,8 +2277,24 @@ function onCmd(d){
   else if(d.cmd==='dj-fade'){clearInterval(fundeT);const ms=Math.max(500,Math.min(10000,+d.ms||3000)),t0=performance.now();
     fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({t:'fin',fundido:true});hostState(true);}},60);}
   else if(d.cmd==='disparo'&&DISPAROS[d.k])disparo(d.k);
+  else if(d.cmd==='trans')rzTrans(d.k,d.ms);
+  else if(d.cmd==='tbar')rzTbar(+d.p);
+  else if(d.cmd==='ftb'){RZ.ftb=!!d.on;rzMute=RZ.ftb?1:0;if(RZ.ftb)hush();vol();rzPaint();}
+  else if(d.cmd==='ov'&&['logo','cinta'].includes(d.k)){RZ[d.k]=!!d.on;rzPaint();}
+  else if(d.cmd==='slate'){RZ.slate=SLATES[d.k]?d.k:'';rzPaint();}
   hostState(true);
 }
+/* 🎬 Realización (mezclador tipo vMix desde la consola): transiciones, fundido a negro, placas y capas */
+const RZ={ftb:false,logo:false,cinta:true,slate:''};let rzT=0;
+const SLATES={id:{t:'Estás viendo CUBAS TV',s:'La aldea mágica · en vivo'},inicio:{t:'En instantes comenzamos',s:'CUBAS TV · La aldea mágica'},
+  volvemos:{t:'Ya volvemos',s:'Quédate con nosotros: la transmisión sigue en unos minutos'},fin:{t:'Gracias por acompañarnos',s:'CUBAS TV · Nos vemos en la próxima transmisión'}};
+function rzEl(){let o=$('#yt-rz');if(!o){o=document.createElement('div');o.id='yt-rz';o.setAttribute('aria-hidden','true');
+  o.innerHTML='<div class="rz-black"></div><div class="rz-wipe"><img src="assets/marca/cubastv.svg" alt=""></div><div class="rz-slate"><img src="assets/marca/cubastv.svg" alt=""><b></b><span></span></div><img class="rz-bug" src="assets/marca/cubastv.svg" alt="">';stage.append(o);}return o;}
+function rzPaint(){const o=rzEl();o.classList.toggle('ftb',RZ.ftb);o.classList.toggle('bug',RZ.logo);stage.classList.toggle('rz-sin-cinta',!RZ.cinta);
+  const sl=SLATES[RZ.slate];o.classList.toggle('slate',!!sl);if(sl){o.querySelector('.rz-slate b').textContent=sl.t;o.querySelector('.rz-slate span').textContent=sl.s;}}
+function rzTrans(k,ms){const o=rzEl();ms=Math.max(200,Math.min(3000,+ms||900));o.style.setProperty('--rz',ms+'ms');
+  o.classList.remove('t-fade','t-wipe','t-iris');void o.offsetWidth;if(!['fade','wipe','iris'].includes(k))return;o.classList.add('t-'+k);clearTimeout(rzT);rzT=setTimeout(()=>o.classList.remove('t-'+k),ms+60);}
+function rzTbar(p){const o=rzEl(),b=o.querySelector('.rz-black');if(!(p>0&&p<1)){o.classList.remove('tbar');b.style.opacity='';return;}o.classList.add('tbar');b.style.opacity=String(p<.5?p*2:(1-p)*2);}
 /* ---------- 🔴 El en vivo del creador dentro de la web ----------
    Mientras el creador conduce desde la consola, ella renueva transmision.conduce_hasta (+2 min) y conduce_video (su en vivo
    de YouTube). En la web (embed=1) se ve ese en vivo encima de la programación y se calla todo lo automático; al vencer
@@ -2341,16 +2357,16 @@ async function hostCam(){
 function djDrop(){if(dj){URL.revokeObjectURL(dj.url);dj=null;}}
 function hostSet(on){
   if(on===CONDUCTOR.on)return;CONDUCTOR.on=on;
-  if(on){hush();}else{CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema
+  if(on){hush();}else{Object.assign(RZ,{ftb:false,logo:false,cinta:true,slate:''});rzMute=0;rzTbar(0);rzPaint();CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema
   document.body.classList.toggle('host-on',on);hostCam();hostState(true);
 }
 let hostProgAt=0;
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
-  const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
+  const msg={t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
   if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
   if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
-    msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||''}));}catch{}}
+    msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||'',m:x.modo}));}catch{}}
   hostCh.postMessage(msg);
 }
 if(!EMBED&&window.BroadcastChannel&&!REC){

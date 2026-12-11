@@ -177,13 +177,70 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 @media (max-width:1480px){.mid{grid-template-columns:minmax(220px,.8fr) minmax(0,2fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.cunas{grid-template-columns:repeat(5,minmax(0,1fr))}.clbl{grid-column:1/-1}}
 @media (max-width:900px){.top,.mid,.side{grid-template-columns:1fr}.air-b{grid-template-columns:1fr}.left{text-align:left}.air h3{font-size:26px}.cunas{grid-template-columns:repeat(3,1fr)}.tb button{min-width:64px}}
 @media (max-width:640px){.page{padding:12px}header{padding:10px 12px}.logo img{height:28px}table.q .hh,table.q th.hh{display:none}}
+
+/* 📋 Escaleta (tipo AirBox) */
+.lnk{color:var(--acc2);font-weight:600;text-decoration:none}.lnk:hover{text-decoration:underline}
+.pl-top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:14px;margin-bottom:14px}
+.pl-air{background:#05080f;border:1px solid var(--line2);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"k k" "el cd" "ti cd" "x x";gap:4px 20px}
+.pl-k{grid-area:k;font:700 12px/1 var(--f);letter-spacing:.14em;color:var(--mut)}.pl-tipo{margin-left:10px;padding:3px 8px;border-radius:6px;background:#1e2b44;color:#cfe0ff;letter-spacing:.08em}.pl-tipo.live{background:#c3243a;color:#fff}
+.pl-el{grid-area:el;font:700 46px/1.1 var(--mono);color:#e9eef7}.pl-ti{grid-area:ti;font-size:19px;color:#ffd9c4;font-weight:600}
+.pl-cd{grid-area:cd;text-align:right;align-self:center}.pl-cd small{display:block;color:var(--mut);font-size:12px;letter-spacing:.06em}.pl-cd b{display:block;font:800 60px/1.05 var(--mono);color:#8fc7ff}.pl-cd span{color:var(--mut);font-size:14px}
+.pl-x{grid-area:x;display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pl-st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.pl-st h2{margin:0 0 8px;font-size:16px}
+table.pl-out{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:10px}.pl-out th,.pl-out td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.pl-out th{color:var(--mut);font-weight:600}
+.st-ok{color:#7ee2a0;font-weight:700}.st-bad{color:#ff9a9a;font-weight:700}.st-warn{color:var(--warn);font-weight:700}
+.pl-h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.pl-h small{color:var(--mut);font-weight:500;font-size:14px;margin-left:6px}
+.pl-wrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.pl{width:100%;border-collapse:collapse;font-size:14px}.pl th{position:sticky;top:0;background:#0d1626;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);z-index:1}
+.pl td{padding:7px 10px;border-bottom:1px solid #ffffff0d;white-space:nowrap}.pl td.ti{white-space:normal;font-weight:600}.pl td.mono{font-family:var(--mono)}
+.pl tr{cursor:pointer}.pl tr:hover td{background:#ffffff08}.pl tr.sel td{background:#1d3a66}.pl tr.now td{background:#14803e;color:#fff}.pl tr.past td{color:#6f7b92}.pl tr.ev td.ty{color:var(--acc2)}
+.pl .bdg{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11.5px;font-weight:700;letter-spacing:.05em;background:#1e2b44}.pl .bdg.live{background:#c3243a}.pl .bdg.ev{background:#7a3d12}
+.pl .del{padding:2px 7px;font-size:12px;margin-left:6px}
+.pl-bot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-top:14px}.pl-bot h2{margin-bottom:10px}
+.ev-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.ev-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}.ev-f .evn{grid-column:1/-1}.ev-f label.chk{flex-direction:row;align-items:center;color:var(--txt);font-size:14px}
+.ev-f input,.ev-f select{padding:8px 9px;border-radius:8px;border:1px solid var(--line2);background:#0b1322;color:#fff;font:14px var(--f)}
+ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;background:#05080f;border:1px solid var(--line);border-radius:10px;font:12.5px/1.6 var(--mono);color:#b9c5da}ol.log li b{color:#8fc7ff;font-weight:600;margin-right:8px}
+.mac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.mac button{padding:10px 6px;font-size:12.5px;min-height:46px;background:#141f33}.mac button small{display:block;color:var(--mut);font-size:10.5px;font-weight:500}
+/* 🎬 Realización (tipo vMix) */
+.rz-mons{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);gap:14px}
+.rz-mon{align-self:start;background:#05080f;border:2px solid #1f8a4c;border-radius:12px;overflow:hidden}.rz-mon.pgm{border-color:#d3233a}
+.rz-mh{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;background:#0f6b3a;font-size:13px}.pgm .rz-mh{background:#b81d33}.rz-mh b{letter-spacing:.12em}.rz-mh span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz-scr{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.rz-mid{display:flex;flex-direction:column;gap:7px}.rz-mid button{width:100%}.rz-qp{background:#1b5e3c;border-color:#3fcf7f88;font-size:15px;padding:12px}
+.rz-tr.on{background:#2a3f66;border-color:#8fc7ff99}.rz-dur{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}.rz-dur select{padding:6px;border-radius:7px;background:#0b1322;color:#fff;border:1px solid var(--line2)}
+.rz-tb{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}.rz-tb input{width:100%;accent-color:var(--acc)}
+.rz-ftb.on{background:#000;border-color:#fff;color:#fff;animation:blink 1s steps(2) infinite}@keyframes blink{50%{border-color:#ff5a5f}}
+.rz-clk{margin-top:auto;text-align:center;background:#05080f;border:1px solid #1f8a4c88;border-radius:9px;padding:8px}.rz-clk b{display:block;font:700 24px/1.1 var(--mono);color:#7ee2a0}.rz-clk small{font-size:11px;letter-spacing:.1em;color:var(--mut)}.rz-clk small.on{color:#ff8a92;font-weight:700}
+.rz-bot{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;margin-top:14px}
+.rz-ih{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.rz-ih h2,.rz-side h2{margin:0;font-size:16px}
+.rz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.rz-in{position:relative;background:#0d1626;border:2px solid #24324d;border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font-weight:500}
+.rz-in:hover{border-color:#4a6390;background:#0d1626}.rz-in.pv{border-color:#2fbf6a}.rz-in.pg{border-color:#e0303f}.rz-in.pv.pg{border-color:#e0303f;box-shadow:inset 0 0 0 3px #2fbf6a}
+.rz-th{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}.rz-in .nm{display:flex;align-items:center;gap:6px;padding:6px 8px 7px;font-size:12.5px;font-weight:600}
+.rz-in .nm i{font-style:normal;min-width:20px;height:20px;border-radius:5px;background:#24324d;display:inline-grid;place-items:center;font-size:11px}.rz-in.pg .nm i{background:#e0303f}.rz-in.pv .nm i{background:#2fbf6a}
+.rz-in .go{position:absolute;right:6px;top:6px;padding:3px 8px;font-size:11px;border-radius:6px;background:#000a;border-color:#ffffff40}
+.rz-in .tag{position:absolute;left:6px;top:6px;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.06em;background:#000a;color:#cfe0ff}
+.src{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6%;color:#fff}
+.src .e{font-size:2.2em;line-height:1}.src b{font-size:1em}.src small{font-size:.75em;color:#ffd9c4}.rz-scr .src{font-size:22px}.rz-th .src{font-size:12px}
+.src.sl{background:radial-gradient(circle at 50% 40%,#1a2846,#070b14 70%)}.src.sl img{width:46%}.src.blk{background:#000;color:#777}
+.src video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.src video.mini{inset:auto 4% 6% auto;width:30%;height:30%;border:2px solid #ffd76a;border-radius:6px}
+.src video.mir{transform:scaleX(-1)}.src .lbl{position:absolute;left:3%;bottom:5%;font-size:.6em;background:#000a;padding:2px 6px;border-radius:4px}
+.rz-side{display:flex;flex-direction:column;gap:12px}.rz-ov,.rz-au{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rz-ovg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.rz-ovg button{font-size:13px}
+.rz-fd{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center;margin-top:10px;font-size:13px}.rz-fd input{width:100%;accent-color:var(--acc)}.rz-fd b{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.rz-vu{height:10px;background:#05080f;border-radius:5px;overflow:hidden;border:1px solid var(--line)}.rz-vu i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fcf7f,#f0c64a 75%,#ff5a5f)}
+.rz-ab{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}#rzTalk.on{background:#b81d33;border-color:#ff8a92}
+.rz-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:9px 12px;background:#05080f;border:1px solid var(--line);border-radius:10px;font-size:13px}.rz-bar #rzOut{font-weight:700}.rz-bar .fine{flex:1}
+@media (max-width:1200px){.rz-mons{grid-template-columns:1fr 1fr}.rz-mid{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.rz-mid>*{flex:1 1 120px}.rz-bot,.pl-top,.pl-bot{grid-template-columns:1fr}}
+@media (max-width:700px){.rz-mons{grid-template-columns:1fr}.ev-f{grid-template-columns:1fr 1fr}.mac{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
 <nav class="tabs" role="tablist" aria-label="Secciones de la consola">
 <button type="button" role="tab" id="t-emision" aria-controls="p-emision" aria-selected="true">📡 Emisión</button>
 <button type="button" role="tab" id="t-biblio" aria-controls="p-biblio" aria-selected="false">📁 Biblioteca</button>
-<button type="button" role="tab" id="t-prog" aria-controls="p-prog" aria-selected="false">📅 Programación</button>
+<button type="button" role="tab" id="t-rz" aria-controls="p-rz" aria-selected="false">🎬 Realización</button>
+<button type="button" role="tab" id="t-prog" aria-controls="p-prog" aria-selected="false">📋 Escaleta</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
 <button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
@@ -327,13 +384,53 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 
 <div class="page" role="tabpanel" id="p-prog" aria-labelledby="t-prog" hidden>
-<div class="ptitle"><h1>Programación</h1></div>
-<div class="g3">
-<section class="card"><h2>📺 Programa en pantalla</h2><p class="fine">Cambia lo que se ve en la transmisión. «Programación» vuelve a la parrilla del canal.</p>
-<div class="modos"><button data-m="programa">📺 Programación</button><button data-m="colores">🎨 Taller en vivo</button><button data-m="musica">🎵 Música</button><button data-m="mundo">🌍 Cuentos</button><button data-m="ninos">🧒 Quiz Niños</button><button data-m="biblia">📖 Quiz Bíblico</button><button data-m="quiz">🎯 Quiz de genios</button><button data-m="biblioteca">📚 La Biblioteca</button><button data-m="terror">🕯️ Terror</button><button data-m="medianoche">🌒 Misterio</button></div>
-<p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p></section>
-<section class="card"><h2>🗓 Parrilla de hoy</h2><ol class="hoy" id="hoy"><li>Abre la ventana de transmisión para ver la parrilla.</li></ol></section>
+<div class="ptitle"><h1>Escaleta del día</h1><a class="lnk" href="admin.html" target="_blank" rel="noopener">✏️ Editar la parrilla semanal en /admin</a></div>
+<div class="pl-top">
+ <section class="pl-air"><div class="pl-k">AL AIRE <span id="plTipo" class="pl-tipo">SISTEMA</span></div>
+  <div class="pl-el" id="plEl">00:00:00</div><div class="pl-ti" id="plTi">—</div>
+  <div class="pl-cd"><small>Faltan para el siguiente</small><b id="plCd">00:00:00</b><span id="plNx">—</span></div>
+  <div class="pl-x"><button type="button" id="plGo" class="acc" title="Lanza al aire la fila seleccionada (doble clic en la fila hace lo mismo)">▶ Lanzar seleccionado</button><button type="button" id="plNext" title="Lanza ya el siguiente bloque de la parrilla">⏭ Lanzar el siguiente</button><button type="button" id="plSys" title="La parrilla vuelve a mandar y el sistema sigue solo">↩ Volver a la parrilla</button></div></section>
+ <section class="pl-st"><h2>📡 Salidas</h2><table class="pl-out"><thead><tr><th>Nº</th><th>Salida</th><th>Estado</th></tr></thead><tbody>
+  <tr><td>1</td><td>Ventana de transmisión (OBS)</td><td id="o1">—</td></tr><tr><td>2</td><td>Control de la consola</td><td id="o2">—</td></tr><tr><td>3</td><td>Automatización de eventos</td><td id="o3">—</td></tr><tr><td>4</td><td>Placa / fundido a negro</td><td id="o4">—</td></tr></tbody></table>
+  <label class="chk"><input type="checkbox" id="plAuto" checked> Automático: lanzar mis eventos a su hora</label><p class="fine">Los eventos se lanzan solo con esta consola abierta. La parrilla del canal sigue sola aunque la cierres.</p></section>
 </div>
+<section class="pane pl-list"><div class="pl-h"><h2>📋 Escaleta de hoy <small id="plFecha"></small></h2><span class="fine">Clic: seleccionar · Doble clic: lanzar al aire con la transición elegida en Realización</span></div>
+ <div class="pl-wrap"><table class="pl"><thead><tr><th>Nº</th><th>Inicio</th><th>Duración</th><th>Tipo</th><th>Categoría</th><th>Título</th><th>Notas</th><th>Estado</th></tr></thead><tbody id="plRows"></tbody></table></div></section>
+<div class="pl-bot">
+ <section class="pane"><h2>➕ Programar un lanzamiento</h2>
+  <div class="ev-f"><label>Hora<input type="time" id="evH" step="60"></label><label>Entrada<select id="evIn"></select></label><label>Transición<select id="evTr"><option value="fade">Fundido</option><option value="wipe">Barrido CUBAS TV</option><option value="iris">Iris</option><option value="cut">Corte</option></select></label>
+  <label class="evn">Nota<input type="text" id="evNota" maxlength="80" placeholder="Ej.: Pintamos un trineo"></label><label class="chk"><input type="checkbox" id="evDia"> Todos los días</label><button type="button" id="evAdd" class="acc">➕ Agregar a la escaleta</button></div>
+  <p class="fine" id="evMsg">A la hora indicada, la consola toma el control y pone esa entrada al aire. Para devolverlo, toca «↩ Volver a la parrilla».</p></section>
+ <section class="pane"><h2>🧾 Registro</h2><ol class="log" id="log" aria-live="polite"></ol></section>
+ <section class="pane"><h2>⚡ Comandos rápidos</h2><div class="mac" id="mac"></div></section>
+</div>
+<ol id="hoy" hidden></ol>
+</div>
+
+<div class="page rz" role="tabpanel" id="p-rz" aria-labelledby="t-rz" hidden>
+<div class="rz-mons">
+ <section class="rz-mon pvw"><div class="rz-mh"><b>VISTA PREVIA</b><span id="pvwN">—</span></div><div class="rz-scr" id="pvwScr"></div></section>
+ <section class="rz-mid" aria-label="Transiciones">
+  <button type="button" id="rzPlay" class="rz-qp" title="Pone al aire la vista previa con la transición elegida (tecla Enter)">▶ Al aire</button>
+  <button type="button" data-tr="cut" class="rz-tr">Corte</button><button type="button" data-tr="fade" class="rz-tr on">Fundido</button><button type="button" data-tr="wipe" class="rz-tr">Barrido CUBAS TV</button><button type="button" data-tr="iris" class="rz-tr">Iris</button>
+  <label class="rz-dur">Duración<select id="rzMs"><option value="500">0,5 s</option><option value="900" selected>0,9 s</option><option value="1500">1,5 s</option><option value="2000">2 s</option></select></label>
+  <label class="rz-tb">T-bar<input type="range" id="rzTbar" min="0" max="100" value="0" aria-label="Palanca de transición manual"></label>
+  <button type="button" id="rzFtb" class="rz-ftb" title="Fundido a negro: imagen y música bajan a negro y silencio">FTB · Negro</button>
+  <div class="rz-clk"><b id="rzClk">--:--:--</b><small id="rzOnair">FUERA DEL AIRE</small></div>
+ </section>
+ <section class="rz-mon pgm"><div class="rz-mh"><b>AL AIRE</b><span id="pgmN">—</span></div><div class="rz-scr" id="pgmScr"></div></section>
+</div>
+<div class="rz-bot">
+ <section class="rz-ins"><div class="rz-ih"><h2>🎛 Entradas</h2><span class="fine">Clic: vista previa · ▶: al aire directo · Doble clic: corte · Teclas 1–9 en esta pestaña</span></div><div class="rz-grid" id="rzGrid"></div></section>
+ <section class="rz-side">
+  <div class="rz-ov"><h2>🧩 Capas</h2><div class="rz-ovg"><button type="button" data-ov="logo">Logo en esquina</button><button type="button" data-ov="rot">Rótulo</button><button type="button" data-ov="cinta">Cinta</button><button type="button" data-ov="clima">Clima</button><button type="button" data-ov="hora">Hora</button><button type="button" data-ov="id">ID CUBAS TV</button></div></div>
+  <div class="rz-au"><h2>🔊 Audio</h2>
+   <div class="rz-fd"><span>Música</span><input type="range" id="rzMus" min="0" max="100" aria-label="Volumen de la música"><b id="rzMusT">80%</b></div>
+   <div class="rz-fd"><span>Micrófono</span><div class="rz-vu"><i id="rzVu"></i></div><b>OBS</b></div>
+   <div class="rz-ab"><button type="button" id="rzTalk" title="Mantén presionado: la música baja mientras hablas">🎙 Hablar</button><button type="button" id="rzNarra">🗣 Narrador</button></div></div>
+ </section>
+</div>
+<div class="rz-bar"><span id="rzOut">Salida: —</span><span class="fine">La transmisión a YouTube, Facebook y TikTok sale desde OBS, que captura la ventana de transmisión.</span><button type="button" id="rzTv">📺 Abrir transmisión</button><button type="button" id="rzDj">🎚 Mesa DJ</button></div>
 </div>
 
 <div class="page" role="tabpanel" id="p-estudio" aria-labelledby="t-estudio" hidden>
@@ -388,5 +485,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs12"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs13"></script><script defer src="realizacion.js?v=rz1"></script>
 </body></html>

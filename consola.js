@@ -14,7 +14,7 @@ const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%
 const hablar=()=>S.manual||(S.autoOn&&performance.now()-S.autoT<900);
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
 function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
-  cam:{on:!!S.lay,layout:S.lay,d1:S.d1,d2:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
+  cam:{on:!!S.lay,layout:S.lay,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
 ch.onmessage=e=>{const d=e.data;
@@ -23,7 +23,7 @@ ch.onmessage=e=>{const d=e.data;
   if(d?.t==='fin'){if(d.fundido||$('#djAuto').checked)next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
   if(soloOn&&d.song&&!d.paused)soloStop();
   render(d);};
-function render(d){if(d.solo)last=d;
+function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('consola-estado',{detail:d}));
   if(d.lista){lista=d.lista;srcs=d.srcs||srcs;sysList();qList();}if(d.i!==cur){cur=d.i;sysList();}paused=!!d.paused;
   const songKey=d.local?'m:'+d.song:d.src?'u:'+d.src:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
   $('#song').textContent=d.song||'—';
@@ -87,7 +87,7 @@ ch.postMessage({t:'quien'});
 function paint(){$('#take').classList.toggle('on',S.control);$('#take').textContent=S.control?'↩ Devolver al sistema':'🎛 Tomar el control';
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.lay));document.title=(S.control?'🔴 ':'')+'🎛 Control de emisión · CUBAS TV';}
 $('#take').addEventListener('click',()=>{S.control=!S.control;if(!S.control)S.lay='';pide=true;paint();hola();});
-$$('[data-lay]').forEach(b=>b.addEventListener('click',async()=>{S.lay=b.dataset.lay;if(S.lay&&!S.control)S.control=true;paint();hola();if(S.lay)await camList();}));
+$$('[data-lay]').forEach(b=>b.addEventListener('click',async()=>{S.lay=b.dataset.lay;S.sw=false;if(S.lay&&!S.control)S.control=true;paint();hola();if(S.lay)await camList();}));
 /* Hablar: botón o barra espaciadora (mantener) */
 const talk=$('#talk');
 talk.addEventListener('pointerdown',()=>{S.manual=true;});['pointerup','pointerleave','pointercancel'].forEach(t=>talk.addEventListener(t,()=>{S.manual=false;}));
@@ -102,7 +102,7 @@ async function micOn(){
     micS=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:true,noiseSuppression:true}});
     const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(micS).connect(an);const buf=new Float32Array(an.fftSize);
     clearInterval(meterT);meterT=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const r=Math.sqrt(s/buf.length),pct=Math.min(100,r*400);
-      $('#lvl').style.width=pct+'%';leds('#vuMic',Math.min(100,pct*1.6));const thr=+$('#sens').value;if(pct>thr*2.2)S.autoT=performance.now();$('#lvlTxt').textContent=pct>thr*2.2?'hablando':'';},60);
+      window.__micp=pct;$('#lvl').style.width=pct+'%';leds('#vuMic',Math.min(100,pct*1.6));const thr=+$('#sens').value;if(pct>thr*2.2)S.autoT=performance.now();$('#lvlTxt').textContent=pct>thr*2.2?'hablando':'';},60);
     await devs();
   }catch(e){$('#lvlTxt').textContent='Sin micrófono: '+e.message;}
 }
@@ -445,7 +445,7 @@ treeList(true);
 let curMode='';const MODO_N={programa:'Programación',colores:'Taller en vivo',musica:'Música',mundo:'Cuentos del mundo',ninos:'Quiz Niños',biblia:'Quiz Bíblico',quiz:'Quiz de genios',biblioteca:'La Biblioteca',terror:'Cuentos de terror',medianoche:'Relatos de misterio'};
 $$('#camModos [data-cm]').forEach(b=>b.addEventListener('click',async()=>{
   if(!tvOk()){$('#openTv').click();$('#pvMsg').textContent='Abriendo la ventana de transmisión… tócala una vez, permite la cámara y vuelve a elegir el programa.';}
-  S.control=true;if($('#camSug').checked||!S.lay)S.lay=b.dataset.lay2;paint();hola();await camList();
+  S.control=true;S.sw=false;if($('#camSug').checked||!S.lay)S.lay=b.dataset.lay2;paint();hola();await camList();
   if(b.dataset.cm)setTimeout(()=>cmdTV(b.dataset.cm),tvOk()?0:2500);
   pvPaint();setTimeout(()=>webSync?.(true),50);
   $$('#camModos [data-cm]').forEach(x=>x.classList.toggle('on',x===b));
@@ -462,4 +462,7 @@ $$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p
   v.addEventListener('pointermove',e=>{if(!d)return;camSet(d.cx+(e.clientX-d.x0)/d.W*100,d.cy+(e.clientY-d.y0)/d.H*100,S.cw);});
   const up=()=>{d=null;};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
   mon.addEventListener('wheel',e=>{if(S.lay!=='libre')return;e.preventDefault();camSet(S.cx,S.cy,S.cw+(e.deltaY<0?2:-2));},{passive:false});})();
+
+/* API para la Realización y la Escaleta (realizacion.js) */
+window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,aviso,MODO_N,get last(){return last},get seen(){return seen}};
 })();
