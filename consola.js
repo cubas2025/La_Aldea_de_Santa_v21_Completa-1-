@@ -180,7 +180,9 @@ let djWait=0;
 function aviso(t,mal){const el=$('#djMsg');if(!el)return;el.textContent=t;el.style.color=mal?'#ff9a9a':'';el.hidden=!t;clearTimeout(el._t);if(!mal)el._t=setTimeout(()=>{el.hidden=true;},4000);}
 function next(){if(Q.length){playItem(Q.shift());qList();}else cmd('dj-next');}
 const itemOf=code=>code[0]==='s'?{k:'s',i:+code.slice(1),t:lista[+code.slice(1)]||''}:code[0]==='u'?{k:'u',i:+code.slice(1),t:SYS[+code.slice(1)]?.title||''}:{k:'m',i:+code.slice(1),t:MINE[+code.slice(1)]?.t||''};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){e.stopPropagation();const it=itemOf(a.dataset.add);Q.push({...it,id:++qid});qList();aviso(`＋ «${it.t}» a la lista.`);return;}
+document.addEventListener('click',e=>{const aa=e.target.closest('[data-addall]');if(aa){e.preventDefault();e.stopPropagation();const cs=aa.dataset.addall.split(',').filter(Boolean);
+  for(const c of cs){const it=itemOf(c);if(it)Q.push({...it,id:++qid});}qList();aviso(`＋ ${cs.length} ${cs.length===1?'canción':'canciones'} de la carpeta a la lista.`);aa.textContent='✅ Agregadas';setTimeout(()=>{aa.textContent='＋ Todo';},1600);return;}
+  const a=e.target.closest('[data-add]');if(a){e.stopPropagation();const it=itemOf(a.dataset.add);Q.push({...it,id:++qid});qList();aviso(`＋ «${it.t}» a la lista.`);return;}
   const up=e.target.closest('[data-up]');if(up){const k=+up.dataset.up;if(k>0){[Q[k-1],Q[k]]=[Q[k],Q[k-1]];qList();}return;}
   const rm=e.target.closest('[data-rm]');if(rm){Q.splice(+rm.dataset.rm,1);qList();return;}
   const li=e.target.closest('#songs [data-i]');if(li){playItem({k:'s',i:+li.dataset.i});return;}
@@ -360,11 +362,11 @@ function treeList(force){const q=($('#treeQ').value||'').trim().toLowerCase();
   const open=new Set([...$$('#tree details[open]')].map(d=>d.dataset.k)),first=!$('#tree').children.length;
   const f=(code,t,isNow)=>`<div class="f${TSEL===code?' sel':''}${isNow?' now':''}" role="treeitem" draggable="true" data-t="${code}" title="${esc(t)}"><span>${isNow?'▶ ':''}${esc(t)}</span><button type="button" data-add="${code}" title="Agregar a la lista" aria-label="Agregar a la lista">＋</button></div>`;
   const match=t=>!q||t.toLowerCase().includes(q);
-  const det=(key,label,n,inner,def)=>`<details data-k="${esc(key)}"${open.has(key)||(first&&def)||q?' open':''}><summary>${label}<small>${n}</small></summary><div class="kids">${inner}</div></details>`;
+  const det=(key,label,n,inner,def,codes)=>`<details data-k="${esc(key)}"${open.has(key)||(first&&def)||q?' open':''}><summary>${label}<small>${n}</small>${codes&&codes.length?`<button type="button" class="addall" data-addall="${codes.join(',')}" title="Agregar las ${codes.length} canciones de esta carpeta a la lista">＋ Todo</button>`:''}</summary><div class="kids">${inner}</div></details>`;
   const groups=new Map();MINE.forEach((m,i)=>{if(!match(m.t))return;const d=m.d||'Agregadas';if(!groups.has(d))groups.set(d,[]);groups.get(d).push([i,m]);});
-  let mine='',nm=0;for(const [d,items] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'es'))){nm+=items.length;mine+=det('m/'+d,'📁 '+esc(d),items.length,items.map(([i,m])=>f('m'+i,m.t,!!last?.local&&last.song===m.t)).join(''),groups.size===1);}
+  let mine='',nm=0;for(const [d,items] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'es'))){nm+=items.length;mine+=det('m/'+d,'📁 '+esc(d),items.length,items.map(([i,m])=>f('m'+i,m.t,!!last?.local&&last.song===m.t)).join(''),groups.size===1,items.map(([i])=>'m'+i));}
   const sg=new Map();SYS.forEach((t,i)=>{if(!match(t.title))return;const g=t.g||'Sistema';if(!sg.has(g))sg.set(g,[]);sg.get(g).push([i,t]);});
-  let sys='';for(const [g,items] of sg)sys+=det('s/'+g,'📁 '+esc(g),items.length,items.map(([i,t])=>f('u'+i,t.title,soloInfo?.src===t.src||(!!last&&!last.local&&last.song===t.title))).join(''),false);
+  let sys='';for(const [g,items] of sg)sys+=det('s/'+g,'📁 '+esc(g),items.length,items.map(([i,t])=>f('u'+i,t.title,soloInfo?.src===t.src||(!!last&&!last.local&&last.song===t.title))).join(''),false,items.map(([i])=>'u'+i));
   $('#tree').innerHTML=det('mine','💻 Mi música (laptop)',nm,mine||`<div class="empty">${MINE.length?'Sin resultados.':'Toca «📂 Abrir carpeta» o «➕ Añadir audio».'}</div>`,true)+det('sys','🎵 Música del sistema',SYS.length,sys||'<div class="empty">Sin resultados.</div>',true);}
 $('#treeQ').addEventListener('input',()=>treeList(true));
 $('#treeRef').addEventListener('click',async()=>{if(dirH){try{if((await dirH.requestPermission?.({mode:'read'}))!=='denied')await openDir(dirH);}catch{}}else{const h=await kv('dir').catch(()=>null);if(h){try{if((await h.requestPermission?.({mode:'read'}))==='granted')await openDir(h);}catch{}}else treeList(true);}});
