@@ -525,3 +525,8 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
 })();
 /* Alto de la cabecera, para que Emisión y Películas quepan en una sola pantalla */
 (()=>{const h=document.querySelector('header'),ft=document.querySelector('body>footer');if(!h)return;const f=()=>document.documentElement.style.setProperty('--hh',(h.offsetHeight+(ft?.offsetHeight||0))+'px');addEventListener('resize',f);f();const ro=new ResizeObserver(f);ro.observe(h);if(ft)ro.observe(ft);})();
+/* 📢 Cuñas: se abren y se cierran con su botón; la consola recuerda cómo las dejaste */
+(()=>{const b=document.getElementById('cuOpen'),p=document.getElementById('cunas'),LS=window.CONSOLA?.LS;if(!b||!p||!LS)return;
+  const set=on=>{p.hidden=!on;b.setAttribute('aria-expanded',on);LS('cunas',on?'1':'0');};set(LS('cunas')==='1');
+  b.addEventListener('click',()=>set(p.hidden));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden)set(false);});})();
