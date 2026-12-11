@@ -2280,8 +2280,8 @@ function onCmd(d){
   else if(d.cmd==='trans')rzTrans(d.k,d.ms);
   else if(d.cmd==='media-file'&&d.file instanceof Blob){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA={kind:d.kind==='video'?'video':'img',url:URL.createObjectURL(d.file),own:true};MCTL.play=true;mediaPaint();}
   else if(d.cmd==='media-url'&&/^https:\/\//.test(String(d.url||''))){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);const u=String(d.url);MEDIA={kind:ytId(u)?'yt':/\.(mp4|webm|m4v|mov)(\?|$)/i.test(u)?'video':'img',url:u};MCTL.play=true;mediaPaint();}
-  else if(d.cmd==='media-ctl'){for(const k of ['play','mute','loop'])if(k in d)MCTL[k]=!!d[k];if(Number.isFinite(+d.vol))MCTL.vol=+d.vol;
-    const v=multiBox?.querySelector('.mm video');if(v&&d.restart){try{v.currentTime=0;}catch{}}mediaPaint();}
+  else if(d.cmd==='media-ctl'){for(const k of ['play','mute','loop','movie'])if(k in d)MCTL[k]=!!d[k];if(Number.isFinite(+d.vol))MCTL.vol=+d.vol;
+    const v=multiBox?.querySelector('.mm video');if(v&&d.restart){try{v.currentTime=0;}catch{}}if(v&&Number.isFinite(+d.seek)&&d.seek!==null){try{v.currentTime=Math.max(0,+d.seek);}catch{}}mediaPaint();}
   else if(d.cmd==='media-clear'){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA=null;mediaDuck=1;vol();mediaPaint();}
   else if(d.cmd==='tbar')rzTbar(+d.p);
   else if(d.cmd==='ftb'){RZ.ftb=!!d.on;rzMute=RZ.ftb?1:0;if(RZ.ftb)hush();vol();rzPaint();}
@@ -2374,7 +2374,9 @@ const MLV={c1:ML.c1,c2:ML.c2,c3:ML.c3,c4:ML.c4,m:ML.m,lado:[['c1',0,0,100,50],['
   main2:[['c1',0,0,100,100],['c2',52,46,44,14],['c3',52,62,44,14]],noticia:[['m',4,11,92,29],['c1',4,43,92,29]],
   entrevista:[['m',4,9,92,29],['c1',4,41,45,26],['c2',51,41,45,26]]};
 const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let multiBox=null,MEDIA=null,MCTL={play:true,vol:80,mute:false,loop:true};
+let multiBox=null,MEDIA=null,MCTL={play:true,vol:80,mute:false,loop:true,movie:false};
+/* 🎞 Películas: la consola sigue el avance del video y sabe cuándo termina */
+function mediaTell(v,t){hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t,cur:v.currentTime||0,dur:Number.isFinite(v.duration)?v.duration:0,paused:v.paused});}
 function multiEl(){if(multiBox)return multiBox;multiBox=document.createElement('div');multiBox.id='yt-multi';multiBox.hidden=true;
   multiBox.innerHTML=[0,1,2,3].map(i=>`<div class="mt" data-s="c${i+1}"><div class="ms"></div><div class="mn"></div></div>`).join('')+'<div class="mt mm" data-s="m"><div class="ms"></div><div class="mh"><i></i><span></span></div></div>';
   stage.insertBefore(multiBox,stage.querySelector('.yt-top'));return multiBox;}
@@ -2404,10 +2406,15 @@ function mediaPaint(){if(!multiBox)return;const mm=multiBox.querySelector('.mm')
     else if(MEDIA.kind==='img')ms.innerHTML=`<img alt="" src="${escH(MEDIA.url)}">`;
     else if(MEDIA.kind==='yt'){const id=ytId(MEDIA.url);ms.innerHTML=`<iframe allow="autoplay;encrypted-media" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&rel=0&modestbranding=1&loop=1&playlist=${id}${SILENCIO||MCTL.mute?'&mute=1':''}"></iframe>`;}
     else{ms.innerHTML=`<video playsinline src="${escH(MEDIA.url)}"></video>`;const v=ms.querySelector('video');
-      const dk=()=>{mediaDuck=!v.paused&&!v.muted&&v.volume>0?.35:1;vol();};for(const e of ['play','pause','ended','volumechange'])v.addEventListener(e,dk);}}
+      const dk=()=>{mediaDuck=!v.paused&&!v.muted&&v.volume>0?(MCTL.movie?0:.35):1;vol();};for(const e of ['play','pause','ended','volumechange'])v.addEventListener(e,dk);
+      let tt=0;v.addEventListener('timeupdate',()=>{const n=Date.now();if(n-tt>900){tt=n;mediaTell(v,'media');}});
+      for(const e of ['play','pause','loadedmetadata','seeked'])v.addEventListener(e,()=>mediaTell(v,'media'));
+      v.addEventListener('ended',()=>{if(!v.loop)mediaTell(v,'media-fin');});
+      v.addEventListener('error',()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'media-err'}));}}
   const v=ms.querySelector('video');
   if(v){v.loop=!!MCTL.loop;v.muted=SILENCIO||!!MCTL.mute||!soundOn;v.volume=Math.max(0,Math.min(1,(+MCTL.vol||0)/100));if(shown&&MCTL.play){if(v.paused)v.play().catch(()=>{});}else if(!v.paused)v.pause();}
-  else if(mediaDuck!==1){mediaDuck=1;vol();}}
+  else if(mediaDuck!==1){mediaDuck=1;vol();}
+  stage.classList.toggle('cine',!!(MCTL.movie&&MEDIA&&shown));}   // 🎞 película: pantalla limpia, solo el logo encima
 function hostSet(on){
   if(on===CONDUCTOR.on)return;CONDUCTOR.on=on;
   if(on){hush();}else{Object.assign(RZ,{ftb:false,logo:false,cinta:true,slate:''});rzMute=0;rzTbar(0);rzPaint();CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema

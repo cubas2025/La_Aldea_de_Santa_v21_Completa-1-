@@ -80,6 +80,7 @@ function setPvw(id){PVW=id;C.LS('rz-pvw',id);tally();}
 /* ---------- Registro ---------- */
 const LOG=JSON.parse(C.LS('log')||'[]');
 function log(t){LOG.unshift([nowS(),t]);LOG.length=Math.min(LOG.length,150);C.LS('log',JSON.stringify(LOG));logPaint();}
+C.log=log;
 function logPaint(){$('#log').innerHTML=LOG.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('')||'<li>Sin movimientos todavía.</li>';}
 
 /* ---------- Poner al aire ---------- */

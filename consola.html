@@ -23,7 +23,8 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;alig
 .logo{display:flex;align-items:center;gap:12px;margin-right:6px}.logo img{display:block;height:32px;width:auto}
 .logo span{font:700 16px/1 var(--f);color:#dfe6f2;padding-left:12px;border-left:1px solid var(--line2);white-space:nowrap}
 nav.tabs{display:flex;gap:4px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
-nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:8px 12px}
+nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:8px 11px}
+@media (max-width:1760px){.logo span{display:none}nav.tabs button{padding:7px 9px;font-size:14px}}
 nav.tabs button[aria-selected=true]{background:#18243b;border-color:var(--line2);color:#fff;box-shadow:inset 0 -2px var(--acc)}
 .onair{padding:6px 12px;border-radius:7px;font:800 12px/1.2 var(--f);letter-spacing:.1em;background:#2a1820;color:#ff9aa0;border:1px solid #ff5a5f55;white-space:nowrap}
 .onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
@@ -198,6 +199,17 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:420px;overflow:
 .pasos{padding-left:18px}.pasos li{margin:4px 0}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px 18px;max-width:1760px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
 #estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
+/* 🎞 películas */
+.cn-b{grid-template-columns:minmax(0,1fr) auto}
+.cn-bar{position:relative;height:16px;margin-top:12px;border-radius:8px;background:#0a1220;border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.cn-bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--acc),#ffb36b);transition:width .4s linear}
+.cn-t{display:flex;justify-content:space-between;margin-top:4px;font:12px var(--mono);color:var(--mut)}.cn-t b{color:var(--acc);font-weight:600}
+.cn-mid{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,2fr);gap:14px;margin-top:12px;align-items:start}
+.cine .tb .chk{font-size:13px;margin:0 6px}.cine .tb input[type=time]{padding:5px 8px}
+.tree .f small{color:var(--dim);font:12px var(--mono);white-space:nowrap}.tree .f.bad span{color:#ff9aa0}
+.note.bad{background:#3a1218;border-color:#ff5a5f77;color:#ffc9cb}.qe{padding:16px 12px;color:var(--mut);margin:0}
+.lbl#cnK.red{color:#ff6a6f}
+.side .wx-grid{grid-template-columns:1fr}
 @media (max-width:1480px){.mid{grid-template-columns:minmax(220px,.8fr) minmax(0,2fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.cunas{grid-template-columns:repeat(5,minmax(0,1fr))}.clbl{grid-column:1/-1}}
 @media (max-width:900px){.top,.mid,.side{grid-template-columns:1fr}.air-b{grid-template-columns:1fr}.left{text-align:left}.air h3{font-size:26px}.cunas{grid-template-columns:repeat(3,1fr)}.tb button{min-width:64px}}
 @media (max-width:640px){.page{padding:12px}header{padding:10px 12px}.logo img{height:28px}table.q .hh,table.q th.hh{display:none}}
@@ -269,6 +281,36 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 .rz-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:9px 12px;background:#05080f;border:1px solid var(--line);border-radius:10px;font-size:13px}.rz-bar #rzOut{font-weight:700}.rz-bar .fine{flex:1}
 @media (max-width:1200px){.rz-mons{grid-template-columns:1fr 1fr}.rz-mid{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.rz-mid>*{flex:1 1 120px}.rz-bot,.pl-top,.pl-bot{grid-template-columns:1fr}}
 @media (max-width:700px){.rz-mons{grid-template-columns:1fr}.ev-f{grid-template-columns:1fr 1fr}.mac{grid-template-columns:repeat(2,1fr)}}
+/* Emisión compacta: todo en una sola pantalla */
+@media (min-width:1100px){
+ .tb{margin-bottom:8px;padding:4px}.tb button{flex-direction:row;gap:6px;min-width:0;padding:6px 10px}.tb button i{font-size:15px}
+ .air{padding:9px 14px 8px}.air h3{font-size:24px}.air-b{gap:14px;margin-top:2px}.sub{font-size:13px}
+ .left b{font-size:38px}.vu2{margin-top:5px}.leds i{height:7px}
+ .airf{grid-template-columns:auto auto auto;grid-template-rows:auto;align-items:center;gap:4px 10px;padding-left:12px}
+ .airf .af{gap:3px}.airf .af small{font-size:9.5px}.airf .af b{font-size:13px}.airf input.vf{height:74px;width:24px}
+ .airf .ab{grid-column:auto}.airf .ab button{padding:6px 9px;font-size:12px;white-space:nowrap}
+ .wave{margin-top:7px;padding:3px 8px 2px}.wave canvas{height:42px}
+ .nxt{padding:9px 14px}.nxt h4{font-size:18px;margin:3px 0 1px}.nxm{margin-top:6px;font-size:12.5px}.nxm li{padding:3px 0}
+ .nx-clock{padding-top:6px}.nx-clock b{font-size:30px}
+ .solo,.warn{margin-top:8px;padding:6px 12px;font-size:13px}.note{margin-top:8px;padding:6px 12px;font-size:13px}
+ .mid,.cn-mid{margin-top:8px}.xport{margin-top:8px;padding:7px 10px}.tx{padding:8px 12px}
+ .cunas{margin-top:8px;padding:6px 10px;grid-template-columns:auto repeat(9,minmax(0,1fr))}.clbl{grid-column:auto}.cunas button{min-height:0;padding:6px 9px;flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
+ .ph{margin-bottom:6px}.pane h2{font-size:17px}
+}
+@media (min-width:1100px) and (min-height:600px){
+ .page.emi,.page.cine{display:flex;flex-direction:column;height:calc(100dvh - var(--hh,62px));padding-top:10px;padding-bottom:8px;overflow:hidden}
+ .page.emi[hidden],.page.cine[hidden]{display:none}
+ .emi .mid{flex:1 1 auto;min-height:0;grid-template-columns:minmax(210px,.8fr) minmax(0,2fr) minmax(290px,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .cine .cn-mid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .emi .side{grid-column:auto;display:flex;flex-direction:column;overflow:auto;min-height:0;padding-right:2px}
+ .emi .tree-pane,.emi .list-pane,.cine .tree-pane,.cine .list-pane{display:flex;flex-direction:column;min-height:0}
+ .emi .tree,.emi .qwrap,.cine .tree,.cine .qwrap{flex:1 1 auto;min-height:0;max-height:none}
+ .emi .tree-pane .hint,.emi .list-pane .pf{flex:none}
+ .emi .xport,.cine .xport{position:static;flex:none}.emi .cunas{flex:none}
+ .emi>.hint{display:none}.cine>.hint{flex:none;margin:6px 0 0;font-size:12px}
+}
+@media (max-width:1450px){nav.tabs button{padding:6px 7px;font-size:13px}.logo img{height:26px}#take{padding:8px 12px;font-size:14px}#djOpen{padding:7px 10px}.onair{padding:5px 9px;font-size:11px}header{gap:8px;padding:7px 14px}}
+@media (min-width:1100px) and (max-height:820px){.air h3{font-size:20px}.left b{font-size:30px}.airf input.vf{height:52px}.wave canvas{height:28px}.vu2{margin-top:3px}.leds i{height:5px}.air,.nxt{padding:7px 12px 6px}.nx-clock b{font-size:24px}.tb button{padding:4px 8px}.tx{padding:6px 10px}.cunas button{padding:4px 8px}.cunas,.xport{padding:5px 8px}.solo{padding:4px 10px}.solo button{padding:4px 10px}.cn-bar{margin-top:6px}}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -277,6 +319,7 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 <button type="button" role="tab" id="t-biblio" aria-controls="p-biblio" aria-selected="false">📁 Biblioteca</button>
 <button type="button" role="tab" id="t-rz" aria-controls="p-rz" aria-selected="false">🎬 Realización</button>
 <button type="button" role="tab" id="t-prog" aria-controls="p-prog" aria-selected="false">📋 Escaleta</button>
+<button type="button" role="tab" id="t-cine" aria-controls="p-cine" aria-selected="false">🎞 Películas</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
 <button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
@@ -362,6 +405,21 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 <div class="two"><label class="chk autorow"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk"><input type="checkbox" id="narra"> Narrador sigue</label></div>
 <div class="row" hidden><span class="meter"><i id="lvl"></i></span></div><p class="hint" id="lvlTxt"></p>
 </section>
+<details class="pane wxd" id="clima"><summary><h2>🌦 Clima y hora en vivo</h2><span class="muted sm">el narrador lo dice al aire</span></summary>
+<div class="wx-grid">
+<div><label for="wxSel">Lugar</label><select id="wxSel"></select>
+<label for="wxQ">…o busca cualquier ciudad del mundo</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wxQ" placeholder="Ej. Cusco, Madrid, Tokio" autocomplete="off"><button type="button" id="wxFind">🔎 Buscar</button></div>
+<ol id="wxRes" class="lst"></ol>
+<label class="chk"><input type="checkbox" id="wxCard" checked> Mostrar la tarjeta del clima en pantalla</label>
+<label class="chk"><input type="checkbox" id="wxHora" checked> Decir también la hora del lugar</label>
+<label class="chk"><input type="checkbox" id="wxAuto"> Decirlo solo cada <select id="wxMin" style="width:auto;display:inline-block;padding:2px 6px"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> minutos (mientras tienes el control)</label>
+</div>
+<div><div class="row"><button type="button" class="big acc" id="wxSay">🗣 Decir el clima al aire</button><button type="button" id="wxShow">👁 Solo mostrar</button><button type="button" id="wxHide">✕ Quitar tarjeta</button><button type="button" id="hora">🕒 Hora y Polo Norte (10 s)</button></div>
+<div id="wxBox" class="wx-box">Toca «Decir el clima al aire» o «Solo mostrar».</div>
+<p class="hint" id="wxTxt"></p></div>
+</div>
+<p class="hint">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong>: solo lo que pulsas aquí.</p>
+</details>
 </div>
 </div>
 
@@ -392,21 +450,7 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 </div>
 <p class="hint">Teclas: <b>1–9</b> cuñas · <b>Espacio</b> mantener para hablar · <b>Supr</b> quitar de la lista · doble clic en la lista = suena ahora. «ID», «Cierre» y «Hora» los dice también el narrador.</p>
 
-<details class="pane wxd" id="clima"><summary><h2>🌦 Clima y hora en vivo</h2><span class="muted sm">el narrador lo dice al aire</span></summary>
-<div class="wx-grid">
-<div><label for="wxSel">Lugar</label><select id="wxSel"></select>
-<label for="wxQ">…o busca cualquier ciudad del mundo</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wxQ" placeholder="Ej. Cusco, Madrid, Tokio" autocomplete="off"><button type="button" id="wxFind">🔎 Buscar</button></div>
-<ol id="wxRes" class="lst"></ol>
-<label class="chk"><input type="checkbox" id="wxCard" checked> Mostrar la tarjeta del clima en pantalla</label>
-<label class="chk"><input type="checkbox" id="wxHora" checked> Decir también la hora del lugar</label>
-<label class="chk"><input type="checkbox" id="wxAuto"> Decirlo solo cada <select id="wxMin" style="width:auto;display:inline-block;padding:2px 6px"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> minutos (mientras tienes el control)</label>
-</div>
-<div><div class="row"><button type="button" class="big acc" id="wxSay">🗣 Decir el clima al aire</button><button type="button" id="wxShow">👁 Solo mostrar</button><button type="button" id="wxHide">✕ Quitar tarjeta</button><button type="button" id="hora">🕒 Hora y Polo Norte (10 s)</button></div>
-<div id="wxBox" class="wx-box">Toca «Decir el clima al aire» o «Solo mostrar».</div>
-<p class="hint" id="wxTxt"></p></div>
-</div>
-<p class="hint">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong>: solo lo que pulsas aquí.</p>
-</details>
+
 
 <dialog id="dlgAudio" aria-labelledby="dlgAudioT"><form method="dialog">
 <h2 id="dlgAudioT">⚙️ Ajustes de audio</h2>
@@ -450,6 +494,63 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
  <section class="pane"><h2>⚡ Comandos rápidos</h2><div class="mac" id="mac"></div></section>
 </div>
 <ol id="hoy" hidden></ol>
+</div>
+
+
+<div class="page cine" role="tabpanel" id="p-cine" aria-labelledby="t-cine" hidden>
+<div class="tb" role="toolbar" aria-label="Herramientas de películas">
+<button type="button" id="cnDir" title="Carga la carpeta donde guardas tus películas y videos (con sus subcarpetas)"><i>📂</i><span>Abrir carpeta</span></button>
+<button type="button" id="cnAgain" hidden><i>📂</i><span>Volver a abrir</span></button>
+<button type="button" id="cnAdd" title="Elige videos sueltos de tu laptop"><i>➕</i><span>Añadir videos</span></button><input type="file" id="cnFiles" accept="video/*,.mkv" multiple hidden>
+<span class="sep" aria-hidden="true"></span>
+<label class="modo" title="La lista sale al aire sola a esta hora (hora de Lima)">Empezar a las<input type="time" id="cnAt" step="60" style="width:auto"></label><button type="button" id="cnAtOn" class="acc"><i>⏰</i><span>Programar</span></button>
+<span class="sp"></span>
+<label class="chk"><input type="checkbox" id="cnONext"> Seguir con la próxima</label>
+<label class="chk"><input type="checkbox" id="cnOBack"> Al final, volver a la programación</label>
+<label class="chk"><input type="checkbox" id="cnOCinta"> Sin cinta</label>
+<label class="chk"><input type="checkbox" id="cnOLogo"> Logo en la esquina</label>
+</div>
+<p class="fine" id="cnAtTxt"></p>
+<div class="top">
+<section class="air" aria-label="Película al aire">
+<div class="air-h"><span class="lbl red"><i class="dot"></i>PELÍCULA AL AIRE</span><span class="lbl" id="cnK">⏹ SIN PELÍCULA</span></div>
+<div class="air-b cn-b"><div class="air-t"><h3 id="cnT">—</h3><div class="sub" id="cnSub"></div></div>
+<div class="left"><small>TIEMPO RESTANTE</small><b id="cnLeft">--:--</b><span class="ends">Termina a las <b id="cnEnd">--:--:--</b></span></div></div>
+<div class="cn-bar" id="cnBar" title="Toca para saltar a ese punto"><i id="cnFill"></i></div>
+<div class="cn-t"><b id="cnEl">0:00</b><span id="cnDur">0:00</span></div>
+</section>
+<section class="nxt" aria-label="Siguiente película">
+<span class="lbl">SIGUIENTE</span><h4 id="cnNxT">—</h4><div class="sub" id="cnNxS">La lista está vacía</div>
+<p class="fine">Sale a <b>pantalla completa</b> en la ventana de transmisión. Mientras dura, la música del canal se calla.</p>
+</section>
+</div>
+<p class="note" id="cnMsg" role="status">Abre tu carpeta de películas para empezar.</p>
+<p class="solo" id="cnTv" hidden><span>📺 <strong>Abre la ventana de transmisión</strong>: las películas se ven ahí. Tócala una vez para darle sonido.</span><button type="button">📺 Abrir ventana de transmisión</button></p>
+<div class="cn-mid">
+<section class="pane tree-pane" aria-label="Biblioteca de películas">
+<div class="ph"><h2>🎞 Biblioteca de películas</h2></div>
+<input type="search" id="cnQ" placeholder="Buscar película" aria-label="Buscar película">
+<div id="cnTree" class="tree" role="tree" aria-label="Carpetas y películas"></div>
+<p class="hint">Doble clic o <b>＋</b> = a la lista · <b>＋ Todo</b> agrega la carpeta entera.</p>
+</section>
+<section class="pane list-pane" aria-label="Lista de emisión de películas">
+<div class="ph"><h2>Lista de emisión</h2><span class="pill" id="cnTot">0 videos</span></div>
+<div class="qwrap"><table class="q"><thead><tr><th class="o">Nº</th><th>Título</th><th class="hh">Inicio</th><th class="d">Duración</th></tr></thead><tbody id="cnRows"></tbody></table>
+<p id="cnEmpty" class="qe">La lista está vacía. Agrega películas desde la <b>Biblioteca</b> (doble clic, ＋ o ＋ Todo).</p></div>
+<div class="pf"><span>Clic: seleccionar · Doble clic: al aire ahora</span><span class="sp"></span><button type="button" id="cnUp">▲ Subir</button><button type="button" id="cnDown">▼ Bajar</button><button type="button" id="cnDel">➖ Quitar</button><button type="button" id="cnClr">Vaciar</button></div>
+</section>
+</div>
+<div class="xport" role="group" aria-label="Control de la película">
+<button type="button" class="tx" id="cnBack" title="Retrocede 30 segundos"><i>⏪</i><span>30 s</span></button>
+<button type="button" class="tx play" id="cnPlay"><i>▶</i><span>Emitir</span></button>
+<button type="button" class="tx" id="cnStop" title="Termina la película al aire"><i>⏹</i><span>Terminar</span></button>
+<button type="button" class="tx" id="cnNext" title="Pasa a la siguiente de la lista"><i>⏭</i><span>Siguiente</span></button>
+<button type="button" class="tx" id="cnRe" title="Vuelve al inicio de la película"><i>↺</i><span>Desde el inicio</span></button>
+<button type="button" class="tx" id="cnFwd" title="Adelanta 30 segundos"><i>⏩</i><span>30 s</span></button>
+<span class="sp"></span>
+<span class="vol">🔊<input type="range" id="cnVol" min="0" max="100" step="1" aria-label="Volumen de la película"><b id="cnVolT">90%</b></span>
+</div>
+<p class="hint">Usa <b>MP4 (H.264)</b> o WebM: son los que mejor reproduce el navegador. Emite solo películas propias, de dominio público o con licencia: YouTube, Facebook y TikTok detectan las películas comerciales y bloquean la transmisión.</p>
 </div>
 
 <div class="page rz" role="tabpanel" id="p-rz" aria-labelledby="t-rz" hidden>
@@ -542,5 +643,5 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs19"></script><script defer src="realizacion.js?v=rz2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs20"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe1"></script>
 </body></html>

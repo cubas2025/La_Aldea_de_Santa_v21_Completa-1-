@@ -20,6 +20,7 @@ let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h
 let PRI='';const TVS={};
 ch.onmessage=e=>{const d=e.data;
   if(d?.tv){const n=Date.now();TVS[d.tv]={t:n,mudo:!!d.mudo};const P=TVS[PRI];if(!P||n-P.t>5000||(P.mudo&&!d.mudo))PRI=d.tv;if(d.tv!==PRI)return;}
+  if(d?.t==='media'||d?.t==='media-fin'||d?.t==='media-err'){document.dispatchEvent(new CustomEvent('consola-media',{detail:d}));return;}
   if(d?.t==='dj-ok'){clearTimeout(djWait);aviso(`▶ Suena «${d.title}» en la transmisión.`);return;}
   if(d?.t==='dj-err'){clearTimeout(djWait);aviso(d.why==='bloqueo'?'🔇 La ventana de transmisión no tiene permiso de sonido: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Luego vuelve a tocar la canción.':d.why==='vacio'?`⚠️ «${d.title}» llegó vacía. Vuelve a abrir la carpeta.`:`⚠️ La transmisión no pudo reproducir «${d.title}»: el formato no es compatible. Prueba con MP3 o M4A.`,true);return;}
   if(d?.t==='fin'){next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
@@ -522,3 +523,5 @@ $$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p
 /* API para la Realización y la Escaleta (realizacion.js) */
 window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,aviso,MODO_N,get last(){return last},get seen(){return seen}};
 })();
+/* Alto de la cabecera, para que Emisión y Películas quepan en una sola pantalla */
+(()=>{const h=document.querySelector('header'),ft=document.querySelector('body>footer');if(!h)return;const f=()=>document.documentElement.style.setProperty('--hh',(h.offsetHeight+(ft?.offsetHeight||0))+'px');addEventListener('resize',f);f();const ro=new ResizeObserver(f);ro.observe(h);if(ft)ro.observe(ft);})();

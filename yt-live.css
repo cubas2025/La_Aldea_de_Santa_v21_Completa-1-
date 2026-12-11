@@ -1349,3 +1349,6 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 #yt-multi .mx img{width:38%;opacity:.8}#yt-multi .mx-err{position:absolute;left:0;right:0;top:40%;text-align:center;color:#ffb0b0;font:700 26px 'DM Sans',sans-serif}
 .yt-stage.cam-multi .yt-rotulo{z-index:6}
 .yt-stage.cam-multi .yt-music{opacity:0}
+
+/* 🎞 Películas: la película tapa todo el programa; encima solo quedan el logo, las placas y el fundido a negro */
+.yt-stage.cine #yt-multi{z-index:80}.yt-stage.cine #yt-multi .mh{display:none}
