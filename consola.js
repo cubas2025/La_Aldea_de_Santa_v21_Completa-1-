@@ -486,8 +486,10 @@ $$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p
   knob.addEventListener('keydown',e=>{const d={ArrowUp:2,ArrowRight:2,ArrowDown:-2,ArrowLeft:-2,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();e.stopPropagation();setV(+mv.value+d);}});
   mv.addEventListener('input',paintK);$('#mvol2').addEventListener('input',paintK);
   let antes=+(LS('kprev')||80);
-  $('#kDown').addEventListener('click',()=>{if(+mv.value>+$('#duck').value){antes=+mv.value;LS('kprev',antes);}rampTo(Math.min(+mv.value,+$('#duck').value||20));});
-  $('#kUp').addEventListener('click',()=>rampTo(antes||80));
+  /* «Voy a hablar» guarda el volumen solo si de verdad lo baja (pulsarlo dos veces ya no borra el nivel de antes);
+     «Subir música» vuelve a ese nivel y, si la música ya está ahí o más abajo por otra razón, la sube al menos a 80. */
+  $('#kDown').addEventListener('click',()=>{const cur=+mv.value,tg=Math.min(cur,+$('#duck').value||20);if(cur>tg+2){antes=cur;LS('kprev',antes);}rampTo(tg);});
+  $('#kUp').addEventListener('click',()=>{const cur=+mv.value;let tg=Math.max(antes||0,40);if(tg<=cur+2)tg=Math.max(cur,80);if(tg<=cur){$('#kUp').animate([{transform:'scale(1)'},{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:220});return;}rampTo(tg);});
   function habSet(m){HAB=m;LS('hab',m);$$('[data-hab]').forEach(b=>b.classList.toggle('on',b.dataset.hab===m));$('#mixer').classList.toggle('mxman',m==='manual');
     $('#habTxt').textContent=m==='manual'?'Manual: la música no baja sola. Muévela tú con la perilla o con «Bajar para hablar».':'Automático: cuando hablas, la música baja sola al nivel de «Música al hablar».';hola();}
   $$('[data-hab]').forEach(b=>b.addEventListener('click',()=>habSet(b.dataset.hab)));habSet(HAB);paintK();window.__paintK=paintK;})();
