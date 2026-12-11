@@ -230,10 +230,10 @@ function applyGo(){
 }
 /* Sin pase: el en vivo queda abierto, gratis para todos, en estos modos (ver aldea-cuenta.js). */
 const LIVE_FREE=['programa','mundo','ninos','biblia'];
-const FREE_MSG='Gratis para todos: 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico. Para elegir los demás en vivos, elige tu pase.';
+const FREE_MSG='Gratis con tu cuenta: 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico. Para elegir los demás en vivos, elige tu pase.';
 const mundoOnly=()=>!!window.ALDEA_CUENTA?.mundoOnly?.();
 function mundoNote(){let n=$('#live-mundo-note');const on=mundoOnly()&&pageOn;
-  if(!n&&on){n=document.createElement('p');n.id='live-mundo-note';n.className='notice live-mundo-note';n.innerHTML='📺 <strong>Gratis para todos:</strong> la Programación del canal, Cuentos del mundo, Quiz Niños y Quiz Bíblico. Elegir los demás en vivos (Nombres, Quiz de genios, Música…) es con tu pase. <a href="#paquetes">Ver pases</a>';root.querySelector('.wrap')?.prepend(n);}
+  if(!n&&on){n=document.createElement('p');n.id='live-mundo-note';n.className='notice live-mundo-note';n.innerHTML='📺 <strong>Gratis con tu cuenta:</strong> la Programación del canal, Cuentos del mundo, Quiz Niños y Quiz Bíblico. Elegir los demás en vivos (Nombres, Quiz de genios, Música…) es con tu pase. <a href="#paquetes">Ver pases</a>';root.querySelector('.wrap')?.prepend(n);}
   if(n)n.hidden=!on;}
 root?.addEventListener('click',e=>{if(!mundoOnly())return;
   if(e.target.closest('[data-fmt],[data-hlang],[data-lang]')){setTimeout(()=>{goMode='programa';applyGo();},50);return;}   // cambiar formato o idioma recarga el en vivo: vuelve a la Programación
@@ -457,6 +457,7 @@ ${promoCard()}
 <p class="fine">TikTok pide requisitos para hacer LIVE y para dar clave de transmisión (por ejemplo, ser mayor de edad y un mínimo de seguidores). YouTube pide verificar el canal y activar las transmisiones; la primera vez puede tardar hasta 24 horas.</p></details></div>
 <div class="panel cr-card"><h3>👧 Saludos de clientes</h3><p>Agrega los videos que preparaste para cada niño o niña. Se quedan en tu dispositivo: no se suben a la web.</p><label class="cr-file">Agregar videos de clientes<input type="file" id="cr-client-files" accept="video/*" multiple></label><ul class="cr-queue" id="cr-client-list"></ul><p class="fine">Solo se muestran en vivo los saludos con la autorización de la familia marcada. En el formulario de pedido, los padres ya pueden dar ese permiso.</p></div>
 <div class="panel cr-card"><h3>🎅 Videos de Santa</h3><p>Agrega videos de Santa haciendo actividades para intercalarlos en tu transmisión. Si no agregas ninguno, se usan los del canal de la web.</p><label class="cr-file">Agregar videos de Santa<input type="file" id="cr-santa-files" accept="video/*" multiple></label><ul class="cr-queue" id="cr-santa-list"></ul><p class="fine">Para que también salgan en el canal público «Santa en vivo», guárdalos en la carpeta videos/en-vivo del proyecto y avísame para agregarlos a la lista.</p></div>
+<div class="panel cr-card cr-vw"><h3>👀 Conectados ahora al en vivo</h3><p class="fine" id="cr-vw-status" role="status">Cargando…</p><ul class="cr-vw-list" id="cr-vw-list"></ul><p class="fine">Cuenta a quienes están en el en vivo de la web con su cuenta. El público solo ve el número.</p></div>
 <div class="panel cr-card cr-gift" id="cr-gift"><h3>🎁 Pases Mágicos de regalo</h3><p>Regala hasta <strong>10 Pases Mágicos de por vida</strong>. El código se crea solo; envíalo por WhatsApp. Con él se ve y se descarga todo, menos el Panel del creador. La Entrega de regalos la verá el 24 de diciembre, como todos.</p><form class="cr-gift-form" id="cr-gift-form"><input name="cliente" maxlength="60" autocomplete="off" placeholder="Nombre (opcional)" aria-label="Nombre de quien recibe el pase"><input name="whatsapp" inputmode="tel" maxlength="20" autocomplete="off" placeholder="WhatsApp con código de país, ej. 51987654321 (opcional)" aria-label="WhatsApp de quien recibe el pase"><button class="button" type="submit" id="cr-gift-btn">Generar pase de regalo</button></form><p class="fine" id="cr-gift-status" role="status"></p><ul class="cr-gift-list" id="cr-gift-list"></ul><p class="fine">Cada código sirve en hasta 3 dispositivos. Para crear códigos, entra antes a <a href="admin.html" target="_blank" rel="noopener">/admin</a> en este navegador. Si un pase se comparte por error, desactívalo en /admin → Códigos.</p></div>
 <div class="panel cr-card"><h3>🔑 Verificar un código</h3><p>Escribe un código para ver a qué paquete pertenece.</p><form class="ap-code-form" id="cr-check-form"><input id="cr-check" maxlength="20" autocomplete="off" placeholder="Ej. K7Q2M9" aria-label="Código a verificar"><button class="button" type="submit">Verificar</button></form><p class="fine" id="cr-check-status" role="status"></p><p class="fine">Tus 1 500 códigos están en tu PC: <code>C:\\LA ALDEA DE SANTA\\codigos-privados\\codigos-de-acceso.csv</code>. Marca «Entregado» cada vez que des uno.</p></div>
 <div class="panel cr-card"><h3>🔗 Tu página de enlaces</h3><p>Ponla en tu bio de TikTok: desde ahí la gente entra a la aldea, al en vivo, a tus canales de WhatsApp y Telegram, a tu TikTok y a pedir un video.</p><div class="cr-row"><a class="button" href="enlaces.html" target="_blank" rel="noopener">Ver la página</a><button type="button" class="button outline small" id="cr-enlaces-copy">Copiar el enlace</button></div></div>
@@ -470,7 +471,7 @@ ${promoCard()}
   $('#cr-client-files').addEventListener('change',e=>{for(const f of e.target.files)queue.push({kind:'client',file:f,url:URL.createObjectURL(f),name:baseName(f),consent:false});e.target.value='';renderQueue();});
   $('#cr-santa-files').addEventListener('change',e=>{for(const f of e.target.files)queue.push({kind:'santa',file:f,url:URL.createObjectURL(f),title:baseName(f)});e.target.value='';renderQueue();});
   $('#cr-start').addEventListener('click',openPresenter);
-  wireGifts();
+  wireGifts();wireViewers();
   $('#cr-regalos-copy').addEventListener('click',async()=>{const url=new URL('entrega-de-regalos/?obs=1',location.href).href;try{await navigator.clipboard.writeText(url);pay.toast('Enlace copiado. Pégalo en OBS como fuente «Navegador» (1920 × 1080).');}catch{prompt('Copia este enlace:',url);}});
   $('#cr-enlaces-copy').addEventListener('click',async()=>{const url=new URL('enlaces',location.href).href;try{await navigator.clipboard.writeText(url);pay.toast('Enlace copiado. Pégalo en tu bio de TikTok (Editar perfil → Sitio web).');}catch{prompt('Copia este enlace:',url);}});
   const base=new URL('.',location.href).href;
@@ -591,12 +592,46 @@ function openPresenter(){
    Si desde el panel se usó «Transmitir ahora», lo avisa arriba. */
 const PGM=window.ALDEA_PROGRAMA;
 let agRow=null,agData=null,agWatch=false;
+/* ---------- 👀 Conectados al en vivo (supabase/actualizacion-conectados-en-vivo.sql) ----------
+   Quien está en el en vivo con su cuenta manda un latido cada 30 s (con el modo que ve). Todos ven cuántas personas
+   están viendo la Programación; el creador ve además quiénes son (tarjeta «👀 Conectados ahora» del panel). */
+let vwT=0,vwOn=false;
+const vwMode=()=>fmt==='h'?($('[data-hcmd][aria-selected="true"]')?.dataset.hcmd||'programa'):(vShow||'programa');
+async function vwClient(){const c=window.ALDEA_CUENTA;if(!c?.configured||!c.state?.().email)return null;try{return await c.sb();}catch{return null;}}
+function vwPaint(n){let el=$('#live-viewers');
+  if(!el){const wrap=root?.querySelector('.wrap');if(!wrap)return;el=document.createElement('p');el.id='live-viewers';el.className='live-viewers';el.setAttribute('aria-live','polite');wrap.prepend(el);}
+  if(n==null){el.hidden=true;return;}
+  const p=Number(n.programa)||0,t=Number(n.total)||0;el.hidden=false;
+  el.innerHTML=`<span class="lv-dot" aria-hidden="true"></span>👀 <b>${p}</b> ${p===1?'persona está viendo':'personas están viendo'} la Programación ahora${t>p?` · ${t} en todo el en vivo`:''}`;}
+async function vwBeat(){if(!vwOn)return;const sb=await vwClient();if(!sb){vwPaint(null);return;}
+  const {data,error}=await sb.rpc('latido_en_vivo',{p_modo:vwMode()});vwPaint(error?null:data);}
+function vwStart(){if(vwOn)return;vwOn=true;vwBeat();clearInterval(vwT);vwT=setInterval(vwBeat,30000);}
+async function vwStop(){if(!vwOn)return;vwOn=false;clearInterval(vwT);const sb=await vwClient();if(sb)sb.rpc('salir_en_vivo').then(()=>{},()=>{});}
+root?.addEventListener('click',e=>{if(vwOn&&e.target.closest('[data-hcmd],[data-show],[data-fmt]'))setTimeout(vwBeat,400);});
+window.addEventListener('aldea:cuenta',()=>{if(vwOn)vwBeat();});
+document.addEventListener('visibilitychange',()=>{if(!pageOn)return;if(document.hidden)vwStop();else vwStart();});
+window.addEventListener('pagehide',()=>{vwStop();});
+/* Panel del creador: quiénes están conectados ahora */
+const MODO_TXT={programa:'📺 Programación',mundo:'🌍 Cuentos del mundo',ninos:'🧒 Quiz Niños',biblia:'📖 Quiz Bíblico'};
+function wireViewers(){
+  const list=$('#cr-vw-list'),stx=$('#cr-vw-status');if(!list)return;const db=window.ALDEA_DB;
+  const load=async()=>{if(!$('#cr-vw-list'))return;
+    try{if(!db?.configured||!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador para ver quiénes están conectados.');
+      const sb=await db.adminClient();const desde=new Date(Date.now()-75000).toISOString();
+      const {data,error}=await sb.from('viendo_en_vivo').select('cuenta,modo,visto').gt('visto',desde).order('visto',{ascending:false}).limit(500);
+      if(error)throw new Error('Ejecuta supabase/actualizacion-conectados-en-vivo.sql en Supabase para activar el contador.');
+      const rows=data||[],prog=rows.filter(r=>r.modo==='programa').length;
+      stx.innerHTML=`<b>${prog}</b> en la Programación · <b>${rows.length}</b> en todo el en vivo · se actualiza cada 30 s`;
+      list.innerHTML=rows.map(r=>`<li><span>${esc(r.cuenta)}</span><small>${esc(MODO_TXT[r.modo]||r.modo||'En vivo')}</small></li>`).join('')||'<li><small>Nadie conectado en este momento.</small></li>';}
+    catch(e){stx.textContent=e.message||'No se pudo leer quién está conectado.';}};
+  load();const t=setInterval(()=>{if(!$('#cr-vw-list'))return clearInterval(t);if(location.hash==='#creador'&&!document.hidden)load();},30000);
+}
 /* ---------- 🎁 Pases Mágicos de regalo (Panel del creador) ----------
    Crea códigos tipo 6 (Pase Mágico: acceso total, sin vencimiento, sin Panel del creador) en Supabase, tabla codigos_acceso,
    con la sesión de /admin de este navegador. Máximo 10 en total; se reconocen por el campo «paquete». */
 const GIFT_PKG='Pase Mágico de regalo · de por vida',GIFT_MAX=10,GIFT_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function giftCode(){const b=new Uint8Array(8);for(;;){crypto.getRandomValues(b);const c=[...b].map(x=>GIFT_ABC[x%32]).join('');if(/[A-Z]/.test(c)&&/\d/.test(c))return c;}}
-const giftMsg=c=>{const base=new URL('.',location.href).href;return `¡Hola! 🎅🎁 Te regalo un *Pase Mágico de por vida* de La aldea mágica.\n\nToca este enlace y se activa solo:\n${base}?pase=${c}#inicio\n\nO entra a ${base} → «Pase Mágico» → «¿Tienes un código?» y escribe: *${c}*\n\n¡Feliz Navidad!`;};
+const giftMsg=c=>{const base=new URL('.',location.href).href;return `¡Hola! 🎅🎁 Te regalo un *Pase Mágico de por vida* de La aldea mágica.\n\n1️⃣ Entra a ${base} y toca «Entrar» con tu correo.\n2️⃣ Luego toca este enlace y se activa solo:\n${base}?pase=${c}#inicio\n\nTu código es: *${c}* (guárdalo). Al activarlo con tu correo queda en tu cuenta para siempre: en otro celular o computadora solo entra con el mismo correo.\n\n¡Feliz Navidad!`;};
 function wireGifts(){
   const form=$('#cr-gift-form'),list=$('#cr-gift-list'),stx=$('#cr-gift-status'),btn=$('#cr-gift-btn');if(!form)return;
   const db=window.ALDEA_DB;let rows=[];
@@ -638,5 +673,5 @@ window.addEventListener('aldea:access',()=>{if(pageOn)renderAgenda();});
 /* ---------- Arranque ---------- */
 buildChannel();buildCreator();liveBanner();
 if(panel)renderQueue();
-window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;renderAgenda();if(pageOn){setFmt(fmt);if(mundoOnly()&&!goMode)goMode='programa';applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}mundoNote();});
+window.addEventListener('aldea:navigate',e=>{const page=e.detail.page;pageOn=page==='en-vivo';if(!root)return;if(pageOn)vwStart();else vwStop();renderAgenda();if(pageOn){setFmt(fmt);if(mundoOnly()&&!goMode)goMode='programa';applyGo();}else{stopChannel();const f=$('#live-h-frame');if(f){f.removeAttribute('src');f.src='about:blank';}if(vShow)setShow(null);}mundoNote();});
 })();

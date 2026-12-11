@@ -53,10 +53,10 @@ const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(
 const packColorear=()=>!!(st.email&&st.pack);
 const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
-/* En vivo gratis para todos (sin cuenta ni pase): 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico.
+/* En vivo gratis con la cuenta registrada (correo), sin pase: 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico.
    Sin pase, el en vivo se abre solo en esos modos (live.js, LIVE_FREE). «mundoOnly» conserva su nombre por compatibilidad. */
-const mundoOnly=()=>!canView('en-vivo');
-const openPage=page=>canView(page)||page==='en-vivo';
+const mundoOnly=()=>!!st.email&&!canView('en-vivo');
+const openPage=page=>canView(page)||(page==='en-vivo'&&mundoOnly());
 function setState(next){st=next||{};if(st.email)store.set('aldea-cuenta-estado',st);else store.del('aldea-cuenta-estado');window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));render();}
 
 /* ---------- Supabase Auth ---------- */
@@ -223,6 +223,7 @@ function headerButton(){
 let currentPage=document.body.dataset.page||'inicio';
 function lockHtml(){
   const p=pay();const price=p?`${p.fmt(p.passPrice())} por 12 meses`:'',dp=destelloPrice();
+  if(!st.email&&currentPage==='en-vivo')return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">📺</span><p class="eyebrow">SANTA EN VIVO · GRATIS</p><h2>Entra con tu correo<br><em>y mira el en vivo.</em></h2><p>Con tu cuenta gratis ves siempre la Programación del canal, Cuentos del mundo, Quiz Niños y Quiz Bíblico, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Entrar o registrarme gratis</button></div><p class="fine">¿Tienes un Pase Mágico? Entra con el mismo correo y se activa solo.</p></div>`;
   if(!st.email)return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">🎁</span><p class="eyebrow">PRUEBA GRATIS</p><h2>Prueba toda la aldea<br><em>5 horas gratis.</em></h2><p>Regístrate con tu correo${PHONE_ON?' o tu celular':''} y disfruta Santa en vivo, los cuentos y todo lo demás durante 5 horas, sin pagar nada.</p><div class="ac-actions"><button type="button" class="button" data-ac-open>Registrarme gratis</button><button type="button" class="button outline" data-pagar="destello">Pase Destello 24 h · ${esc(dp)}</button></div><p class="fine">¿Ya tienes tu pase? Entra con el mismo correo${PHONE_ON?' o celular':''}.</p></div>`;
   return `<div class="ac-lock-card"><span class="ac-lock-icon" aria-hidden="true">✨</span><p class="eyebrow">SIGUE LA MAGIA</p><h2>${st.vence?'Tu pase venció.':'Tu prueba gratis terminó.'}<br><em>Elige tu pase.</em></h2><div class="ac-lock-plans"><div><strong>⚡ Pase Destello · ${esc(dp)}</strong><span>24 horas de todo + 5 videos, 5 libros para colorear y 1 cuento para descargar. Se activa al instante.</span><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div><div><strong>✨ Pase Mágico Anual · ${esc(price)}</strong><span>Toda la aldea durante 12 meses y descargas sin límite.</span><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div></div><div class="ac-actions"><button type="button" class="button outline small" data-ac-open>Ya pagué: actualizar mi cuenta</button></div></div>`;
 }

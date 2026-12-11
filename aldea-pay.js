@@ -645,7 +645,8 @@ window.ALDEA_PAY={PACK,packPrice,COUNTRIES,PASS,DESTELLO,TYPES,EJEMPLOS_URL,coun
 (async()=>{
   const params=new URLSearchParams(location.search),code=params.get('pase');if(!code)return;
   params.delete('pase');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);
-  const r=await redeem(code);toast(r.ok?'🎁 ¡Tu Pase Mágico de regalo ya está activo en este dispositivo! Disfruta toda la aldea.':r.message);
+  const r=await redeem(code);const conCuenta=!!window.ALDEA_CUENTA?.state?.().email;
+  toast(r.ok?(conCuenta?'🎁 ¡Tu Pase Mágico de regalo ya está activo y guardado en tu cuenta!':'🎁 ¡Tu Pase Mágico ya está activo! Toca «Entrar» con tu correo para guardarlo en tu cuenta y usarlo en cualquier dispositivo.'):r.message);
 })();
 /* Enlace secreto de creador: ?creador=TOKEN (se borra de la barra de direcciones). */
 (async()=>{

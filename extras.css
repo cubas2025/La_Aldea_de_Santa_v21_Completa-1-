@@ -160,3 +160,11 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .cr-gift-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
 .cr-gift-list li{display:grid;gap:4px;padding:10px 12px;border:1px solid #ead8c7;border-radius:12px;background:#fffaf3}
 .cr-gift-code{font-weight:700;letter-spacing:.12em;font-size:1.05rem}
+
+/* 👀 Conectados al en vivo */
+.live-viewers{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:#fff3;color:#fff;font-weight:600;border:1px solid #ffffff40}
+.live-viewers b{font-size:1.1em;color:#ffcf6b}
+.lv-dot{width:10px;height:10px;border-radius:50%;background:#ff3b4a;box-shadow:0 0 0 0 #ff3b4a88;animation:lvPulse 1.6s infinite}
+@keyframes lvPulse{70%{box-shadow:0 0 0 10px #ff3b4a00}100%{box-shadow:0 0 0 0 #ff3b4a00}}
+.cr-vw-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.cr-vw-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ead8c7;border-radius:10px;background:#fffaf3;font-size:.9rem}
