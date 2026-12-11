@@ -31,7 +31,9 @@ const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 e
 const SILENCIO=params.get('silencio')==='1';
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
 let webLive=false;   // 🔴 en la web: se ve el en vivo de YouTube del creador mientras conduce
-const CONDUCTOR={on:false,hablar:false,narra:false,last:0,cam:null,rot:null};let hostDuck=1;   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
+let dj=null;   // 🎧 canción elegida por el locutor desde su laptop ({title}); null = canción de la lista del sistema
+const djMode=()=>CONDUCTOR.on&&CONDUCTOR.dj;   // el locutor pasa la música: nada avanza solo
+const CONDUCTOR={on:false,dj:true,hablar:false,narra:false,last:0,cam:null,rot:null};let hostDuck=1;   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
 
 /* ---------- Escenario a escala de la ventana ---------- */
 /* Sin OBS y fuera de la web, los controles van en una barra debajo de la pantalla de transmisión. */
@@ -66,15 +68,16 @@ async function checkFeatured(){
 let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q))return Math.max(0,Math.min(100,+q))/100;
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
-function vol(){const t=seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck));}
-function load(i){if(!seq.length)return;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck));}
+function load(i){if(!seq.length)return;djDrop();bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
-bg.addEventListener('ended',()=>{load(bgI+1);vol();bg.play().catch(()=>{});});
+bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
 bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){featuredOk=false;const next=general.indexOf(seq[bgI+1]);buildSeq();load(Math.max(0,next));}else load(bgI+1);bg.play().catch(()=>{});});
 function musicPlay(){wanted=true;if(bgLoaded<0)load(0);vol();return bg.play();}
 function duckFor(sec){duck=.6;vol();clearTimeout(duckTimer);duckTimer=setTimeout(()=>{duck=1;duckTimer=0;vol();},Math.max(.5,sec)*1000);}
 setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
   if(!wanted||!seq.length)return;
+  if(djMode()){if(bg.paused&&!bg.ended)bg.play().catch(()=>{});lastT=bg.currentTime;vol();return;}   // con el locutor no se salta nada
   if(bg.ended){load(bgI+1);bg.play().catch(()=>{});stuck=0;return;}
   if(bg.paused){bg.play().catch(()=>{});return;}
   if(Math.abs(bg.currentTime-lastT)<.05){if(++stuck>=8){load(bgI+1);bg.play().catch(()=>{});stuck=0;}}else stuck=0;
@@ -85,7 +88,7 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
 const EXTRAS=window.ALDEA_CUENTO_EXTRAS||{},LAPM=(all.laponiaMusica||[]).filter(t=>t.src);
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
 function useSeq(name,list){
-  if(name===seqName)return;
+  if(name===seqName||djMode()||dj)return;
   if(seqName==='general')genI=bgI;
   seqName=name;
   if(name==='general')buildSeq();else seq=list;
@@ -1620,7 +1623,7 @@ setInterval(()=>{if(SERIES[mode])serialTick();else if(mode==='mundo')mundoTick()
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
-  const s=show.querySelector('.ys-song'),txt=bgLoaded>=0&&seq[bgI]?seq[bgI].title:'';if(s&&s.textContent!==txt)s.textContent=txt;
+  const s=show.querySelector('.ys-song'),txt=dj?dj.title:bgLoaded>=0&&seq[bgI]?seq[bgI].title:'';if(s&&s.textContent!==txt)s.textContent=txt;
 }
 /* ---------- Colores: pasan las páginas de los libros para colorear (y los cuentos con el nombre del niño) ----------
    Cada página se «pinta» con un barrido de color. Cada 24 s Sabelín lee una frase de promoción (libros para colorear y
@@ -2180,6 +2183,8 @@ function onCmd(d){
   else if(d.cmd==='dj-prev'){load(bgI-1);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-pause'){wanted=false;bg.pause();}
+  else if(d.cmd==='dj-file'&&d.file instanceof Blob){djDrop();dj={title:String(d.title||'Canción').slice(0,120),url:URL.createObjectURL(d.file)};
+    bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
   hostState(true);
 }
@@ -2225,7 +2230,7 @@ function camStopAll(keep=[]){for(const [id,p] of CAMS)if(!keep.includes(id)){p.t
 let camKey='';
 async function hostCam(){
   const c=CONDUCTOR.on?CONDUCTOR.cam:null,box=camEl(),lay=c?.on?c.layout||'full':'';
-  stage.classList.toggle('cam-full',lay==='full'||lay==='dos');stage.classList.toggle('cam-pip',lay==='pip');stage.classList.toggle('cam-dos',lay==='dos');
+  stage.classList.toggle('cam-full',lay==='full'||lay==='dos');stage.classList.toggle('cam-pip',lay==='pip');stage.classList.toggle('cam-dos',lay==='dos');stage.classList.toggle('cam-baja',lay==='baja');
   box.hidden=!lay;box.classList.toggle('mirror',!!c?.mirror);
   const R=$('#yt-rotulo');const rot=CONDUCTOR.on&&CONDUCTOR.rot?.on&&(CONDUCTOR.rot.n1||CONDUCTOR.rot.n2);R.hidden=!rot;
   if(rot){R.querySelector('b').textContent=CONDUCTOR.rot.n1||'';R.querySelector('span').textContent=CONDUCTOR.rot.n2||'';}
@@ -2238,26 +2243,27 @@ async function hostCam(){
   catch(e){CONDUCTOR.camErr=e.name==='NotAllowedError'?'Permite la cámara en esta ventana (candado de la barra de direcciones).':'No se pudo abrir la cámara: '+(e.message||e.name);msg.textContent='📷 '+CONDUCTOR.camErr;camKey='';}
   hostState(true);
 }
+function djDrop(){if(dj){URL.revokeObjectURL(dj.url);dj=null;}}
 function hostSet(on){
   if(on===CONDUCTOR.on)return;CONDUCTOR.on=on;
-  if(on){hush();}else{CONDUCTOR.hablar=false;hostDuck=1;vol();}
+  if(on){hush();}else{CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema
   document.body.classList.toggle('host-on',on);hostCam();hostState(true);
 }
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
-  const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:seq[bgI]?.title||'',i:bgI,paused:bg.paused||!wanted,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
+  const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
   if(force||lk!==hostListSent){msg.lista=list;hostListSent=lk;}
   hostCh.postMessage(msg);
 }
 if(!EMBED&&window.BroadcastChannel&&!REC){
   hostCh=new BroadcastChannel('aldea-conductor');
   hostCh.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;
-    if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
+    if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.dj=d.dj!==false;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
       const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;hostDuck=h?.22:1;vol();if(h&&!CONDUCTOR.narra)hush();}
       hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
     else if(d.t==='quien')hostState(true);};
-  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);hostState(false);},2000);
+  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);hostState(false);},1000);
 }
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
 $('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»

@@ -15,8 +15,12 @@ label{display:block;margin:8px 0 3px;font-weight:600}select,input[type=text]{wid
 .meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf73,#ffd76a,#d3233a)}
 #estado{font-size:14px}#estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}
 ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#songs li{padding:3px 4px;border-radius:6px;cursor:pointer}ol#songs li:hover{background:#ffffff14}ol#songs li.now{background:#2a3554;font-weight:700}
-.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
+.lay{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.modos button{font-size:13px;text-align:left}
+.radio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}.radio h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.lst{margin:0;padding-left:24px;max-height:360px;overflow:auto}.lst li{padding:4px 4px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center}.lst li span{flex:1}.lst li:hover{background:#ffffff14}.lst li.now{background:#2a3554;font-weight:700}
+.lst li button,.mini{padding:2px 8px;font-size:13px;border-radius:7px}.np #song{margin:4px 0;font-size:17px}.bar{height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:#ffd76a}
+.filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:10px;background:#2a3554;font-weight:700;cursor:pointer}
 </style></head><body>
 <header><h1>🎛 Consola del presentador</h1><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span>
 <button type="button" class="big" id="take">🎛 Tomar el control</button></header>
@@ -31,7 +35,7 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <label class="chk"><input type="checkbox" id="narra"> Que el narrador del sistema siga hablando mientras conduzco</label>
 </section>
 <section><h2>📹 Cámara en vivo</h2>
-<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button></div>
+<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
 <label>Cámara 1 · tu cara <select id="cam1"></select></label>
 <label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
 <label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
@@ -42,11 +46,18 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
 <label class="chk"><input type="checkbox" id="rot" checked> Mostrar el rótulo</label>
 </section>
-<section><h2>🎧 Música · como locutor</h2>
-<p class="fine" id="song">—</p>
-<div class="row"><button type="button" data-dj="dj-prev">⏮ Anterior</button><button type="button" id="pp">⏯ Pausa</button><button type="button" data-dj="dj-next">⏭ Siguiente</button></div>
+<section style="grid-column:1/-1"><h2>🎧 Radio · tú pasas la música</h2>
+<div class="row"><label class="chk"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo)</label><label class="chk"><input type="checkbox" id="djAuto"> Al terminar, pasar sola a la siguiente de la cola</label></div>
+<div class="np"><p id="song">—</p><div class="bar"><i id="prog"></i></div><span class="fine" id="tiempo"></span></div>
+<div class="row"><button type="button" id="pp">⏯ Pausa</button><button type="button" id="nx">⏭ Siguiente de la cola</button><button type="button" data-dj="dj-prev">⏮ Anterior (sistema)</button><button type="button" data-dj="dj-next">⏩ Siguiente (sistema)</button></div>
 <label>Volumen de la música <input type="range" id="mvol" min="0" max="100" step="5" style="width:100%"></label>
-<p class="fine">Toca una canción para que suene ahora:</p><ol id="songs"></ol>
+<div class="radio">
+<div><h3>📋 Cola <button type="button" id="qclear" class="mini">Vaciar</button></h3><ol id="queue" class="lst"></ol><p class="fine" id="qempty">Agrega canciones con ＋. Toca una para que suene ahora.</p></div>
+<div><h3>💻 Mi música (laptop)</h3><div class="row"><button type="button" id="dir">📂 Abrir carpeta</button><label class="filebtn">➕ Agregar canciones<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden></label><button type="button" id="dirAgain" hidden></button></div>
+<input type="text" id="q" placeholder="Buscar canción" aria-label="Buscar canción" style="margin-top:6px"><ol id="mine" class="lst"></ol></div>
+<div><h3>🎵 Sistema (Laponia y más)</h3><ol id="songs" class="lst"></ol></div>
+</div>
+<p class="fine">Tu música suena en la ventana de transmisión, con la misma mezcla: baja sola cuando hablas y entra con un fundido suave. Usa audífonos para no acoplar el micrófono. Asegúrate de tener los derechos de las canciones que transmites (YouTube y Facebook las detectan).</p>
 </section>
 <section><h2>🌐 Tu en vivo también dentro de la web</h2>
 <p class="fine">Mientras tienes el control, todos los que ven el en vivo en la web ven tu transmisión de YouTube (con unos segundos de retraso). Al devolver el control vuelve sola la programación.</p>
@@ -60,5 +71,5 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p>
 </section>
 </main>
-<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs2"></script>
+<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs3"></script>
 </body></html>
