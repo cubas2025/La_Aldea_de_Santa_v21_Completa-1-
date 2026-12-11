@@ -23,7 +23,7 @@ function nameInfo(){const n=nameIn.value.trim();if(!n){nameStatus.textContent='E
   else nameStatus.textContent='Santa todavía no tiene este nombre grabado: el nombre se verá en pantalla y Santa hará una pausa en su lugar.';}
 function drawCover(){const T=C.TEMPLATES[tpl];canvas.width=T.w;canvas.height=T.h;root.querySelector('.pt-canvas-wrap').classList.toggle('wide',!T.vertical);
   const img=new Image();img.onload=()=>{if(scene)return;ctx.drawImage(img,0,0,T.w,T.h);ctx.fillStyle='#0008';ctx.fillRect(0,T.h*.42,T.w,T.h*.12);ctx.fillStyle='#fff3c4';ctx.font=`700 ${Math.round(T.h*.04)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText('Tu foto aparecerá aquí ✨',T.w/2,T.h*.495);ctx.textAlign='left';};img.src=cover(tpl);}
-const CAPTION='¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeamagica #cubas.ai';let blobName='';
+const CAPTION='¡Ya estoy en la lista de los buenos de Santa! 🎅✨ #laaldeamagica #cubas.ia';let blobName='';
 /* Descargar y compartir (también el QR) solo se activan cuando el video ya está creado. */
 function syncReady(){$('#pt-download').disabled=!blob;window.SANTA_VIDEO_SHARE?.update('pt',blob,blobName,CAPTION);}
 function invalidate(){stopScene();blob=null;blobName='';syncReady();$('#pt-export').textContent='✨ Crear mi video';if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';result.pause();result.removeAttribute('src');result.hidden=true;}

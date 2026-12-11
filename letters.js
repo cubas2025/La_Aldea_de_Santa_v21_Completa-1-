@@ -83,7 +83,7 @@ form.addEventListener('submit',async e=>{
 $('#letter-download').addEventListener('click',()=>{if(!blob)return;const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fileName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);status.textContent='Tu carta se descargó como imagen.';});
 $('#letter-share').addEventListener('click',async()=>{
   if(!blob)return;const file=new File([blob],fileName,{type:'image/png'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Mi carta a Santa',text:'✉️ Mi carta a Santa desde La aldea mágica #cubas.ai #laaldeamagica'});return;}catch(err){if(err.name==='AbortError')return;}}
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Mi carta a Santa',text:'✉️ Mi carta a Santa desde La aldea mágica #cubas.ia #laaldeamagica'});return;}catch(err){if(err.name==='AbortError')return;}}
   $('#letter-download').click();status.textContent='Tu navegador no comparte imágenes directo: la descargamos para que la adjuntes.';
 });
 $('#letter-again').addEventListener('click',()=>{result.hidden=true;sentKey='';$('#letter-empty').hidden=false;form.querySelector('[name="letter"]').value='';for(const n of ['wish1','wish2','wish3','good'])form.querySelector(`[name="${n}"]`).value='';status.textContent='Escribe una nueva carta para Santa.';form.scrollIntoView({behavior:'smooth'});});

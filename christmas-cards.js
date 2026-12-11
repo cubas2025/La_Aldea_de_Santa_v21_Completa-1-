@@ -25,7 +25,7 @@
   function caption() {
     const d = dateState(), recipient = personal ? name.value.trim() : '';
     const head = d.christmas ? '🎄 ¡Feliz Navidad desde La aldea mágica! ✨' : `🎄 ${countdownTag(d)} para Navidad ✨${recipient ? ` Para ${recipient}.` : ''}`;
-    return `${head}\n${d.christmas ? '#feliznavidad ' : ''}#cubas.ai #laaldeamagica #cubasai #navidad #santaclaus #fyp`;
+    return `${head}\n${d.christmas ? '#feliznavidad ' : ''}#cubas.ia #laaldeamagica #cubasia #navidad #santaclaus #fyp`;
   }
   function trackFor(index) { return tracks[index % tracks.length]; }
   function setDesignMusic(index) { musicSelect.value = trackFor(index).id; musicState(); }
