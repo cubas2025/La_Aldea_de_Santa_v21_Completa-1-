@@ -42,10 +42,11 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe($('#yt-controls'));
    una tras otra en el orden de live-data.js, y la destacada vuelve cada 5 canciones. Igual en vertical y horizontal. */
 const general=(all.musica||[]).filter(t=>t.src);
 const featured=cfg.musicaDestacada?.src?cfg.musicaDestacada:null;
-let seq=general.slice();
+let seq=general.slice(),seqName='general',genI=0;
 const bg=new Audio();bg.preload='auto';
 let bgI=0,bgLoaded=-1,base=.5,duck=1,fade=1,duckTimer=0,wanted=false,lastT=-1,stuck=0,featuredOk=false;
 function buildSeq(){
+  if(seqName!=='general')return;
   seq=featuredOk?general.flatMap((t,i)=>i%5===0?[featured,t]:[t]):general.slice();
   if(!seq.length&&featuredOk)seq=[featured];
 }
@@ -73,6 +74,33 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
   if(bg.paused){bg.play().catch(()=>{});return;}
   if(Math.abs(bg.currentTime-lastT)<.05){if(++stuck>=8){load(bgI+1);bg.play().catch(()=>{});stuck=0;}}else stuck=0;
   lastT=bg.currentTime;vol();
+},1000);
+/* Lista según lo que suena en pantalla: «Música · Laponia» usa su carpeta propia (live-data.js → laponiaMusica)
+   y cada cuento con canción propia (cuentos-extras.js) suena con ella mientras se cuenta; al terminar vuelve la lista general. */
+const EXTRAS=window.ALDEA_CUENTO_EXTRAS||{},LAPM=(all.laponiaMusica||[]).filter(t=>t.src);
+const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
+function useSeq(name,list){
+  if(name===seqName)return;
+  if(seqName==='general')genI=bgI;
+  seqName=name;
+  if(name==='general')buildSeq();else seq=list;
+  if(bgLoaded<0)return;
+  load(name==='general'?genI+1:Math.floor(Math.random()*seq.length));
+  if(wanted)bg.play().catch(()=>{});
+}
+function storyTitleNow(){
+  if(mode==='mundo'){const P=mundoPos(mNow());return P.cl&&P.part!=='corte'?CMUNDO[P.cl.i].titulo:'';}
+  if(mode==='ninos'&&NCU.length){const P=ninPos(Date.now());return /^(cintro|page|ana|cqi|cq)$/.test(P.type)?NCU[P.c].titulo:'';}
+  return '';
+}
+setInterval(()=>{
+  let name='general',list=null;
+  try{
+    if(mode==='musica'&&LAPM.length){name='laponia';list=LAPM;}
+    else{const t=storyTitleNow(),x=extrasOf(t);
+      if(x?.cancion?.length){name='c:'+t;list=x.cancion.map((c,i)=>({...c,title:`Canción de «${t}»${x.cancion.length>1?` · ${i+1}`:''}`}));}}
+  }catch{}
+  useSeq(name,list);
 },1000);
 
 /* ---------- Lista de los buenos (voz + polvo de estrellas en el cielo ancho) ---------- */
@@ -712,13 +740,20 @@ function ninRankLoad(){
     if(mode==='ninos'&&JSON.stringify(ninRank)!==was)refreshTicker(was==='[]');}).catch(()=>{});
 }
 const ninMedal=n=>n===1?'🥇':n===2?'🥈':n===3?'🥉':n+'.º';
-function ninBg(src){
+function ninBg(src,fit){
   const box=show.querySelector('.ys-bib-bgs');if(!box||box.dataset.src===src)return;box.dataset.src=src;
-  const el=document.createElement('div');el.className='ys-bib-bg';el.innerHTML=`<div class="ys-bib-full" style="background-image:url('${esc(src)}')"></div>`;
+  const el=document.createElement('div');el.className='ys-bib-bg';el.innerHTML=fit?`<div class="ys-bib-blur" style="background-image:url('${esc(src)}')"></div><div class="ys-bib-full ys-fit kb${ninKb++%4}" style="background-image:url('${esc(src)}')"></div>`:`<div class="ys-bib-full" style="background-image:url('${esc(src)}')"></div>`;
   box.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   const old=[...box.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1600);
 }
-let ninKey='',ninQ=null,ninOpts=[],ninSaid=-1;
+let ninKey='',ninQ=null,ninOpts=[],ninSaid=-1,ninKb=0,ninReel=0;
+/* Fotos propias del cuento (cuentos-extras.js): en cada página pasan sus ilustraciones con movimiento y fundidos. */
+const fotosOf=t=>{const f=extrasOf(t)?.fotos;return Array.isArray(f)&&f.length?f:null;};
+function ninPhotos(list,ms){
+  clearInterval(ninReel);ninReel=0;if(!list?.length)return;
+  let i=0;ninBg(list[0],true);
+  if(list.length>1){const slot=Math.max(4000,ms/list.length);ninReel=setInterval(()=>{if(mode!=='ninos'||!show.querySelector('.ys-ninos')){clearInterval(ninReel);ninReel=0;return;}i=(i+1)%list.length;ninBg(list[i],true);},slot);}
+}
 function ninosTick(){
   if(!NIN.length)return;
   if(!show.querySelector('.ys-ninos')){ninKey='';
@@ -738,7 +773,10 @@ function ninosTick(){
     return;
   }
   if(P.type==='cintro'||P.type==='page'||P.type==='ana'||P.type==='cqi'){
-    if(fresh){ninBg(cu.img||NIN_BG[0]);let html='',speech='';
+    if(fresh){const F=fotosOf(cu.titulo);
+      if(F){const all=F.flat();ninPhotos(P.type==='page'?F[P.pg]||[all.at(-1)]:P.type==='cintro'?[all[0]]:P.type==='ana'?all:[all.at(-1)],P.d-P.t);}
+      else{clearInterval(ninReel);ninReel=0;ninBg(cu.img||NIN_BG[0]);}
+      let html='',speech='';
       if(P.type==='cintro'){html=`<span class="ys-chip">📖 La hora del cuento</span><p class="ys-kind">Un cuento de Navidad</p><h2>${esc(cu.titulo)}</h2><p class="ys-line in">✍️ ${esc(cu.autor)}</p><p class="ys-chat">🎧 Escucha con atención: al final habrá un quiz de 10 preguntas sobre el cuento.</p>`;
         speech=`¡Es la hora del cuento! Hoy escucharemos: ${cu.titulo}. Escucha con atención, porque al final habrá un quiz de diez preguntas sobre el cuento.`;}
       else if(P.type==='page'){const pg=cu.paginas[P.pg];html=`<span class="ys-chip">📖 ${esc(cu.titulo)} · Página ${P.pg+1} de ${cu.paginas.length}</span><p class="ys-nin-page">${esc(pg)}</p>`;speech=pg;}
@@ -752,7 +790,8 @@ function ninosTick(){
   const story=P.type==='cq',q=story?cu.preguntas[P.qn]:NIN[ninOrder[P.k]],QSHOW=P.show,t=P.t;
   if(fresh){const r=rng((story?90000+P.c*100+P.qn:P.k)*7919+101);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);ninQ=q;ninOpts=opts;
-    if(story)ninBg(cu.img||NIN_BG[0]);else if(P.qn%3===0)ninBg(NIN_BG[(P.gr*4+P.qn/3+1)%NIN_BG.length]);
+    clearInterval(ninReel);ninReel=0;
+    if(story){const F=fotosOf(cu.titulo);if(F){const all=F.flat();ninBg(all[P.qn%all.length],true);}else ninBg(cu.img||NIN_BG[0]);}else if(P.qn%3===0)ninBg(NIN_BG[(P.gr*4+P.qn/3+1)%NIN_BG.length]);
     if(t<4000)sayQuiz(`Pregunta ${P.qn+1}. ${q.question} ${opts.map((o,i)=>`${'ABC'[i]}: ${o}.`).join(' ')}`);
     const chip=story?`📖 Quiz del cuento · ${esc(cu.titulo)} · Pregunta ${P.qn+1} de ${PER}`:`🧒 Partida ${num} · Pregunta ${P.qn+1} de ${PER} · ${NIN_ICO[q.category]||''} ${esc(NMAT[q.category]||q.category)}`;
     box.innerHTML=`<div class="ys-quiz ys-bib-card"><span class="ys-chip">${chip}</span><h2>${esc(q.question)}</h2><ol class="ys-opts">${opts.map((o,i)=>`<li data-ok="${o===q.answer}"><b>${'ABC'[i]}</b><span>${esc(o)}</span></li>`).join('')}</ol><div class="ys-timer"><i></i><span></span></div><p class="ys-expl"><strong>${esc(L.ok)}</strong> ${esc(q.explanation||'')}</p><p class="ys-chat">${esc(L.chat)}</p></div>`;}
@@ -795,6 +834,28 @@ function storyPagesFor(s,name,g,o={}){
     `${who} eligió: «${s.choices[ch]}». ${s.outcomes[ch]} Santa acompañó la decisión, dejando espacio para que todos aportaran una idea.`,
     `${s.ending} ${who} comprendió que no hacía falta una varita para hacer algo bueno. A veces una decisión pequeña podía cambiar una tarde entera.`,
     `Antes de regresar a casa, Santa abrió su bolsito rojo. Una pizca de polvo de estrellas escribió «${who}» en el cielo. «Lleva esta historia contigo —dijo— y mañana busca una nueva ocasión para ayudar».`];
+}
+let reelT=0;
+function photoReel(list,ms){
+  clearInterval(reelT);reelT=0;
+  const card=show.querySelector('.ys-story .ys-card'),bgEl=show.querySelector('.ys-story .ys-bg');if(!card||!list?.length)return;
+  const slot=Math.max(4000,ms/list.length),r=document.createElement('div');r.className='ys-card ys-reel';
+  r.innerHTML=list.map((src,i)=>`<img src="${esc(src)}" alt="" class="kb${i%4}" style="animation-duration:${Math.round(slot+1600)}ms">`).join('');
+  card.replaceWith(r);let i=0;
+  const paint=()=>{[...r.children].forEach((im,k)=>{if(k===i){im.style.animationName='none';void im.offsetWidth;im.style.animationName='';}im.classList.toggle('on',k===i);});
+    if(bgEl)bgEl.style.backgroundImage=`url('${list[i]}')`;};
+  paint();
+  if(list.length>1)reelT=setInterval(()=>{if(!r.isConnected){clearInterval(reelT);reelT=0;return;}i=(i+1)%list.length;paint();},slot);
+}
+/* Fotos de una parte de «Cuentos del mundo»: la página se reparte entre sus cuadros de texto */
+function mundoFotos(c,P){
+  const F=fotosOf(c.titulo);if(!F)return null;const all=F.flat();
+  if(P.part==='intro')return [all[0]];
+  if(P.part!=='page')return [all.at(-1)];
+  const bx=P.cl.boxes,b=bx[P.page];if(!b)return null;const ph=F[b.src]||[all.at(-1)];
+  const same=bx.map((x,k)=>[x,k]).filter(([x])=>x.src===b.src),n=same.length,idx=same.findIndex(([,k])=>k===P.page);
+  if(n<=ph.length)return ph.slice(Math.floor(idx*ph.length/n),Math.floor((idx+1)*ph.length/n));
+  return [ph[Math.floor(idx*ph.length/n)]];
 }
 function storyCard(img,title,kicker,text){
   show.innerHTML=`<div class="ys-story"><div class="ys-bg" style="background-image:url('${esc(img)}')"></div><img class="ys-card" src="${esc(img)}" alt=""><div class="ys-text"><small>📖 ${esc(kicker)}</small><h2>${esc(title)}</h2><p class="ys-page">${text}</p></div></div>`;
@@ -965,7 +1026,7 @@ function mundoTick(){
       if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
       else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,'Cuentos del mundo',esc(b.t));if(fresh)sayQuiz(b.t);}
       else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
-      applyCover(P.key,c.titulo);
+      {const ph=mundoFotos(c,P);if(ph)photoReel(ph,P.left);else applyCover(P.key,c.titulo);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
   }
