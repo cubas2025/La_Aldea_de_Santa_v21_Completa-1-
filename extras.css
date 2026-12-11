@@ -127,3 +127,44 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .canal-btn.tg{background:#1c8fd0}
 .canal-row.small .canal-btn{padding:9px 16px;font-size:.92rem}
 [data-canales-pie] .footer-tiktok{margin-left:12px}
+
+/* Botón independiente «🎁 Entrega de regalos» (abre entrega-de-regalos/, el globo 3D del vuelo de Santa) */
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gift-run-btn{white-space:nowrap}
+@media (max-width:760px){.header-actions{gap:8px}.header-actions .button{font-size:.8125rem;min-height:40px;padding:9px 13px}}
+@media (max-width:480px){.gift-run-btn .grb-txt{display:none}}
+
+/* Página «🎁 Entrega de regalos» (globo 3D dentro de la app) */
+.rg-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 160px);min-height:420px;border-radius:22px;overflow:hidden;background:#050a1e;box-shadow:0 18px 50px #2a0d1440}
+.rg-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.rg-loading{position:absolute;inset:0;display:grid;place-items:center;color:#ffcf6b;font-weight:600;font-size:1.1rem}
+.rg-stage.ready .rg-loading{display:none}
+.rg-stage:fullscreen{max-height:none;border-radius:0;aspect-ratio:auto}
+.rg-actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.rg-stage.rg-tv{aspect-ratio:16/9;min-height:0;max-height:none}
+.rg-stage.rg-tv .rg-frame{transform-origin:0 0;right:auto;bottom:auto}
+@media (max-width:760px){.rg-stage{border-radius:14px}}
+.rg-note{margin:0 0 14px}
+.rg-teaser{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f6f1e4;background:radial-gradient(ellipse at 50% 40%,#1b2a5c 0%,#050a1e 70%)}
+.rg-teaser h3{margin:0;font-size:clamp(1.6rem,4vw,2.8rem);color:#ffcf6b}
+.rg-teaser p{margin:0;max-width:560px}
+.rg-t-kick{letter-spacing:.18em;font-weight:700;font-size:.8rem;color:#ff8a94}
+.rg-t-fine{font-size:.85rem;opacity:.75}
+.rg-count{display:flex;gap:12px;margin:10px 0}
+.rg-count span{display:flex;flex-direction:column;align-items:center;min-width:70px;padding:10px 8px;border:1px solid #ffcf6b55;border-radius:14px;background:#0a143499;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+.rg-count b{font-size:clamp(1.5rem,4vw,2.4rem);color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.rg-count{gap:6px}.rg-count span{min-width:58px}}
+
+/* 🎁 Pases Mágicos de regalo (Panel del creador) */
+.cr-gift-form{display:grid;gap:8px;margin:10px 0}
+.cr-gift-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.cr-gift-list li{display:grid;gap:4px;padding:10px 12px;border:1px solid #ead8c7;border-radius:12px;background:#fffaf3}
+.cr-gift-code{font-weight:700;letter-spacing:.12em;font-size:1.05rem}
+
+/* 👀 Conectados al en vivo */
+.live-viewers{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:#fff3;color:#fff;font-weight:600;border:1px solid #ffffff40}
+.live-viewers b{font-size:1.1em;color:#ffcf6b}
+.lv-dot{width:10px;height:10px;border-radius:50%;background:#ff3b4a;box-shadow:0 0 0 0 #ff3b4a88;animation:lvPulse 1.6s infinite}
+@keyframes lvPulse{70%{box-shadow:0 0 0 10px #ff3b4a00}100%{box-shadow:0 0 0 0 #ff3b4a00}}
+.cr-vw-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.cr-vw-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #ead8c7;border-radius:10px;background:#fffaf3;font-size:.9rem}

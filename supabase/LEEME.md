@@ -43,3 +43,7 @@
 4. Comprueba `https://tu-dominio-de-cloudflare/api/llamadas/ready` → debe decir `"enabled": true`.
 
 La llamada suena siempre: duende → Santa 1 → Santa 2 (`call-sequence.mjs`). Para cambiar un audio, reemplaza el archivo en `assets/llamadas/` con el mismo nombre.
+
+## 👀 Conectados al en vivo
+
+Ejecuta `actualizacion-conectados-en-vivo.sql` (una vez) para que el en vivo muestre cuántas personas ven la Programación y el Panel del creador muestre quiénes son. Necesita antes `actualizacion-celular.sql`.
