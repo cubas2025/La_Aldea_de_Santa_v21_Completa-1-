@@ -117,6 +117,13 @@ table.ev td.ty{color:var(--mut);font-size:12.5px}table.ev tr.now td{background:#
 .ch b{display:block;font-size:13.5px}.ch input{width:100%}
 .db{padding:3px 8px;border-radius:6px;border:1px solid var(--line);font:12px var(--mono);color:#dfe6f2;min-width:62px;text-align:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:13px;color:var(--mut)}.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:#141f33}.seg button.on{background:#1b5e3c}
+.knobw{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;margin:8px 0 4px}
+.knob{position:relative;user-select:none;-webkit-user-select:none;width:132px;height:132px;cursor:ns-resize;touch-action:none;border-radius:50%;background:radial-gradient(circle at 50% 38%,#2a3958,#0d1626 70%);box-shadow:inset 0 2px 6px #ffffff14,0 6px 18px #0009}
+.knob svg{position:absolute;inset:0;width:100%;height:100%}.knob .kt{fill:none;stroke:#05080f;stroke-width:9;stroke-linecap:round}.knob .kv{fill:none;stroke:url(#kg);stroke:#ff7a3d;stroke-width:9;stroke-linecap:round}.knob .kp{stroke:#fff;stroke-width:4;stroke-linecap:round}
+.knob .kc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.knob .kc b{font:800 30px/1 var(--mono)}.knob .kc small{font-size:9.5px;letter-spacing:.12em;color:var(--mut);margin-top:3px}
+.kbtn{display:flex;flex-direction:column;gap:7px}.kbtn button{font-size:13px}.kbtn .hint{margin:0;font-size:12px}
+.mxman .duckrow,.mxman .autorow{opacity:.35;pointer-events:none}
 /* transporte */
 .xport{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:#0d1626f2;backdrop-filter:blur(8px);box-shadow:0 -10px 30px #0007}
 .tx{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px}.tx i{font-style:normal;font-size:17px;line-height:1}
@@ -309,12 +316,16 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 <table class="ev"><thead><tr><th>Hora</th><th>Evento</th><th>Tipo</th></tr></thead><tbody id="evs"><tr><td colspan="3" class="muted">Cargando la parrilla…</td></tr></tbody></table>
 <p class="hint" id="ahora"></p>
 </section>
-<section class="pane" aria-label="Mezclador">
+<section class="pane" aria-label="Mezclador" id="mixer">
 <div class="ph"><h2>Mezclador</h2><span class="sp"></span><span class="muted sm" id="mxSt"></span></div>
 <div class="vu"><span>MIC</span><div class="leds" id="vuMic"></div></div>
-<div class="ch"><span class="ico">🎵</span><div><b>Reproductor</b><input type="range" id="mvol2" min="0" max="100" step="5" aria-label="Volumen del reproductor"></div><span class="db" id="mvolDb">--</span></div>
-<div class="ch"><span class="ico">🎙</span><div><b>Música al hablar</b><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
-<div class="two"><label class="chk"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk"><input type="checkbox" id="narra"> Narrador sigue</label></div>
+<div class="hab"><span>Al hablar, la música…</span><div class="seg" role="group" aria-label="Cómo baja la música al hablar"><button type="button" data-hab="auto" title="La consola detecta tu voz y baja la música sola">🤖 Automático</button><button type="button" data-hab="manual" title="La música no baja sola: tú la controlas con la perilla">✋ Manual</button></div></div>
+<div class="knobw"><div class="knob" id="knob" role="slider" tabindex="0" aria-label="Volumen de la música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" title="Arrastra hacia arriba o abajo, usa la rueda del mouse o las flechas">
+<svg viewBox="0 0 120 120" aria-hidden="true"><path class="kt" id="knobT"/><path class="kv" id="knobArc"/><line class="kp" id="knobP" x1="60" y1="60" x2="60" y2="22"/></svg><div class="kc"><b id="knobV">80</b><small>MÚSICA %</small></div></div>
+<div class="kbtn"><button type="button" id="kDown">🔉 Bajar para hablar</button><button type="button" id="kUp">🔊 Volver a subir</button><p class="hint" id="habTxt"></p></div></div>
+<div class="ch"><span class="ico">🎵</span><div><b>Reproductor</b><input type="range" id="mvol2" min="0" max="100" step="1" aria-label="Volumen del reproductor"></div><span class="db" id="mvolDb">--</span></div>
+<div class="ch duckrow"><span class="ico">🎙</span><div><b>Música al hablar (automático)</b><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
+<div class="two"><label class="chk autorow"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk"><input type="checkbox" id="narra"> Narrador sigue</label></div>
 <div class="row" hidden><span class="meter"><i id="lvl"></i></span></div><p class="hint" id="lvlTxt"></p>
 </section>
 </div>
@@ -330,7 +341,7 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 <button type="button" class="tx mic" id="talk" title="Mantén pulsado (o la barra espaciadora) para hablar: la música baja"><i>🎙</i><span>Micrófono</span></button>
 <button type="button" class="tx" id="goCam2" title="Tu cámara al aire"><i>🎥</i><span>Cámara</span></button>
 <span class="sp"></span>
-<span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><b id="volPct">--%</b></span>
+<span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="1" aria-label="Volumen de la música"><b id="volPct">--%</b></span>
 </div>
 
 <div class="cunas" role="group" aria-label="Cuñas">
@@ -485,5 +496,5 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs13"></script><script defer src="realizacion.js?v=rz1"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs14"></script><script defer src="realizacion.js?v=rz1"></script>
 </body></html>

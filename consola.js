@@ -11,7 +11,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola
 const S={control:false,manual:false,autoOn:true,autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:(LS('n1')==null||LS('n1')==='cubas.ia')?'':LS('n1'),n2:LS('n2')??'',logo:LS('rlogo')!=='0',cx:+(LS('cx')??2),cy:+(LS('cy')??49),cw:+(LS('cw')??38)};
 let seen=0,paused=false,lista=[],srcs=[],cur=-1,pide=true,last=null;
 const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
-const hablar=()=>S.manual||(S.autoOn&&performance.now()-S.autoT<900);
+const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB=LS('hab')||'auto';
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
 function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
   cam:{on:!!S.lay,layout:S.lay,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
@@ -20,7 +20,7 @@ let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h
 ch.onmessage=e=>{const d=e.data;
   if(d?.t==='dj-ok'){clearTimeout(djWait);aviso(`▶ Suena «${d.title}» en la transmisión.`);return;}
   if(d?.t==='dj-err'){clearTimeout(djWait);aviso(d.why==='bloqueo'?'🔇 La ventana de transmisión no tiene permiso de sonido: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Luego vuelve a tocar la canción.':d.why==='vacio'?`⚠️ «${d.title}» llegó vacía. Vuelve a abrir la carpeta.`:`⚠️ La transmisión no pudo reproducir «${d.title}»: el formato no es compatible. Prueba con MP3 o M4A.`,true);return;}
-  if(d?.t==='fin'){if(d.fundido||$('#djAuto').checked)next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
+  if(d?.t==='fin'){next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
   if(soloOn&&d.song&&!d.paused)soloStop();
   render(d);};
 function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('consola-estado',{detail:d}));
@@ -33,7 +33,7 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#npEnd').textContent=d.dur&&d.song&&!paused?hhmmss(Date.now()+left*1000):'--:--:--';airTrack(d);$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
   $('#camErr').textContent=d.camErr||'';if(d.mode!==undefined&&!d.solo){curMode=d.mode;$('.mon-bg').textContent=(d.titulo?'📺 '+d.titulo:'📺 '+(MODO_N[d.mode]||'Programa del canal'));$$('#camModos [data-cm]').forEach(b=>b.classList.toggle('on',!!S.lay&&(b.dataset.cm?b.dataset.cm===d.mode:S.lay==='full'&&!b.dataset.cm)));}
-  for(const id of ['#mvol','#mvol2'])if(document.activeElement!==$(id))$(id).value=d.musica;volTxt(d.musica);
+  if(document.activeElement!==$('#knob')){for(const id of ['#mvol','#mvol2'])if(document.activeElement!==$(id))$(id).value=d.musica;volTxt(d.musica);window.__paintK?.();}
   if(d.prox){$('#proxH').textContent=d.prox.h;$('#proxT').textContent=`${d.prox.e||''} ${d.prox.t}`.trim();}
   if(d.ahora)$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;
   if(d.hoy){hoyList(d.hoy);evList(d.hoy);}
@@ -160,9 +160,9 @@ function qList(){if(dragging)return;Q.forEach(durLoad);
   $('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');
   const unk=Q.some(x=>!durOf(x));$('#qTot').textContent=`${Q.length} ${Q.length===1?'pista':'pistas'} · Duración total ${fmtT(tot)}${unk&&Q.length?' (calculando…)':''}`;}
 function nxPanel(){const x=Q[0],du=x&&durOf(x);
-  $('#nxT').textContent=x?x.t:$('#djAuto').checked?'Música del sistema':'—';
+  $('#nxT').textContent=x?x.t:'Música del sistema';
   let t2=0;$('#nxMore').innerHTML=Q.slice(1,4).map((y,k)=>`<li><b>DESPUÉS</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>4?`<li><b></b><span class="muted">y ${Q.length-4} más en la lista</span></li>`:'');
-  $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:$('#djAuto').checked?'La lista está vacía: sigue la música del sistema':'La lista está vacía';}
+  $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:'La lista está vacía: al terminar sigue la música del sistema';}
 async function playItem(x){if(!S.control){S.control=true;paint();hola();}
   if(!tvOk())return soloItem(x);
   if(x.k==='u'){const u=SYS[x.i]?.src,j=srcs.indexOf(u);if(j>=0)return cmdTV('dj-song',{i:j});
@@ -303,7 +303,7 @@ async function soloItem(x){
     await solo.play();aviso(`🔈 Suena «${title}» aquí en la consola.`);sysList();
   }catch(e){aviso(`⚠️ No se pudo reproducir «${x.t}» (${e.name||e}). Prueba con MP3 o M4A.`,true);}
 }
-solo.addEventListener('ended',()=>{if($('#djAuto').checked||Q.length&&soloFading)next();soloFading=false;});
+solo.addEventListener('ended',()=>{next();soloFading=false;});
 let soloFading=false;
 function soloCmd(c,x){
   if(c==='disparo'){const f=CUNAS.includes(x.k)?x.k+'.mp3':'';const vz={id:'Estás viendo CUBAS TV. La aldea mágica.',cierre:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!',hora:'En CUBAS TV '+horaDicha()+', hora de Perú.'}[x.k];if(vz)setTimeout(()=>hablaLocal(vz),x.k==='id'?1200:x.k==='hora'?900:2500);if(f){const a=new Audio('assets/en-vivo/disparos/'+f);a.volume=.9;if(soloInfo){soloInfo.k=.3;soloVol();}a.onended=a.onerror=()=>{if(soloInfo){soloInfo.k=1;soloVol();}};a.play().catch(()=>{});}return true;}
@@ -397,7 +397,7 @@ $('#tbLoad').addEventListener('click',()=>{let L=[];try{L=JSON.parse(LS('lista')
     else{const i=SYS.findIndex(t=>t.src===x.src);if(i>=0)out.push({k:'u',i,t:SYS[i].title,id:++qid});else{const j=srcs.indexOf(x.src);if(j>=0)out.push({k:'s',i:j,t:x.t,id:++qid});else falt++;}}}
   Q=out;SELQ=-1;qKey='';qList();aviso(falt?`🗂 Lista cargada: ${out.length} pistas. ${falt} de tu laptop no están cargadas: abre su carpeta y vuelve a «Cargar lista».`:`🗂 Lista cargada: ${out.length} pistas.`,!!falt);});
 $('#modo').value=LS('modo')||'manual';$('#djAuto').checked=$('#modo').value==='auto';
-$('#modo').addEventListener('change',e=>{LS('modo',e.target.value);$('#djAuto').checked=e.target.value==='auto';nxPanel();aviso(e.target.value==='auto'?'🔁 Modo automático: al terminar cada canción entra sola la siguiente de la lista.':'✋ Modo manual: tú pasas cada canción.');});
+$('#modo').addEventListener('change',e=>{LS('modo',e.target.value);$('#djAuto').checked=e.target.value==='auto';nxPanel();aviso(e.target.value==='auto'?'🔁 Modo automático: al terminar cada canción entra sola la siguiente de la lista.':'✋ Modo manual: tú eliges y pasas las canciones. Si no intervienes, al terminar entra sola la siguiente de la lista (o la música del sistema), para que nunca quede en silencio.');});
 
 /* 🎧 Preescucha: suena solo en tus audífonos (salida elegida en Ajustes de audio), nunca al aire */
 const pre=new Audio();let preUrl='';
@@ -463,6 +463,24 @@ $$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p
   const up=()=>{d=null;};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
   mon.addEventListener('wheel',e=>{if(S.lay!=='libre')return;e.preventDefault();camSet(S.cx,S.cy,S.cw+(e.deltaY<0?2:-2));},{passive:false});})();
 
+/* 🎚 Perilla grande de la música y modo «Al hablar»: Automático (baja sola al detectar tu voz) o Manual (tú la mueves) */
+(()=>{const mv=$('#mvol'),knob=$('#knob'),A0=-135,A1=135,R=50,P=a=>{const r=(a-90)*Math.PI/180;return [60+R*Math.cos(r),60+R*Math.sin(r)];};
+  const arc=(a0,a1)=>{const [x0,y0]=P(a0),[x1,y1]=P(a1);return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;};
+  $('#knobT').setAttribute('d',arc(A0,A1));
+  function paintK(){const v=+mv.value,a=A0+(A1-A0)*v/100;$('#knobArc').setAttribute('d',v>0?arc(A0,Math.max(A0+.5,a)):'');$('#knobP').setAttribute('transform',`rotate(${a} 60 60)`);$('#knobV').textContent=Math.round(v);knob.setAttribute('aria-valuenow',Math.round(v));}
+  function setV(v){v=Math.max(0,Math.min(100,Math.round(v)));if(v===+mv.value)return;mv.value=v;mv.dispatchEvent(new Event('input'));paintK();clearTimeout(setV.t);setV.t=setTimeout(()=>mv.dispatchEvent(new Event('change')),400);}
+  let ramp=0;function rampTo(v){clearInterval(ramp);const v0=+mv.value,t0=performance.now();ramp=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/700);setV(v0+(v-v0)*k);if(k>=1)clearInterval(ramp);},60);}
+  let drag=null;knob.addEventListener('pointerdown',e=>{e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={y:e.clientY,v:+mv.value};clearInterval(ramp);});
+  knob.addEventListener('pointermove',e=>{if(drag)setV(drag.v+(drag.y-e.clientY)*.5);});const up=()=>{drag=null;};knob.addEventListener('pointerup',up);knob.addEventListener('pointercancel',up);
+  knob.addEventListener('wheel',e=>{e.preventDefault();setV(+mv.value+(e.deltaY<0?3:-3));},{passive:false});
+  knob.addEventListener('keydown',e=>{const d={ArrowUp:2,ArrowRight:2,ArrowDown:-2,ArrowLeft:-2,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();e.stopPropagation();setV(+mv.value+d);}});
+  mv.addEventListener('input',paintK);$('#mvol2').addEventListener('input',paintK);
+  let antes=+(LS('kprev')||80);
+  $('#kDown').addEventListener('click',()=>{if(+mv.value>+$('#duck').value){antes=+mv.value;LS('kprev',antes);}rampTo(Math.min(+mv.value,+$('#duck').value||20));});
+  $('#kUp').addEventListener('click',()=>rampTo(antes||80));
+  function habSet(m){HAB=m;LS('hab',m);$$('[data-hab]').forEach(b=>b.classList.toggle('on',b.dataset.hab===m));$('#mixer').classList.toggle('mxman',m==='manual');
+    $('#habTxt').textContent=m==='manual'?'Manual: la música no baja sola. Muévela tú con la perilla o con «Bajar para hablar».':'Automático: cuando hablas, la música baja sola al nivel de «Música al hablar».';hola();}
+  $$('[data-hab]').forEach(b=>b.addEventListener('click',()=>habSet(b.dataset.hab)));habSet(HAB);paintK();window.__paintK=paintK;})();
 /* API para la Realización y la Escaleta (realizacion.js) */
 window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,aviso,MODO_N,get last(){return last},get seen(){return seen}};
 })();

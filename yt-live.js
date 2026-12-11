@@ -2159,7 +2159,7 @@ function tapToStart(){
 function mute(){hush();soundOn=false;wanted=false;bg.pause();namer?.setSound(false);video.muted=true;tell('sound-off');}
 /* Perilla de la música: en la barra de controles (al costado en modo estudio) y, si no se ve (OBS), con el teclado. */
 function setMusicLevel(v,show){
-  musicLevel=Math.max(0,Math.min(1,Math.round(v*20)/20));if(musicLevel>0)musicBefore=musicLevel;
+  musicLevel=Math.max(0,Math.min(1,Math.round(v*100)/100));if(musicLevel>0)musicBefore=musicLevel;
   try{localStorage.setItem('aldea-live-musica',String(musicLevel));}catch{}
   vol();syncVolUI();if(show)volPill();
   if(EMBED&&parent!==window)parent.postMessage({yt:'musicvol',v:Math.round(musicLevel*100)},'*');
