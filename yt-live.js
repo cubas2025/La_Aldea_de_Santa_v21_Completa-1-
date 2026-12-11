@@ -704,16 +704,32 @@ const NIN_ICO={mat:'➕',cyt:'🔬',arte:'🎨',rel:'🙏',com:'📚',ing:'🔠'
 const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   for(let i=1;i<a.length;i++)if(NIN[a[i]].category===NIN[a[i-1]].category){const j=a.findIndex((x,k)=>k>i&&NIN[x].category!==NIN[a[i-1]].category);if(j>0)[a[i],a[j]]=[a[j],a[i]];}   // nunca dos seguidas de la misma materia
   return a;})();
-const ninAna=cu=>`Analicemos el cuento. Personajes: ${cu.analisis.personajes} Lugar: ${cu.analisis.lugar} Mensaje: ${cu.analisis.mensaje} Valores: ${cu.analisis.valores}`;
+/* ---------- Presentador: introducción y cierre de 45 s a 1 min entre cuento y cuento (cuentos-presentador.js) ---------- */
+const PRES=window.ALDEA_PRESENTADOR||{},presOf=t=>PRES[String(t||'').toLowerCase()]||null;
+const P_SALUDO=['¡Hola, hola, Genios de la Aldea! Qué alegría tenerlos aquí otra vez.','Buenas, buenas, familia de La aldea mágica. Acomódense, que empieza la hora del cuento.','¡Bienvenidos! Si acabas de llegar, saluda en el chat y dinos desde qué país nos acompañas.','Aquí estamos de nuevo, junto a la chimenea de la Aldea, con una historia nueva para compartir.','Hola a todos los que nos escuchan desde casa, desde el carro o antes de dormir. Qué bueno que estén aquí.','¡Atención, Genios de la Aldea! El libro mágico se vuelve a abrir.','Bienvenidos a esta noche de cuentos. Bajen un poquito la luz y prepárense para viajar.','Hola, familia. Les tengo guardada una historia muy especial.'];
+const P_PUENTE=['Pónganse cómodos, abracen su almohada o su taza de chocolate, y escuchen con el corazón.','Si están en familia, siéntense juntos: los cuentos se disfrutan más compartidos.','Cierren un momento los ojos e imaginen el lugar donde empieza esta historia.','Escriban en el chat un emoji de libro si ya están listos para escuchar.','Y recuerden: en un buen cuento, cada detalle tiene un porqué.','Esta historia ha viajado de boca en boca durante muchos años, y hoy llega hasta ustedes.'];
+const P_DESP=['Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. En un momento, el siguiente cuento.','Gracias por quedarse conmigo. No se vayan, que en un ratito abrimos otro libro.','Si les gustó, dejen un corazón en el chat y compártanlo con alguien que quieran. Ya viene la próxima historia.','Y no lo olviden: el veinticuatro de diciembre seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos! Ahora, el siguiente cuento.'];
+function autorFrase(a){a=String(a||'').trim();if(!a)return 'un cuento de siempre';const l=a[0].toLowerCase()+a.slice(1);
+  if(/^(Leyenda|Fábula|Tradición|Historia)\b/.test(a))return 'una '+l;
+  if(/^(Cuento|Relato|Poema)\b/.test(a))return 'un '+l;
+  if(/^(Del|De)\b/.test(a))return 'un relato '+l;
+  return 'una historia de '+a;}
+const hashT=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h;};
+function presIntro(c,quiz){const t=c.titulo,x=presOf(t),h=hashT(t);
+  return `${P_SALUDO[h%P_SALUDO.length]} ${quiz?'Es la hora del cuento en el Quiz Niños.':'Bienvenidos a Cuentos del mundo, aquí en La aldea mágica.'} Hoy les traigo «${t}», ${autorFrase(c.autor)}. ${x?.pista?`Mientras escuchan, fíjense muy bien en ${x.pista}, porque al final lo vamos a conversar.`:''} ${quiz?'Y escuchen con atención: al terminar habrá un quiz de diez preguntas sobre el cuento.':P_PUENTE[(h>>3)%P_PUENTE.length]} ¿Listos? Abrimos el libro: «${t}».`.replace(/\s+/g,' ');}
+function presCierre(c,an){const t=c.titulo,x=presOf(t),h=hashT(t),m=(x?.mensaje||an?.mensaje||'').replace(/\.?$/,'.');
+  return `Y así termina «${t}». ¿Qué nos deja este cuento? ${m} ${an?.valores?`Los valores que brillan en esta historia: ${an.valores.replace(/\.?$/,'.')}`:''} ${x?.pregunta?`Y ahora les pregunto: ${x.pregunta} Escríbanlo en el chat, que me encanta leerlos.`:''} ${P_DESP[(h>>5)%P_DESP.length]}`.replace(/\s+/g,' ');}
+const presDur=txt=>Math.round(Math.min(60,Math.max(45,wc(txt)*.5+6)))*1000;   // 45 s a 1 min: la voz termina con música de fondo
+const ninAna=cu=>`Analicemos el cuento. Personajes: ${cu.analisis.personajes} Lugar: ${cu.analisis.lugar} Mensaje: ${cu.analisis.mensaje} Valores: ${cu.analisis.valores} ${presOf(cu.titulo)?.pregunta?`Y ahora les pregunto: ${presOf(cu.titulo).pregunta} Escríbanlo en el chat.`:''}`;
 const NSCHED=(()=>{const seg=[];let t=0,story=0;const add=(type,d,x)=>{seg.push({s:t,d,type,...x});t+=d;};
   const nR=Math.floor(NIN.length/PER);
   for(let r=0;r<nR;r++){
     add('intro',NIN_INTRO,{round:r});
     for(let i=0;i<PER;i++){const k=r*PER+i,q=NIN[ninOrder[k]],sh=READ(q)+THINK;add('q',sh+ANS(q),{round:r,qn:i,k,show:sh});}
     if((r+1)%3===0&&NCU.length){const c=story%NCU.length,cu=NCU[c];
-      add('cintro',12000,{round:r,c});
+      add('cintro',presDur(presIntro(cu,true)),{round:r,c});
       cu.paginas.forEach((p,i)=>add('page',Math.max(10000,(wc(p)*.5+4)*1000),{round:r,c,pg:i}));   // ~2 palabras por segundo: la voz termina cada página
-      add('ana',Math.max(20000,(wc(ninAna(cu))*.46+5)*1000),{round:r,c});
+      add('ana',Math.max(45000,Math.min(60000,(wc(ninAna(cu))*.5+6)*1000)),{round:r,c});
       add('cqi',9000,{round:r,c});
       for(let i=0;i<PER;i++){const q=cu.preguntas[i],sh=READ(q)+THINK;add('cq',sh+ANS(q),{round:r,c,qn:i,show:sh});}
       story++;}
@@ -778,9 +794,9 @@ function ninosTick(){
       else{clearInterval(ninReel);ninReel=0;ninBg(cu.img||NIN_BG[0]);}
       let html='',speech='';
       if(P.type==='cintro'){html=`<span class="ys-chip">📖 La hora del cuento</span><p class="ys-kind">Un cuento de Navidad</p><h2>${esc(cu.titulo)}</h2><p class="ys-line in">✍️ ${esc(cu.autor)}</p><p class="ys-chat">🎧 Escucha con atención: al final habrá un quiz de 10 preguntas sobre el cuento.</p>`;
-        speech=`¡Es la hora del cuento! Hoy escucharemos: ${cu.titulo}. Escucha con atención, porque al final habrá un quiz de diez preguntas sobre el cuento.`;}
+        speech=presIntro(cu,true);if(presOf(cu.titulo)?.pista)html+=`<p class="ys-chat">👀 Fíjate en: ${esc(presOf(cu.titulo).pista)}</p>`;}
       else if(P.type==='page'){const pg=cu.paginas[P.pg];html=`<span class="ys-chip">📖 ${esc(cu.titulo)} · Página ${P.pg+1} de ${cu.paginas.length}</span><p class="ys-nin-page">${esc(pg)}</p>`;speech=pg;}
-      else if(P.type==='ana'){const a=cu.analisis;html=`<span class="ys-chip">🔎 Analicemos el cuento · ${esc(cu.titulo)}</span><dl class="ys-nin-ana"><dt>👥 Personajes</dt><dd>${esc(a.personajes)}</dd><dt>📍 Lugar</dt><dd>${esc(a.lugar)}</dd><dt>💡 Mensaje</dt><dd>${esc(a.mensaje)}</dd><dt>💛 Valores</dt><dd>${esc(a.valores)}</dd></dl>`;speech=ninAna(cu);}
+      else if(P.type==='ana'){const a=cu.analisis;html=`<span class="ys-chip">🔎 Analicemos el cuento · ${esc(cu.titulo)}</span><dl class="ys-nin-ana"><dt>👥 Personajes</dt><dd>${esc(a.personajes)}</dd><dt>📍 Lugar</dt><dd>${esc(a.lugar)}</dd><dt>💡 Mensaje</dt><dd>${esc(a.mensaje)}</dd><dt>💛 Valores</dt><dd>${esc(a.valores)}</dd>${presOf(cu.titulo)?.pregunta?`<dt>💬 Pregunta</dt><dd>${esc(presOf(cu.titulo).pregunta)}</dd>`:''}</dl>`;speech=ninAna(cu);}
       else{html=`<span class="ys-chip">📖 Quiz del cuento</span><p class="ys-kind">¿Cuánto recuerdas?</p><h2>${esc(cu.titulo)}</h2><p class="ys-chat">✍️ 10 preguntas · Escribe A, B o C en el chat</p>`;speech=`¡Ahora el quiz del cuento ${cu.titulo}! Diez preguntas. ¿Cuánto recuerdas?`;}
       box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card ys-nin-story">${html}</div>`;
       if(P.t<3000)sayQuiz(speech);}
@@ -903,7 +919,7 @@ const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titu
 let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
 const mNow=()=>Date.now()+mOff;
 const KID_INTRO=20000,KID_END=13000;
-const CL_INTRO=10000,CL_END=13000,clPage=t=>Math.round(Math.max(12,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina el cuadro
+const clPage=t=>Math.round(Math.max(12,wc(t)*.5+5))*1000;   // ~2 palabras por segundo: la voz siempre termina el cuadro
 /* Sin límite de páginas: el texto del cuento se reparte en CUADROS que caben completos en pantalla (máx. BOX_WORDS
    palabras, cortando entre oraciones). Si una parte es larga, «cambia de cuadro» y sigue; el cuento se cuenta entero.
    El reparto depende solo del texto, así que es idéntico en todas las pantallas (vertical, horizontal y la web). */
@@ -923,7 +939,7 @@ function chunkText(text,max=BOX_WORDS){
 }
 /* Cuadros de un cuento: [{t: texto, src: parte original}] (src sirve para elegir la imagen de esa parte). */
 const toBoxes=parts=>parts.flatMap((p,i)=>chunkText(p).map(t=>({t,src:i})));
-const CL_TL=CMUNDO.map((c,i)=>{const boxes=toBoxes(c.paginas),pages=boxes.map(b=>clPage(b.t));return {i,dur:CL_INTRO+pages.reduce((a,b)=>a+b,0)+CL_END,pages,boxes};});
+const CL_TL=CMUNDO.map((c,i)=>{const boxes=toBoxes(c.paginas),pages=boxes.map(b=>clPage(b.t)),an=NCU.find(n=>n.titulo===c.titulo)?.analisis,introT=presIntro(c),endT=presCierre(c,an),intro=presDur(introT),end=presDur(endT);return {i,dur:intro+pages.reduce((a,b)=>a+b,0)+end,pages,boxes,intro,end,introT,endT};});
 /* El cuento de un niño dura lo que necesite: TODAS sus páginas, cada una con el tiempo para leerla completa (sin límite de páginas). */
 const kidPlans=new Map();
 function kidPlan(r){let p=kidPlans.get(r.id);if(!p){const {pages}=kidPages(r),boxes=toBoxes(pages),durs=boxes.map(b=>clPage(b.t));p={pages:durs,boxes,parts:pages.length,total:KID_INTRO+durs.reduce((a,b)=>a+b,0)+KID_END};kidPlans.set(r.id,p);}return p;}
@@ -1003,9 +1019,9 @@ function mundoPos(now){
     for(let p=0;p<n;p++){if(e<seg.pages[p])return {key:`k${k.id}-p${p}`,kid:k,part:'page',page:p,n,e,left:seg.pages[p]-e};e-=seg.pages[p];}
     return {key:`k${k.id}-f`,kid:k,part:'end',e,left:KID_END-e};}
   const c=seg.cl,id=`c${c.i}@${seg.t0}`;
-  if(e<CL_INTRO)return {key:`${id}-i`,cl:c,part:'intro',e,left:CL_INTRO-e};e-=CL_INTRO;
+  if(e<c.intro)return {key:`${id}-i`,cl:c,part:'intro',e,left:c.intro-e};e-=c.intro;
   for(let p=0;p<c.pages.length;p++){if(e<c.pages[p])return {key:`${id}-p${p}`,cl:c,part:'page',page:p,e,left:c.pages[p]-e};e-=c.pages[p];}
-  return {key:`${id}-f`,cl:c,part:'end',e,left:CL_END-e};
+  return {key:`${id}-f`,cl:c,part:'end',e,left:c.end-e};
 }
 /* Portada del cuento (assets/portadas-cuentos/, ver cuentos-portadas.js): si existe, reemplaza la ilustración en todo el cuento. */
 function applyCover(key,titulo){
@@ -1023,9 +1039,9 @@ function mundoTick(){
       else if(P.part==='page'){const pl=kidPlan(r),b=pl.boxes[P.page]||{t:'',src:0};storyCard('assets/'+SCENES[b.src===0?'village':b.src===pl.parts-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
       else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
     }else if(P.cl){const c=CMUNDO[P.cl.i];   // cuentos del sistema: sin numerar páginas, solo «Cuentos del mundo» y el título
-      if(P.part==='intro'){storyCard(cimg(c,0),c.titulo,'Cuentos del mundo',`${esc(c.autor)}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(`Cuentos del mundo presenta: ${c.titulo}.`);}
+      if(P.part==='intro'){const x=presOf(c.titulo);storyCard(cimg(c,0),c.titulo,'Cuentos del mundo · Ya empieza',`✍️ ${esc(c.autor)}${x?.pista?`<br><br>👀 Fíjate en: ${esc(x.pista)}`:''}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(P.cl.introT);}
       else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,'Cuentos del mundo',esc(b.t));if(fresh)sayQuiz(b.t);}
-      else{const fin=`Fin de «${c.titulo}». Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard(cimg(c,99),c.titulo,'Cuentos del mundo',esc(fin));if(fresh)sayQuiz(`Y así termina ${c.titulo}. ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!`);}
+      else{const x=presOf(c.titulo),an=NCU.find(n=>n.titulo===c.titulo)?.analisis,m=x?.mensaje||an?.mensaje||'';storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · ¿Qué nos deja?',`${m?`💡 ${esc(m)}`:''}${x?.pregunta?`<br><br>💬 ${esc(x.pregunta)}`:''}<br><br>📤 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`);if(fresh)sayQuiz(P.cl.endT);}
       {const ph=mundoFotos(c,P);if(ph)photoReel(ph,P.left);else applyCover(P.key,c.titulo);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
     show.firstElementChild?.insertAdjacentHTML('beforeend','<div class="ys-mq"></div>');
@@ -1720,16 +1736,28 @@ function corteEnd(silent){
   if(!silent)c.after?.();
 }
 /* Tanda normal (~30 s): agenda del día + promo de un programa o un tema */
+/* Anuncios del recorrido de Santa por el mundo (24 de diciembre en vivo): salen hasta que termina el recorrido */
+const RECORRIDO=[
+  ['🛷 Santa recorre el mundo','El veinticuatro de diciembre, desde las cuatro y media de la mañana, hora de Perú, seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos a la transmisión!'],
+  ['🌍 Vuelo mágico por el mundo','Más de once mil lugares y ciento noventa y cinco países: el veinticuatro verás en vivo cómo Santa entrega regalos en cada rincón del planeta. ¡No te lo pierdas!'],
+  ['🎁 Entrega de regalos en vivo','¿Cuándo pasará Santa por tu país? Descúbrelo el veinticuatro de diciembre en nuestra transmisión en vivo. Activa la campanita y comparte con tu familia.'],
+  ['⏰ Activa el recordatorio','El veinticuatro de diciembre Santa despega del Polo Norte y nosotros lo seguimos en vivo durante todo su viaje. ¡Pon tu alarma y estén atentos!'],
+  ['🗺️ ¿Por dónde va Santa?','En Nochebuena, mira en el globo mágico por dónde va Santa, cuántos regalos lleva entregados y cuánto falta para que llegue a tu ciudad.'],
+  ['🦌 Rudolph ya calienta motores','Los renos ya practican su gran vuelo. El veinticuatro de diciembre, acompáñanos en vivo en el recorrido de Santa por el mundo.']];
+function cardRecorrido(n){
+  const fin=Date.UTC(2026,11,24,9,30,0);if(Date.now()>fin)return null;
+  const [k,s]=RECORRIDO[n%RECORRIDO.length];return {k,html:`<p class="ys-corte-text">${esc(s)}</p>`,speech:s};
+}
 function corteTanda(ms=CORTE_MS,after=null){
   const n=corteN;
-  corteStart({ms,label:'Ya volvemos',after,pick:(i)=>i===0?(n%2===0?cardAgenda():cardPromo(n))||cardTema(n):(n%3===2?cardPromo(n+1):null)||cardTema(n+i)});
+  corteStart({ms,label:'Ya volvemos',after,pick:(i)=>i===0?(n%2===0?cardAgenda():cardPromo(n))||cardTema(n):i===1?cardRecorrido(n)||cardTema(n+i):(n%3===2?cardPromo(n+1):null)||cardTema(n+i)});
 }
 /* Tanda «A continuación» hasta el cambio de programa (si es larga, rota agenda, promos y temas) */
 function corteSigue(nx,key,ms,prev){
   const n=corteN,long=ms>60000;
   corteStart({ms,label:'Ya regresamos con',forKey:key,talkEvery:long?3:1,after:()=>progTick(),
     pick:(i,left)=>{if(left<=CORTE_CARD+8000)return {...cardSigue(nx,prev),sigue:true};
-      const k=(n+i)%3;return (k===0?cardAgenda():k===1?cardPromo(n+i):null)||cardTema(n+i);}});
+      const k=(n+i)%4;return (k===0?cardAgenda():k===1?cardPromo(n+i):k===2?cardRecorrido(n+i):null)||cardTema(n+i);}});
 }
 /* Entre cuento y cuento (Cuentos con voz): ¿toca cambiar de programa, una tanda, o el próximo cuento no alcanza? */
 function storyGate(){
@@ -1857,7 +1885,7 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker();return [pg,...k,t].filter(Boolean).join('     ✦     ');}
+function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): ¡sigue EN VIVO el recorrido de Santa por el mundo! Estén atentos a la transmisión':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
 function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
