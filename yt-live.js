@@ -1822,7 +1822,7 @@ const SERIES={
     aviso:'Un aviso antes de empezar: este programa es para mayores de doce años. Si eres pequeño, pide a un adulto que te acompañe. Y ahora… apaguen la luz, si se atreven.'},
   medianoche:{n:'Relatos de misterio: abre tu mente',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
     saludo:'Bienvenidos a Relatos de misterio. Esta noche, abre tu mente.',
-    aviso:'Este es un programa para adultos, fuera del horario infantil: textos antiguos, filosofía, misterio y amor, para quienes disfrutan de las lecturas de madrugada.'}
+    aviso:'Esta noche viajamos por textos antiguos, enigmas y leyendas que han hecho pensar a la humanidad durante siglos, contados como historia y literatura, con respeto por todas las creencias.'}
 };
 const SER_SKIP=['12-24','12-25'],SER_DESDE=Date.UTC(2026,11,11);   // primer estreno: viernes 11 de diciembre de 2026
 const serLima=ms=>{const d=new Date(ms-5*3600000);return {day:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),dow:d.getUTCDay()};};
@@ -1877,7 +1877,7 @@ function serialTick(){
   let e=now-it.t0,sg=it.segs.at(-1);for(const g of it.segs){if(e<g.d){sg=g;break;}e-=g.d;}
   const key=it.key+'@'+it.t0+':'+it.segs.indexOf(sg);if(key===serKey)return;serKey=key;
   const o=it.x.o,ep=it.x.ep,tag=it.kind==='rep'?'Repetición':it.kind==='resumen'?'Ponte al día':'Estreno';
-  const body=sg.part==='open'?`<b class="ys-ser-ep">${esc(ep.t)}</b><br><br>${esc(ep.gancho||'')}${S.aviso?`<br><br><small class="ys-ser-aviso">⚠️ ${esc(S.aviso.split('.')[0])}.</small>`:''}`
+  const body=sg.part==='open'?`<b class="ys-ser-ep">${esc(ep.t)}</b><br><br>${esc(ep.gancho||'')}${S.aviso&&mode==='terror'?`<br><br><small class="ys-ser-aviso">⚠️ ${esc(S.aviso.split('.')[0])}.</small>`:''}`
     :sg.part==='close'?`${ep.valor?`💡 ${esc(ep.valor)}`:''}${ep.pregunta?`<br><br>💬 ${esc(ep.pregunta)}`:''}`:esc(sg.text);
   show.innerHTML=`<div class="ys-story ys-serie tema-${esc(o.tema||mode)}"><div class="ys-bg"></div><div class="ys-ser-fog"></div>
     <div class="ys-card ys-ser-cover"><small>${S.e} ${esc(S.n)}</small><b>${esc(o.titulo)}</b><em>${esc(o.autor)}</em><span>Episodio ${it.num}${it.de}</span><i>${esc(ep.t)}</i>${sg.part==='page'?`<u style="--p:${Math.round((sg.k+1)/sg.nb*100)}%"></u>`:''}</div>
@@ -1888,7 +1888,7 @@ function serialTick(){
 }
 function serTicker(){const S=SERIES[mode];const L=serEps(mode);const {n}=serNight(mode,Date.now());const x=L.length?L[(n*S.k)%L.length]:null;
   return [`${S.e} ${S.n}`,x?`📖 Esta noche: «${x.o.titulo}», de ${x.o.autor} · Episodio ${x.i+1} de ${x.n}: ${x.ep.t}`:'',
-    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Relatos de misterio: abre tu mente · de 1:00 a 3:00 am · Solo para adultos',
+    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Relatos de misterio: abre tu mente · de 1:00 a 3:00 am (hora de Perú) · Textos antiguos, enigmas y leyendas',
     '💬 Escribe en el chat qué te pareció el episodio','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].filter(Boolean).join('     ✦     ');}
 
 /* ---------- Modos ---------- */
