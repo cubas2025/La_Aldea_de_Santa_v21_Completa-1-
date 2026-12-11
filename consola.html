@@ -431,6 +431,22 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 .page.emi.stmax .mid>.list-pane{display:flex;flex-direction:column}
 .stfx{position:fixed;z-index:62;pointer-events:none;mix-blend-mode:screen;object-fit:fill;opacity:.95}.stfx[hidden]{display:none}
 .stph{min-height:0}
+/* 🎨 Ventana del estudio transparente: cámara, video o fondo magenta para la «Clave de color» de OBS */
+.air-h .swbg{display:none}.page.emi.stmax .air-h .swbg{display:inline-block}
+.stbg{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:59;pointer-events:none}.stbg[hidden]{display:none}
+.stback.bg-camara,.stback.bg-video{background:#000}.stback.bg-obs{background:#ff00ff!important;backdrop-filter:none}
+.page.emi.stmax.stglass .top>.air,.page.emi.stmax.stglass .mid>.list-pane{background:rgba(18,14,12,var(--sta,.4))!important;backdrop-filter:blur(calc(var(--sta,.4) * 10px));box-shadow:0 0 0 1px #ffffff40}
+.page.emi.stmax.stglass .mid>.list-pane table.q td,.page.emi.stmax.stglass .mid>.list-pane .qwrap,.page.emi.stmax.stglass .mid>.list-pane thead th,.page.emi.stmax.stglass .wave{background:transparent!important}
+.page.emi.stmax.stglass .top>.air,.page.emi.stmax.stglass .mid>.list-pane{text-shadow:0 1px 3px #000c}
+.page.emi.stmax.stobs .top>.air,.page.emi.stmax.stobs .mid>.list-pane{background:#ff00ff!important;backdrop-filter:none!important;box-shadow:none!important;border-color:#ff00ff!important;text-shadow:none}
+.page.emi.stmax.stobs .mid>.list-pane table.q td,.page.emi.stmax.stobs .wave,.page.emi.stmax.stobs .mid>.list-pane thead th,.page.emi.stmax.stobs .qwrap{background:transparent!important;border-color:#ffffff22!important}
+.page.emi.stmax.stobs table.q tr.air td{background:#e53945!important}.page.emi.stmax.stobs table.q tr.nx td{background:#36c27b!important}
+.stbgpop{position:fixed;z-index:66;width:330px;padding:12px 14px;border-radius:12px;background:#1b1512f7;border:1px solid #ff7a3d88;box-shadow:0 14px 40px #000c;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.stbgpop[hidden]{display:none}.stbgpop b{font-size:14px}.stbgpop small{color:var(--mut);line-height:1.35}
+.stbgpop .seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.stbgpop .seg4 button{padding:6px 2px;font-size:12px}.stbgpop .seg4 button.on{background:#ff7a3d;color:#1a0d06;border-color:transparent}
+.stbgpop .bgrow{display:none;flex-direction:column;gap:4px}.stbgpop .bgrow.on{display:flex}.stbgpop label{font-size:12px;color:var(--mut)}
+.page.emi.stmax .mid>.list-pane table.q tr.air td{background:#e53945!important;color:#fff!important}
+.page.emi.stmax .mid>.list-pane table.q tr.nx td{background:#36c27b!important;color:#06240f!important;text-shadow:none}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -466,7 +482,7 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 
 <div class="top">
 <section class="air" aria-label="En el aire">
-<div class="air-h"><span class="lbl red"><i class="dot"></i>EN EL AIRE</span><span class="lbl" id="npK">⏹ DETENIDO</span><span class="wbtn stw" role="group" aria-label="Ventana del estudio"><button type="button" data-sw="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" data-sw="max" title="Ventana vertical independiente" aria-label="Maximizar">▢</button><button type="button" data-sw="close" class="wx" title="Cerrar (baja a la barra de abajo)" aria-label="Cerrar">✕</button></span></div>
+<div class="air-h"><span class="lbl red"><i class="dot"></i>EN EL AIRE</span><span class="lbl" id="npK">⏹ DETENIDO</span><span class="wbtn stw" role="group" aria-label="Ventana del estudio"><button type="button" data-sw="bg" class="swbg" title="Fondo: transparente, cámara o video" aria-label="Fondo de la ventana" aria-expanded="false">🎨</button><button type="button" data-sw="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" data-sw="max" title="Ventana vertical independiente" aria-label="Maximizar">▢</button><button type="button" data-sw="close" class="wx" title="Cerrar (baja a la barra de abajo)" aria-label="Cerrar">✕</button></span></div>
 <div class="air-b">
 <div class="air-t"><h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la lista o del explorador.</div>
 <div class="vu2" aria-label="Nivel de salida"><span>L</span><div class="leds" id="vuMus"></div><span>R</span><div class="leds" id="vuMusR"></div></div></div>
@@ -761,8 +777,18 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs28"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs29"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
+<video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
+<div id="stBgPop" class="stbgpop" role="dialog" aria-label="Fondo de la ventana del estudio" hidden>
+<b>🎨 Fondo de la ventana</b>
+<div class="seg4" role="group" aria-label="Tipo de fondo">
+<button type="button" data-bgm="oscuro">🌑 Oscuro</button><button type="button" data-bgm="camara">📷 Cámara</button><button type="button" data-bgm="video">🎞 Video</button><button type="button" data-bgm="obs">🟪 OBS</button></div>
+<div class="bgrow" data-for="camara"><label for="stCam">Cámara (también el celular con DroidCam o Enlace móvil)</label><select id="stCam"><option value="">Cámara predeterminada</option></select></div>
+<div class="bgrow" data-for="video"><button type="button" id="stVidPick">📂 Elegir video de la laptop</button><small id="stVidName">Ningún video</small><input type="file" id="stVidFile" accept="video/*" hidden></div>
+<div class="bgrow" data-for="obs"><small>El fondo se pinta de <b>magenta</b>. En OBS, a la captura de esta ventana agrégale el filtro <b>«Clave de color»</b> → Personalizado → <b>#FF00FF</b>. Todo lo magenta desaparece y se ve tu cámara o video de OBS detrás de las canciones.</small></div>
+<label for="stAlpha">Transparencia de los cuadros <output id="stAlphaV">60%</output></label><input type="range" id="stAlpha" min="0" max="95" step="5" value="60">
+</div>
 <video id="stFx" class="stfx" src="assets/marca/borde-dorado.mp4" muted loop playsinline preload="none" hidden aria-hidden="true"></video>
 </body></html>
