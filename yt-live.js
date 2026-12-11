@@ -96,12 +96,45 @@ function storyTitleNow(){
 setInterval(()=>{
   let name='general',list=null;
   try{
-    if(mode==='musica'&&LAPM.length){name='laponia';list=LAPM;}
+    if((mode==='musica'||mode==='biblioteca'||mode==='medianoche')&&LAPM.length){name='laponia';list=LAPM;}
     else{const t=storyTitleNow(),x=extrasOf(t);
       if(x?.cancion?.length){name='c:'+t;list=x.cancion.map((c,i)=>({...c,title:`Canción de «${t}»${x.cancion.length>1?` · ${i+1}`:''}`}));}}
   }catch{}
   useSeq(name,list);
 },1000);
+
+/* ---------- Efectos de sonido de las narraciones (efectos.js): el texto que se narra elige el efecto ---------- */
+const FXD=window.ALDEA_EFECTOS||{cat:{},reglas:[]},FXR=(FXD.reglas||[]).map(r=>({fx:r.fx,re:new RegExp(r.re,'i')}));
+const fxAmb=[new Audio(),new Audio()];fxAmb.forEach(a=>{a.loop=true;a.preload='auto';a.volume=0;});
+let fxA=0,fxAmbTag='',fxFade=0;
+const fxNight=()=>mode==='terror'||mode==='medianoche';
+const fxOk=t=>{const c=FXD.cat?.[t];return !!(c&&c.files?.length&&(!c.miedo||fxNight()));};
+function fxPick(t,word){const f=FXD.cat[t].files;const w=String(word||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const hit=w&&f.filter(x=>x.toLowerCase().includes(w.slice(0,4)));return (hit&&hit.length?hit:f)[Math.floor(Math.random()*(hit&&hit.length?hit.length:f.length))];}
+function fxTags(text,extra){
+  const amb=[],shot=[];
+  const add=(t,word)=>{const c=FXD.cat?.[t];if(!c||!fxOk(t))return;(c.tipo==='amb'?amb:shot).push([t,word]);};
+  (extra||[]).forEach(t=>add(t));
+  if(!extra?.length)for(const r of FXR){const m=r.re.exec(String(text||''));if(m)add(r.fx,m[0]);}
+  return {amb:amb[0]||null,shot:shot.slice(0,2)};
+}
+function fxLevel(){return (fxNight()?.5:mode==='biblioteca'?.4:.3)*musicLevel*(soundOn?1:0);}
+function fxAmbSet(tag,word){
+  if(tag===fxAmbTag)return;fxAmbTag=tag;
+  const old=fxAmb[fxA];fxA=1-fxA;const nu=fxAmb[fxA];
+  if(tag){nu.src=fxPick(tag,word);nu.dataset.vol=FXD.cat[tag].vol;nu.volume=0;nu.play().catch(()=>{});}else{nu.pause();nu.removeAttribute('src');nu.dataset.vol=0;}
+  clearInterval(fxFade);let k=0;
+  fxFade=setInterval(()=>{k++;const p=Math.min(1,k/20),L=fxLevel();
+    old.volume=Math.max(0,Math.min(1,(1-p)*(+old.dataset.vol||0)*L));if(tag)nu.volume=Math.max(0,Math.min(1,p*(+nu.dataset.vol||0)*L));
+    if(p>=1){clearInterval(fxFade);fxFade=0;old.pause();}},100);
+}
+function fxScene(text,extra){
+  const {amb,shot}=fxTags(text,extra);
+  fxAmbSet(amb?amb[0]:'',amb?.[1]);
+  shot.forEach(([t,w],i)=>setTimeout(()=>{if(!soundOn)return;const a=new Audio(fxPick(t,w));a.volume=Math.max(0,Math.min(1,FXD.cat[t].vol*fxLevel()*1.4));a.play().catch(()=>{});},1500+i*4000));
+}
+function fxStop(){fxAmbSet('');}
+setInterval(()=>{const a=fxAmb[fxA];if(fxAmbTag&&!fxFade)a.volume=Math.max(0,Math.min(1,(+a.dataset.vol||0)*fxLevel()));},1000);
 
 /* ---------- Lista de los buenos (voz + polvo de estrellas en el cielo ancho) ---------- */
 const recent=[];
@@ -798,13 +831,13 @@ function ninosTick(){
       else if(P.type==='page'){const pg=cu.paginas[P.pg];html=`<span class="ys-chip">📖 ${esc(cu.titulo)} · Página ${P.pg+1} de ${cu.paginas.length}</span><p class="ys-nin-page">${esc(pg)}</p>`;speech=pg;}
       else if(P.type==='ana'){const a=cu.analisis;html=`<span class="ys-chip">🔎 Analicemos el cuento · ${esc(cu.titulo)}</span><dl class="ys-nin-ana"><dt>👥 Personajes</dt><dd>${esc(a.personajes)}</dd><dt>📍 Lugar</dt><dd>${esc(a.lugar)}</dd><dt>💡 Mensaje</dt><dd>${esc(a.mensaje)}</dd><dt>💛 Valores</dt><dd>${esc(a.valores)}</dd>${presOf(cu.titulo)?.pregunta?`<dt>💬 Pregunta</dt><dd>${esc(presOf(cu.titulo).pregunta)}</dd>`:''}</dl>`;speech=ninAna(cu);}
       else{html=`<span class="ys-chip">📖 Quiz del cuento</span><p class="ys-kind">¿Cuánto recuerdas?</p><h2>${esc(cu.titulo)}</h2><p class="ys-chat">✍️ 10 preguntas · Escribe A, B o C en el chat</p>`;speech=`¡Ahora el quiz del cuento ${cu.titulo}! Diez preguntas. ¿Cuánto recuerdas?`;}
-      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card ys-nin-story">${html}</div>`;
+      box.innerHTML=`<div class="ys-quiz ys-host ys-bib-card ys-nin-story">${html}</div>`;if(P.type==='page')fxScene(cu.paginas[P.pg]);else fxStop();
       if(P.t<3000)sayQuiz(speech);}
     return;
   }
   /* Pregunta: de la partida ('q') o del quiz del cuento ('cq') */
   const story=P.type==='cq',q=story?cu.preguntas[P.qn]:NIN[ninOrder[P.k]],QSHOW=P.show,t=P.t;
-  if(fresh){const r=rng((story?90000+P.c*100+P.qn:P.k)*7919+101);
+  if(fresh){fxStop();const r=rng((story?90000+P.c*100+P.qn:P.k)*7919+101);
     const opts=[q.answer,...q.wrong].map(o=>[r(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);ninQ=q;ninOpts=opts;
     clearInterval(ninReel);ninReel=0;
     if(story){const F=fotosOf(cu.titulo);if(F){const all=F.flat();ninBg(all[P.qn%all.length],true);}else ninBg(cu.img||NIN_BG[0]);}else if(P.qn%3===0)ninBg(NIN_BG[(P.gr*4+P.qn/3+1)%NIN_BG.length]);
@@ -1032,15 +1065,15 @@ function kidPages(r){const s=STORIES[r.cuento]||STORIES[0];return {s,pages:story
 function mundoTick(){
   if(mode!=='mundo')return;
   const now=mNow(),P=mundoPos(now),fresh=P.e<4000;   // la voz solo empieza si la parte acaba de empezar: así nunca se desfasa
-  if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);
+  if(P.key!==mKey){mKey=P.key;if(P.part==='intro'||P.part==='end')refreshTicker(true);if(P.part!=='page')fxStop();
     if(P.part==='corte'){if(P.left>5000&&!corte)corteTanda(P.left-700);return;}   // termina un poquito antes, para que el cuento siguiente se escuche desde el inicio
     if(P.kid){const r=P.kid,{s,pages}=kidPages(r),name=String(r.nombre||''),place=String(r.lugar||'');
       if(P.part==='intro'){kidPortal(r,s);chime();if(fresh)sayQuiz(`¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad. Su protagonista es ${name}${place?`, desde ${place}`:''}. ¡Bienvenidos a La aldea mágica! Que se abra el portal mágico: ${s.title}.`);}
-      else if(P.part==='page'){const pl=kidPlan(r),b=pl.boxes[P.page]||{t:'',src:0};storyCard('assets/'+SCENES[b.src===0?'village':b.src===pl.parts-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(b.t));if(fresh)sayQuiz(b.t);}
+      else if(P.part==='page'){const pl=kidPlan(r),b=pl.boxes[P.page]||{t:'',src:0};storyCard('assets/'+SCENES[b.src===0?'village':b.src===pl.parts-1?'mirador':s.scene],s.title,`El cuento de ${name}${place?` · ${place}`:''} · ${Y[lang].page(P.page+1,P.n)}`,esc(b.t));if(fresh)sayQuiz(b.t);fxScene(b.t);}
       else{const fin=`¡Y colorín colorado, el cuento de ${name} se ha terminado! Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`;storyCard('assets/santa-mirador.webp',s.title,'Cuentos del mundo · Fin',esc(fin));if(fresh)sayQuiz(fin);}
     }else if(P.cl){const c=CMUNDO[P.cl.i];   // cuentos del sistema: sin numerar páginas, solo «Cuentos del mundo» y el título
       if(P.part==='intro'){const x=presOf(c.titulo);storyCard(cimg(c,0),c.titulo,'Cuentos del mundo · Ya empieza',`✍️ ${esc(c.autor)}${x?.pista?`<br><br>👀 Fíjate en: ${esc(x.pista)}`:''}<br><br>✨ ¿Quieres que tu cuento salga aquí? Crea tu cuento con tu nombre en la web y toca «📡 Transmitir mi cuento en el en vivo».`);if(fresh)sayQuiz(P.cl.introT);}
-      else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,'Cuentos del mundo',esc(b.t));if(fresh)sayQuiz(b.t);}
+      else if(P.part==='page'){const b=P.cl.boxes[P.page]||{t:'',src:0};storyCard(cimg(c,b.src),c.titulo,'Cuentos del mundo',esc(b.t));if(fresh)sayQuiz(b.t);fxScene(b.t);}
       else{const x=presOf(c.titulo),an=NCU.find(n=>n.titulo===c.titulo)?.analisis,m=x?.mensaje||an?.mensaje||'';storyCard(cimg(c,99),c.titulo,'Cuentos del mundo · ¿Qué nos deja?',`${m?`💡 ${esc(m)}`:''}${x?.pregunta?`<br><br>💬 ${esc(x.pregunta)}`:''}<br><br>📤 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.`);if(fresh)sayQuiz(P.cl.endT);}
       {const ph=mundoFotos(c,P);if(ph)photoReel(ph,P.left);else applyCover(P.key,c.titulo);}
     }else storyCard('assets/aldea-luces.webp','Cuentos del mundo','Cuentos del mundo','Muy pronto empieza el próximo cuento…');
@@ -1476,7 +1509,7 @@ function startNoche(){
   bgVideo.pause();bgVideo.removeAttribute('src');$('#yt-ep').hidden=true;base=.5;vol();
   namer?.setLabel(X[lang].noche);namer?.start();namer?.setSound(soundOn);syncLista();renderMode('nochebuena');refreshTicker(true);
 }
-function stopShow(){fotoStop();reyesShow?.stop();storyActive=false;if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','show-mundo','show-reyes','show-regalos','bib-fit-port','bib-fit-land');}
+function stopShow(){fxStop();fotoStop();reyesShow?.stop();storyActive=false;if(typeof ptStop==='function')ptStop();const nb=$('#yt-names');if(nb)nb.hidden=true;if(mode==='duende'){video.pause();video.removeAttribute('src');video.loop=false;}hush();hostKey='';clearTimeout(showTimer);portalT.forEach(clearTimeout);portalT=[];tplScene?.stop();tplScene=null;stage.classList.remove('tpl-on');clearTimeout(phraseT);phrase?.pause();stage.classList.remove('noche');namer?.setLabel('');showAudio?.pause();showAudio=null;show.innerHTML='';show.hidden=true;quizIdx=-1;slideIdx=-1;stage.classList.remove('show','show-quiz','show-musica','show-tarjetas','show-cuento','show-duende','show-fotos','show-portal','show-colores','show-biblia','show-ninos','show-mundo','show-reyes','show-regalos','show-biblioteca','show-terror','show-medianoche','show-serie','bib-fit-port','bib-fit-land');}
 function startShow(kind,arg){
   stopShow();if(isEp()){video.pause();}bgVideo.pause();bgVideo.removeAttribute('src');
   mode=kind;stage.classList.remove('episode','vertical-src');stage.classList.add('show','show-'+(kind==='cuentos'?'cuento':kind));show.hidden=false;$('#yt-ep').hidden=true;
@@ -1491,10 +1524,11 @@ function startShow(kind,arg){
   if(kind==='reyes'){base=.45;vol();refreshTicker(true);reyesShow?.start();}
   if(kind==='regalos'){video.pause();video2.pause();base=.6;vol();const f=document.createElement('iframe');f.className='ys-regalos';f.title='Entrega de regalos';f.allow='autoplay';f.src='entrega-de-regalos/index.html?envivo=1';show.appendChild(f);}   // 🎁 globo 3D (entrega-de-regalos/)
   if(kind==='mundo'){base=.3;vol();mKey='';startKidWatch();mundoPoll();refreshTicker(true);}
+  if(SERIES[kind]){stage.classList.add('show-mundo','show-serie');video.pause();video2.pause();base=SERIES[kind].base;vol();serPK='';serKey='';serManual=Date.now();refreshTicker(true);serialTick();}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyAll=kind==='cuentos';storyQueue=storyAll?storyAllQueue():[arg??'0'];nextStory();}
   renderMode(kind);
 }
-setInterval(()=>{if(mode==='mundo')mundoTick();else if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
+setInterval(()=>{if(SERIES[mode])serialTick();else if(mode==='mundo')mundoTick();else if(mode==='fotos')fotoTick();else if(mode==='duende')elfTick();else if(mode==='quiz')quizTick();else if(mode==='tarjetas')musicTick();else if(mode==='musica')laponiaTick();else if(mode==='nochebuena')nocheTick();else if(mode==='colores')colorTick();else if(mode==='biblia')bibliaTick();else if(mode==='ninos')ninosTick();},250);
 /* Música · Laponia: paisajes de Laponia con la canción que suena. */
 function laponiaTick(){
   if(!show.firstElementChild)show.innerHTML=`<div class="ys-now"><small>🎵 ${esc(Y[lang].music)}</small><strong class="ys-song"></strong></div>`;
@@ -1567,7 +1601,7 @@ function route(m,arg,fromPase){
   if(!progRouting&&!fromPase)progOn=false;   // si eliges un modo a mano, la programación se detiene hasta que vuelvas a «📺 Programación»
   if(!fromPase){paseOn=false;paseMagic(false);worldClose();const tg=$('#ys-pase-tag');if(tg)tg.hidden=true;}   // si eliges otro modo a mano, el pase se detiene
   if(m==='lista')startLista();else if(/^episodio/.test(m))startEpisode(m);
-  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos'||m==='mundo'||(m==='reyes'&&reyesShow)||m==='regalos')startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
+  else if(m==='quiz'||m==='musica'||m==='tarjetas'||m==='colores'||m==='biblia'||m==='ninos'||m==='mundo'||(m==='reyes'&&reyesShow)||m==='regalos'||SERIES[m])startShow(m);else if(m==='nochebuena')startNoche();else if(m==='duende')startElf();else if(m==='fotos')startFotos();else if(m==='portal')startPortal();
   else if(m==='cuento')startShow('cuento',arg??$('#yt-story').value);else if(m==='cuentos')startShow('cuentos');
   else startLista();
   refreshTicker(true);   // la cinta de abajo cambia con el modo (el Quiz Bíblico tiene la suya)
@@ -1708,7 +1742,7 @@ function cardSigue(nx,prev){
 }
 /* Tanda: una tarjeta cada 15 s; pick(i, quedan) elige la tarjeta. Mientras dura, el programa de abajo no habla. */
 function corteStart({ms,pick,label,forKey='',after=null,talkEvery=1}){
-  corteEnd(true);
+  corteEnd(true);fxStop();
   const el=document.createElement('div');el.className='ys-corte';
   el.innerHTML=`<div class="ys-corte-in"><div class="ys-corte-logo"><span>📺</span><b>La aldea mágica</b><small>${esc(label)}</small></div><div class="ys-corte-card"></div><div class="ys-corte-bar"><i></i></div></div>`;
   stage.insertBefore(el,$('.yt-top'));   // la barra de arriba y la cinta siguen a la vista
@@ -1773,6 +1807,89 @@ function storyGate(){
   if(now-lastCorte>CORTE_CADA*.8&&left>storyDur(storyQueue[0])+CORTE_MS*2){corteTanda(CORTE_MS,()=>{if(mode==='cuento')nextStory();});return true;}
   return false;
 }
+
+/* ---------- 📚 Series por capítulos: La Biblioteca (8:15 pm), Cuentos de terror (9 pm) y Biblioteca de medianoche (1 am) ----------
+   Las obras están en obras/*.js (adaptaciones propias de obras de dominio público). Cada noche de estreno avanza un episodio
+   (Medianoche: dos). El bloque se llena como un canal de TV: estreno → tanda → repetición del anterior → tanda → repetición del estreno.
+   Si el bloque se llama «Repetición…», pasa el episodio de la noche anterior. Los domingos (Biblioteca y Terror): «Ponte al día»
+   con los episodios de la semana. El 24 y el 25 de diciembre no hay estreno (manda la Entrega de regalos). */
+const OBRAS=(window.ALDEA_OBRAS||[]).slice().sort((a,b)=>(a.orden||0)-(b.orden||0));
+const SERIES={
+  biblioteca:{n:'La Biblioteca de La Aldea Mágica',e:'📚',k:1,dom:true,base:.16,cuando:'mañana a las ocho y cuarto de la noche',
+    saludo:'Bienvenidos a La Biblioteca de La Aldea Mágica, donde cada noche abrimos un capítulo nuevo de una gran obra.'},
+  terror:{n:'Cuentos de terror',e:'🕯️',k:1,dom:true,base:0,cuando:'mañana a las nueve de la noche',
+    saludo:'Bienvenidos a Cuentos de terror, aquí en La aldea mágica.',
+    aviso:'Un aviso antes de empezar: este programa es para mayores de doce años. Si eres pequeño, pide a un adulto que te acompañe. Y ahora… apaguen la luz, si se atreven.'},
+  medianoche:{n:'Biblioteca de medianoche',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
+    saludo:'Bienvenidos a la Biblioteca de medianoche.',
+    aviso:'Este es un programa para adultos, fuera del horario infantil: textos antiguos, filosofía, misterio y amor, para quienes disfrutan de las lecturas de madrugada.'}
+};
+const SER_SKIP=['12-24','12-25'],SER_DESDE=Date.UTC(2026,11,11);   // primer estreno: viernes 11 de diciembre de 2026
+const serLima=ms=>{const d=new Date(ms-5*3600000);return {day:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),dow:d.getUTCDay()};};
+const serEps=prog=>OBRAS.filter(o=>o.programa===prog).flatMap(o=>o.episodios.map((ep,i)=>({o,ep,i,n:o.episodios.length})));
+function serNight(prog,ms){
+  const S=SERIES[prog],L=serLima(ms);let n=0;
+  for(let d=SER_DESDE;d<L.day;d+=86400000){const dt=new Date(d),md=String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');
+    if(SER_SKIP.includes(md)||(S.dom&&dt.getUTCDay()===0))continue;n++;}
+  return {n,dow:L.dow};
+}
+function serItem(prog,idx,kind){
+  const L=serEps(prog);if(!L.length)return null;const at=i=>L[((i%L.length)+L.length)%L.length];
+  const x=at(idx),prev=at(idx-1),next=at(idx+1),S=SERIES[prog],o=x.o,ep=x.ep,num=x.i+1,de=x.n>1?` de ${x.n}`:'';
+  const open=[ep.gancho,S.saludo,S.aviso||'',kind==='rep'?'Si te lo perdiste, aquí está la repetición.':kind==='resumen'?'Es domingo: ponte al día con los episodios de la semana.':'',
+    `Esta noche: «${o.titulo}», de ${o.autor}. Episodio ${num}${de}: ${ep.t}.`,x.i===0?(o.autorIntro||''):(prev.o===o&&prev.ep.resumen?`Anteriormente: ${prev.ep.resumen}`:''),'Pónganse cómodos. Empezamos.'].filter(Boolean).join(' ');
+  const avance=next.o===o?`En el próximo episodio: «${next.ep.t}».`:`Con este episodio termina «${o.titulo}». En el próximo episodio empieza «${next.o.titulo}», de ${next.o.autor}.`;
+  const close=[`Así termina el episodio ${num} de «${o.titulo}».`,ep.valor||'',ep.pregunta?`Y ahora les pregunto: ${ep.pregunta} Escríbanlo en el chat.`:'',`${avance} No se lo pierdan: ${S.cuando}, hora de Perú, aquí en La aldea mágica.`].filter(Boolean).join(' ');
+  const boxes=ep.paginas.map(p=>typeof p==='string'?{x:p}:p).flatMap(p=>chunkText(p.x).map(t=>({t,fx:p.fx})));
+  const segs=[{part:'open',d:Math.round(Math.min(80,Math.max(35,wc(open)*.5+5)))*1000,text:open},
+    ...boxes.map((b,k)=>({part:'page',d:clPage(b.t),text:b.t,fx:b.fx,k,nb:boxes.length})),
+    {part:'close',d:Math.round(Math.min(200,Math.max(45,wc(close)*.5+6)))*1000,text:close}];
+  return {x,kind,num,de,segs,dur:segs.reduce((a,b)=>a+b.d,0),key:`${prog}:${idx}:${kind}`};
+}
+function serPlan(prog,S0,E,titulo){
+  const S=SERIES[prog],{n,dow}=serNight(prog,S0),k=S.k,rng_=(a,kind)=>[...Array(k)].map((_,j)=>[a*k+j,kind]);
+  let order;
+  if(/repetici/i.test(titulo||''))order=rng_(Math.max(0,n-1),'rep');
+  else if(S.dom&&dow===0){order=[];for(let w=Math.max(0,n-6);w<n;w++)order.push(...rng_(w,'resumen'));if(!order.length)order=rng_(0,'estreno');}
+  else order=[...rng_(n,'estreno'),...(n>0?rng_(n-1,'rep'):[]),...rng_(n,'rep')];
+  const items=[];let t=S0,i=0;
+  while(t<E&&items.length<60){const [idx,kind]=order[i%order.length],it=serItem(prog,idx,kind);if(!it)break;
+    if(t+it.dur>E){items.push({part:'espera',t0:t,d:E-t});break;}
+    items.push({...it,t0:t,d:it.dur});t+=it.dur;
+    if(t+40000<E){items.push({part:'corte',t0:t,d:40000});t+=40000;}
+    i++;}
+  return items;
+}
+let serPK='',serKey='',serPlanC=[],serManual=0;
+function serSlot(now){
+  const t=progOn&&PG?progTarget(now):null;
+  if(t&&t.modo===mode&&!t.ov)return {S0:t.start,E:t.end,tit:t.titulo};
+  if(t&&t.modo===mode&&t.ov)return {S0:serManual,E:t.end,tit:t.titulo};
+  return {S0:serManual,E:serManual+(mode==='medianoche'?2:1)*3600000,tit:''};
+}
+function serialTick(){
+  const S=SERIES[mode];if(!S)return;
+  const now=Date.now(),sl=serSlot(now),pk=mode+':'+sl.S0+':'+sl.E+':'+sl.tit;
+  if(pk!==serPK){serPK=pk;serKey='';serPlanC=serPlan(mode,sl.S0,sl.E,sl.tit);}
+  const it=serPlanC.find(x=>now>=x.t0&&now<x.t0+x.d);
+  if(!it){if(serKey!=='none'){serKey='none';fxStop();show.innerHTML=`<div class="ys-story ys-serie tema-${mode}"><div class="ys-bg"></div><div class="ys-text"><small>${S.e} ${esc(S.n)}</small><h2>${esc(S.n)}</h2><p class="ys-page">Muy pronto empieza el próximo episodio…</p></div></div>`;}return;}
+  if(it.part==='corte'||it.part==='espera'){const key='c'+it.t0;if(serKey!==key){serKey=key;fxStop();const left=it.t0+it.d-now;if(left>5000&&!corte)corteTanda(left-500);}return;}
+  let e=now-it.t0,sg=it.segs.at(-1);for(const g of it.segs){if(e<g.d){sg=g;break;}e-=g.d;}
+  const key=it.key+'@'+it.t0+':'+it.segs.indexOf(sg);if(key===serKey)return;serKey=key;
+  const o=it.x.o,ep=it.x.ep,tag=it.kind==='rep'?'Repetición':it.kind==='resumen'?'Ponte al día':'Estreno';
+  const body=sg.part==='open'?`<b class="ys-ser-ep">${esc(ep.t)}</b><br><br>${esc(ep.gancho||'')}${S.aviso?`<br><br><small class="ys-ser-aviso">⚠️ ${esc(S.aviso.split('.')[0])}.</small>`:''}`
+    :sg.part==='close'?`${ep.valor?`💡 ${esc(ep.valor)}`:''}${ep.pregunta?`<br><br>💬 ${esc(ep.pregunta)}`:''}`:esc(sg.text);
+  show.innerHTML=`<div class="ys-story ys-serie tema-${esc(o.tema||mode)}"><div class="ys-bg"></div><div class="ys-ser-fog"></div>
+    <div class="ys-card ys-ser-cover"><small>${S.e} ${esc(S.n)}</small><b>${esc(o.titulo)}</b><em>${esc(o.autor)}</em><span>Episodio ${it.num}${it.de}</span><i>${esc(ep.t)}</i>${sg.part==='page'?`<u style="--p:${Math.round((sg.k+1)/sg.nb*100)}%"></u>`:''}</div>
+    <div class="ys-text"><small>${S.e} ${esc(tag)} · Episodio ${it.num}${it.de}</small><h2>${esc(o.titulo)}</h2><p class="ys-page">${body}</p></div></div>`;
+  if(e<4000)sayQuiz(sg.text);
+  if(sg.part==='page')fxScene(sg.text,sg.fx);else fxStop();
+  if(mode==='terror')$('#yt-music').textContent='🕯️ Silencio… escucha con atención';
+}
+function serTicker(){const S=SERIES[mode];const L=serEps(mode);const {n}=serNight(mode,Date.now());const x=L.length?L[(n*S.k)%L.length]:null;
+  return [`${S.e} ${S.n}`,x?`📖 Esta noche: «${x.o.titulo}», de ${x.o.autor} · Episodio ${x.i+1} de ${x.n}: ${x.ep.t}`:'',
+    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Biblioteca de medianoche: de 1:00 a 3:00 am · Solo para adultos',
+    '💬 Escribe en el chat qué te pareció el episodio','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].filter(Boolean).join('     ✦     ');}
 
 /* ---------- Modos ---------- */
 let soundOn=false;
@@ -1886,7 +2003,7 @@ function tick(){
 }
 const move=$('#yt-move');let pending=null;
 function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): ¡sigue EN VIVO el recorrido de Santa por el mundo! Estén atentos a la transmisión':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
-function tickerBase(){if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
+function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
     '📖 Cada 3 partidas, un cuento de Navidad con su quiz','🎮 Juega gratis en laaldeadesanta.vercel.app → Juegos → Quiz Niños'].join('     ✦     ');
@@ -1949,7 +2066,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
-  else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos'].includes(d.cmd))route(d.cmd);
+  else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos','biblioteca','terror','medianoche'].includes(d.cmd))route(d.cmd);
   else if(d.cmd==='cuento')route('cuento',typeof d.arg==='string'&&/^a?\d+$/.test(d.arg)?d.arg:undefined);
   else if(d.cmd==='narrador'){narr=!!d.on;if(!narr)hush();}
   else if(d.cmd==='musicvol'&&Number.isFinite(+d.v))setMusicLevel(+d.v/100,!!d.show);
