@@ -447,6 +447,60 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 .stbgpop .bgrow{display:none;flex-direction:column;gap:4px}.stbgpop .bgrow.on{display:flex}.stbgpop label{font-size:12px;color:var(--mut)}
 .page.emi.stmax .mid>.list-pane table.q tr.air td{background:#e53945!important;color:#fff!important}
 .page.emi.stmax .mid>.list-pane table.q tr.nx td{background:#36c27b!important;color:#06240f!important;text-shadow:none}
+/* 🎨 Estilos de la ventana del estudio (página y ventanita flotante) */
+.th-oscuro{--sb:linear-gradient(180deg,#1b1512,#141210);--st:#f5f2ee;--st2:#b9b2aa;--sl:#ff7a3d66;--sa:#ff7a3d;--sbtn:#2a2420;--sbt:#fff;--shd:none}
+.th-transparente{--sb:rgba(8,8,10,var(--sta,.4));--st:#fff;--st2:#eee;--sl:#ffffff66;--sa:#ff9a5c;--sbtn:rgba(0,0,0,.5);--sbt:#fff;--shd:0 1px 3px #000,0 0 2px #000}
+.th-luces{--sb:rgba(14,10,5,.84);--st:#fff7e6;--st2:#e3c98f;--sl:#ffd36a77;--sa:#ffcf5a;--sbtn:#2a2010;--sbt:#ffe9b8;--shd:0 0 6px #000}
+.th-celeste{--sb:linear-gradient(180deg,#e3f5ff,#c4e8ff);--st:#0b2a45;--st2:#2f5878;--sl:#5fb6ea;--sa:#0077c8;--sbtn:#ffffff;--sbt:#0b2a45;--shd:none}
+.th-claro{--sb:#fffaf3;--st:#1d1a16;--st2:#6b625a;--sl:#e6d6c4;--sa:#e0601e;--sbtn:#ffffff;--sbt:#1d1a16;--shd:none}
+.th-neon{--sb:#05030a;--st:#7df9ff;--st2:#d29bff;--sl:#ff2bd6;--sa:#ff2bd6;--sbtn:#12051c;--sbt:#7df9ff;--shd:0 0 8px #00e5ffaa}
+.th-navidad{--sb:linear-gradient(160deg,#7a0f17,#0f4d2c);--st:#fff6e0;--st2:#ffd98a;--sl:#ffd36a99;--sa:#ffd36a;--sbtn:#3a0a0f;--sbt:#fff6e0;--shd:0 1px 2px #0008}
+.th-dorado{--sb:#0d0a05;--st:#ffd98a;--st2:#c9a55a;--sl:#c9a55a99;--sa:#ffcc4d;--sbtn:#1f180c;--sbt:#ffd98a;--shd:none}
+.th-noche{--sb:linear-gradient(160deg,#1a1040,#0b1d3d);--st:#ece6ff;--st2:#a9a0d6;--sl:#8f7bff88;--sa:#a78bff;--sbtn:#241a52;--sbt:#ece6ff;--shd:none}
+.th-menta{--sb:linear-gradient(180deg,#eafcf3,#d2f5e4);--st:#0e3b2a;--st2:#3f7a62;--sl:#7fd8b0;--sa:#10a36b;--sbtn:#ffffff;--sbt:#0e3b2a;--shd:none}
+.page.emi.stmax.stw-host :is(.top>.air,.mid>.list-pane),.pipb .pcard{background:var(--sb)!important;color:var(--st)!important;border-color:var(--sl)!important;box-shadow:0 0 0 1px var(--sl)!important;text-shadow:var(--shd)}
+.page.emi.stmax.th-transparente :is(.top>.air,.mid>.list-pane){backdrop-filter:blur(calc(var(--sta,.4) * 10px))}
+.page.emi.stmax.th-neon :is(.top>.air,.mid>.list-pane),.pipb.th-neon .pcard{box-shadow:0 0 0 1px #ff2bd6,0 0 22px #ff2bd666,inset 0 0 22px #00e5ff22!important}
+.page.emi.stmax.stw-host :is(.top>.air,.mid>.list-pane) :is(h2,h3,td,.tt,#song,#npEnd,#tDur),.pipb .pcard :is(h3,td,.tt,.end){color:var(--st)!important}
+.page.emi.stmax.stw-host :is(.top>.air,.mid>.list-pane) :is(.sub,.lbl,small,th,.pf,.hint,.t b:not(#tEl),.left>span,.right>span,.ph .muted,.cnt,.pistas),.pipb .pcard :is(.s,small,th,.k,.tt2){color:var(--st2)!important}
+.page.emi.stmax.stw-host :is(#npLeft,#tEl),.pipb .pcard .left{color:var(--sa)!important}
+.page.emi.stmax.stw-host :is(.top>.air,.mid>.list-pane) :is(table.q td,thead th,.qwrap,.wave,table.q){background:transparent!important;border-color:var(--sl)!important}
+.page.emi.stmax.stw-host :is(.top>.air,.mid>.list-pane) :is(.tx:not(.play),.ph button,.pf button,.wbtn button),.pipb .pcard .tr button:not(.play){background:var(--sbtn)!important;color:var(--sbt)!important;border-color:var(--sl)!important;text-shadow:none}
+.page.emi.stmax.stw-host .tx.play,.pipb .pcard .tr .play{background:var(--sa)!important;color:#140a04!important;border-color:transparent!important;text-shadow:none}
+.page.emi.stmax.stw-host .mid>.list-pane table.q tr.air td,.pipb table.q tr.air td{background:#e53945!important;color:#fff!important;text-shadow:none}
+.page.emi.stmax.stw-host .mid>.list-pane table.q tr.nx td,.pipb table.q tr.nx td{background:#36c27b!important;color:#06240f!important;text-shadow:none}
+.page.emi.stmax.stw-host .top>.air{border-bottom:1px dashed var(--sl)!important}
+.page.emi.stmax.stobs :is(.top>.air,.mid>.list-pane){background:#ff00ff!important;box-shadow:none!important;border-color:#ff00ff!important;backdrop-filter:none!important}
+.page.emi.stmax .air-h{cursor:move}.page.emi.stmax.stdrag{user-select:none}
+.stbgpop{width:360px;max-height:calc(100vh - 120px);overflow:auto}
+.stbgpop .thgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.stbgpop .thgrid button{display:flex;align-items:center;gap:7px;padding:7px 8px;font-size:12.5px;text-align:left}.stbgpop .thgrid button.on,.stbgpop .seg3 button.on{background:#ff7a3d;color:#1a0d06;border-color:transparent}
+.stbgpop .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.stbgpop .seg3 button{padding:6px 2px;font-size:12px}
+/* Ventanita flotante «Encima de todo» */
+body.pipb{margin:0;padding:8px;min-height:100vh;box-sizing:border-box;background:#0b0908;font:14px/1.4 var(--f,system-ui,sans-serif)}
+.pipb .pcard{border:1px solid;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:calc(100vh - 16px);box-sizing:border-box}
+.pipb .ph1{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.1em}.pipb .ph1 .dot{width:8px;height:8px;border-radius:50%;background:#ff4d55;box-shadow:0 0 8px #ff4d55}.pipb .ph1 b{color:#ff6a72}.pipb .ph1 .k{margin-left:auto}
+.pipb h3{margin:0;font-size:19px;line-height:1.2}.pipb .s{font-size:12px}
+.pipb .tm{display:flex;justify-content:space-between;gap:8px}.pipb .tm div{display:flex;flex-direction:column}.pipb .tm small{font-size:10px;letter-spacing:.08em;text-transform:uppercase}.pipb .tm b{font:700 26px/1 var(--mono,monospace)}
+.pipb .bar{height:6px;border-radius:4px;background:#ffffff26;overflow:hidden;cursor:pointer}.pipb .bar i{display:block;height:100%;width:0;background:var(--sa)}
+.pipb .tt2{display:flex;justify-content:space-between;font:12px var(--mono,monospace)}
+.pipb .tr{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr 1fr;gap:5px}.pipb .tr button{padding:8px 0;border-radius:9px;border:1px solid;font-size:15px;cursor:pointer}
+.pipb .ql{flex:1;overflow:auto;border-radius:10px;border:1px solid var(--sl)}
+.pipb table.q{width:100%;border-collapse:collapse;font-size:13px}.pipb table.q td{padding:7px 8px;border-bottom:1px solid var(--sl);background:transparent}.pipb table.q td:nth-child(3),.pipb table.q td:nth-child(4){display:none}
+.pipb table.q tr{cursor:pointer}.pipb table.q .tag,.pipb table.q .onb,.pipb table.q .sig{font-size:9.5px;padding:1px 5px;border-radius:4px;margin-left:5px}.pipb table.q .onb{background:#fff;color:#c4202c}.pipb table.q .sig{background:#06240f;color:#b9f5d2}
+.pipb .thsel{margin-left:6px;font-size:11px;padding:2px 4px;border-radius:6px;background:var(--sbtn);color:var(--sbt);border:1px solid var(--sl)}
+/* 📱 Tamaño celular */
+.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(3),.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(4){display:none}
+.page.emi.stcel .mid>.list-pane table.q{table-layout:auto}.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(1){width:34px}
+.page.emi.stcel .top>.air .xport .tx span,.page.emi.stcel .top>.air .xport :is(#talk,#goCam2,.sep,.sp){display:none}
+.page.emi.stcel .top>.air .xport{flex-wrap:wrap;gap:5px}.page.emi.stcel .top>.air .xport .tx{padding:7px 10px}
+.page.emi.stcel .top>.air #song{font-size:18px}.page.emi.stcel .top>.air .air-b{grid-template-columns:1fr!important}.page.emi.stcel .top>.air .air-b .left,.page.emi.stcel .top>.air .air-b .right{text-align:left}
+.page.emi.stcel .top>.air .air-h #npK{display:none}
+.page.emi.stcel .mid>.list-pane .ph h2{font-size:15px}.page.emi.stcel .mid>.list-pane .pf{flex-wrap:wrap;gap:6px}
+.page.emi.stcel .mid>.list-pane table.q{min-width:0!important;width:100%!important;table-layout:fixed!important}
+.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(5){width:58px;text-align:right}.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(1){width:30px!important}
+.page.emi.stcel .mid>.list-pane .qwrap{overflow-x:hidden}.page.emi.stcel .top>.air .wave canvas{height:30px}
+.page.emi.stcel .mid>.list-pane table.q th{font-size:9.5px;letter-spacing:.02em;overflow:hidden;text-overflow:clip}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -777,18 +831,22 @@ input.vf,.oc input.vf{accent-color:#ff7a3d!important}
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs29"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs30"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
-<div id="stBgPop" class="stbgpop" role="dialog" aria-label="Fondo de la ventana del estudio" hidden>
-<b>🎨 Fondo de la ventana</b>
-<div class="seg4" role="group" aria-label="Tipo de fondo">
-<button type="button" data-bgm="oscuro">🌑 Oscuro</button><button type="button" data-bgm="camara">📷 Cámara</button><button type="button" data-bgm="video">🎞 Video</button><button type="button" data-bgm="obs">🟪 OBS</button></div>
+<div id="stBgPop" class="stbgpop" role="dialog" aria-label="Estilo y fondo de la ventana del estudio" hidden>
+<b>🎨 Estilo de la ventana</b>
+<div class="thgrid" role="group" aria-label="Estilo"><button type="button" data-th="oscuro"><i>🌑</i><span>Oscuro</span></button><button type="button" data-th="transparente"><i>🫥</i><span>Transparente</span></button><button type="button" data-th="luces"><i>✨</i><span>Luces doradas</span></button><button type="button" data-th="celeste"><i>🩵</i><span>Celeste claro</span></button><button type="button" data-th="claro"><i>☀️</i><span>Claro</span></button><button type="button" data-th="neon"><i>💜</i><span>Neón</span></button><button type="button" data-th="navidad"><i>🎄</i><span>Navidad</span></button><button type="button" data-th="dorado"><i>👑</i><span>Dorado</span></button><button type="button" data-th="noche"><i>🌌</i><span>Noche</span></button><button type="button" data-th="menta"><i>🌿</i><span>Menta</span></button></div>
+<label for="stAlpha">Transparencia de los cuadros <output id="stAlphaV">60%</output></label><input type="range" id="stAlpha" min="0" max="95" step="5" value="60">
+<b>🖼 Fondo detrás</b>
+<div class="seg4" role="group" aria-label="Fondo detrás"><button type="button" data-bgm="oscuro">🌑 Nada</button><button type="button" data-bgm="camara">📷 Cámara</button><button type="button" data-bgm="video">🎞 Video</button><button type="button" data-bgm="obs">🟪 OBS</button></div>
 <div class="bgrow" data-for="camara"><label for="stCam">Cámara (también el celular con DroidCam o Enlace móvil)</label><select id="stCam"><option value="">Cámara predeterminada</option></select></div>
 <div class="bgrow" data-for="video"><button type="button" id="stVidPick">📂 Elegir video de la laptop</button><small id="stVidName">Ningún video</small><input type="file" id="stVidFile" accept="video/*" hidden></div>
-<div class="bgrow" data-for="obs"><small>El fondo se pinta de <b>magenta</b>. En OBS, a la captura de esta ventana agrégale el filtro <b>«Clave de color»</b> → Personalizado → <b>#FF00FF</b>. Todo lo magenta desaparece y se ve tu cámara o video de OBS detrás de las canciones.</small></div>
-<label for="stAlpha">Transparencia de los cuadros <output id="stAlphaV">60%</output></label><input type="range" id="stAlpha" min="0" max="95" step="5" value="60">
+<div class="bgrow" data-for="obs"><small>Fondo <b>magenta</b>: en OBS, a la captura de esta ventana agrégale el filtro <b>«Clave de color»</b> → Personalizado → <b>#FF00FF</b> y quedará transparente.</small></div>
+<b>📐 Tamaño</b>
+<div class="seg3" role="group" aria-label="Tamaño"><button type="button" data-sz="normal">🖥 Normal</button><button type="button" data-sz="celular">📱 Celular</button><button type="button" id="stPip">📌 Encima de todo</button></div>
+<small>Arrastra la ventana desde su barra de arriba para ubicarla donde quieras. «Encima de todo» abre una ventanita tamaño celular que flota sobre cualquier programa, video o página.</small>
 </div>
 <video id="stFx" class="stfx" src="assets/marca/borde-dorado.mp4" muted loop playsinline preload="none" hidden aria-hidden="true"></video>
 </body></html>
