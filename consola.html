@@ -231,6 +231,18 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 .rz-tb{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}.rz-tb input{width:100%;accent-color:var(--acc)}
 .rz-ftb.on{background:#000;border-color:#fff;color:#fff;animation:blink 1s steps(2) infinite}@keyframes blink{50%{border-color:#ff5a5f}}
 .rz-clk{margin-top:auto;text-align:center;background:#05080f;border:1px solid #1f8a4c88;border-radius:9px;padding:8px}.rz-clk b{display:block;font:700 24px/1.1 var(--mono);color:#7ee2a0}.rz-clk small{font-size:11px;letter-spacing:.1em;color:var(--mut)}.rz-clk small.on{color:#ff8a92;font-weight:700}
+.rz-src{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.rz-src summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;list-style:none}.rz-src summary::-webkit-details-marker{display:none}.rz-src summary h2{margin:0;font-size:16px}.rz-src summary h2::before{content:'▸ ';color:var(--acc2)}.rz-src[open] summary h2::before{content:'▾ '}
+.mcw{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:12px;margin-top:12px}.mcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcc,.mcm{background:#0d1626;border:1px solid var(--line2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.mch{display:flex;align-items:center;justify-content:space-between;gap:8px}.mcc input[type=text],.mcc select,.mcm input[type=text],.mcm input[type=url]{width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line2);background:#0b1322;color:#fff;font:13.5px var(--f)}.mch select{width:auto;max-width:62%}
+.mcl{display:flex;gap:6px;flex-wrap:wrap}.mcl button,.mdc button{padding:6px 9px;font-size:12.5px}.mcc .fine,.mcm .fine{margin:0;font-size:12px}
+.mdt{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:var(--mut)}.mdt:empty{display:none}.mdt img,.mdt video{width:100%;height:100%;object-fit:contain}
+.mdbtn{display:block;text-align:center;padding:9px;border-radius:9px;border:1px solid var(--line2);background:#1b5e3c;cursor:pointer;font-weight:600;font-size:13.5px}.mdu{display:flex;gap:6px}.mdc{display:flex;gap:6px;flex-wrap:wrap}
+.src .mt{position:absolute;overflow:hidden;background:#05070f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;font-size:.8em}.src .mt.win{border:2px solid #ffd76a;border-radius:6px}
+.src .mt video,.src .mt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.src .mmt video,.src .mmt img{object-fit:contain}.src .mt video.mir{transform:scaleX(-1)}
+.src .mt .mnm{position:absolute;left:4%;bottom:5%;font-style:normal;font-size:.75em;font-weight:700;background:#b3122ae6;border-left:3px solid #ffd76a;padding:1px 5px;border-radius:2px 5px 5px 2px}
+.src .mt .mh{position:absolute;left:0;right:0;top:0;font-style:normal;font-size:.7em;font-weight:800;background:#d3233a;padding:2px 5px;text-align:left}
+@media (max-width:1200px){.mcw{grid-template-columns:1fr}}@media (max-width:700px){.mcg{grid-template-columns:1fr}}
 .rz-bot{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;margin-top:14px}
 .rz-ih{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.rz-ih h2,.rz-side h2{margin:0;font-size:16px}
 .rz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
@@ -244,7 +256,7 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 .src .e{font-size:2.2em;line-height:1}.src b{font-size:1em}.src small{font-size:.75em;color:#ffd9c4}.rz-scr .src{font-size:22px}.rz-th .src{font-size:12px}
 .src.sl{background:radial-gradient(circle at 50% 40%,#1a2846,#070b14 70%)}.src.sl img{width:46%}.src.blk{background:#000;color:#777}
 .src video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.src video.mini{inset:auto 4% 6% auto;width:30%;height:30%;border:2px solid #ffd76a;border-radius:6px}
-.src video.mir{transform:scaleX(-1)}.src .lbl{position:absolute;left:3%;bottom:5%;font-size:.6em;background:#000a;padding:2px 6px;border-radius:4px}
+.src video.mir{transform:scaleX(-1)}.src .lbl.lt{bottom:auto;top:5%;z-index:2}.src .lbl{position:absolute;left:3%;bottom:5%;font-size:.6em;background:#000a;padding:2px 6px;border-radius:4px}
 .rz-side{display:flex;flex-direction:column;gap:12px}.rz-ov,.rz-au{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .rz-ovg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.rz-ovg button{font-size:13px}
 .rz-fd{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center;margin-top:10px;font-size:13px}.rz-fd input{width:100%;accent-color:var(--acc)}.rz-fd b{font-family:var(--mono);font-size:12px;color:var(--mut)}
@@ -447,6 +459,18 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
  <section class="rz-mon pgm"><div class="rz-mh"><b>AL AIRE</b><span id="pgmN">—</span></div><div class="rz-scr" id="pgmScr"></div></section>
 </div>
 <div class="rz-bot">
+ <details class="rz-src" id="rzSrc" open><summary><h2>📹 Cámaras, celulares y ventana de imagen o video</h2><span class="fine">Podcast, entrevistas y noticiero: configura aquí las fuentes; luego elígelas abajo en Entradas.</span></summary>
+  <div class="mcw"><div class="mcg" id="mcCams"></div>
+  <div class="mcm"><b>🎞 Ventana (imagen o video)</b>
+   <div class="mdt" id="mdThumb"></div><p class="fine" id="mdName">La ventana está vacía.</p>
+   <label class="mdbtn">🖼 Abrir imagen o video de la laptop<input type="file" id="mdFile" accept="image/*,video/*" hidden></label>
+   <div class="mdu"><input type="url" id="mdUrl" placeholder="O pega un enlace: imagen, video .mp4 o YouTube" aria-label="Enlace de imagen o video"><button type="button" id="mdGo">Cargar</button></div>
+   <input type="text" id="mcTitle" maxlength="70" placeholder="Título de la ventana, ej.: EN VIVO DESDE CUSCO" aria-label="Título de la ventana">
+   <div class="mdc"><button type="button" id="mdPlay">⏸ Pausa</button><button type="button" id="mdRe">⏮ Desde el inicio</button><button type="button" id="mdMute">🔊 Con sonido</button><button type="button" id="mdClear">✕ Vaciar</button></div>
+   <div class="rz-fd"><span>Volumen del video</span><input type="range" id="mdVol" min="0" max="100" aria-label="Volumen del video de la ventana"><b id="mdVolT">80%</b></div>
+   <label class="chk"><input type="checkbox" id="mdLoop" checked> Repetir el video</label>
+   <label class="chk"><input type="checkbox" id="mcNames" checked> Mostrar los nombres sobre las cámaras</label></div></div>
+ </details>
  <section class="rz-ins"><div class="rz-ih"><h2>🎛 Entradas</h2><span class="fine">Clic: vista previa · ▶: al aire directo · Doble clic: corte · Teclas 1–9 en esta pestaña</span></div><div class="rz-grid" id="rzGrid"></div></section>
  <section class="rz-side">
   <div class="rz-ov"><h2>🧩 Capas</h2><div class="rz-ovg"><button type="button" data-ov="logo">Logo en esquina</button><button type="button" data-ov="rot">Rótulo</button><button type="button" data-ov="cinta">Cinta</button><button type="button" data-ov="clima">Clima</button><button type="button" data-ov="hora">Hora</button><button type="button" data-ov="id">ID CUBAS TV</button></div></div>
@@ -511,5 +535,5 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs16"></script><script defer src="realizacion.js?v=rz1"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs17"></script><script defer src="realizacion.js?v=rz2"></script>
 </body></html>

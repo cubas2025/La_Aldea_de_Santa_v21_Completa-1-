@@ -14,7 +14,7 @@ const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%
 const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB=LS('hab')||'auto';
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
 function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
-  cam:{on:!!S.lay,layout:S.lay,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
+  cam:{on:!!S.lay,layout:S.lay,esc:S.esc||'c1',mc:S.mc||null,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
 let PRI='';const TVS={};

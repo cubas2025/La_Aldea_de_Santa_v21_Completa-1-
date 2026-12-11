@@ -21,9 +21,17 @@ const MODOS=[['programa','📺','Programación','La parrilla del canal'],['color
 const COLS={programa:'#1d3a66,#0b1730',colores:'#7a3d8c,#2b1236',musica:'#14607a,#0a2533',mundo:'#1f6b45,#0b2a1b',ninos:'#b5651d,#3d1f08',biblia:'#6b5a1f,#2a2208',
   quiz:'#7a1f3d,#2b0a16',biblioteca:'#3d3d7a,#15152b',terror:'#3a1010,#0a0303',medianoche:'#24245a,#08081e'};
 const IN=[
-  {id:'cam1',e:'📹',n:'Cámara 1',s:'Tu cara · pantalla completa',k:'CAM',lay:'full'},
-  {id:'cam2',e:'📱',n:'Cámara 2',s:'Celular o mesa · pantalla completa',k:'CAM',lay:'full',sw:true},
-  {id:'dos',e:'🎥',n:'Dos cámaras',s:'Manos en grande + tu cara',k:'CAM',lay:'dos'},
+  {id:'cam1',e:'📹',n:'Cámara 1',s:'Pantalla completa',k:'CAM',lay:'multi',esc:'c1'},
+  {id:'cam2',e:'📱',n:'Cámara 2',s:'Pantalla completa',k:'CAM',lay:'multi',esc:'c2'},
+  {id:'cam3',e:'📱',n:'Cámara 3',s:'Pantalla completa',k:'CAM',lay:'multi',esc:'c3'},
+  {id:'cam4',e:'📱',n:'Cámara 4',s:'Pantalla completa',k:'CAM',lay:'multi',esc:'c4'},
+  {id:'lado',e:'👥',n:'Lado a lado',s:'Cámaras 1 y 2 · podcast',k:'CAM',lay:'multi',esc:'lado'},
+  {id:'mosaico',e:'🔲',n:'Mosaico 2×2',s:'Las 4 cámaras',k:'CAM',lay:'multi',esc:'mosaico'},
+  {id:'main2',e:'🖼',n:'Principal + 2',s:'Cámara 1 grande, 2 y 3 en ventanitas',k:'CAM',lay:'multi',esc:'main2'},
+  {id:'noticia',e:'📰',n:'Noticiero',s:'Cámara 1 + ventana',k:'CAM',lay:'multi',esc:'noticia'},
+  {id:'entrevista',e:'🎙',n:'Entrevista + ventana',s:'Cámaras 1 y 2 + ventana',k:'CAM',lay:'multi',esc:'entrevista'},
+  {id:'ventana',e:'🎞',n:'Ventana completa',s:'La imagen o el video',k:'CAM',lay:'multi',esc:'m'},
+  {id:'dos',e:'🎥',n:'Manos + cara',s:'Cámara 2 grande + tu cara',k:'CAM',lay:'dos'},
   {id:'pip',e:'🪟',n:'Cámara + programa',s:'Ventanita sobre el programa',k:'CAM',lay:'pip'},
   {id:'libre',e:'✋',n:'Cámara libre',s:'Donde la pusiste en Estudio',k:'CAM',lay:'libre'},
   ...MODOS.map(([m,e,n,s])=>({id:m,e,n,s,k:'PROG',m})),
@@ -48,17 +56,18 @@ function srcHtml(x,big){if(!x)return '<div class="src blk"><b>Sin señal</b></di
     return `<div class="src" style="background:linear-gradient(135deg,${c})"><span class="e">${x.e}</span><b>${esc(x.n)}</b><small>${esc(sub)}</small></div>`;}
   const L=C.last,pm=L?(L.prog?'programa':L.mode):'programa',p=byId(pm)||byId('programa'),c=COLS[p.m]||'#1d3a66,#0b1730';
   const mir=S.mirror?' mir':'';
+  if(x.lay==='multi')return multiHtml(x);
   if(x.lay==='full')return `<div class="src"><video muted playsinline data-dev="${x.sw?'2':'1'}" class="${mir}"></video><span class="lbl">${x.e} ${esc(x.n)}</span></div>`;
   if(x.lay==='dos')return `<div class="src"><video muted playsinline data-dev="2"></video><video muted playsinline data-dev="1" class="mini${mir}"></video><span class="lbl">🎥 Dos cámaras</span></div>`;
   return `<div class="src" style="background:linear-gradient(135deg,${c})"><span class="e">${p.e}</span><small>${esc(p.n)}</small><video muted playsinline data-dev="1" class="mini${mir}"></video></div>`;}
-function fill(el,x,big){const k=(x?.id||'')+'|'+(big?C.last?.titulo||'':'')+'|'+(x?.k==='CAM'?(C.last?.prog?'programa':C.last?.mode)+S.mirror:'');if(el._k===k)return;el._k=k;
-  el.innerHTML=srcHtml(x,big);if(!visible())return;el.querySelectorAll('video[data-dev]').forEach(v=>attach(v,v.dataset.dev==='2'?S.d2:S.d1));}
+function fill(el,x,big){const k=(x?.id||'')+'|'+(big?C.last?.titulo||'':'')+'|'+(x?.k==='CAM'?(C.last?.prog?'programa':C.last?.mode)+S.mirror+(x.lay==='multi'?JSON.stringify(mcOut())+(MED.prev||''):''):'');if(el._k===k)return;el._k=k;
+  el.innerHTML=srcHtml(x,big);if(!visible())return;el.querySelectorAll('video[data-dev]').forEach(v=>attach(v,v.dataset.dev==='2'?S.d2:v.dataset.dev==='1'?S.d1:v.dataset.dev.slice(3)));}
 const visible=()=>!$('#p-rz').hidden;
 
 /* ---------- Estado: vista previa y aire ---------- */
 let PVW=C.LS('rz-pvw')||'cam1',TR=C.LS('rz-tr')||'fade';
 function pgmId(){const L=C.last;if(L?.rz?.slate)return 'sl-'+L.rz.slate;
-  if(S.control&&S.lay){if(S.lay==='full')return S.sw?'cam2':'cam1';return S.lay;}
+  if(S.control&&S.lay){if(S.lay==='multi')return (IN.find(x=>x.esc===S.esc)||{}).id||'cam1';if(S.lay==='full')return S.sw?'cam2':'cam1';return S.lay;}
   if(!L)return '';return L.prog||!S.control?'programa':L.mode;}
 function grid(){const pg=pgmId();$('#rzGrid').innerHTML=IN.map((x,i)=>`<button type="button" class="rz-in${x.id===PVW?' pv':''}${x.id===pg?' pg':''}" data-in="${x.id}" aria-label="${esc(x.n)}">
   <div class="rz-th"></div><span class="tag">${x.k==='CAM'?'CÁMARA':x.k==='PLACA'?'PLACA':'EN VIVO'}</span><span class="go" data-go="${x.id}" role="button" title="Al aire directo">▶</span><div class="nm"><i>${i+1}</i>${esc(x.n)}</div></button>`).join('');
@@ -78,7 +87,7 @@ const TRN={cut:'Corte',fade:'Fundido',wipe:'Barrido CUBAS TV',iris:'Iris'};
 function apply(x){if(!x)return;
   if(x.k==='PLACA'){C.cmdTV('slate',{k:x.sl});S.control=true;}
   else{C.cmdTV('slate',{k:''});S.control=true;
-    if(x.k==='CAM'){S.lay=x.lay;S.sw=!!x.sw;C.camList();}else{S.lay='';S.sw=false;C.cmd(x.m);}}
+    if(x.k==='CAM'){S.lay=x.lay;S.esc=x.esc||'';S.sw=!!x.sw;C.camList();}else{S.lay='';S.sw=false;C.cmd(x.m);}}
   C.paint();C.hola();C.pvPaint?.();setTimeout(tally,120);}
 function take(id,tr=TR,why=''){const x=byId(id);if(!x)return;const prev=pgmId();
   if(!C.tvOk()){C.aviso?.('⚠️ Abre la ventana de transmisión para salir al aire.',true);$('#rzOut').textContent='Salida: ⚠️ sin ventana de transmisión';return;}
@@ -182,6 +191,66 @@ const MAC=[['🟠','Logo','ON',()=>ov('logo',true)],['⚪','Logo','OFF',()=>ov('
   ['📹','Cámara 1','al aire',()=>take('cam1')],['🪟','Cámara + programa','al aire',()=>take('pip')],['🎵','Cortina','cuña',()=>{C.shoot('cortina');log('Cuña: cortina');}],['↩','Devolver','al sistema',()=>$('#plSys').click()]];
 $('#mac').innerHTML=MAC.map((m,i)=>`<button type="button" data-mac="${i}">${i+1} · ${m[0]} ${esc(m[1])}<small>${esc(m[2])}</small></button>`).join('');
 $('#mac').addEventListener('click',e=>{const b=e.target.closest('[data-mac]');if(b)MAC[+b.dataset.mac][3]();});
+
+/* ---------- 📹 Fuentes: 4 cámaras (del equipo o celulares por VDO.Ninja) y la ventana de imagen o video ---------- */
+const LY={c1:[['c1',0,0,100,100]],c2:[['c2',0,0,100,100]],c3:[['c3',0,0,100,100]],c4:[['c4',0,0,100,100]],m:[['m',0,0,100,100]],
+  lado:[['c1',0,0,50,100],['c2',50,0,50,100]],mosaico:[['c1',0,0,50,50],['c2',50,0,50,50],['c3',0,50,50,50],['c4',50,50,50,50]],
+  main2:[['c1',0,0,100,100],['c2',74,40,23,23],['c3',74,65,23,23]],noticia:[['c1',3,26,32,32],['m',37,12,60,60]],
+  entrevista:[['c1',3,12,32,32],['c2',3,48,32,32],['m',37,12,60,60]]};
+const rid=()=>'ctv'+Math.random().toString(36).slice(2,10);
+let MC=(()=>{try{return JSON.parse(C.LS('mc'))}catch{return null}})()||{names:true,mt:'',cams:[0,1,2,3].map(i=>({t:i<2?'dev':'',id:'',n:i===0?'':'',mir:i===0,aud:false}))};
+MC.cams.forEach(c=>{if(!c.nid)c.nid=rid();});
+const MED={prev:'',kind:'',name:'',vol:+(C.LS('mvol-v')||80),mute:false,loop:true,play:true};
+function mcSave(){C.LS('mc',JSON.stringify(MC));C.hola();setTimeout(tally,150);}
+function mcOut(){return {names:MC.names,mt:MC.mt,cams:MC.cams.map((c,i)=>({t:c.t,n:c.n,mir:c.mir,aud:c.aud,nid:c.nid,id:c.t==='dev'?(i===0?S.d1:i===1?S.d2:c.id):''}))};}
+Object.defineProperty(S,'mc',{get:mcOut,configurable:true,enumerable:true});
+const pushUrl=c=>`https://vdo.ninja/?push=${c.nid}&webcam&quality=1&autostart${c.n?'&label='+encodeURIComponent(c.n):''}`;
+function multiHtml(x){const o=mcOut();return '<div class="src" style="background:'+(x.esc==='noticia'||x.esc==='entrevista'?'radial-gradient(circle at 68% 30%,#1c2c4d,#070b14 72%)':'#000')+'">'+(LY[x.esc]||LY.c1).map(([s,X,Y,W,H])=>{
+    const st=`left:${X}%;top:${Y}%;width:${W}%;height:${H}%`,win=W<100||H<100?' win':'';
+    if(s==='m'){const m=MED.prev?(MED.kind==='video'?`<video muted loop autoplay playsinline src="${esc(MED.prev)}"></video>`:MED.kind==='img'?`<img alt="" src="${esc(MED.prev)}">`:`<b>▶ ${esc(MED.name)}</b>`):'<b>🎞 Ventana</b>';
+      return `<div class="mt mmt${win}" style="${st}">${m}${MC.mt?`<i class="mh">${esc(MC.mt)}</i>`:''}</div>`;}
+    const i=+s.slice(1)-1,c=o.cams[i];let inner;
+    if(c.t==='dev')inner=`<video muted playsinline data-dev="${i===0?'1':i===1?'2':'id:'+esc(c.id)}" class="${c.mir?'mir':''}"></video>`;
+    else if(c.t==='ninja')inner=`<b>📱 ${esc(c.n||'Celular '+(i+1))}</b><small>por enlace</small>`;else inner=`<small>Cámara ${i+1} sin usar</small>`;
+    return `<div class="mt${win}" style="${st}">${inner}${MC.names&&c.n?`<i class="mnm">${esc(c.n)}</i>`:''}</div>`;}).join('')+`<span class="lbl lt">${x.e} ${esc(x.n)}</span></div>`;}
+async function devOpts(){let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');}catch{}
+  return ds.map((d,k)=>({id:d.deviceId,n:d.label||'Cámara '+(k+1)}));}
+async function srcPaint(){const ds=await devOpts();
+  $('#mcCams').innerHTML=MC.cams.map((c,i)=>{const cur=i===0?S.d1:i===1?S.d2:c.id;
+    return `<div class="mcc" data-i="${i}"><div class="mch"><b>Cámara ${i+1}</b><select data-f="t" aria-label="Tipo de la cámara ${i+1}"><option value="">Sin usar</option><option value="dev"${c.t==='dev'?' selected':''}>De este equipo (USB, DroidCam…)</option><option value="ninja"${c.t==='ninja'?' selected':''}>Celular o invitado (enlace)</option></select></div>
+    <input type="text" data-f="n" maxlength="30" value="${esc(c.n)}" placeholder="Nombre en pantalla, ej.: ${i===0?'Rolando · CUBAS TV':'Invitado'}" aria-label="Nombre de la cámara ${i+1}">
+    ${c.t==='dev'?`<select data-f="id" aria-label="Dispositivo de la cámara ${i+1}"><option value="">Predeterminada</option>${ds.map(d=>`<option value="${esc(d.id)}"${d.id===cur?' selected':''}>${esc(d.n)}</option>`).join('')}</select><label class="chk"><input type="checkbox" data-f="mir"${c.mir?' checked':''}> Efecto espejo</label>`:''}
+    ${c.t==='ninja'?`<div class="mcl"><button type="button" data-a="copy">📋 Copiar enlace</button><button type="button" data-a="wa">💬 WhatsApp</button><button type="button" data-a="new" title="Crea un enlace nuevo (el anterior deja de servir)">🔄</button></div><label class="chk"><input type="checkbox" data-f="aud"${c.aud?' checked':''}> Usar su audio (invitado que habla)</label><p class="fine">Abre el enlace en el celular, toca «Start» y permite la cámara. Llega en unos segundos.</p>`:''}</div>`;}).join('');
+  $('#mcNames').checked=MC.names!==false;$('#mcTitle').value=MC.mt||'';}
+$('#mcCams')?.addEventListener('change',e=>{const card=e.target.closest('[data-i]');if(!card)return;const i=+card.dataset.i,c=MC.cams[i],f=e.target.dataset.f;
+  if(f==='t'){c.t=e.target.value;if(c.t==='dev')C.camList();srcPaint();}
+  else if(f==='id'){if(i===0){S.d1=e.target.value;C.LS('cam1',S.d1);}else if(i===1){S.d2=e.target.value;C.LS('cam2',S.d2);}else c.id=e.target.value;}
+  else if(f==='mir')c.mir=e.target.checked;else if(f==='aud')c.aud=e.target.checked;mcSave();});
+$('#mcCams')?.addEventListener('input',e=>{if(e.target.dataset.f!=='n')return;MC.cams[+e.target.closest('[data-i]').dataset.i].n=e.target.value.slice(0,30);clearTimeout(srcPaint.t);srcPaint.t=setTimeout(mcSave,400);});
+$('#mcCams')?.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,c=MC.cams[i];
+  if(b.dataset.a==='new'){c.nid=rid();mcSave();srcPaint();log(`Cámara ${i+1}: enlace nuevo`);return;}
+  const u=pushUrl(c);if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(u);b.textContent='✅ Copiado';}catch{prompt('Copia este enlace:',u);}setTimeout(()=>b.textContent='📋 Copiar enlace',1800);}
+  else window.open('https://wa.me/?text='+encodeURIComponent(`📹 Únete a la transmisión de CUBAS TV como cámara ${i+1}${c.n?' ('+c.n+')':''}. Abre este enlace en tu celular, toca «Start» y permite la cámara:\n${u}`),'_blank','noopener');});
+$('#mcNames')?.addEventListener('change',e=>{MC.names=e.target.checked;mcSave();});
+$('#mcTitle')?.addEventListener('input',e=>{MC.mt=e.target.value.slice(0,70);clearTimeout(srcPaint.t2);srcPaint.t2=setTimeout(mcSave,400);});
+/* Ventana: imagen o video de la laptop, o un enlace (imagen, video o YouTube) */
+function medCtl(x={}){Object.assign(MED,x);C.cmdTV('media-ctl',{play:MED.play,vol:MED.vol,mute:MED.mute,loop:MED.loop,...(x.restart?{restart:true}:{})});
+  $('#mdPlay').textContent=MED.play?'⏸ Pausa':'▶ Reproducir';$('#mdMute').textContent=MED.mute?'🔇 Sin sonido':'🔊 Con sonido';$('#mdVolT').textContent=MED.vol+'%';}
+function medLoaded(name){$('#mdName').textContent=name?'En la ventana: '+name:'La ventana está vacía.';$('#mdThumb').innerHTML=MED.prev?(MED.kind==='video'?`<video muted loop autoplay playsinline src="${esc(MED.prev)}"></video>`:MED.kind==='img'?`<img alt="" src="${esc(MED.prev)}">`:`<span>▶ ${esc(name)}</span>`):'';setTimeout(tally,100);
+  if(!C.tvOk())C.aviso?.('⚠️ Abre la ventana de transmisión para que reciba la imagen o el video.',true);}
+$('#mdFile')?.addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const kind=f.type.startsWith('video')?'video':f.type.startsWith('image')?'img':'';
+  if(!kind){$('#mdName').textContent='⚠️ Ese archivo no es una imagen ni un video.';return;}
+  if(MED.prev&&MED.own)URL.revokeObjectURL(MED.prev);MED.prev=URL.createObjectURL(f);MED.own=true;MED.kind=kind;MED.name=f.name;MED.play=true;
+  C.cmdTV('media-file',{file:f,kind});medCtl();medLoaded(f.name);log('Ventana: '+f.name);e.target.value='';});
+$('#mdGo')?.addEventListener('click',()=>{const u=$('#mdUrl').value.trim();if(!/^https:\/\//.test(u)){$('#mdName').textContent='⚠️ Pega un enlace que empiece con https://';return;}
+  const yt=/(youtu\.be\/|youtube\.com\/)/.test(u);if(MED.prev&&MED.own)URL.revokeObjectURL(MED.prev);MED.own=false;MED.kind=yt?'yt':/\.(mp4|webm|m4v|mov)(\?|$)/i.test(u)?'video':'img';MED.prev=yt?'':u;MED.name=yt?'Video de YouTube':u.split('/').pop().slice(0,60);MED.play=true;
+  C.cmdTV('media-url',{url:u});medCtl();medLoaded(MED.name);log('Ventana: '+MED.name);});
+$('#mdPlay')?.addEventListener('click',()=>medCtl({play:!MED.play}));$('#mdRe')?.addEventListener('click',()=>medCtl({play:true,restart:true}));
+$('#mdMute')?.addEventListener('click',()=>medCtl({mute:!MED.mute}));$('#mdLoop')?.addEventListener('change',e=>medCtl({loop:e.target.checked}));
+$('#mdVol')?.addEventListener('input',e=>{C.LS('mvol-v',e.target.value);medCtl({vol:+e.target.value});});
+$('#mdClear')?.addEventListener('click',()=>{C.cmdTV('media-clear');if(MED.prev&&MED.own)URL.revokeObjectURL(MED.prev);MED.prev='';MED.kind='';MED.name='';medLoaded('');log('Ventana vaciada');});
+if($('#mdVol')){$('#mdVol').value=MED.vol;$('#mdVolT').textContent=MED.vol+'%';}
+srcPaint();
 
 /* ---------- Ciclo ---------- */
 document.addEventListener('consola-estado',()=>{if(visible()){tally();ovPaint();}});

@@ -69,8 +69,8 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)));}
-let dispDuck=1,extDJ=0,extTitle='',rzMute=0;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)*mediaDuck));}
+let dispDuck=1,extDJ=0,extTitle='',rzMute=0,mediaDuck=1;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -2278,6 +2278,11 @@ function onCmd(d){
     fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin',fundido:true});hostState(true);}},60);}
   else if(d.cmd==='disparo'&&DISPAROS[d.k])disparo(d.k);
   else if(d.cmd==='trans')rzTrans(d.k,d.ms);
+  else if(d.cmd==='media-file'&&d.file instanceof Blob){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA={kind:d.kind==='video'?'video':'img',url:URL.createObjectURL(d.file),own:true};MCTL.play=true;mediaPaint();}
+  else if(d.cmd==='media-url'&&/^https:\/\//.test(String(d.url||''))){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);const u=String(d.url);MEDIA={kind:ytId(u)?'yt':/\.(mp4|webm|m4v|mov)(\?|$)/i.test(u)?'video':'img',url:u};MCTL.play=true;mediaPaint();}
+  else if(d.cmd==='media-ctl'){for(const k of ['play','mute','loop'])if(k in d)MCTL[k]=!!d[k];if(Number.isFinite(+d.vol))MCTL.vol=+d.vol;
+    const v=multiBox?.querySelector('.mm video');if(v&&d.restart){try{v.currentTime=0;}catch{}}mediaPaint();}
+  else if(d.cmd==='media-clear'){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA=null;mediaDuck=1;vol();mediaPaint();}
   else if(d.cmd==='tbar')rzTbar(+d.p);
   else if(d.cmd==='ftb'){RZ.ftb=!!d.on;rzMute=RZ.ftb?1:0;if(RZ.ftb)hush();vol();rzPaint();}
   else if(d.cmd==='ov'&&['logo','cinta'].includes(d.k)){RZ[d.k]=!!d.on;rzPaint();}
@@ -2345,6 +2350,9 @@ async function hostCam(){
   const R=$('#yt-rotulo'),RT=CONDUCTOR.rot||{};const rot=CONDUCTOR.on&&RT.on&&(RT.logo||RT.n1||RT.n2);R.hidden=!rot;
   if(rot){R.classList.toggle('logo',!!RT.logo);R.querySelector('b').innerHTML=(RT.logo?'<img src="assets/marca/cubastv.svg" alt="CUBAS TV">':'')+(RT.n1?`<em>${String(RT.n1).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c])}</em>`:'');R.querySelector('span').textContent=RT.n2||'';R.querySelector('span').hidden=!RT.n2;}
   R.classList.toggle('on-cam',!!cp);if(cp)Object.assign(R.style,{left:(cp.x+22)+'px',bottom:(cp.H-cp.y-cp.h+22)+'px',top:'auto'});else R.style.left=R.style.bottom=R.style.top='';
+  stage.classList.toggle('cam-multi',lay==='multi');
+  if(lay==='multi'){box.hidden=true;multiPaint(c);if(camKey!=='multi'){camKey='multi';box.querySelector('.c1').srcObject=box.querySelector('.c2').srcObject=null;}return;}
+  multiOff();
   const k=lay?`${lay}|${c.d1||''}|${c.d2||''}`:'';if(k===camKey)return;camKey=k;
   const v1=box.querySelector('.c1'),v2=box.querySelector('.c2'),msg=box.querySelector('.yt-cam-msg');msg.textContent='';
   if(!lay){v1.srcObject=v2.srcObject=null;camStopAll();CONDUCTOR.camErr='';return;}
@@ -2355,6 +2363,51 @@ async function hostCam(){
   hostState(true);
 }
 function djDrop(){if(dj){URL.revokeObjectURL(dj.url);dj=null;}}
+/* ---------- 📹 Varias cámaras, celulares (VDO.Ninja) y ventana de imagen o video, como en un noticiero ----------
+   La consola manda cam.layout='multi' con cam.esc (diseño) y cam.mc (las 4 fuentes). Cada fuente se queda abierta
+   mientras dure el modo, así los cortes entre cámaras son instantáneos. */
+const ML={c1:[['c1',0,0,100,100]],c2:[['c2',0,0,100,100]],c3:[['c3',0,0,100,100]],c4:[['c4',0,0,100,100]],m:[['m',0,0,100,100]],
+  lado:[['c1',0,0,50,100],['c2',50,0,50,100]],mosaico:[['c1',0,0,50,50],['c2',50,0,50,50],['c3',0,50,50,50],['c4',50,50,50,50]],
+  main2:[['c1',0,0,100,100],['c2',74,40,23,23],['c3',74,65,23,23]],noticia:[['c1',3,26,32,32],['m',37,12,60,60]],
+  entrevista:[['c1',3,12,32,32],['c2',3,48,32,32],['m',37,12,60,60]]};
+const MLV={c1:ML.c1,c2:ML.c2,c3:ML.c3,c4:ML.c4,m:ML.m,lado:[['c1',0,0,100,50],['c2',0,50,100,50]],mosaico:ML.mosaico,
+  main2:[['c1',0,0,100,100],['c2',52,46,44,14],['c3',52,62,44,14]],noticia:[['m',4,11,92,29],['c1',4,43,92,29]],
+  entrevista:[['m',4,9,92,29],['c1',4,41,45,26],['c2',51,41,45,26]]};
+const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let multiBox=null,MEDIA=null,MCTL={play:true,vol:80,mute:false,loop:true};
+function multiEl(){if(multiBox)return multiBox;multiBox=document.createElement('div');multiBox.id='yt-multi';multiBox.hidden=true;
+  multiBox.innerHTML=[0,1,2,3].map(i=>`<div class="mt" data-s="c${i+1}"><div class="ms"></div><div class="mn"></div></div>`).join('')+'<div class="mt mm" data-s="m"><div class="ms"></div><div class="mh"><i></i><span></span></div></div>';
+  stage.insertBefore(multiBox,stage.querySelector('.yt-top'));return multiBox;}
+function srcInner(s,i){
+  if(s.t==='dev')return `<video autoplay muted playsinline></video><p class="mx-err"></p>`;
+  if(s.t==='ninja'&&/^[\w-]{4,40}$/.test(s.nid||''))return `<iframe allow="autoplay;camera;microphone;fullscreen" src="https://vdo.ninja/?view=${s.nid}&solo&cleanoutput&cover&transparent${s.aud&&!SILENCIO?'':'&noaudio'}"></iframe>`;
+  return `<div class="mx"><img src="assets/marca/cubastv.svg" alt=""><small>Cámara ${i+1} sin señal</small></div>`;}
+function multiPaint(c){const mc=c.mc||{},ly=ML[c.esc]?c.esc:'c1',vert=stage.classList.contains('vertical'),L=(vert?MLV:ML)[ly];
+  const box=multiEl();box.hidden=false;box.classList.toggle('stu',ly==='noticia'||ly==='entrevista');
+  const cams=Array.isArray(mc.cams)?mc.cams.slice(0,4):[],keep=[];
+  [...box.querySelectorAll('.mt[data-s^="c"]')].forEach((el,i)=>{const s=cams[i]||{},k=JSON.stringify([s.t,s.t==='dev'?s.id||'':s.nid||'',!!s.aud]);
+    if(s.t==='dev')keep.push(s.id||'');
+    if(el._k!==k){el._k=k;el.querySelector('.ms').innerHTML=srcInner(s,i);const v=el.querySelector('video');
+      if(v)camStream(s.id||'').then(st=>{v.srcObject=st;v.play().catch(()=>{});}).catch(e=>{el.querySelector('.mx-err').textContent='📷 '+(e.name==='NotAllowedError'?'Permite la cámara en esta ventana':'No se pudo abrir la cámara '+(i+1));el._k='';});}
+    el.querySelector('.mn').textContent=s.n||'';el.classList.toggle('noname',mc.names===false||!s.n);el.classList.toggle('mir',!!s.mir&&s.t==='dev');});
+  const mm=box.querySelector('.mm');mm.querySelector('.mh span').textContent=mc.mt||'';mm.classList.toggle('notitle',!mc.mt);
+  box.querySelectorAll('.mt').forEach(el=>el.classList.remove('on','win'));
+  for(const [sl,x,y,w,h] of L){const el=box.querySelector(`.mt[data-s="${sl}"]`);Object.assign(el.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});el.classList.add('on');if(w<100||h<100)el.classList.add('win');}
+  if(ly==='lado'||ly==='mosaico')box.querySelectorAll('.mt.win').forEach(el=>el.classList.add('tile'));else box.querySelectorAll('.mt').forEach(el=>el.classList.remove('tile'));
+  camStopAll(keep);mediaPaint();}
+function multiOff(){if(!multiBox||multiBox.hidden)return;multiBox.hidden=true;multiBox.querySelectorAll('.mt[data-s^="c"]').forEach(el=>{el._k='';el.querySelector('.ms').innerHTML='';});mediaPaint();}
+/* Ventana de imagen o video */
+function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:'';}
+function mediaPaint(){if(!multiBox)return;const mm=multiBox.querySelector('.mm'),ms=mm.querySelector('.ms'),shown=!multiBox.hidden&&mm.classList.contains('on');
+  const k=MEDIA?MEDIA.kind+'|'+MEDIA.url:'';
+  if(ms._k!==k){ms._k=k;if(!MEDIA)ms.innerHTML='<div class="mx"><img src="assets/marca/cubastv.svg" alt=""><small>Ventana vacía: carga una imagen o un video desde la consola</small></div>';
+    else if(MEDIA.kind==='img')ms.innerHTML=`<img alt="" src="${escH(MEDIA.url)}">`;
+    else if(MEDIA.kind==='yt'){const id=ytId(MEDIA.url);ms.innerHTML=`<iframe allow="autoplay;encrypted-media" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&rel=0&modestbranding=1&loop=1&playlist=${id}${SILENCIO||MCTL.mute?'&mute=1':''}"></iframe>`;}
+    else{ms.innerHTML=`<video playsinline src="${escH(MEDIA.url)}"></video>`;const v=ms.querySelector('video');
+      const dk=()=>{mediaDuck=!v.paused&&!v.muted&&v.volume>0?.35:1;vol();};for(const e of ['play','pause','ended','volumechange'])v.addEventListener(e,dk);}}
+  const v=ms.querySelector('video');
+  if(v){v.loop=!!MCTL.loop;v.muted=SILENCIO||!!MCTL.mute||!soundOn;v.volume=Math.max(0,Math.min(1,(+MCTL.vol||0)/100));if(shown&&MCTL.play){if(v.paused)v.play().catch(()=>{});}else if(!v.paused)v.pause();}
+  else if(mediaDuck!==1){mediaDuck=1;vol();}}
 function hostSet(on){
   if(on===CONDUCTOR.on)return;CONDUCTOR.on=on;
   if(on){hush();}else{Object.assign(RZ,{ftb:false,logo:false,cinta:true,slate:''});rzMute=0;rzTbar(0);rzPaint();CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema
