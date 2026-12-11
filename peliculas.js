@@ -5,7 +5,9 @@
 'use strict';
 const C=window.CONSOLA;if(!C||!document.getElementById('p-cine'))return;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=C.esc,S=C.S;
-const VID=/\.(mp4|m4v|webm|mov|mkv|ogv)$/i;
+const VID=/\.(mp4|m4v|webm|mov|mkv|ogv|avi|wmv|flv|mpg|mpeg|m2v|ts|m2ts|mts|3gp|3g2|vob|f4v|asf|divx|mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|aiff?|amr|weba)$/i;
+const AUD=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|aiff?|amr|weba)$/i;
+const kindOf=x=>AUD.test(x.file)||x.type?.startsWith('audio')?'audio':'video';
 const limaT=new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const nowS=()=>limaT.format(new Date());
 const toS=h=>{const [a,b,c]=String(h).split(':').map(Number);return (a||0)*3600+(b||0)*60+(c||0);};
@@ -37,8 +39,8 @@ $('#cnDir').addEventListener('click',async()=>{if(!window.showDirectoryPicker){$
 (async()=>{try{const h=await kv('dirPeli');if(!h)return;const b=$('#cnAgain');b.hidden=false;b.textContent=`📂 Volver a abrir «${h.name}»`;
   b.onclick=async()=>{try{if((await h.requestPermission?.({mode:'read'}))==='granted')openDir(h);}catch{}};}catch{}})();
 $('#cnAdd').addEventListener('click',()=>$('#cnFiles').click());
-$('#cnFiles').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=>VID.test(f.name)||f.type.startsWith('video'));
-  fs.forEach(f=>LIB.push({id:'p'+(++seq),t:nice(f.name),file:f.name,dir:'Agregadas',f,dur:0}));e.target.value='';
+$('#cnFiles').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=>VID.test(f.name)||f.type.startsWith('video')||f.type.startsWith('audio'));
+  fs.forEach(f=>LIB.push({id:'p'+(++seq),t:nice(f.name),file:f.name,type:f.type,dir:'Agregadas',f,dur:0}));e.target.value='';
   msg(`➕ ${fs.length} video${fs.length===1?'':'s'} agregado${fs.length===1?'':'s'} a la biblioteca.`);tree();probe();});
 async function fileOf(x){if(x.f)return x.f;try{return await x.h.getFile();}catch{return null;}}
 
@@ -60,6 +62,8 @@ function tree(){const q=$('#cnQ').value.trim().toLowerCase(),box=$('#cnTree');
 $('#cnQ').addEventListener('input',tree);
 $('#cnTree').addEventListener('click',e=>{const a=e.target.closest('[data-all]');if(a){e.preventDefault();const ids=a.dataset.all.split(',');ids.forEach(id=>Q.push(id));a.textContent='✅ Agregadas';setTimeout(tree,1200);msg(`＋ ${ids.length} videos a la lista.`);list();return;}
   const b=e.target.closest('[data-add]');if(b){Q.push(b.dataset.add);msg('＋ «'+lib(b.dataset.add).t+'» a la lista.');list();}});
+$('#cnTree').addEventListener('click',async e=>{if(e.target.closest('button'))return;const f=e.target.closest('.f[data-id]');if(!f)return;
+  $$('#cnTree .f.sel').forEach(x=>x.classList.remove('sel'));f.classList.add('sel');if(!onAir)preview(lib(f.dataset.id));});
 $('#cnTree').addEventListener('dblclick',e=>{const f=e.target.closest('.f[data-id]');if(f){Q.push(f.dataset.id);list();}});
 
 /* ---------- Lista de emisión ---------- */
@@ -70,53 +74,72 @@ function list(){const tb=$('#cnRows'),s=starts();
   tb.innerHTML=Q.map((id,i)=>{const x=lib(id)||{t:'(no encontrado)',dur:0};const cls=[i===cur?'air':'',i===sel?'sel':'',i===cur+1&&cur>=0?'nx':''].join(' ');
     return `<tr class="${cls}" data-i="${i}"><td class="o">${i+1}</td><td><span class="tt">${esc(x.t)}</span>${i===cur?'<span class="onb">AL AIRE</span>':i===(cur<0?0:cur+1)?'<span class="sig">SIGUE</span>':''}</td><td class="h">${s[i]==null?'—':clk(s[i]).slice(0,5)}</td><td class="d">${x.dur?hms(x.dur):'…'}</td></tr>`;}).join('');
   const tot=Q.reduce((a,id)=>a+(lib(id)?.dur||0),0);$('#cnTot').textContent=`${Q.length} video${Q.length===1?'':'s'} · Duración total ${hms(tot)}`;nxt();}
-$('#cnRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(!r)return;sel=+r.dataset.i;list();});
+$('#cnRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(!r)return;sel=+r.dataset.i;list();if(!onAir)preview(lib(Q[sel]));});
 $('#cnRows').addEventListener('dblclick',e=>{const r=e.target.closest('tr[data-i]');if(r)play(+r.dataset.i);});
 const mv=d=>{if(sel<0||sel+d<0||sel+d>=Q.length)return;[Q[sel],Q[sel+d]]=[Q[sel+d],Q[sel]];if(cur===sel)cur+=d;else if(cur===sel+d)cur-=d;sel+=d;list();};
 $('#cnUp').addEventListener('click',()=>mv(-1));$('#cnDown').addEventListener('click',()=>mv(1));
 $('#cnDel').addEventListener('click',()=>{if(sel<0||sel===cur)return;Q.splice(sel,1);if(cur>sel)cur--;sel=Math.min(sel,Q.length-1);list();});
 $('#cnClr').addEventListener('click',()=>{if(onAir){Q.splice(0,Q.length,Q[cur]);cur=0;}else{Q.length=0;cur=-1;}sel=-1;list();});
 
+/* ---------- 📺 Monitor de la consola: vista previa, y si no hay ventana de transmisión, la película suena aquí ---------- */
+const pv=$('#cnPv');let local=false,pvUrl='',pvId='';
+const BADTXT=n=>`⚠️ El navegador no puede reproducir «${n}» (formato o códec no compatible). Conviértelo gratis a MP4 con HandBrake o VLC («Convertir/Guardar» → MP4, video H.264 y audio AAC).`;
+async function pvLoad(x,sound){const f=await fileOf(x);if(!f)return false;if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(f);pvId=x.id;
+  pv.classList.toggle('aud',kindOf(x)==='audio');pv.src=pvUrl;pv.muted=!sound;pv.volume=O.vol/100;$('#cnPvK').textContent=sound?'🔈 SUENA EN LA CONSOLA':'VISTA PREVIA';return true;}
+async function preview(x){if(!x||onAir)return;if(x.bad){msg(BADTXT(x.file),true);}
+  if(await pvLoad(x,false)){pv.currentTime=0;$('#cnT').textContent=x.t;$('#cnSub').textContent=x.dir+' · '+x.file+' · vista previa (no sale al aire)';}}
+pv.addEventListener('timeupdate',()=>{if(local&&onAir){st={cur:pv.currentTime,dur:Number.isFinite(pv.duration)?pv.duration:st.dur,paused:pv.paused,seen:Date.now()};air();}});
+pv.addEventListener('ended',()=>{if(local&&onAir)fin();});
+pv.addEventListener('error',()=>{const x=lib(pvId);if(!x)return;x.bad=true;tree();msg(BADTXT(x.file)+' Paso a la siguiente…',true);if(local&&onAir)setTimeout(fin,4000);});
+pv.addEventListener('loadedmetadata',()=>{const x=lib(pvId);if(x&&!x.dur&&Number.isFinite(pv.duration)){x.dur=pv.duration;list();}});
+function ctl(x){if(local){if('play' in x){x.play?pv.play().catch(()=>{}):pv.pause();}if(x.restart)pv.currentTime=0;if(x.seek!=null)pv.currentTime=Math.max(0,x.seek);if(x.vol!=null)pv.volume=x.vol/100;}
+  else{C.cmdTV('media-ctl',{...x,movie:true});if('play' in x){x.play?pv.play().catch(()=>{}):pv.pause();}if(x.restart)pv.currentTime=0;if(x.seek!=null)pv.currentTime=Math.max(0,x.seek);}}
+
 /* ---------- Al aire ---------- */
 function msg(t,bad){const m=$('#cnMsg');m.textContent=t;m.classList.toggle('bad',!!bad);}
 async function play(i){const id=Q[i],x=lib(id);if(!x)return;
-  if(!C.tvOk()){msg('⚠️ Abre la ventana de transmisión: las películas se ven ahí, a pantalla completa.',true);$('#cnTv').hidden=false;return;}
   const f=await fileOf(x);if(!f){msg('⚠️ No se pudo abrir «'+x.t+'». Vuelve a abrir la carpeta.',true);return;}
-  cur=i;sel=-1;onAir=true;pausa=false;st={cur:0,dur:x.dur||0,paused:false,seen:Date.now()};
-  C.cmdTV('dj-pause');C.cmdTV('media-file',{file:f,kind:'video'});
+  local=!C.tvOk();cur=i;sel=-1;onAir=true;pausa=false;st={cur:0,dur:x.dur||0,paused:false,seen:Date.now()};
+  await pvLoad(x,local);pv.currentTime=0;pv.play().catch(()=>{});
+  if(local){C.cmd('dj-pause');msg('🔈 «'+x.t+'» suena aquí, en la consola: no hay ventana de transmisión abierta. Ábrela para que salga a pantalla completa al aire.');$('#cnTv').hidden=false;log('Película en la consola: '+x.t);list();air();return;}
+  C.cmdTV('dj-pause');C.cmdTV('media-file',{file:f,kind:kindOf(x)});
   C.cmdTV('media-ctl',{play:true,vol:O.vol,mute:false,loop:false,movie:true});
   S.control=true;S.lay='multi';S.esc='m';S.sw=false;C.paint();C.hola();
   if(O.cinta)C.cmdTV('ov',{k:'cinta',on:false});if(O.logo)C.cmdTV('ov',{k:'logo',on:true});
   msg('🎞 Al aire: «'+x.t+'»');log('Película al aire: '+x.t);list();air();}
 function stop(back){if(!onAir)return;const x=lib(Q[cur]);onAir=false;pausa=false;
+  pv.pause();
+  if(local){local=false;msg('⏹ Película terminada'+(x?': «'+x.t+'»':'')+'.');cur=-1;list();air();return;}
   C.cmdTV('media-ctl',{play:false,movie:false});C.cmdTV('media-clear');
   if(O.cinta)C.cmdTV('ov',{k:'cinta',on:true});if(O.logo)C.cmdTV('ov',{k:'logo',on:false});
   if(back){S.control=false;S.lay='';S.sw=false;C.paint();C.hola();msg('↩ Fin de la lista: vuelve la programación del canal.');}
   else msg('⏹ Película terminada'+(x?': «'+x.t+'»':'')+'.');
   log('Fin de película'+(x?': '+x.t:''));cur=-1;list();air();}
 function fin(){const n=cur+1;if(O.next&&n<Q.length){play(n);return;}stop(O.back);}
-$('#cnPlay').addEventListener('click',()=>{if(onAir){pausa=!pausa;C.cmdTV('media-ctl',{play:!pausa,movie:true});air();return;}play(sel>=0?sel:0);});
+$('#cnPlay').addEventListener('click',()=>{if(onAir){pausa=!pausa;ctl({play:!pausa});air();return;}play(sel>=0?sel:0);});
 $('#cnStop').addEventListener('click',()=>stop(O.back));
 $('#cnNext').addEventListener('click',()=>{if(onAir&&cur+1<Q.length)play(cur+1);else if(!onAir&&Q.length)play(sel>=0?sel:0);});
-$('#cnRe').addEventListener('click',()=>{if(onAir)C.cmdTV('media-ctl',{restart:true,play:true,movie:true});});
-$('#cnBack').addEventListener('click',()=>{if(onAir)C.cmdTV('media-ctl',{seek:Math.max(0,st.cur-30),movie:true});});
-$('#cnFwd').addEventListener('click',()=>{if(onAir)C.cmdTV('media-ctl',{seek:st.cur+30,movie:true});});
-$('#cnBar').addEventListener('click',e=>{if(!onAir||!st.dur)return;const r=e.currentTarget.getBoundingClientRect();C.cmdTV('media-ctl',{seek:(e.clientX-r.left)/r.width*st.dur,movie:true});});
-$('#cnVol').addEventListener('input',e=>{O.vol=+e.target.value;save();$('#cnVolT').textContent=O.vol+'%';if(onAir)C.cmdTV('media-ctl',{vol:O.vol,movie:true});});
+$('#cnRe').addEventListener('click',()=>{if(onAir)ctl({restart:true,play:true});});
+$('#cnBack').addEventListener('click',()=>{if(onAir)ctl({seek:Math.max(0,st.cur-30)});});
+$('#cnFwd').addEventListener('click',()=>{if(onAir)ctl({seek:st.cur+30});});
+$('#cnBar').addEventListener('click',e=>{if(!onAir||!st.dur)return;const r=e.currentTarget.getBoundingClientRect();ctl({seek:(e.clientX-r.left)/r.width*st.dur});});
+$('#cnVol').addEventListener('input',e=>{O.vol=+e.target.value;save();$('#cnVolT').textContent=O.vol+'%';if(onAir)ctl({vol:O.vol});pv.volume=O.vol/100;});
 $('#cnTv').addEventListener('click',()=>$('#openTv')?.click());
 for(const [k,id] of [['next','cnONext'],['back','cnOBack'],['cinta','cnOCinta'],['logo','cnOLogo']]){const el=$('#'+id);el.checked=!!O[k];el.addEventListener('change',()=>{O[k]=el.checked;save();});}
 $('#cnVol').value=O.vol;$('#cnVolT').textContent=O.vol+'%';
 
-document.addEventListener('consola-media',e=>{const d=e.detail;if(!onAir)return;
+document.addEventListener('consola-media',e=>{const d=e.detail;if(!onAir||local)return;
+  if(d.t==='media'&&pvId===Q[cur]){if(Math.abs(pv.currentTime-d.cur)>1.5)pv.currentTime=d.cur;if(d.paused&&!pv.paused)pv.pause();else if(!d.paused&&pv.paused)pv.play().catch(()=>{});}
   if(d.t==='media'){st={cur:d.cur,dur:d.dur||st.dur,paused:d.paused,seen:Date.now()};const x=lib(Q[cur]);if(x&&d.dur&&!x.dur){x.dur=d.dur;list();}air();}
   else if(d.t==='media-fin')fin();
-  else if(d.t==='media-err'){msg('⚠️ La transmisión no pudo reproducir «'+(lib(Q[cur])?.t||'')+'»: el formato no es compatible. Usa MP4 (H.264) o WebM.',true);const x=lib(Q[cur]);if(x)x.bad=true;fin();}});
+  else if(d.t==='media-err'){msg(BADTXT(lib(Q[cur])?.file||'')+' Paso a la siguiente…',true);const x=lib(Q[cur]);if(x)x.bad=true;tree();setTimeout(fin,4000);}});
 
 function air(){const x=onAir?lib(Q[cur]):null;$('#cnK').textContent=onAir?(pausa||st.paused?'⏸ EN PAUSA':'▶ AL AIRE'):'⏹ SIN PELÍCULA';$('#cnK').classList.toggle('red',onAir&&!pausa);
   $('#cnT').textContent=x?x.t:'—';$('#cnSub').textContent=x?(x.dir+' · '+x.file):'Abre tu carpeta de películas, agrégalas a la lista y toca «▶ Emitir».';
   const dur=st.dur||x?.dur||0,p=dur?Math.min(1,st.cur/dur):0;$('#cnFill').style.width=(onAir?p*100:0)+'%';
   $('#cnEl').textContent=onAir?hms(st.cur):'0:00';$('#cnDur').textContent=dur&&onAir?hms(dur):'0:00';
   $('#cnLeft').textContent=onAir&&dur?hms(dur-st.cur):'--:--';$('#cnEnd').textContent=onAir&&dur?clk(toS(nowS())+(dur-st.cur)):'--:--:--';
+  $('#cnPvK').textContent=onAir?(local?'🔈 SUENA EN LA CONSOLA':'🔴 AL AIRE · espejo de la transmisión'):'VISTA PREVIA';
   $('#cnPlay').innerHTML=onAir?(pausa?'<i>▶</i><span>Seguir</span>':'<i>⏸</i><span>Pausa</span>'):'<i>▶</i><span>Emitir</span>';
   $('#cnTv').hidden=C.tvOk();}
 function nxt(){const n=onAir?cur+1:(sel>=0?sel:0),x=lib(Q[n]);$('#cnNxT').textContent=x?x.t:'—';

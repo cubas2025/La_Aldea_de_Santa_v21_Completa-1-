@@ -2278,7 +2278,7 @@ function onCmd(d){
     fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin',fundido:true});hostState(true);}},60);}
   else if(d.cmd==='disparo'&&DISPAROS[d.k])disparo(d.k);
   else if(d.cmd==='trans')rzTrans(d.k,d.ms);
-  else if(d.cmd==='media-file'&&d.file instanceof Blob){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA={kind:d.kind==='video'?'video':'img',url:URL.createObjectURL(d.file),own:true};MCTL.play=true;mediaPaint();}
+  else if(d.cmd==='media-file'&&d.file instanceof Blob){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);MEDIA={kind:d.kind==='video'||d.kind==='audio'?'video':'img',aud:d.kind==='audio',url:URL.createObjectURL(d.file),own:true};MCTL.play=true;mediaPaint();}
   else if(d.cmd==='media-url'&&/^https:\/\//.test(String(d.url||''))){if(MEDIA?.own)URL.revokeObjectURL(MEDIA.url);const u=String(d.url);MEDIA={kind:ytId(u)?'yt':/\.(mp4|webm|m4v|mov)(\?|$)/i.test(u)?'video':'img',url:u};MCTL.play=true;mediaPaint();}
   else if(d.cmd==='media-ctl'){for(const k of ['play','mute','loop','movie'])if(k in d)MCTL[k]=!!d[k];if(Number.isFinite(+d.vol))MCTL.vol=+d.vol;
     const v=multiBox?.querySelector('.mm video');if(v&&d.restart){try{v.currentTime=0;}catch{}}if(v&&Number.isFinite(+d.seek)&&d.seek!==null){try{v.currentTime=Math.max(0,+d.seek);}catch{}}mediaPaint();}
@@ -2405,7 +2405,7 @@ function mediaPaint(){if(!multiBox)return;const mm=multiBox.querySelector('.mm')
   if(ms._k!==k){ms._k=k;if(!MEDIA)ms.innerHTML='<div class="mx"><img src="assets/marca/cubastv.svg" alt=""><small>Ventana vacía: carga una imagen o un video desde la consola</small></div>';
     else if(MEDIA.kind==='img')ms.innerHTML=`<img alt="" src="${escH(MEDIA.url)}">`;
     else if(MEDIA.kind==='yt'){const id=ytId(MEDIA.url);ms.innerHTML=`<iframe allow="autoplay;encrypted-media" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&controls=0&rel=0&modestbranding=1&loop=1&playlist=${id}${SILENCIO||MCTL.mute?'&mute=1':''}"></iframe>`;}
-    else{ms.innerHTML=`<video playsinline src="${escH(MEDIA.url)}"></video>`;const v=ms.querySelector('video');
+    else{ms.innerHTML=`<video playsinline${MEDIA.aud?' poster="assets/marca/cubastv.svg" class="aud"':''} src="${escH(MEDIA.url)}"></video>`;const v=ms.querySelector('video');
       const dk=()=>{mediaDuck=!v.paused&&!v.muted&&v.volume>0?(MCTL.movie?0:.35):1;vol();};for(const e of ['play','pause','ended','volumechange'])v.addEventListener(e,dk);
       let tt=0;v.addEventListener('timeupdate',()=>{const n=Date.now();if(n-tt>900){tt=n;mediaTell(v,'media');}});
       for(const e of ['play','pause','loadedmetadata','seeked'])v.addEventListener(e,()=>mediaTell(v,'media'));

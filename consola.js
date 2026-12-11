@@ -11,7 +11,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola
 const S={control:false,manual:false,autoOn:true,autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:(LS('n1')==null||LS('n1')==='cubas.ia')?'':LS('n1'),n2:LS('n2')??'',logo:LS('rlogo')!=='0',cx:+(LS('cx')??2),cy:+(LS('cy')??49),cw:+(LS('cw')??38)};
 let seen=0,paused=false,lista=[],srcs=[],cur=-1,pide=true,last=null;
 const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
-const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB=LS('hab')||'auto';
+const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB='auto';
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
 function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
   cam:{on:!!S.lay,layout:S.lay,esc:S.esc||'c1',mc:S.mc||null,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
