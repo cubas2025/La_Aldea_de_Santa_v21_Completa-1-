@@ -501,9 +501,11 @@ $$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p
     $('#om-mus').classList.toggle('mut',+mv.value===0);$('#om-mus').textContent=+mv.value===0?'🔇':'🔊';
     const det=$('#auto').checked;$('#om-mic').classList.toggle('mut',!det);$('#om-mic').textContent=det?'🎙':'🚫';
     box.querySelector('[data-oc="mus"]').classList.toggle('act',S.control);
-    $('#airVol').value=mv.value;$('#airVolT').textContent=mv.value;}
+    $('#airVol').value=mv.value;$('#airVolT').textContent=mv.value;if(document.activeElement!==$('#airDuck'))$('#airDuck').value=dk.value;$('#airDuckT').textContent=dk.value;$('#airDuck').disabled=HAB==='manual';$('#airDuck').title=HAB==='manual'?'En modo Manual la música no baja sola: usa «Voy a hablar»':'';}
   for(const c of CH){$('#of-'+c.id).addEventListener('input',e=>{c.inp.value=c.inv?(+c.inp.min)+(+c.inp.max)-(+e.target.value):e.target.value;c.inp.dispatchEvent(new Event('input'));sync();});
     $('#of-'+c.id).addEventListener('change',()=>c.inp.dispatchEvent(new Event('change')));}
+  $('#airDuck').addEventListener('input',e=>{dk.value=e.target.value;dk.dispatchEvent(new Event('input'));dk.dispatchEvent(new Event('change'));sync();});
+  $('#airDown').addEventListener('click',()=>{$('#kDown').click();setTimeout(sync,800);});$('#airUp').addEventListener('click',()=>{$('#kUp').click();setTimeout(sync,800);});
   $('#airVol').addEventListener('input',e=>{mv.value=e.target.value;mv.dispatchEvent(new Event('input'));sync();});$('#airVol').addEventListener('change',()=>mv.dispatchEvent(new Event('change')));
   $('#om-mus').addEventListener('click',()=>{if(+mv.value>0){antes=+mv.value;mv.value=0;}else mv.value=antes||80;mv.dispatchEvent(new Event('input'));mv.dispatchEvent(new Event('change'));sync();});
   $('#om-duk').addEventListener('click',()=>{dk.value=+dk.value>0?0:22;dk.dispatchEvent(new Event('input'));sync();});

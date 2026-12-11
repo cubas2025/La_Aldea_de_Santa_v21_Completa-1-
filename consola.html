@@ -118,7 +118,10 @@ table.ev td.ty{color:var(--mut);font-size:12.5px}table.ev tr.now td{background:#
 .db{padding:3px 8px;border-radius:6px;border:1px solid var(--line);font:12px var(--mono);color:#dfe6f2;min-width:62px;text-align:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 input.vf{writing-mode:vertical-lr;direction:rtl;width:26px;height:150px;margin:0;accent-color:#4f7cff;cursor:ns-resize}
-.airf{display:flex;flex-direction:column;align-items:center;gap:4px;align-self:stretch;justify-content:flex-end;padding-left:6px;border-left:1px solid var(--line)}.airf input.vf{height:110px}.airf small{font:700 12px var(--mono);color:var(--mut)}
+.airf{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto;gap:6px 14px;align-self:stretch;padding-left:16px;border-left:1px solid var(--line)}
+.airf .af{display:flex;flex-direction:column;align-items:center;gap:5px}.airf .af small{font:700 10.5px var(--f);letter-spacing:.06em;color:var(--mut);white-space:nowrap}.airf .af b{font:800 16px var(--mono)}
+.airf input.vf{height:150px;width:34px;accent-color:var(--acc)}.airf .af:nth-child(2) input.vf{accent-color:#4fd1c5}
+.airf .ab{grid-column:1/-1;display:flex;flex-direction:column;gap:5px}.airf .ab button{padding:7px 8px;font-size:12.5px}#airDown{background:#7a2030;border-color:#ff8a92}
 .obsmx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:12px 0 6px;background:#05080f;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
 .oc{background:#121a2a;padding:0 6px 8px;display:flex;flex-direction:column;align-items:center;min-width:0}
 .oc .og{align-self:stretch;margin:0 -6px 6px;padding:3px 6px;background:#1d3a8a;text-align:center;font:700 11px var(--f);letter-spacing:.04em}.oc.act .og{background:#2a4fb0}.oc.off .og{background:#3a3f4b}
@@ -304,7 +307,10 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 <div class="air-t"><h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la lista o del explorador.</div>
 <div class="vu2" aria-label="Nivel de salida"><span>L</span><div class="leds" id="vuMus"></div><span>R</span><div class="leds" id="vuMusR"></div></div></div>
 <div class="left"><small>TIEMPO RESTANTE</small><b id="npLeft">--:--</b><span class="ends">Termina a las <b id="npEnd">--:--:--</b></span></div>
-<div class="airf"><input type="range" class="vf" id="airVol" min="0" max="100" step="1" aria-label="Volumen de la música"><small id="airVolT">80</small></div>
+<div class="airf" role="group" aria-label="Volumen para hablar">
+<div class="af"><small>🎵 MÚSICA</small><input type="range" class="vf" id="airVol" min="0" max="100" step="1" aria-label="Volumen de la música"><b id="airVolT">80</b></div>
+<div class="af"><small>🎙 AL HABLAR</small><input type="range" class="vf" id="airDuck" min="0" max="100" step="1" aria-label="Nivel de la música cuando hablas"><b id="airDuckT">22</b></div>
+<div class="ab"><button type="button" id="airDown" title="Baja la música al nivel «Al hablar»">🎙 Voy a hablar</button><button type="button" id="airUp" title="Devuelve la música al volumen de antes">🎵 Subir música</button></div></div>
 </div>
 <div class="wave" id="wave" title="Toca para saltar a ese punto"><canvas id="wv" height="70"></canvas><div class="t"><b id="tEl">0:00</b><span id="tiempo"></span><span id="tDur">0:00</span></div></div>
 </section>
@@ -535,5 +541,5 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs17"></script><script defer src="realizacion.js?v=rz2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs18"></script><script defer src="realizacion.js?v=rz2"></script>
 </body></html>
