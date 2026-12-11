@@ -1,4 +1,4 @@
-/* Biblioteca de medianoche (1:00 a 3:00 am, solo adultos): textos antiguos, esotéricos y apócrifos,
+/* Relatos de misterio: abre tu mente (1:00 a 3:00 am, solo adultos): textos antiguos, esotéricos y apócrifos,
    contados como literatura e historia de las ideas, con respeto y sin presentarlos como verdades de fe.
    Adaptaciones y paráfrasis propias de La aldea mágica a partir de textos de dominio público. Dos episodios por noche. */
 (window.ALDEA_OBRAS = window.ALDEA_OBRAS || []).push({

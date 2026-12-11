@@ -741,7 +741,7 @@ const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.lengt
 const PRES=window.ALDEA_PRESENTADOR||{},presOf=t=>PRES[String(t||'').toLowerCase()]||null;
 const P_SALUDO=['¡Hola, hola, Genios de la Aldea! Qué alegría tenerlos aquí otra vez.','Buenas, buenas, familia de La aldea mágica. Acomódense, que empieza la hora del cuento.','¡Bienvenidos! Si acabas de llegar, saluda en el chat y dinos desde qué país nos acompañas.','Aquí estamos de nuevo, junto a la chimenea de la Aldea, con una historia nueva para compartir.','Hola a todos los que nos escuchan desde casa, desde el carro o antes de dormir. Qué bueno que estén aquí.','¡Atención, Genios de la Aldea! El libro mágico se vuelve a abrir.','Bienvenidos a esta noche de cuentos. Bajen un poquito la luz y prepárense para viajar.','Hola, familia. Les tengo guardada una historia muy especial.'];
 const P_PUENTE=['Pónganse cómodos, abracen su almohada o su taza de chocolate, y escuchen con el corazón.','Si están en familia, siéntense juntos: los cuentos se disfrutan más compartidos.','Cierren un momento los ojos e imaginen el lugar donde empieza esta historia.','Escriban en el chat un emoji de libro si ya están listos para escuchar.','Y recuerden: en un buen cuento, cada detalle tiene un porqué.','Esta historia ha viajado de boca en boca durante muchos años, y hoy llega hasta ustedes.'];
-const P_DESP=['Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. En un momento, el siguiente cuento.','Gracias por quedarse conmigo. No se vayan, que en un ratito abrimos otro libro.','Si les gustó, dejen un corazón en el chat y compártanlo con alguien que quieran. Ya viene la próxima historia.','Y no lo olviden: el veinticuatro de diciembre seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos! Ahora, el siguiente cuento.'];
+const P_DESP=['Compartan La aldea mágica con sus amigos y familiares, y juntos seamos más. En un momento, el siguiente cuento.','Gracias por quedarse conmigo. No se vayan, que en un ratito abrimos otro libro.','Si les gustó, dejen un corazón en el chat y compártanlo con alguien que quieran. Ya viene la próxima historia.','Y una nota de programación: el veinticuatro de diciembre, a las cuatro y media de la mañana, hora de Perú, abrimos señal en vivo para seguir en tiempo real el recorrido de Santa por el mundo. Ahora, el siguiente cuento.'];
 function autorFrase(a){a=String(a||'').trim();if(!a)return 'un cuento de siempre';const l=a[0].toLowerCase()+a.slice(1);
   if(/^(Leyenda|Fábula|Tradición|Historia)\b/.test(a))return 'una '+l;
   if(/^(Cuento|Relato|Poema)\b/.test(a))return 'un '+l;
@@ -1772,10 +1772,10 @@ function corteEnd(silent){
 /* Tanda normal (~30 s): agenda del día + promo de un programa o un tema */
 /* Anuncios del recorrido de Santa por el mundo (24 de diciembre en vivo): salen hasta que termina el recorrido */
 const RECORRIDO=[
-  ['🛷 Santa recorre el mundo','El veinticuatro de diciembre, desde las cuatro y media de la mañana, hora de Perú, seguimos en vivo a Santa en su recorrido por el mundo. ¡Estén atentos a la transmisión!'],
+  ['🛷 Santa recorre el mundo','El veinticuatro de diciembre, desde las cuatro y media de la mañana, hora de Perú, inicia nuestra transmisión especial en vivo: seguimiento del recorrido completo de Santa, país por país, con su posición en tiempo real.'],
   ['🌍 Vuelo mágico por el mundo','Más de once mil lugares y ciento noventa y cinco países: el veinticuatro verás en vivo cómo Santa entrega regalos en cada rincón del planeta. ¡No te lo pierdas!'],
   ['🎁 Entrega de regalos en vivo','¿Cuándo pasará Santa por tu país? Descúbrelo el veinticuatro de diciembre en nuestra transmisión en vivo. Activa la campanita y comparte con tu familia.'],
-  ['⏰ Activa el recordatorio','El veinticuatro de diciembre Santa despega del Polo Norte y nosotros lo seguimos en vivo durante todo su viaje. ¡Pon tu alarma y estén atentos!'],
+  ['⏰ Activa el recordatorio','Veinticuatro de diciembre, cuatro y media de la mañana, hora de Perú: apertura de señal desde el Polo Norte y cobertura en vivo de todo el viaje de Santa. Activa la campanita para recibir el aviso.'],
   ['🗺️ ¿Por dónde va Santa?','En Nochebuena, mira en el globo mágico por dónde va Santa, cuántos regalos lleva entregados y cuánto falta para que llegue a tu ciudad.'],
   ['🦌 Rudolph ya calienta motores','Los renos ya practican su gran vuelo. El veinticuatro de diciembre, acompáñanos en vivo en el recorrido de Santa por el mundo.']];
 function cardRecorrido(n){
@@ -1808,7 +1808,7 @@ function storyGate(){
   return false;
 }
 
-/* ---------- 📚 Series por capítulos: La Biblioteca (8:15 pm), Cuentos de terror (9 pm) y Biblioteca de medianoche (1 am) ----------
+/* ---------- 📚 Series por capítulos: La Biblioteca (8:15 pm), Cuentos de terror (9 pm) y Relatos de misterio: abre tu mente (1 am) ----------
    Las obras están en obras/*.js (adaptaciones propias de obras de dominio público). Cada noche de estreno avanza un episodio
    (Medianoche: dos). El bloque se llena como un canal de TV: estreno → tanda → repetición del anterior → tanda → repetición del estreno.
    Si el bloque se llama «Repetición…», pasa el episodio de la noche anterior. Los domingos (Biblioteca y Terror): «Ponte al día»
@@ -1820,8 +1820,8 @@ const SERIES={
   terror:{n:'Cuentos de terror',e:'🕯️',k:1,dom:true,base:0,cuando:'mañana a las nueve de la noche',
     saludo:'Bienvenidos a Cuentos de terror, aquí en La aldea mágica.',
     aviso:'Un aviso antes de empezar: este programa es para mayores de doce años. Si eres pequeño, pide a un adulto que te acompañe. Y ahora… apaguen la luz, si se atreven.'},
-  medianoche:{n:'Biblioteca de medianoche',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
-    saludo:'Bienvenidos a la Biblioteca de medianoche.',
+  medianoche:{n:'Relatos de misterio: abre tu mente',e:'🌒',k:2,dom:false,base:.12,cuando:'mañana a la una de la madrugada',
+    saludo:'Bienvenidos a Relatos de misterio. Esta noche, abre tu mente.',
     aviso:'Este es un programa para adultos, fuera del horario infantil: textos antiguos, filosofía, misterio y amor, para quienes disfrutan de las lecturas de madrugada.'}
 };
 const SER_SKIP=['12-24','12-25'],SER_DESDE=Date.UTC(2026,11,11);   // primer estreno: viernes 11 de diciembre de 2026
@@ -1888,7 +1888,7 @@ function serialTick(){
 }
 function serTicker(){const S=SERIES[mode];const L=serEps(mode);const {n}=serNight(mode,Date.now());const x=L.length?L[(n*S.k)%L.length]:null;
   return [`${S.e} ${S.n}`,x?`📖 Esta noche: «${x.o.titulo}», de ${x.o.autor} · Episodio ${x.i+1} de ${x.n}: ${x.ep.t}`:'',
-    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Biblioteca de medianoche: de 1:00 a 3:00 am · Solo para adultos',
+    mode==='biblioteca'?'📚 Estrenos de lunes a sábado a las 8:15 pm (hora de Perú) · Domingo: Ponte al día':mode==='terror'?'🕯️ Cuentos de terror: de lunes a sábado a las 9:00 pm · Domingo: maratón de la semana · Para mayores de 12 años':'🌒 Relatos de misterio: abre tu mente · de 1:00 a 3:00 am · Solo para adultos',
     '💬 Escribe en el chat qué te pareció el episodio','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].filter(Boolean).join('     ✦     ');}
 
 /* ---------- Modos ---------- */
@@ -2002,7 +2002,7 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): ¡sigue EN VIVO el recorrido de Santa por el mundo! Estén atentos a la transmisión':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
+function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
 function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
