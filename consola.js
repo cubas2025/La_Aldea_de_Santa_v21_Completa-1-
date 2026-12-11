@@ -18,6 +18,8 @@ function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
 let PRI='';const TVS={};
+/* Cartel EN VIVO: solo se toca si cambia (evita parpadeos) */
+function oaSet(c,t){const oa=document.getElementById('onair');if(!oa)return;if(oa.className!==c)oa.className=c;if(oa.textContent!==t)oa.textContent=t;}
 ch.onmessage=e=>{const d=e.data;
   if(d?.tv){const n=Date.now();TVS[d.tv]={t:n,mudo:!!d.mudo};const P=TVS[PRI];if(!P||n-P.t>5000||(P.mudo&&!d.mudo))PRI=d.tv;if(d.tv!==PRI)return;}
   if(d?.t==='media'||d?.t==='media-fin'||d?.t==='media-err'){document.dispatchEvent(new CustomEvent('consola-media',{detail:d}));return;}
@@ -40,11 +42,11 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   if(d.prox){$('#proxH').textContent=d.prox.h;$('#proxT').textContent=`${d.prox.e||''} ${d.prox.t}`.trim();}
   if(d.ahora)$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;
   if(d.hoy){hoyList(d.hoy);evList(d.hoy);}
-  if(d.solo){const oa=$('#onair');oa.className='onair live';oa.textContent='🔈 SUENA EN LA CONSOLA';qList();return;}
-  const oa=$('#onair');oa.className='onair '+(d.on?'live':'');oa.textContent=d.on?'EN VIVO · TÚ':'EN VIVO · SISTEMA';
+  if(d.solo){oaSet(soloOn?'onair live':'onair off',soloOn?'🔈 SUENA EN LA CONSOLA':'FUERA DEL AIRE');qList();return;}
+  oaSet('onair '+(d.on?'live':''),d.on?'EN VIVO · TÚ':'EN VIVO · SISTEMA');
   const e2=$('#estado');e2.className='';const eh=`Transmisión: <b>conectada</b> · ${esc(d.titulo||d.mode||'')}${d.on?' · 🎛 <b>tú tienes el control</b>':' · 🤖 sistema'}`;if(e2._h!==eh){e2._h=eh;e2.innerHTML=eh;}
   qList();}
-setInterval(()=>{if(Date.now()-seen>6000){const e=$('#estado');e.className='off';e.innerHTML='Transmisión: <b>no encontrada</b> · abre la ventana de transmisión en este navegador (Panel del creador → «Abrir horizontal»)';if(!soloOn){const oa=$('#onair');oa.className='onair off';oa.textContent='FUERA DEL AIRE';}}$('#solo').hidden=tvOk();sysList();},2000);
+setInterval(()=>{if(Date.now()-seen>6000){const e=$('#estado');e.className='off';e.innerHTML='Transmisión: <b>no encontrada</b> · abre la ventana de transmisión en este navegador (Panel del creador → «Abrir horizontal»)';if(!soloOn)oaSet('onair off','FUERA DEL AIRE');}$('#solo').hidden=tvOk();sysList();},2000);
 /* Pestañas */
 $$('[role=tab]').forEach(t=>t.addEventListener('click',()=>tab(t.id)));
 function tab(id){$$('[role=tab]').forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);$('#'+t.getAttribute('aria-controls')).hidden=!on;});LS('tab',id);}
