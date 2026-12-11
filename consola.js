@@ -380,6 +380,11 @@ document.addEventListener('dragstart',e=>{const t=e.target.closest?.('#tree .f')
   const r=e.target.closest?.('#queue tr[data-q]');if(r){dragging=true;e.dataTransfer.setData('text/plain','mv:'+r.dataset.q);e.dataTransfer.effectAllowed='move';}});
 document.addEventListener('dragend',()=>{dragging=false;$$('#queue tr.drop').forEach(x=>x.classList.remove('drop'));qKey='';qList();});
 const qw=document.querySelector('.qwrap');
+/* Soltar una canción del explorador sobre «En el aire» = suena ahora */
+(()=>{const air=document.querySelector('.page.emi .air')||document.querySelector('.air');if(!air)return;
+  air.addEventListener('dragover',e=>{if(!dragging){e.preventDefault();air.classList.add('dropok');}});
+  air.addEventListener('dragleave',e=>{if(!air.contains(e.relatedTarget))air.classList.remove('dropok');});
+  air.addEventListener('drop',e=>{air.classList.remove('dropok');const v=e.dataTransfer.getData('text/plain')||'';if(!v.startsWith('add:'))return;e.preventDefault();const it=itemOf(v.slice(4));if(it){playItem(it);aviso(`▶ «${it.t||''}» al aire.`);}});})();
 qw.addEventListener('dragover',e=>{e.preventDefault();$$('#queue tr.drop').forEach(x=>x.classList.remove('drop'));e.target.closest('#queue tr[data-q]')?.classList.add('drop');});
 qw.addEventListener('drop',e=>{e.preventDefault();const v=e.dataTransfer.getData('text/plain')||'';const r=e.target.closest('#queue tr[data-q]');let at=r?+r.dataset.q:Q.length;
   if(v.startsWith('add:')){const it=itemOf(v.slice(4));Q.splice(at,0,{...it,id:++qid});aviso(`＋ «${it.t}» a la lista.`);}
@@ -544,3 +549,19 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
 (()=>{const d=document.getElementById('evPane');if(!d)return;const L=window.CONSOLA?.LS;
   try{const v=L?L('evOpen'):localStorage.getItem('evOpen');if(v==='false'||v==='0')d.open=false;}catch{}
   d.addEventListener('toggle',()=>{try{L?L('evOpen',d.open):localStorage.setItem('evOpen',d.open?'1':'0');}catch{}});})();
+
+/* 🪟 Explorador de audio: minimizar, alargar hacia arriba y cerrar (se pliega a un lado) */
+(()=>{const P=document.getElementById('exPane');if(!P)return;const mid=P.closest('.mid'),L=window.CONSOLA?.LS||((k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola-'+k);localStorage.setItem('aldea-consola-'+k,v);}catch{}return null;});
+  let st=L('exWin')||'';
+  function place(){if(st!=='max'){P.style.cssText='';return;}P.style.cssText='';const r=(ph||P).getBoundingClientRect(),h=document.querySelector('header'),ft=document.querySelector('body>footer');
+    const top=(h?h.getBoundingClientRect().bottom:0)+8,bot=(ft?ft.getBoundingClientRect().height:0)+8;
+    P.style.left=r.left+'px';P.style.width=r.width+'px';P.style.top=top+'px';P.style.bottom=bot+'px';P.style.height='auto';P.classList.add('wmax');}
+  let ph=null;
+  function set(v){st=v;L('exWin',v);P.classList.remove('wmin','wmax','wclose');if(v==='max'){if(!ph){ph=document.createElement('div');ph.className='exPh';ph.setAttribute('aria-hidden','true');P.before(ph);}}else if(ph){ph.remove();ph=null;}mid&&mid.classList.toggle('exc',v==='close');P.style.cssText='';
+    if(v==='min')P.classList.add('wmin');else if(v==='close')P.classList.add('wclose');else if(v==='max')requestAnimationFrame(place);
+    const mx=P.querySelector('[data-w="max"]');if(mx){mx.textContent=v==='max'?'❐':'▢';mx.title=v==='max'?'Volver al tamaño normal':'Alargar hacia arriba';}
+    const mn=P.querySelector('[data-w="min"]');if(mn){mn.textContent=v==='min'?'▭':'–';mn.title=v==='min'?'Restaurar':'Minimizar';}}
+  P.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){const w=b.dataset.w;set(st===w?'':w);return;}if(e.target.closest('#exTab'))set('');});
+  addEventListener('resize',()=>{if(st==='max')place();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='max')set('');});
+  set(st);})();
