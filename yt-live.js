@@ -1614,15 +1614,23 @@ function route(m,arg,fromPase){
 const PG=window.ALDEA_PROGRAMA;
 let progOn=false,progRouting=false,progKey='',progRow=null,progData=PG?PG.normalize(null):null,progWatch=false,progCardT=0,progLastBump=0;
 const progSaid=new Set();
+/* Relatos de misterio (1 a 3 am): sus avisos se dicen con palabras de misterio, nunca con «solo adultos»
+   (también limpia una parrilla vieja guardada en /admin que todavía diga «Biblioteca de medianoche» o «solo adultos»). */
+const MISTERIO=['Cuando la casa duerme, despiertan los libros que guardan secretos.','Textos antiguos, enigmas y leyendas que cruzaron los siglos… ¿te atreves a abrir tu mente?',
+  'Hay preguntas que la humanidad lleva miles de años susurrando. Esta noche, las escuchamos juntos.','Apaga las luces y enciende la curiosidad: se abre la puerta de lo desconocido.',
+  'Piedras grabadas, libros prohibidos y voces del pasado. Lo que nunca te contaron, a la luz de una vela.','Hay historias que solo se cuentan de madrugada. Quédate, y abre tu mente.'];
+const misterioDe=n=>MISTERIO[Math.abs(Math.floor(n/60000))%MISTERIO.length];
+const fixProg=x=>x?{...x,titulo:String(x.titulo||'').replace(/\s*\(\s*solo\s+(para\s+)?adultos\s*\)/ig,'').replace(/biblioteca de medianoche/ig,'Relatos de misterio: abre tu mente'),
+  d:x.modo==='medianoche'?(PG?.MODOS?.medianoche?.d||x.d):x.d}:x;
 const plainT=s=>String(s||'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
 const tempName=s=>/^temporada/i.test(s)?s:'Temporada '+s;
 const progTalk=()=>!['cuento','cuentos','mundo'].includes(mode);   // durante un cuento con voz, el narrador no lo interrumpe
 function progTarget(now=Date.now()){
   if(!PG||!progData)return null;
   const R=PG.resolve(progData,now),ov=PG.override(progRow,now);
-  if(!ov)return {...R.now,next:R.next,later:R.later};
-  const A=PG.resolve(progData,ov.end),back={...A.now,start:ov.end};   // al terminar el especial, vuelve la parrilla
-  return {...ov,start:now,ov:true,next:back,later:[back,...A.later]};
+  if(!ov)return {...fixProg(R.now),next:fixProg(R.next),later:(R.later||[]).map(fixProg)};
+  const A=PG.resolve(progData,ov.end),back=fixProg({...A.now,start:ov.end});   // al terminar el especial, vuelve la parrilla
+  return {...fixProg(ov),start:now,ov:true,next:back,later:[back,...(A.later||[]).map(fixProg)]};
 }
 function progBump(t,first){
   progLastBump=Date.now();$$('.ys-prog-bump').forEach(x=>x.remove());
@@ -1637,7 +1645,7 @@ function progBump(t,first){
 function progCard(kind,t){
   $('#ys-prog-card')?.remove();
   /* El público ve qué sigue solo en la cinta de abajo: sin tarjetas en pantalla (queda el aviso con voz). */
-  if(kind==='next'){if(progTalk())say(`En cinco minutos: ${plainT(t.next.titulo)}. ¡No te vayas!`);refreshTicker(true);}
+  if(kind==='next'){if(progTalk())say(t.next.modo==='medianoche'?`En cinco minutos… ${misterioDe(t.next.start)} Llegan los Relatos de misterio. Abre tu mente.`:`En cinco minutos: ${plainT(t.next.titulo)}. ¡No te vayas!`);refreshTicker(true);}
   return;
   const el=document.createElement('div');el.id='ys-prog-card';el.className='ys-prog-card '+kind;
   if(kind==='next'){const n=t.next;
@@ -1718,7 +1726,7 @@ function horaDicha(ms){const L=PG.lima(ms),h=Math.floor(L.min/60),m=L.min%60;
   return `${h%12||12}${m?` y ${m}`:''} ${h<12?(h<1?'de la noche':'de la mañana'):h<19?'de la tarde':'de la noche'}`;}
 /* «mañana» si el programa es del día siguiente (hora de Perú) */
 const esManana=ms=>{const a=PG.lima(),b=PG.lima(ms);return a.d!==b.d||a.mo!==b.mo;};
-const cuandoDicho=ms=>`${esManana(ms)?'mañana ':''}a las ${horaDicha(ms)}`;
+const cuandoDicho=ms=>{const h=horaDicha(ms);return `${esManana(ms)?'mañana ':''}${/^1(\D|$)/.test(h)?'a la '+h.replace(/^1/,'una'):'a las '+h}`;};
 const cuandoTxt=ms=>`${esManana(ms)?'Mañana · ':''}${PG.ampm(ms)}`;
 const corteSay=t=>{sayCorte=true;try{return say(t);}finally{sayCorte=false;}};
 function upcoming(){const t=progTarget();return t?(t.later||[]).filter(r=>r.start>Date.now()).slice(0,3):[];}
@@ -1726,6 +1734,8 @@ function cardAgenda(){const rows=upcoming();if(!rows.length)return null;
   return {k:'📺 Más tarde en La aldea mágica · hora de Perú',html:`<ul class="ys-corte-agenda">${rows.map(r=>`<li><i>${esc(cuandoTxt(r.start))}</i><b>${esc(r.e)} ${esc(r.titulo)}</b></li>`).join('')}</ul>`,
     speech:'Más tarde en La aldea mágica: '+rows.map(r=>`${cuandoDicho(r.start)}, ${plainT(r.titulo)}`).join('; ')+'.'};}
 function cardPromo(n){const rows=upcoming();if(!rows.length)return null;const r=rows[n%rows.length];
+  if(r.modo==='medianoche'){const m=misterioDe(r.start+n*60000);return {k:`🌒 ${esManana(r.start)?'Mañana a':'A'} ${/^1:/.test(PG.ampm(r.start))?'la':'las'} ${PG.ampm(r.start)} · hora de Perú`,html:`<b class="ys-corte-big">🌒 Relatos de misterio: abre tu mente</b><p>${esc(m)}</p>`,
+    speech:`${m} Relatos de misterio: abre tu mente, ${cuandoDicho(r.start)}.`};}
   return {k:`⏰ ${esManana(r.start)?'Mañana a':'A'} las ${PG.ampm(r.start)} · hora de Perú`,html:`<b class="ys-corte-big">${esc(r.e)} ${esc(r.titulo)}</b>${r.d?`<p>${esc(r.d)}</p>`:''}`,
     speech:`No te pierdas ${plainT(r.titulo)}, ${cuandoDicho(r.start)}. ${r.d||''}`};}
 function cardTema(n){
@@ -1737,6 +1747,8 @@ function cardTema(n){
   const [h,s]=CORTE_TEMAS[n%CORTE_TEMAS.length];return {k:h,html:`<p class="ys-corte-text">${esc(s)}</p>`,speech:s};
 }
 function cardSigue(nx,prev){
+  if(nx.modo==='medianoche'){const m=misterioDe(nx.start);return {k:'🌒 A continuación',html:`<b class="ys-corte-big">🌒 Relatos de misterio: abre tu mente</b><p>${esc(m)}</p>${prev?`<small>Gracias por acompañarnos en ${esc(prev.titulo)}</small>`:''}`,
+    speech:`${prev?`Gracias por acompañarnos en ${plainT(prev.titulo)}. `:''}${m} A continuación: Relatos de misterio. Abre tu mente.`};}
   return {k:'⏭ A continuación',html:`<b class="ys-corte-big">${esc(nx.e)} ${esc(nx.titulo)}</b>${nx.d?`<p>${esc(nx.d)}</p>`:''}${prev?`<small>Gracias por acompañarnos en ${esc(prev.titulo)}</small>`:''}`,
     speech:`${prev?`Gracias por acompañarnos en ${plainT(prev.titulo)}. `:''}A continuación: ${plainT(nx.titulo)}. ${nx.d||''}`};
 }
