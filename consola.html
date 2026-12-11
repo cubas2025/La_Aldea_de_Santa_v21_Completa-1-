@@ -1,67 +1,141 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>🎛 Consola del presentador · La aldea mágica</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
+<title>🎛 Mesa de emisión · CUBAS TV</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4f1ea;font:15px/1.45 system-ui,'Segoe UI',sans-serif}
-header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:#111a33;border-bottom:1px solid #ffffff1f}
-h1{margin:0;font-size:19px;color:#ffd76a;flex:1 1 220px}h2{margin:0 0 8px;font-size:16px;color:#ffd76a}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:14px}
-section{background:#141c33;border:1px solid #ffffff1a;border-radius:14px;padding:14px}
-button{padding:9px 13px;border-radius:10px;border:0;background:#2a3554;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#1f6f43}button.big{font-size:17px;padding:12px 18px}
-#take.on{background:#d3233a}#talk{width:100%;padding:18px;font-size:19px;margin-top:6px}#talk.on{background:#d3233a;box-shadow:0 0 0 6px #d3233a55}
-label{display:block;margin:8px 0 3px;font-weight:600}select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid #ffffff40;background:#1a2238;color:#fff;font:inherit}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine{font-size:13px;opacity:.8;margin:6px 0}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+*{box-sizing:border-box}
+:root{--bg:#0d1422;--card:#141c2c;--card2:#18223a;--line:#ffffff17;--txt:#eef1f6;--mut:#94a0b8;--acc:#ff7a59;--acc2:#ffb199;--ok:#3fbf73;--warn:#e8c44a;--bad:#e5484d}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,'Segoe UI',sans-serif}
+button{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:#1d2740;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#25314f}button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#1f6f43;border-color:#3fbf7388}
+label{display:block;margin:8px 0 3px;font-weight:600}
+select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid #ffffff30;background:#101828;color:#fff;font:inherit}
+input[type=range]{accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine{font-size:13px;color:var(--mut);margin:6px 0}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+/* cabecera */
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 22px;background:#0f1729f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;margin-right:8px}.logo img{display:block;height:40px;width:auto}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:#0d1422;font-style:normal;font-size:22px}
+.logo em{font-style:normal;color:var(--acc)}
+nav.tabs{display:flex;gap:6px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
+nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600}
+nav.tabs button[aria-selected=true]{background:#1d2740;border-color:var(--line);color:#fff}
+.onair{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.08em;background:#2a1820;color:#ff9aa0;border:1px solid #e5484d55}
+.onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.onair.live{background:#3a1218;color:#ff5a60;animation:pul 1.6s infinite}@keyframes pul{50%{opacity:.6}}
+.onair.off{background:#1d2333;color:var(--mut);border-color:var(--line)}
+.clk{text-align:right;line-height:1.1}.clk b{font:800 22px/1 system-ui;font-variant-numeric:tabular-nums}.clk small{display:block;color:var(--mut);font-size:12px}
+#take{background:var(--acc);border-color:transparent;color:#1b0f0b}#take.on{background:var(--bad);color:#fff}
+.page{padding:18px 22px 10px;max-width:1700px;margin:0 auto}
+.ptitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}.ptitle h1{margin:0;font-size:30px}
+.sw{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;cursor:pointer;margin:0}
+.sw input{appearance:none;width:42px;height:22px;border-radius:11px;background:#33405e;position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--ok)}.sw input:checked::after{left:23px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(320px,1fr);gap:18px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+[role=tabpanel][hidden]{display:none}
+/* ahora suena */
+.np{position:relative}.np .k{color:var(--acc);font-size:12px;font-weight:900;letter-spacing:.14em}
+.np h3{margin:4px 0 2px;font-size:36px;line-height:1.1;word-break:break-word}.np .sub{color:var(--mut)}
+.left{position:absolute;right:20px;top:18px;text-align:right}.left small{display:block;color:var(--mut);font-size:11px;font-weight:800;letter-spacing:.14em}
+.left b{font:900 48px/1 system-ui;color:var(--acc);font-variant-numeric:tabular-nums}
+.wave{position:relative;margin:16px 0 8px;border:1px solid var(--line);border-radius:12px;background:#0f1626;padding:8px 12px 6px;cursor:pointer}
+.wave canvas{display:block;width:100%;height:86px}
+.wave .t{display:flex;justify-content:space-between;font:12px ui-monospace,Consolas,monospace;color:var(--mut)}.wave .t b{color:var(--acc);font-weight:600}
+.tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr .ic{width:44px;height:44px;padding:0;font-size:17px;display:grid;place-items:center}
+.tr #pp{width:60px;height:46px;background:var(--acc);border-color:transparent;color:#1b0f0b;font-size:20px}
+.vol{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}.vol input{width:120px}
+#fade{margin-left:auto}
+/* cola */
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.qhead h2{margin:0}.pill{padding:2px 9px;border-radius:7px;background:#1d2740;color:var(--mut);font-size:12px;border:1px solid var(--line)}
+.qhead .sp{flex:1}#addTrack{background:#3a2219;border-color:#ff7a5966;color:var(--acc2)}
+table.q{width:100%;border-collapse:collapse;font-size:14px}
+table.q th{text-align:left;color:var(--mut);font-size:12px;font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line)}
+table.q td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.q td.h,table.q td.d{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}table.q td.d,table.q th.d{text-align:right}
+table.q tr.nx td{background:#2a1a1c}table.q tr.nx td:first-child{box-shadow:inset 3px 0 var(--acc)}table.q tr.nx .tt{color:var(--acc2)}
+table.q tr:hover td{background:#1b2438;cursor:pointer}
+.sig{margin-left:8px;padding:1px 6px;border:1px solid var(--acc);border-radius:5px;font-size:10px;font-weight:900;color:var(--acc2);letter-spacing:.06em}
+.tag{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}.tag.mus{background:#1e3a2a;color:#8fe0a8}.tag.lap{background:#2c2440;color:#c9b6ff}
+td.ac{white-space:nowrap;text-align:right}td.ac button{padding:3px 8px;font-size:12px}
+#qempty{padding:14px 8px;color:var(--mut)}
+/* mezclador */
+.vu{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;align-items:center;font:11px ui-monospace,monospace;color:var(--mut)}
+.leds{display:flex;gap:3px}.leds i{flex:1;height:11px;border-radius:2px;background:#243049}
+.leds i.g{background:var(--ok)}.leds i.y{background:var(--warn)}.leds i.r{background:var(--bad)}
+.ch{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;margin:14px 0}
+.ch .ico{width:38px;height:38px;border-radius:9px;background:#1d2740;display:grid;place-items:center;font-size:17px}
+.ch b{display:block;font-size:14px}.ch small{color:var(--mut);font-size:12px}.ch input{width:100%}
+.db{padding:3px 8px;border-radius:7px;border:1px solid var(--line);font:12px ui-monospace,monospace;color:var(--mut);min-width:62px;text-align:center}
+#talk{width:100%;padding:14px;font-size:17px;margin-top:4px}#talk.on{background:var(--bad);box-shadow:0 0 0 5px #e5484d44}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* disparo rápido */
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pads button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 14px;border-radius:12px;text-align:left;font-size:15px}
+.pads kbd{font:11px ui-monospace,monospace;padding:2px 6px;border-radius:5px;border:1px solid #ffffff40;color:var(--mut)}
+.pads [data-sh=cortina]{background:#2a2440;border-color:#8b7bd855}.pads [data-sh=campanas]{background:#3a2a1c;border-color:#e0a25a55}
+.pads [data-sh=id]{background:#1c2a44;border-color:#5a8be055}.pads [data-sh=cierre]{background:#1c3a26;border-color:#5ae08a55}
+.pads button.fire{outline:3px solid #fff8}
+/* próxima */
+.prox{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.prox b{font:800 28px/1 system-ui;color:#8fb4ff;white-space:nowrap}.prox span{display:block;font-weight:700}.prox small{color:var(--mut)}
+ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:auto}ol.hoy li{display:flex;gap:10px;padding:5px 6px;border-radius:6px}ol.hoy li b{font-family:ui-monospace,monospace;color:var(--mut);min-width:48px}ol.hoy li.now{background:#1d2740;font-weight:700}
+/* biblioteca / estudio */
+.lst{margin:0;padding-left:24px;max-height:520px;overflow:auto}.lst li{padding:4px 4px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center}.lst li span{flex:1}.lst li:hover{background:#ffffff14}.lst li.now{background:#2a3554;font-weight:700}
+.lst li button,.mini{padding:2px 8px;font-size:13px;border-radius:7px}
+.filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:10px;background:#1d2740;border:1px solid var(--line);font-weight:700;cursor:pointer}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
 .meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf73,#ffd76a,#d3233a)}
-#estado{font-size:14px}#estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}
-ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#songs li{padding:3px 4px;border-radius:6px;cursor:pointer}ol#songs li:hover{background:#ffffff14}ol#songs li.now{background:#2a3554;font-weight:700}
 .lay{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
-.modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.modos button{font-size:13px;text-align:left}
-.radio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}.radio h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
-.lst{margin:0;padding-left:24px;max-height:360px;overflow:auto}.lst li{padding:4px 4px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center}.lst li span{flex:1}.lst li:hover{background:#ffffff14}.lst li.now{background:#2a3554;font-weight:700}
-.lst li button,.mini{padding:2px 8px;font-size:13px;border-radius:7px}.np #song{margin:4px 0;font-size:17px}.bar{height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:#ffd76a}
-.filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:10px;background:#2a3554;font-weight:700;cursor:pointer}
-.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#1a2238;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
+.modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#101828;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
+.big{font-size:16px;padding:11px 16px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;max-width:1700px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+#estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.left{position:static;text-align:left;margin-top:10px}.np h3{font-size:28px}}
+@media (max-width:640px){.page{padding:12px}header{padding:10px 12px}.logo img{height:30px}table.q .h,table.q th.hh{display:none}.pads{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>🎛 Consola del presentador</h1><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span>
-<button type="button" class="big" id="take">🎛 Tomar el control</button></header>
-<main>
-<section><h2>🎙 Tu voz</h2>
-<p class="fine">Tu micrófono entra a la transmisión por <strong>OBS</strong> (fuente «Mic/Aux»). Aquí solo se detecta cuándo hablas: la música baja sola y el narrador del sistema calla.</p>
-<button type="button" id="talk">🎙 Hablar (mantén la barra espaciadora)</button>
-<label class="chk"><input type="checkbox" id="auto" checked> Bajar la música sola cuando detecte mi voz</label>
-<div class="row"><span class="meter"><i id="lvl"></i></span><span class="fine" id="lvlTxt"></span></div>
-<label>Sensibilidad <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
-<label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
-<label class="chk"><input type="checkbox" id="narra"> Que el narrador del sistema siga hablando mientras conduzco</label>
-</section>
-<section><h2>📹 Cámara en vivo</h2>
-<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
-<label>Cámara 1 · tu cara <select id="cam1"></select></label>
-<label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
-<label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
-<p class="fine">El celular como cámara: con «Cámara del teléfono» de Windows (Enlace móvil) o la app gratis DroidCam aparece aquí como una cámara más. La primera vez, la ventana de transmisión pedirá permiso: toca «Permitir» allí.</p>
-<p class="fine" id="camErr" style="color:#ff9a9a"></p>
-<h2 style="margin-top:12px">🏷 Rótulo</h2>
-<input type="text" id="n1" maxlength="40" placeholder="Nombre, ej. cubas.ia" aria-label="Nombre del rótulo">
-<input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
-<label class="chk"><input type="checkbox" id="rot" checked> Mostrar el rótulo</label>
-</section>
-<section style="grid-column:1/-1"><h2>🎧 Radio · tú pasas la música</h2>
-<div class="row"><label class="chk"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo)</label><label class="chk"><input type="checkbox" id="djAuto"> Al terminar, pasar sola a la siguiente de la cola</label></div>
-<div class="np"><p id="song">—</p><div class="bar"><i id="prog"></i></div><span class="fine" id="tiempo"></span></div>
-<div class="row"><button type="button" id="pp">⏯ Pausa</button><button type="button" id="nx">⏭ Siguiente de la cola</button><button type="button" data-dj="dj-prev">⏮ Anterior (sistema)</button><button type="button" data-dj="dj-next">⏩ Siguiente (sistema)</button></div>
-<label>Volumen de la música <input type="range" id="mvol" min="0" max="100" step="5" style="width:100%"></label>
-<div class="radio">
-<div><h3>📋 Cola <button type="button" id="qclear" class="mini">Vaciar</button></h3><ol id="queue" class="lst"></ol><p class="fine" id="qempty">Agrega canciones con ＋. Toca una para que suene ahora.</p></div>
-<div><h3>💻 Mi música (laptop)</h3><div class="row"><button type="button" id="dir">📂 Abrir carpeta</button><label class="filebtn">➕ Agregar canciones<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden></label><button type="button" id="dirAgain" hidden></button></div>
-<input type="text" id="q" placeholder="Buscar canción" aria-label="Buscar canción" style="margin-top:6px"><ol id="mine" class="lst"></ol></div>
-<div><h3>🎵 Sistema (Laponia y más)</h3><ol id="songs" class="lst"></ol></div>
+<header>
+<div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"></div>
+<nav class="tabs" role="tablist" aria-label="Secciones de la consola">
+<button type="button" role="tab" id="t-emision" aria-controls="p-emision" aria-selected="true">📡 Emisión</button>
+<button type="button" role="tab" id="t-biblio" aria-controls="p-biblio" aria-selected="false">📁 Biblioteca</button>
+<button type="button" role="tab" id="t-prog" aria-controls="p-prog" aria-selected="false">📅 Programación</button>
+<button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
+</nav>
+<span class="onair off" id="onair">FUERA DEL AIRE</span>
+<div class="clk"><b id="clk">--:--:--</b><small>Hora de Lima</small></div>
+<button type="button" class="big" id="take">🎛 Tomar el control</button>
+</header>
+
+<div class="page" role="tabpanel" id="p-emision" aria-labelledby="t-emision">
+<div class="ptitle"><h1>Mesa de emisión</h1><label class="sw" title="Al terminar una canción pasa sola a la siguiente de la cola"><input type="checkbox" id="djAuto"> Modo automático</label></div>
+<div class="grid">
+<div class="col">
+<section class="card np" aria-label="Ahora suena">
+<div class="k" id="npK">⏵ REPRODUCIENDO</div>
+<h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la cola o de la Biblioteca.</div>
+<div class="left"><small>TIEMPO RESTANTE</small><b id="npLeft">--:--</b></div>
+<div class="wave" id="wave" title="Toca para saltar a ese punto"><canvas id="wv" height="86"></canvas><div class="t"><b id="tEl">0:00</b><span id="tiempo"></span><span id="tDur">0:00</span></div></div>
+<div class="tr">
+<button type="button" class="ic" data-dj="dj-prev" title="Anterior (sistema)" aria-label="Anterior">⏮</button>
+<button type="button" id="pp" title="Reproducir o pausar" aria-label="Reproducir o pausar">⏸</button>
+<button type="button" class="ic" id="nx" title="Siguiente de la cola" aria-label="Siguiente de la cola">⏭</button>
+<button type="button" class="ic" id="stop" title="Detener" aria-label="Detener">⏹</button>
+<span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><span id="volPct">--%</span></span>
+<button type="button" id="fade" title="Baja la música en 3 segundos y entra la siguiente de la cola">⤳ Fundir y seguir</button>
 </div>
-<p class="fine">Tu música suena en la ventana de transmisión, con la misma mezcla: baja sola cuando hablas y entra con un fundido suave. Usa audífonos para no acoplar el micrófono. Asegúrate de tener los derechos de las canciones que transmites (YouTube y Facebook las detectan).</p>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo salvo el «Modo automático»)</label>
 </section>
-<section style="grid-column:1/-1" id="clima"><h2>🌦 Clima y hora en vivo · el narrador lo dice al aire</h2>
-<p class="fine">Elige un lugar y toca <strong>«🗣 Decir el clima al aire»</strong>: el narrador dice el lugar, la hora, el clima y la temperatura en tiempo real, y sale la tarjeta del clima en pantalla. El 24 de diciembre, «🛷 Donde está Santa ahora» sigue al trineo país por país.</p>
+<section class="card" aria-label="Cola de emisión">
+<div class="qhead"><h2>📋 Cola de emisión</h2><span class="pill" id="qn">0 pistas</span><span class="sp"></span><button type="button" id="addTrack">＋ Agregar pista</button><button type="button" id="qclear" title="Vaciar la cola">Vaciar</button></div>
+<table class="q"><thead><tr><th class="hh">Hora</th><th>Título</th><th>Tipo</th><th class="d">Duración</th><th></th></tr></thead><tbody id="queue"></tbody></table>
+<p id="qempty">La cola está vacía. Toca «＋ Agregar pista» para elegir canciones de tu laptop o del sistema.</p>
+</section>
+<section class="card" id="clima" aria-label="Clima y hora en vivo"><h2>🌦 Clima y hora en vivo <small class="fine">el narrador lo dice al aire</small></h2>
 <div class="wx-grid">
 <div><label for="wxSel">Lugar</label><select id="wxSel"></select>
 <label for="wxQ">…o busca cualquier ciudad del mundo</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wxQ" placeholder="Ej. Cusco, Madrid, Tokio" autocomplete="off"><button type="button" id="wxFind">🔎 Buscar</button></div>
@@ -74,19 +148,81 @@ ol#songs{margin:8px 0 0;padding-left:26px;max-height:320px;overflow:auto}ol#song
 <div id="wxBox" class="wx-box">Toca «Decir el clima al aire» o «Solo mostrar».</div>
 <p class="fine" id="wxTxt"></p></div>
 </div>
-<p class="fine">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong> (ni el clima de los países ni la hora): solo lo que tú pulsas aquí. Al devolver el control, vuelve el automático: clima de un país y hora cada 5 minutos, 10 segundos.</p>
+<p class="fine">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong>: solo lo que pulsas aquí. Sin el control, cada 5 minutos se asoma 10 s el clima de un país y, en otro momento, la hora.</p>
 </section>
-<section><h2>🌐 Tu en vivo también dentro de la web</h2>
+</div>
+<div class="col">
+<section class="card" aria-label="Mezclador"><h2>🎚 Mezclador <span class="fine" style="margin-left:auto;font-size:12px" id="mxSt"></span></h2>
+<div class="vu"><span>MIC</span><div class="leds" id="vuMic"></div><span>MÚSICA</span><div class="leds" id="vuMus"></div></div>
+<div class="ch"><span class="ico">🎵</span><div><b>Reproductor</b><small>Volumen de la música al aire</small><input type="range" id="mvol2" min="0" max="100" step="5" aria-label="Volumen del reproductor"></div><span class="db" id="mvolDb">--</span></div>
+<div class="ch"><span class="ico">🎙</span><div><b>Micrófono</b><small>Cuando hablas, la música baja a</small><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
+<button type="button" id="talk">🎙 Hablar (mantén la barra espaciadora)</button>
+<div class="row" style="margin-top:6px"><span class="meter" hidden><i id="lvl"></i></span><span class="fine" id="lvlTxt"></span></div>
+<div class="two" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk" style="margin:0"><input type="checkbox" id="narra"> Narrador sigue</label></div>
+<p class="fine">Tu voz sale por <strong>OBS</strong> (fuente «Mic/Aux»); aquí solo se mide para bajar la música. Usa audífonos para no acoplar.</p>
+</section>
+<section class="card" aria-label="Disparo rápido"><h2>⚡ Disparo rápido</h2>
+<div class="pads">
+<button type="button" data-sh="cortina"><span>🎵 Cortina</span><kbd>F1</kbd></button>
+<button type="button" data-sh="campanas"><span>🔔 Campanas</span><kbd>F2</kbd></button>
+<button type="button" data-sh="id"><span>📡 ID CUBAS TV</span><kbd>F3</kbd></button>
+<button type="button" data-sh="cierre"><span>✨ Cierre</span><kbd>F4</kbd></button>
+</div>
+<p class="fine">Suenan encima de la música (que baja sola). «ID» y «Cierre» los dice también el narrador.</p>
+</section>
+<section class="card" aria-label="Próxima emisión"><h2>📅 Próxima emisión</h2>
+<div class="prox"><b id="proxH">--:--</b><div><span id="proxT">—</span><small id="proxS">Inicio programado</small></div></div>
+<p class="fine" id="ahora"></p>
+</section>
+</div>
+</div>
+</div>
+
+<div class="page" role="tabpanel" id="p-biblio" aria-labelledby="t-biblio" hidden>
+<div class="ptitle"><h1>Biblioteca</h1><span class="fine">Toca una canción para que suene ahora, o ＋ para mandarla a la cola.</span></div>
+<div class="g3">
+<section class="card"><h2>💻 Mi música (laptop)</h2><div class="row"><button type="button" id="dir">📂 Abrir carpeta</button><label class="filebtn">➕ Agregar canciones<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden></label><button type="button" id="dirAgain" hidden></button></div>
+<input type="text" id="q" placeholder="Buscar canción" aria-label="Buscar canción" style="margin-top:8px"><ol id="mine" class="lst"></ol></section>
+<section class="card"><h2>🎵 Sistema (Laponia y más)</h2><ol id="songs" class="lst"></ol></section>
+</div>
+<p class="fine">Asegúrate de tener los derechos de las canciones que transmites: YouTube y Facebook las detectan.</p>
+</div>
+
+<div class="page" role="tabpanel" id="p-prog" aria-labelledby="t-prog" hidden>
+<div class="ptitle"><h1>Programación</h1></div>
+<div class="g3">
+<section class="card"><h2>📺 Programa en pantalla</h2><p class="fine">Cambia lo que se ve en la transmisión. «Programación» vuelve a la parrilla del canal.</p>
+<div class="modos"><button data-m="programa">📺 Programación</button><button data-m="colores">🎨 Taller en vivo</button><button data-m="musica">🎵 Música</button><button data-m="mundo">🌍 Cuentos</button><button data-m="ninos">🧒 Quiz Niños</button><button data-m="biblia">📖 Quiz Bíblico</button><button data-m="quiz">🎯 Quiz de genios</button><button data-m="biblioteca">📚 La Biblioteca</button><button data-m="terror">🕯️ Terror</button><button data-m="medianoche">🌒 Misterio</button></div>
+<p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p></section>
+<section class="card"><h2>🗓 Parrilla de hoy</h2><ol class="hoy" id="hoy"><li>Abre la ventana de transmisión para ver la parrilla.</li></ol></section>
+</div>
+</div>
+
+<div class="page" role="tabpanel" id="p-estudio" aria-labelledby="t-estudio" hidden>
+<div class="ptitle"><h1>Estudio</h1></div>
+<div class="g3">
+<section class="card"><h2>🎙 Tu micrófono</h2>
+<label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
+<label>Sensibilidad para detectar tu voz <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
+<p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
+<section class="card"><h2>📹 Cámara en vivo</h2>
+<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
+<label>Cámara 1 · tu cara <select id="cam1"></select></label>
+<label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
+<label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
+<p class="fine">El celular como cámara: con «Cámara del teléfono» de Windows (Enlace móvil) o la app gratis DroidCam aparece aquí como una cámara más. La primera vez, la ventana de transmisión pedirá permiso: toca «Permitir» allí.</p>
+<p class="fine" id="camErr" style="color:#ff9a9a"></p></section>
+<section class="card"><h2>🏷 Rótulo</h2>
+<input type="text" id="n1" maxlength="40" placeholder="Nombre, ej. cubas.ia" aria-label="Nombre del rótulo">
+<input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
+<label class="chk"><input type="checkbox" id="rot" checked> Mostrar el rótulo</label></section>
+<section class="card"><h2>🌐 Tu en vivo también dentro de la web</h2>
 <p class="fine">Mientras tienes el control, todos los que ven el en vivo en la web ven tu transmisión de YouTube (con unos segundos de retraso). Al devolver el control vuelve sola la programación.</p>
 <label>Enlace de tu en vivo de YouTube (o el ID de tu canal, empieza con UC…) <input type="text" id="ytl" placeholder="https://www.youtube.com/live/…"></label>
 <label class="chk"><input type="checkbox" id="web" checked> Mostrar mi en vivo en la web mientras tengo el control</label>
-<p class="fine" id="webSt"></p>
-</section>
-<section><h2>📺 Programa en pantalla</h2>
-<p class="fine">Cambia lo que se ve en la transmisión. «Programación» vuelve a la parrilla del canal.</p>
-<div class="modos"><button data-m="programa">📺 Programación</button><button data-m="colores">🎨 Taller en vivo</button><button data-m="musica">🎵 Música</button><button data-m="mundo">🌍 Cuentos</button><button data-m="ninos">🧒 Quiz Niños</button><button data-m="biblia">📖 Quiz Bíblico</button><button data-m="quiz">🎯 Quiz de genios</button><button data-m="biblioteca">📚 La Biblioteca</button><button data-m="terror">🕯️ Terror</button><button data-m="medianoche">🌒 Misterio</button></div>
-<p class="fine">Al soltar el control (o si cierras esta ventana), en 12 segundos todo vuelve solo al sistema: narrador, música y programa.</p>
-</section>
-</main>
-<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs5"></script>
+<p class="fine" id="webSt"></p></section>
+</div>
+</div>
+<footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
+<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs6"></script>
 </body></html>

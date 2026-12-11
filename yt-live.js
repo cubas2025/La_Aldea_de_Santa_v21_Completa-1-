@@ -68,8 +68,10 @@ async function checkFeatured(){
 let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q))return Math.max(0,Math.min(100,+q))/100;
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck));}
-function load(i){if(!seq.length)return;djDrop();bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck));}
+let dispDuck=1;
+function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
 bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){featuredOk=false;const next=general.indexOf(seq[bgI+1]);buildSeq();load(Math.max(0,next));}else load(bgI+1);bg.play().catch(()=>{});});
@@ -2215,11 +2217,22 @@ setInterval(()=>{
 },500);
 /* Marca arriba a la izquierda: se despliega un rato y se esconde para no tapar el paisaje; alterna con CUBAS TV. */
 (()=>{const b=document.querySelector('.yt-brand');if(!b)return;
-  const marcas=[['','La aldea mágica',11000],['tv','CUBAS <em>TV</em>',9000]];let k=0;
+  const marcas=[['','La aldea mágica',11000],['tv','<img src="assets/marca/cubastv.svg" alt="CUBAS TV">',9000]];let k=0;
   const paso=()=>{const [cls,html,ms]=marcas[k++%marcas.length];b.className='yt-brand'+(cls?' '+cls:'');b.innerHTML=html;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
     setTimeout(()=>{b.classList.remove('on');setTimeout(paso,22000);},ms);};
-  paso();})();
+  paso();
+  window.__marcaTV=()=>{b.className='yt-brand tv';b.innerHTML='<img src="assets/marca/cubastv.svg" alt="CUBAS TV">';requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));setTimeout(()=>{if(b.classList.contains('tv'))b.classList.remove('on');},7000);};})();
+/* ⚡ Disparo rápido de la consola: cortina, campanas, identificación CUBAS TV y cierre (la música baja mientras suenan) */
+const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.mp3',voz:'Estás viendo CUBAS TV. La aldea mágica.'},cierre:{f:'cierre.mp3',voz:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!'}};
+let dispAud=null;
+function disparo(k){const D=DISPAROS[k];try{dispAud?.pause();}catch{}
+  const a=new Audio('assets/en-vivo/disparos/'+D.f);dispAud=a;a.volume=SILENCIO?0:Math.min(1,.55+musicLevel*.45);
+  dispDuck=.25;vol();const fin=()=>{if(dispAud===a){dispDuck=1;vol();}};a.addEventListener('ended',fin);a.addEventListener('error',fin);
+  if(!SILENCIO&&soundOn)a.play().catch(fin);else fin();
+  if(D.voz){setTimeout(()=>{if(CONDUCTOR.on)hush();sayForce=true;try{say(D.voz);}finally{sayForce=false;}},k==='id'?1200:2500);}
+  if(k==='id')window.__marcaTV?.();
+}
 function onCmd(d){
   if(d.cmd==='clima'){wxManual=Date.now();climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}if(d.cmd==='hora'){hudHasta=Date.now()+RATO_VER;return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
@@ -2234,9 +2247,14 @@ function onCmd(d){
   else if(d.cmd==='dj-prev'){load(bgI-1);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-pause'){wanted=false;bg.pause();}
-  else if(d.cmd==='dj-file'&&d.file instanceof Blob){djDrop();dj={title:String(d.title||'Canción').slice(0,120),url:URL.createObjectURL(d.file)};
+  else if(d.cmd==='dj-file'&&d.file instanceof Blob){djDrop();clearInterval(fundeT);fundeK=1;dj={title:String(d.title||'Canción').slice(0,120),url:URL.createObjectURL(d.file)};
     bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
+  else if(d.cmd==='dj-stop'){wanted=false;clearInterval(fundeT);fundeK=1;bg.pause();try{bg.currentTime=0;}catch{}}
+  else if(d.cmd==='dj-seek'&&Number.isFinite(+d.t)){try{bg.currentTime=Math.max(0,+d.t);}catch{}}
+  else if(d.cmd==='dj-fade'){clearInterval(fundeT);const ms=Math.max(500,Math.min(10000,+d.ms||3000)),t0=performance.now();
+    fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({t:'fin',fundido:true});hostState(true);}},60);}
+  else if(d.cmd==='disparo'&&DISPAROS[d.k])disparo(d.k);
   hostState(true);
 }
 /* ---------- 🔴 El en vivo del creador dentro de la web ----------
@@ -2300,17 +2318,22 @@ function hostSet(on){
   if(on){hush();}else{CONDUCTOR.hablar=false;hostDuck=1;if(dj||bg.ended||!wanted){load(bgI+1);if(soundOn)musicPlay().catch(()=>{});}vol();}   // vuelve la lista del sistema
   document.body.classList.toggle('host-on',on);hostCam();hostState(true);
 }
+let hostProgAt=0;
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
   const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
-  if(force||lk!==hostListSent){msg.lista=list;hostListSent=lk;}
+  if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
+  if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
+    msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||''}));}catch{}}
   hostCh.postMessage(msg);
 }
 if(!EMBED&&window.BroadcastChannel&&!REC){
   hostCh=new BroadcastChannel('aldea-conductor');
   hostCh.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;
     if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.dj=d.dj!==false;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
-      const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;hostDuck=h?.22:1;vol();if(h&&!CONDUCTOR.narra)hush();}
+      const dk=Number.isFinite(+d.duck)?Math.max(0,Math.min(1,+d.duck)):.22;CONDUCTOR.duckTo=dk;
+      const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;if(h&&!CONDUCTOR.narra)hush();}
+      const hd=CONDUCTOR.hablar?dk:1;if(hd!==hostDuck&&!webLive){hostDuck=hd;vol();}
       hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
     else if(d.t==='quien')hostState(true);};

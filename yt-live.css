@@ -1276,7 +1276,9 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-brand{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:middle;max-width:0;opacity:0;margin-right:-18px;clip-path:inset(0 100% 0 0);transition:max-width 1s ease,opacity .7s,margin .8s,clip-path 1s ease}
 .yt-brand.on{max-width:720px;opacity:1;margin-right:0;clip-path:inset(0 0 0 0)}
 .yt-brand.tv{font-family:'DM Sans',sans-serif;font-weight:900;font-size:36px;letter-spacing:.12em;color:#fff}
-.yt-brand.tv em{font-style:normal;color:var(--gold)}
+.yt-brand.tv img{display:block;height:54px;width:auto;filter:drop-shadow(0 3px 8px #000a)}
+.yt-stage.vertical .yt-brand.tv img{height:50px}
 /* ⏱ La hora en vivo y el reloj del Polo Norte se asoman 10 s cada 5 minutos */
 .yt-mini,.yt-polo{transition:opacity .8s ease,visibility .8s}
 .yt-stage:not(.hud-ver) .yt-mini,.yt-stage:not(.hud-ver) .yt-polo{opacity:0;visibility:hidden}
+.yt-stage.show-musica .yt-rotulo{bottom:300px}.yt-stage.vertical.show-musica .yt-rotulo{bottom:520px}
