@@ -12,12 +12,13 @@ select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px
 input[type=range]{accent-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine{font-size:13px;color:var(--mut);margin:6px 0}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
 /* cabecera */
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 22px;background:#0f1729f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
-.logo{display:flex;align-items:center;margin-right:8px}.logo img{display:block;height:40px;width:auto}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#0f1729f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;margin-right:4px}.logo img{display:block;height:34px;width:auto}
+@media (max-width:1450px){.clk small{display:none}.onair{padding:6px 9px}}
 .logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:#0d1422;font-style:normal;font-size:22px}
 .logo em{font-style:normal;color:var(--acc)}
 nav.tabs{display:flex;gap:6px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
-nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600}
+nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:8px 11px}
 nav.tabs button[aria-selected=true]{background:#1d2740;border-color:var(--line);color:#fff}
 .onair{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.08em;background:#2a1820;color:#ff9aa0;border:1px solid #e5484d55}
 .onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
@@ -93,6 +94,7 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
 .wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#101828;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
 .big{font-size:16px;padding:11px 16px}
+.solo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#1c2a44;border:1px solid #5a8be066;color:#cfe0ff;font-size:14px}.solo span{flex:1 1 320px}.solo[hidden]{display:none}
 .warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a1218;border:1px solid #e5484d77;color:#ffc2c4}#djMsg{font-size:14px;margin:10px 0 0}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;max-width:1700px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
 #estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
@@ -123,12 +125,13 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <div class="wave" id="wave" title="Toca para saltar a ese punto"><canvas id="wv" height="86"></canvas><div class="t"><b id="tEl">0:00</b><span id="tiempo"></span><span id="tDur">0:00</span></div></div>
 <div class="tr">
 <button type="button" class="ic" data-dj="dj-prev" title="Anterior (sistema)" aria-label="Anterior">⏮</button>
-<button type="button" id="pp" title="Reproducir o pausar" aria-label="Reproducir o pausar">⏸</button>
+<button type="button" id="pp" title="Reproducir o pausar" aria-label="Reproducir o pausar">▶</button>
 <button type="button" class="ic" id="nx" title="Siguiente de la cola" aria-label="Siguiente de la cola">⏭</button>
 <button type="button" class="ic" id="stop" title="Detener" aria-label="Detener">⏹</button>
 <span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><span id="volPct">--%</span></span>
 <button type="button" id="fade" title="Baja la música en 3 segundos y entra la siguiente de la cola">⤳ Fundir y seguir</button>
 </div>
+<div id="solo" class="solo"><span>🔈 <strong>No hay ventana de transmisión abierta.</strong> Lo que pongas suena aquí, en la consola (OBS lo capta con «Audio del escritorio»). Para que también se vea en pantalla, abre la transmisión y tócala una vez para darle sonido.</span><button type="button" id="openTv">📺 Abrir ventana de transmisión</button></div>
 <p id="noSnd" class="warn" hidden>🔇 La ventana de transmisión está <strong>sin sonido</strong>: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Hasta entonces no se escucha ninguna canción.</p>
 <p id="djMsg" class="fine" role="status" hidden></p>
 <label class="chk" style="margin-top:10px"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo salvo el «Modo automático»)</label>
@@ -227,5 +230,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs7"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs8"></script>
 </body></html>
