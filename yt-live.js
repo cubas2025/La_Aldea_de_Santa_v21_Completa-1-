@@ -2195,7 +2195,7 @@ const RATO=300e3,RATO_VER=10e3,WX_DESF=150e3;
 const WXL={0:'Despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla helada',51:'Llovizna ligera',53:'Llovizna',55:'Llovizna intensa',56:'Llovizna helada',57:'Llovizna helada',61:'Lluvia ligera',63:'Lluvia',65:'Lluvia fuerte',66:'Lluvia helada',67:'Lluvia helada',71:'Nevada ligera',73:'Nieve',75:'Nevada fuerte',77:'Granizo fino',80:'Chubascos',81:'Chubascos',82:'Chubascos fuertes',85:'Chubascos de nieve',86:'Chubascos de nieve',95:'Tormenta eléctrica',96:'Tormenta con granizo',99:'Tormenta con granizo'};
 const wxIco=(c,day)=>c>=95?'⛈️':(c>=71&&c<=77)||c===85||c===86?'❄️':(c>=51&&c<=67)||c>=80?'🌧️':c===45||c===48?'🌫️':c===3?'☁️':c===1||c===2?(day?'⛅':'☁️'):(day?'☀️':'🌙');
 const wxHoraFmt={};const wxHoraDe=tz=>{try{return (wxHoraFmt[tz]||(wxHoraFmt[tz]=new Intl.DateTimeFormat('es-PE',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}))).format(new Date()).replace(/\s*a\.\s*m\./,' am').replace(/\s*p\.\s*m\./,' pm');}catch{return '';}};
-let wxRato=-1,wxManual=0;
+let wxRato=-1,wxManual=0,hudHasta=0;
 async function wxAuto(n){
   const L=window.ALDEA_MUNDO||[];if(!L.length)return;const p=L[n%L.length];
   try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[3]}&longitude=${p[4]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day`);
@@ -2207,10 +2207,11 @@ async function wxAuto(n){
 }
 setInterval(()=>{
   const now=Date.now(),f=now%RATO;
-  stage.classList.toggle('hud-ver',f<RATO_VER);
+  // 🎛 con el control del presentador no pasa nada automático: solo lo que él pulsa en la consola
+  stage.classList.toggle('hud-ver',CONDUCTOR.on?now<hudHasta:(f<RATO_VER||now<hudHasta));
   const n=Math.floor((now-WX_DESF)/RATO);
   if(f>=WX_DESF&&f<WX_DESF+RATO_VER&&n!==wxRato){wxRato=n;
-    if(!REC&&!stage.classList.contains('episode')&&!$('#ys-world')&&!$('#yt-clima.on')&&now-wxManual>60e3)wxAuto(n);}
+    if(!REC&&!CONDUCTOR.on&&!stage.classList.contains('episode')&&!$('#ys-world')&&!$('#yt-clima.on')&&now-wxManual>60e3)wxAuto(n);}
 },500);
 /* Marca arriba a la izquierda: se despliega un rato y se esconde para no tapar el paisaje; alterna con CUBAS TV. */
 (()=>{const b=document.querySelector('.yt-brand');if(!b)return;
@@ -2220,7 +2221,7 @@ setInterval(()=>{
     setTimeout(()=>{b.classList.remove('on');setTimeout(paso,22000);},ms);};
   paso();})();
 function onCmd(d){
-  if(d.cmd==='clima'){wxManual=Date.now();climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}
+  if(d.cmd==='clima'){wxManual=Date.now();climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}if(d.cmd==='hora'){hudHasta=Date.now()+RATO_VER;return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
   else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos','biblioteca','terror','medianoche'].includes(d.cmd))route(d.cmd);

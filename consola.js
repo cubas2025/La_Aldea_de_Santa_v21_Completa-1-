@@ -167,7 +167,7 @@ async function wxGo(decir){
   catch(e){$('#wxBox').textContent='No se pudo consultar el clima ('+(e.message||e)+'). Revisa tu internet y vuelve a intentar.';}
   finally{b.disabled=false;}
 }
-$('#wxSay').addEventListener('click',()=>wxGo(true));$('#wxShow').addEventListener('click',()=>wxGo(false));$('#wxHide').addEventListener('click',()=>cmd('clima-off'));
+$('#wxSay').addEventListener('click',()=>wxGo(true));$('#wxShow').addEventListener('click',()=>wxGo(false));$('#wxHide').addEventListener('click',()=>cmd('clima-off'));$('#hora').addEventListener('click',()=>cmd('hora'));
 async function wxFind(){const q=$('#wxQ').value.trim();const ol=$('#wxRes');if(q.length<2)return;ol.innerHTML='<li>Buscando…</li>';
   try{const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=es&format=json`).then(r=>r.json());
     const rs=j.results||[];if(!rs.length){ol.innerHTML='<li>No encontré ese lugar. Prueba con otro nombre.</li>';return;}
