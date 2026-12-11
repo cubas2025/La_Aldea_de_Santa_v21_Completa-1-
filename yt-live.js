@@ -349,7 +349,31 @@ function kwStart(chunk){
   return {paint,atChar:ci=>{let i=0;while(i+1<offs.length&&offs[i+1]<=ci)i++;paint(i);},n:sw.length,
     done:()=>{for(let j=start;j<Math.min(K.words.length,start+sw.length);j++){const c=K.words[j].el.classList;c.add('kw-on');c.remove('kw-now');}K.pos=Math.min(K.words.length,start+sw.length);}};
 }
-function speakNow(text,pitch,item){text=habla(text);return new Promise(res=>{
+/* 🎙 Tu voz grabada (Estudio de voz, ?voz=1): si el texto que va a decir el narrador ya está grabado con tu voz, suena tu
+   grabación en lugar de la voz de la computadora (con las palabras pintándose al ritmo de la grabación). La clave sale del
+   texto tal como se dice, así que el estudio y el en vivo siempre coinciden. */
+const vozNorm=t=>habla(t).toLowerCase().replace(/[«»"“”]/g,'').replace(/\s+/g,' ').trim();
+const vozKey=t=>{const str=vozNorm(t);let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');};
+const VOZ=new Map();let vozUrl=r=>r;
+async function vozLoad(){try{const db=window.ALDEA_DB;if(!db?.configured||params.get('mivoz')==='0')return;const sb=await db.client();
+  const {data,error}=await sb.from('voz_narrador').select('clave,ruta,dur_ms');if(error)return;
+  vozUrl=r=>sb.storage.from('voz-narrador').getPublicUrl(r).data.publicUrl;VOZ.clear();for(const r of data||[])VOZ.set(r.clave,{url:vozUrl(r.ruta),dur:r.dur_ms});}catch{}}
+window.ALDEA_VOZ={key:vozKey,norm:vozNorm,reload:vozLoad,map:VOZ};
+function speakRecorded(text,rv,id,item,res){
+  const a=new Audio(rv.url);a.preload='auto';a.volume=1;let done=false,T=0;const kw=kwStart(text);
+  const fin=()=>{if(done)return;done=true;clearInterval(T);clearTimeout(guard);kw?.done();sayWait.delete(id);if(item)item.stop=null;res();};
+  const guard=setTimeout(()=>{try{a.pause();}catch{}fin();},(rv.dur||speakMs(text))*1.5+8000);sayWait.set(id,fin);
+  if(item)item.stop=()=>{try{a.pause();}catch{}fin();};
+  duckFor(Math.min(30,(rv.dur||speakMs(text))/1000+.5));
+  a.onended=fin;a.onerror=fin;
+  a.onplaying=()=>{if(kw&&!T)T=setInterval(()=>{const d=a.duration||rv.dur/1000;if(d)kw.paint(Math.floor(a.currentTime/d*kw.n));},90);};
+  a.play().catch(fin);
+}
+function speakNow(text,pitch,item){text=habla(text);
+  const rv=VOZ.get(vozKey(text));if(rv&&soundOn)return new Promise(res=>speakRecorded(text,rv,++sayId,item,res));
+  return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
   const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
   let done=false,started=false,kick=0;
@@ -2172,6 +2196,14 @@ if(REC){
   REC.init({cuentos:CL_TL.map(c=>({t:CMUNDO[c.i].titulo,d:c.dur})).sort((a,b)=>a.t.localeCompare(b.t,'es')),
     eps:Object.fromEntries(Object.keys(SERIES).map(k=>[k,serEps(k).map((x,i)=>({n:i+1,t:`${x.o.titulo} · Ep. ${x.i+1}: ${x.ep.t}`,d:serItem(k,i,'estreno')?.dur||0}))]))});
 }
+/* Guiones para el Estudio de voz: todo lo que dice el narrador en Cuentos del mundo y en las series, en orden. */
+window.ALDEA_GUIONES=()=>{
+  const g=[{g:'🌍 Cuentos del mundo',items:CL_TL.map(c=>({t:CMUNDO[c.i].titulo,parts:[{n:'Introducción',x:c.introT},...c.boxes.map((b,i)=>({n:`Página ${i+1}`,x:b.t})),{n:'Cierre',x:c.endT}]})).sort((a,b)=>a.t.localeCompare(b.t,'es'))}];
+  for(const k of Object.keys(SERIES)){const S=SERIES[k];
+    g.push({g:`${S.e} ${S.n}`,items:serEps(k).map((x,i)=>{const it=serItem(k,i,'estreno');let pg=0;
+      return {t:`${x.o.titulo} · Ep. ${x.i+1}: ${x.ep.t}`,parts:(it?.segs||[]).map(sg=>({n:sg.part==='open'?'Apertura':sg.part==='close'?'Cierre':`Página ${++pg}`,x:sg.text}))};})});}
+  return g;};
+vozLoad();setInterval(vozLoad,10*60000);
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
   /* Sin ?modo: arranca la «📺 Programación» (canal con horarios), en OBS y también dentro de la web. */
