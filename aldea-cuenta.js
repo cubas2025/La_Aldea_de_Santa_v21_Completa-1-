@@ -53,9 +53,10 @@ const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(
 const packColorear=()=>!!(st.email&&st.pack);
 const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
-/* «🌍 Cuentos del mundo» es gratis siempre con la cuenta registrada: sin pase, el en vivo se abre solo en ese modo. */
-const mundoOnly=()=>!!st.email&&!canView('en-vivo');
-const openPage=page=>canView(page)||(page==='en-vivo'&&mundoOnly());
+/* En vivo gratis para todos (sin cuenta ni pase): 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico.
+   Sin pase, el en vivo se abre solo en esos modos (live.js, LIVE_FREE). «mundoOnly» conserva su nombre por compatibilidad. */
+const mundoOnly=()=>!canView('en-vivo');
+const openPage=page=>canView(page)||page==='en-vivo';
 function setState(next){st=next||{};if(st.email)store.set('aldea-cuenta-estado',st);else store.del('aldea-cuenta-estado');window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));render();}
 
 /* ---------- Supabase Auth ---------- */

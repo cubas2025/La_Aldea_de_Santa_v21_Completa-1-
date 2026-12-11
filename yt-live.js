@@ -1525,6 +1525,9 @@ function progBump(t,first){
 }
 function progCard(kind,t){
   $('#ys-prog-card')?.remove();
+  /* El público ve qué sigue solo en la cinta de abajo: sin tarjetas en pantalla (queda el aviso con voz). */
+  if(kind==='next'){if(progTalk())say(`En cinco minutos: ${plainT(t.next.titulo)}. ¡No te vayas!`);refreshTicker(true);}
+  return;
   const el=document.createElement('div');el.id='ys-prog-card';el.className='ys-prog-card '+kind;
   if(kind==='next'){const n=t.next;
     el.innerHTML=`<span class="ys-prog-k">⏰ En 5 minutos</span><b>${esc(n.e)} ${esc(n.titulo)}</b><small>A las ${esc(PG.ampm(n.start))} · hora de Perú · ¡No te vayas!</small>`;
@@ -1537,7 +1540,8 @@ function progCard(kind,t){
 function progTicker(){
   if(!progOn)return '';const t=progTarget();if(!t)return '';
   if(progWait)return `📚 Terminamos este cuento y enseguida: ${t.e} ${t.titulo}`;
-  return (t.temp&&!t.ov?`🎉 ${tempName(t.temp).toUpperCase()}     ✦     `:'')+`📺 AHORA: ${t.e} ${t.titulo}`+(t.next?`     ✦     ⏭ A LAS ${PG.ampm(t.next.start).toUpperCase()} (hora de Perú): ${t.next.e} ${t.next.titulo}`:'');
+  return (t.temp&&!t.ov?`🎉 ${tempName(t.temp).toUpperCase()}     ✦     `:'')+`📺 AHORA: ${t.e} ${t.titulo}`+(t.next?`     ✦     ⏭ A LAS ${PG.ampm(t.next.start).toUpperCase()} (hora de Perú): ${t.next.e} ${t.next.titulo}`:'')
+    +((t.later||[]).slice(1,3).map(x=>`     ✦     🕒 MÁS TARDE, ${PG.ampm(x.start).toUpperCase()}: ${x.e} ${x.titulo}`).join(''));
 }
 const progKeyOf=t=>t.modo+'|'+(t.arg||'')+'|'+(t.ov?'ov':'');
 function progTick(){

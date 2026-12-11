@@ -603,7 +603,7 @@ function buildPackages(){
 <article class="ap-card ap-packcard"><span class="ap-badge">🖍️ Para siempre</span><h4>${esc(PACK.name)}</h4><p class="ap-price" id="ap-pack-price"></p><p class="ap-was fine" id="ap-pack-alt"></p><ul class="ap-includes">${PACK_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Pago único.</p><button type="button" class="button gold" data-pagar="pack">Comprar los 30 libros</button></article>
 <article class="ap-card ap-pass selected"><span class="ap-badge">⭐ Más elegido</span><h4>${esc(PASS.name)}</h4><p class="ap-price" id="ap-pass-price"></p><p class="ap-was fine" id="ap-pass-alt"></p><ul class="ap-includes">${PASS_INCLUDES.map(t=>`<li>✓ ${esc(t)}</li>`).join('')}</ul><p class="fine">Pago único por 12 meses. No se cobra solo al terminar.</p><button type="button" class="button" data-pagar="anual">Quiero mi Pase Mágico</button></article></div>
 <p class="ap-more-wrap"><a class="ap-more" href="#catalogo">¿Quieres un video personalizado hecho por nosotros, con su nombre y su foto? Mira los videos de ejemplo →</a></p>
-<div class="ap-bottom"><div class="panel ap-unlock" id="ap-unlock"><h3 class="ap-step">3. Entra con tu correo</h3><div id="ac-panel" class="ac-panel"></div><details class="ap-old-code"><summary>¿Compraste antes y tienes un código de 6 caracteres?</summary><form id="ap-code-form" class="ap-code-form"><input id="ap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Tu código" aria-label="Código de acceso"><button type="submit" class="button">Activar</button></form><p id="ap-code-status" class="fine" role="status"></p><ul class="ap-access" id="ap-access-list"></ul><p class="fine" id="ap-plans"></p><button type="button" class="button outline small" id="ap-logout" hidden>Quitar el código de este dispositivo</button></details></div></div></div>`;
+<div class="ap-bottom"><div class="panel ap-unlock" id="ap-unlock"><h3 class="ap-step">3. Entra con tu correo</h3><div id="ac-panel" class="ac-panel"></div><details class="ap-old-code"><summary>¿Tienes un código (compra o pase de regalo)?</summary><form id="ap-code-form" class="ap-code-form"><input id="ap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Tu código" aria-label="Código de acceso"><button type="submit" class="button">Activar</button></form><p id="ap-code-status" class="fine" role="status"></p><ul class="ap-access" id="ap-access-list"></ul><p class="fine" id="ap-plans"></p><button type="button" class="button outline small" id="ap-logout" hidden>Quitar el código de este dispositivo</button></details></div></div></div>`;
   root.querySelector('.wrap').append(shareBar({heading:'Comparte La aldea mágica con tu familia',text:'🎅 Mira La aldea mágica: videos de Santa con su nombre, cuentos, tarjetas, quiz navideño y Santa en vivo.'}));
   const flags=root.querySelector('.ap-flags');
   flags.addEventListener('click',e=>{const b=e.target.closest('[data-country]');if(b)setCountry(b.dataset.country);});
@@ -641,6 +641,12 @@ window.addEventListener('aldea:cuenta',()=>{refreshLocks();if(payDlg?.open)rende
 
 window.ALDEA_PAY={PACK,packPrice,COUNTRIES,PASS,DESTELLO,TYPES,EJEMPLOS_URL,country,setCountry,currency,fmt,passPrice,destelloPrice,openPay,payName,whatsappUrl,waMessage,refreshWaLinks,renderMethods,hasAccess,isCreator,unlocked,openGate,lookup,redeem,clearAccess,toast,copy,shareBar};
 
+/* Enlace de un pase de regalo: ?pase=CODIGO (Panel del creador → 🎁 Pases Mágicos de regalo). Lo activa y se borra de la barra. */
+(async()=>{
+  const params=new URLSearchParams(location.search),code=params.get('pase');if(!code)return;
+  params.delete('pase');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);
+  const r=await redeem(code);toast(r.ok?'🎁 ¡Tu Pase Mágico de regalo ya está activo en este dispositivo! Disfruta toda la aldea.':r.message);
+})();
 /* Enlace secreto de creador: ?creador=TOKEN (se borra de la barra de direcciones). */
 (async()=>{
   const params=new URLSearchParams(location.search),token=params.get('creador');if(!token)return;

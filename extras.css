@@ -154,3 +154,9 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .rg-count span{display:flex;flex-direction:column;align-items:center;min-width:70px;padding:10px 8px;border:1px solid #ffcf6b55;border-radius:14px;background:#0a143499;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
 .rg-count b{font-size:clamp(1.5rem,4vw,2.4rem);color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.rg-count{gap:6px}.rg-count span{min-width:58px}}
+
+/* 🎁 Pases Mágicos de regalo (Panel del creador) */
+.cr-gift-form{display:grid;gap:8px;margin:10px 0}
+.cr-gift-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.cr-gift-list li{display:grid;gap:4px;padding:10px 12px;border:1px solid #ead8c7;border-radius:12px;background:#fffaf3}
+.cr-gift-code{font-weight:700;letter-spacing:.12em;font-size:1.05rem}
