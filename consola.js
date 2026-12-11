@@ -46,7 +46,7 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   oaSet('onair '+(d.on?'live':''),d.on?'EN VIVO · TÚ':'EN VIVO · SISTEMA');
   const e2=$('#estado');e2.className='';const eh=`Transmisión: <b>conectada</b> · ${esc(d.titulo||d.mode||'')}${d.on?' · 🎛 <b>tú tienes el control</b>':' · 🤖 sistema'}`;if(e2._h!==eh){e2._h=eh;e2.innerHTML=eh;}
   qList();}
-setInterval(()=>{if(Date.now()-seen>6000){const e=$('#estado');e.className='off';e.innerHTML='Transmisión: <b>no encontrada</b> · abre la ventana de transmisión en este navegador (Panel del creador → «Abrir horizontal»)';if(!soloOn)oaSet('onair off','FUERA DEL AIRE');}$('#solo').hidden=tvOk();sysList();},2000);
+setInterval(()=>{if(Date.now()-seen>6000){const e=$('#estado');e.className='off';const t='Transmisión: <b>no encontrada</b> · lo que pongas suena aquí, en la consola (OBS lo capta con «Audio del escritorio»)';if(e.innerHTML!==t)e.innerHTML=t;if(!soloOn)oaSet('onair off','FUERA DEL AIRE');}$('#solo').hidden=tvOk();sysList();},2000);
 /* Pestañas */
 $$('[role=tab]').forEach(t=>t.addEventListener('click',()=>tab(t.id)));
 function tab(id){$$('[role=tab]').forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);$('#'+t.getAttribute('aria-controls')).hidden=!on;});LS('tab',id);}
@@ -532,3 +532,6 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   const set=on=>{p.hidden=!on;b.setAttribute('aria-expanded',on);LS('cunas',on?'1':'0');};set(LS('cunas')==='1');
   b.addEventListener('click',()=>set(p.hidden));
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden)set(false);});})();
+/* 📺 Botón de la barra de abajo: abre la ventana de transmisión cuando no está */
+(()=>{const b=document.getElementById('ftTv');if(!b)return;b.addEventListener('click',()=>document.getElementById('openTv')?.click());
+  setInterval(()=>{const ok=window.CONSOLA?.tvOk?.();if(b.hidden!==!!ok)b.hidden=!!ok;},1000);})();
