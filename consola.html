@@ -365,6 +365,12 @@ table.q td .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:
 .qwrap{overflow-x:hidden!important}
 .emi .list-pane .ph{margin-bottom:4px}
 table.q td .tt{display:inline-block;max-width:calc(100% - 74px);vertical-align:middle}table.q td:nth-child(2){white-space:nowrap}table.q td{padding:7px 10px}table.q th.d,table.q td.d{width:96px}
+.evd summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;min-width:0}.evd summary::-webkit-details-marker{display:none}
+.evd .evlive{flex:none;background:#d3233a;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;padding:4px 9px;border-radius:6px}
+.evd #evNow{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evd .evar{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);color:var(--mut);transition:transform .2s}
+.evd[open] .evar{transform:rotate(180deg)}.evd[open] summary{margin-bottom:10px}
+.evd .evscroll{max-height:230px;overflow:auto;border-radius:10px}.evd .evscroll thead th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -467,12 +473,15 @@ table.q td .tt{display:inline-block;max-width:calc(100% - 74px);vertical-align:m
 </section>
 
 <div class="side">
-<section class="pane" aria-label="Eventos próximos">
-<div class="ph"><h2>Eventos próximos</h2><span class="sp"></span><button type="button" id="plan" class="ghost">📅 Planificar</button></div>
+<details class="pane evd" id="evPane" open aria-label="En vivo ahora">
+<summary><span class="evlive">● EN VIVO AHORA</span><b id="evNow">—</b><span class="evar" aria-hidden="true">▾</span></summary>
+<div class="evbody">
+<div class="ph"><span class="muted sm">Parrilla de hoy · hora de Perú</span><span class="sp"></span><button type="button" id="plan" class="ghost">📅 Planificar</button></div>
 <div class="prox"><b id="proxH">--:--</b><div><span id="proxT">—</span><small id="proxS">Próximo programa del canal</small></div></div>
-<table class="ev"><thead><tr><th>Hora</th><th>Evento</th><th>Tipo</th></tr></thead><tbody id="evs"><tr><td colspan="3" class="muted">Cargando la parrilla…</td></tr></tbody></table>
+<div class="evscroll"><table class="ev"><thead><tr><th>Hora</th><th>Evento</th><th>Tipo</th></tr></thead><tbody id="evs"><tr><td colspan="3" class="muted">Cargando la parrilla…</td></tr></tbody></table></div>
 <p class="hint" id="ahora"></p>
-</section>
+</div>
+</details>
 
 <details class="pane wxd" id="clima"><summary><h2>🌦 Clima y hora en vivo</h2><span class="muted sm">el narrador lo dice al aire</span></summary>
 <div class="wx-grid">
@@ -690,5 +699,5 @@ table.q td .tt{display:inline-block;max-width:calc(100% - 74px);vertical-align:m
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs24"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs25"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
 </body></html>

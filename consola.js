@@ -40,7 +40,7 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   $('#camErr').textContent=d.camErr||'';if(d.mode!==undefined&&!d.solo){curMode=d.mode;$('.mon-bg').textContent=(d.titulo?'📺 '+d.titulo:'📺 '+(MODO_N[d.mode]||'Programa del canal'));$$('#camModos [data-cm]').forEach(b=>b.classList.toggle('on',!!S.lay&&(b.dataset.cm?b.dataset.cm===d.mode:S.lay==='full'&&!b.dataset.cm)));}
   if(document.activeElement!==$('#knob')){for(const id of ['#mvol','#mvol2'])if(document.activeElement!==$(id))$(id).value=d.musica;volTxt(d.musica);window.__paintK?.();}
   if(d.prox){$('#proxH').textContent=d.prox.h;$('#proxT').textContent=`${d.prox.e||''} ${d.prox.t}`.trim();}
-  if(d.ahora)$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;
+  if(d.ahora){$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;evNowSet(`${d.ahora.e||''} ${d.ahora.t}`);}
   if(d.hoy){hoyList(d.hoy);evList(d.hoy);}
   if(d.solo){oaSet(soloOn?'onair live':'onair off',soloOn?'🔈 SUENA EN LA CONSOLA':'FUERA DEL AIRE');qList();return;}
   oaSet('onair '+(d.on?'live':''),d.on?'EN VIVO · TÚ':'EN VIVO · SISTEMA');
@@ -427,14 +427,16 @@ $('#goEstudio').addEventListener('click',()=>{$('#dlgAudio').close();tab('t-estu
 /* 📅 Eventos próximos: la parrilla del canal (de la transmisión, o la de la consola si no está abierta) */
 const ap12=h=>{const [H,M]=h.split(':').map(Number);return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'am':'pm'}`;};
 let evKey='';
+function evNowSet(t){const e=document.getElementById('evNow');t=(t||'').trim()||'—';if(e&&e.textContent!==t){e.textContent=t;e.title=t;}}
 function evList(h){const k=JSON.stringify(h)+limaF.format(new Date()).slice(0,5);if(k===evKey)return;evKey=k;
   const now=limaF.format(new Date()).slice(0,5);let cur=-1;h.forEach((x,i)=>{if(x.h<=now)cur=i;});
   const rows=h.slice(Math.max(0,cur),Math.max(0,cur)+6);
+  if(cur>=0)evNowSet(`${h[cur].e||''} ${h[cur].t}`);
   $('#evs').innerHTML=rows.length?rows.map((x,i)=>`<tr class="${i===0&&cur>=0?'now':''}"><td>${esc(ap12(x.h))}</td><td>${esc(x.e||'')} ${esc(x.t)}${i===0&&cur>=0?' <span class="onb">AHORA</span>':''}</td><td class="ty">${esc(x.n||'Programa')}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Sin eventos para hoy.</td></tr>';}
 function evLocal(){if(tvOk())return;const PG=window.ALDEA_PROGRAMA;if(!PG)return;try{
   const h=PG.dayList(null).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||''}));evList(h);hoyList(h);
   const R=PG.resolve(null);if(R.next){$('#proxH').textContent=PG.ampm(R.next.start);$('#proxT').textContent=`${R.next.e||''} ${R.next.titulo}`.trim();}
-  $('#ahora').textContent=`Ahora en la parrilla: ${R.now.e||''} ${R.now.titulo}`;}catch{}}
+  $('#ahora').textContent=`Ahora en la parrilla: ${R.now.e||''} ${R.now.titulo}`;evNowSet(`${R.now.e||''} ${R.now.titulo}`);}catch{}}
 setTimeout(evLocal,400);setInterval(evLocal,30000);
 
 /* 🗣 Voz local (cuando no hay ventana de transmisión) */
@@ -535,3 +537,8 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
 /* 📺 Botón de la barra de abajo: abre la ventana de transmisión cuando no está */
 (()=>{const b=document.getElementById('ftTv');if(!b)return;b.addEventListener('click',()=>document.getElementById('openTv')?.click());
   setInterval(()=>{const ok=window.CONSOLA?.tvOk?.();if(b.hidden!==!!ok)b.hidden=!!ok;},1000);})();
+
+/* 🔴 «En vivo ahora» plegable: recuerda si lo dejaste abierto o cerrado */
+(()=>{const d=document.getElementById('evPane');if(!d)return;const L=window.CONSOLA?.LS;
+  try{const v=L?L('evOpen'):localStorage.getItem('evOpen');if(v==='false'||v==='0')d.open=false;}catch{}
+  d.addEventListener('toggle',()=>{try{L?L('evOpen',d.open):localStorage.setItem('evOpen',d.open?'1':'0');}catch{}});})();
