@@ -1229,3 +1229,8 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .ys-ser-ep{font-size:1.15em;color:#c4162a}
 .ys-ser-aviso{font-size:.85em;color:#7a4a00}
 .yt-stage.vertical .ys-story>.ys-ser-cover{position:relative;inset:auto;transform:none;height:620px;flex:0 0 auto;z-index:4}
+/* ✨ Karaoke del narrador: la palabra que se está diciendo se pinta; las ya dichas quedan encendidas */
+.kw-box k-w{transition:opacity .25s,background-color .15s,box-shadow .15s;border-radius:.18em}
+.kw-box:has(k-w.kw-now) k-w{opacity:.42}
+.kw-box:has(k-w.kw-now) k-w.kw-on,.kw-box k-w.kw-on{opacity:1}
+.kw-box:has(k-w.kw-now) k-w.kw-now{opacity:1;background:rgba(255,196,40,.8);box-shadow:0 0 0 .14em rgba(255,196,40,.8),0 0 .7em rgba(255,180,30,.6)}

@@ -26,7 +26,9 @@ const X={
 let lang=STR[params.get('lang')]?params.get('lang'):'es';
 if(params.get('obs')==='1')document.body.classList.add('obs');
 const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
-const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
+const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');
+const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
+const SILENCIO=params.get('silencio')==='1';   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
 
 /* ---------- Escenario a escala de la ventana ---------- */
 /* Sin OBS y fuera de la web, los controles van en una barra debajo de la pantalla de transmisión. */
@@ -296,7 +298,58 @@ let speakStuck=0;
 /* Las voces del navegador (sobre todo las de Google en Chrome) se cortan solas en los textos largos (~15 s):
    se leen frase por frase, en trozos cortos, para que cada página del cuento se escuche completa. */
 const voiceChunks=t=>{const out=[];let cur='';for(const f of String(t).split(/(?<=[.!?…;:»])\s+/)){if(cur&&(cur+' '+f).length>170){out.push(cur);cur=f;}else cur=cur?cur+' '+f:f;}if(cur)out.push(cur);return out.flatMap(x=>x.length<=230?[x]:x.split(/(?<=,)\s+/));};
-function speakNow(text,pitch,item){return new Promise(res=>{
+/* La voz lee las horas como se dicen: «1:00 am» → «la una de la mañana», «a las 1» → «a la una», «8:15 pm» → «las ocho y
+   cuarto de la noche». Solo cambia lo que se dice (la pantalla sigue con 1:00 am). Las citas bíblicas (Juan 3:16) no se tocan:
+   solo se cambian las horas con am/pm o con «la/las/de/desde/a/hasta» delante. */
+const HNUM=['doce','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once'];
+const hDicha=(h,m,per)=>{const w=HNUM[h%12],mm=m===0?'':m===15?' y cuarto':m===30?' y media':` y ${m}`;
+  const p=per==null?'':h===0?' de la noche':h<12?' de la mañana':h===12?' del mediodía':h<19?' de la tarde':' de la noche';
+  return {art:h%12===1?'la':'las',txt:`${w}${mm}${p}`};};
+function habla(t){
+  return String(t)
+    .replace(/(\b(?:[Aa]|[Dd]e|[Dd]esde|[Hh]asta)\s+)?(?:\b(?:[Ll]as?)\s+)?(\d{1,2}):(\d{2})\s*([ap])\.?\s?m\.?(?![\p{L}])/gu,(all,pre,h,m,ap)=>{
+      let H=+h%12;if(ap.toLowerCase()==='p')H+=12;const d=hDicha(H,+m,true);return `${pre||''}${d.art} ${d.txt}`;})
+    .replace(/(\b(?:[Aa]|[Dd]e|[Dd]esde|[Hh]asta)\s+)(?:\b[Ll]as?\s+)?(\d{1,2}):(\d{2})(?!\d)/g,(all,pre,h,m)=>{const d=hDicha(+h%12||12,+m,null);return `${pre}${d.art} ${d.txt}`;})
+    .replace(/\b([Ll])as\s+(1|uno)\b(?![:\d])/g,'$1a una').replace(/\b([Ll])a\s+(1|uno)\b(?![:\d])/g,'$1a una')
+    .replace(/\b([ap])\.\s?m\.(?=\s|$)/g,(x,a)=>a==='a'?'de la mañana':'de la tarde');
+}
+/* ✨ Karaoke: mientras el narrador lee, se pinta en pantalla la palabra que está diciendo (y quedan encendidas las ya
+   dichas). Con las voces que avisan cada palabra (las de Microsoft en Edge, las de Windows) va exacto; con las que no
+   avisan (las de Google en Chrome) se calcula al ritmo de la voz. Si el texto dicho no está en pantalla, no pasa nada. */
+const kwNorm=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+function kwWrap(el){
+  if(el.__kw)return el.__kw;
+  const words=[],tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+  for(let n;(n=tw.nextNode());)if(n.nodeValue.trim())nodes.push(n);
+  for(const n of nodes){const f=document.createDocumentFragment();
+    for(const part of n.nodeValue.split(/(\s+)/)){if(!part)continue;if(/^\s+$/.test(part)){f.append(part);continue;}
+      const w=document.createElement('k-w');w.textContent=part;f.append(w);const k=kwNorm(part);if(k)words.push({el:w,k});}
+    n.replaceWith(f);}
+  el.classList.add('kw-box');return el.__kw={words,pos:0};
+}
+function kwFind(chunk){
+  const sw=chunk.split(/\s+/).map(kwNorm).filter(Boolean);if(sw.length<2)return null;
+  const head=sw.slice(0,3).join(' ');
+  const cands=[...document.querySelectorAll('#yt-stage .ys-page,#yt-stage .ys-nin-page,#yt-stage .ys-line,#yt-stage .ys-expl,#yt-stage .ys-text p,#yt-stage .ys-text h2,#yt-stage .ys-quiz h2,#yt-stage .ys-quiz p,#yt-stage .ys-corte p,#yt-stage .ys-corte b,#yt-stage .yt-captions')]
+    .filter(e=>e.offsetParent!==null||e.getClientRects().length);
+  for(const el of cands){const t=(el.textContent||'').split(/\s+/).map(kwNorm).filter(Boolean);
+    const from=el.__kw?.pos||0;
+    for(let i=from;i<=t.length-Math.min(3,sw.length);i++)if(t.slice(i,i+3).join(' ')===head){const K=kwWrap(el);return {K,start:i,sw};}
+    if(from)for(let i=0;i<from;i++)if(t.slice(i,i+3).join(' ')===head){const K=kwWrap(el);return {K,start:i,sw};}}
+  return null;
+}
+function kwStart(chunk){
+  const f=kwFind(chunk);if(!f)return null;const {K,start,sw}=f;
+  const offs=[];{const re=/\S+/g;let m;while((m=re.exec(chunk)))if(kwNorm(m[0]))offs.push(m.index);}
+  let last=-1;
+  const paint=i=>{i=Math.max(0,Math.min(sw.length-1,i));if(i===last)return;last=i;
+    const d=Math.min(K.words.length-1,start+i);
+    for(let j=0;j<K.words.length;j++){const c=K.words[j].el.classList;c.toggle('kw-on',j<d);c.toggle('kw-now',j===d);}
+    K.pos=d+1;};
+  return {paint,atChar:ci=>{let i=0;while(i+1<offs.length&&offs[i+1]<=ci)i++;paint(i);},n:sw.length,
+    done:()=>{for(let j=start;j<Math.min(K.words.length,start+sw.length);j++){const c=K.words[j].el.classList;c.add('kw-on');c.remove('kw-now');}K.pos=Math.min(K.words.length,start+sw.length);}};
+}
+function speakNow(text,pitch,item){text=habla(text);return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
   const s=window.speechSynthesis,local=!(EMBED&&parent!==window)&&s;
   let done=false,started=false,kick=0;
@@ -305,12 +358,18 @@ function speakNow(text,pitch,item){return new Promise(res=>{
   if(item)item.stop=()=>{if(done)return;if(local){u0&&(u0.onend=u0.onerror=u0.onstart=null);try{s.cancel();}catch{}}else if(EMBED&&parent!==window)parent.postMessage({yt:'speak-stop'},'*');fin();};
   let u0=null;
   const t=setTimeout(()=>{if(local&&!done){speakStuck++;try{s.cancel();}catch{}}fin();},est*1.6+2500);sayWait.set(id,fin);
-  if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');return;}
+  if(!local&&EMBED&&parent!==window){parent.postMessage({yt:'speak',text,pitch,id},'*');   // dentro de la web habla la página: el karaoke va al ritmo calculado
+    const kw=kwStart(text);if(kw){const t0=performance.now(),ms=Math.max(800,est-1500),T=setInterval(()=>{if(done){clearInterval(T);kw.done();return;}kw.paint(Math.floor((performance.now()-t0)/ms*kw.n));},90);}
+    return;}
   if(!s){clearTimeout(t);setTimeout(fin,est);return;}
   const v=bestVoice(),parts=voiceChunks(text);let k=0;
   const part=()=>{if(done)return;if(k>=parts.length){fin();return;}
-    const u=new SpeechSynthesisUtterance(parts[k++]);u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
-    u.onstart=()=>{started=true;};u.onend=part;u.onerror=part;try{s.resume();}catch{}s.speak(u);};
+    const txt=parts[k++],u=new SpeechSynthesisUtterance(txt);u0=u;if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=1;u.pitch=pitch;
+    let kw=null,kwT=0,kwB=false;const kwEnd=()=>{clearInterval(kwT);kw?.done();kw=null;};
+    u.onstart=()=>{started=true;kw=kwStart(txt);if(!kw)return;kw.paint(0);const t0=performance.now(),ms=Math.max(600,speakMs(txt)-1800);
+      kwT=setInterval(()=>{if(kwB||!kw)return;kw.paint(Math.floor((performance.now()-t0)/ms*kw.n));},90);};
+    u.onboundary=e=>{if(!kw||e.name&&e.name!=='word')return;kwB=true;kw.atChar(e.charIndex);};
+    u.onend=()=>{kwEnd();part();};u.onerror=()=>{kwEnd();part();};try{s.resume();}catch{}s.speak(u);};
   part();
   // si no empieza a sonar, se destraba la voz y se intenta una vez más desde el principio
   kick=setTimeout(()=>{if(done||started)return;speakStuck++;if(u0)u0.onend=u0.onerror=u0.onstart=null;try{s.cancel();}catch{}k=0;setTimeout(part,150);},6000);
@@ -985,6 +1044,7 @@ let sched=null;
 const MUNDO_TANDA=30000,MUNDO_TANDA_CADA=3,HALF=30*60000;
 const MIN_CL=CL_TL.reduce((m,c)=>Math.min(m,c.dur),Infinity)+MUNDO_TANDA;   // si tras este cuento ya no cabe ni el más corto, se elige el que mejor llene
 function buildSched(now){
+  if(REC?.cuento){const c=recCuento();if(c)return {key:'rec',segs:[{cl:c,t0:REC.t0,dur:c.dur}],until:Infinity};}   // 🎬 grabar un solo cuento, desde el inicio
   const A=anchorOf(now),key=A+'|'+kidRows.map(r=>r.id+':'+r.av).join(',');
   if(sched&&sched.key===key&&now<sched.until)return sched;
   const kids=kidRows.filter(r=>r.av>=A).sort((a,b)=>a.av-b.av||a.id-b.id);
@@ -1723,10 +1783,10 @@ function storyBusy(){
 }
 /* «6 de la tarde», «8 y 30 de la noche»: así lo dice el narrador */
 function horaDicha(ms){const L=PG.lima(ms),h=Math.floor(L.min/60),m=L.min%60;
-  return `${h%12||12}${m?` y ${m}`:''} ${h<12?(h<1?'de la noche':'de la mañana'):h<19?'de la tarde':'de la noche'}`;}
+  return hDicha(h,m,true).txt;}
 /* «mañana» si el programa es del día siguiente (hora de Perú) */
 const esManana=ms=>{const a=PG.lima(),b=PG.lima(ms);return a.d!==b.d||a.mo!==b.mo;};
-const cuandoDicho=ms=>{const h=horaDicha(ms);return `${esManana(ms)?'mañana ':''}${/^1(\D|$)/.test(h)?'a la '+h.replace(/^1/,'una'):'a las '+h}`;};
+const cuandoDicho=ms=>{const L=PG.lima(ms),h=Math.floor(L.min/60);return `${esManana(ms)?'mañana ':''}a ${h%12===1?'la':'las'} ${horaDicha(ms)}`;};
 const cuandoTxt=ms=>`${esManana(ms)?'Mañana · ':''}${PG.ampm(ms)}`;
 const corteSay=t=>{sayCorte=true;try{return say(t);}finally{sayCorte=false;}};
 function upcoming(){const t=progTarget();return t?(t.later||[]).filter(r=>r.start>Date.now()).slice(0,3):[];}
@@ -1859,6 +1919,7 @@ function serItem(prog,idx,kind){
   return {x,kind,num,de,segs,dur:segs.reduce((a,b)=>a+b.d,0),key:`${prog}:${idx}:${kind}`};
 }
 function serPlan(prog,S0,E,titulo){
+  if(REC?.ep){const it=serItem(prog,REC.ep-1,'estreno');return it?[{...it,t0:S0,d:it.dur}]:[];}   // 🎬 grabar un episodio, sin tandas
   const S=SERIES[prog],{n,dow}=serNight(prog,S0),k=S.k,rng_=(a,kind)=>[...Array(k)].map((_,j)=>[a*k+j,kind]);
   let order;
   if(/repetici/i.test(titulo||''))order=rng_(Math.max(0,n-1),'rep');
@@ -2032,6 +2093,7 @@ const controls=$('#yt-controls');let hideT=0;
 function showControls(){controls.classList.remove('hide');clearTimeout(hideT);if(soundOn)hideT=setTimeout(()=>controls.classList.add('hide'),3000);}
 addEventListener('mousemove',showControls);addEventListener('touchstart',showControls,{passive:true});
 function enableSound(){
+  if(SILENCIO)return;
   soundOn=true;
   musicPlay().then(()=>{$('#yt-start').hidden=true;$('#yt-note').textContent='';showControls();tell('sound-on');}).catch(()=>{$('#yt-start').hidden=false;$('#yt-note').textContent=X[lang].blocked;tell('sound-blocked');tapToStart();});
   if(mode==='lista'||mode==='nochebuena')namer?.setSound(true);
@@ -2101,6 +2163,15 @@ setTimeout(()=>{const VC=window.ALDEA_VCACHE,C=window.ALDEA_CHROMA;if(!VC)return
 setInterval(tick,1000);setInterval(syncLista,250);
 setInterval(()=>refreshTicker(),60000);
 texts();
+/* 🎬 Estudio de grabación: listas para elegir, duración y «empezar desde el inicio». */
+function recCuento(){const k=kwNorm(REC.cuento);return CL_TL.find(c=>kwNorm(CMUNDO[c.i].titulo)===k)||null;}
+if(REC){
+  REC.t0=mNow();
+  REC.durMs=()=>{if(REC.cuento)return recCuento()?.dur||0;if(REC.ep&&SERIES[REC.modo])return serItem(REC.modo,REC.ep-1,'estreno')?.dur||0;return REC.min*60000;};
+  REC.restart=()=>{REC.t0=mNow();sched=null;mKey='';serPK='';serKey='';hush();$('#yt-tap')?.remove();enableSound();route(REC.modo);};
+  REC.init({cuentos:CL_TL.map(c=>({t:CMUNDO[c.i].titulo,d:c.dur})).sort((a,b)=>a.t.localeCompare(b.t,'es')),
+    eps:Object.fromEntries(Object.keys(SERIES).map(k=>[k,serEps(k).map((x,i)=>({n:i+1,t:`${x.o.titulo} · Ep. ${x.i+1}: ${x.ep.t}`,d:serItem(k,i,'estreno')?.dur||0}))]))});
+}
 checkFeatured().then(()=>{
   const hoy=new Date(),navidad=hoy.getMonth()===11&&(hoy.getDate()===24||hoy.getDate()===25);
   /* Sin ?modo: arranca la «📺 Programación» (canal con horarios), en OBS y también dentro de la web. */
