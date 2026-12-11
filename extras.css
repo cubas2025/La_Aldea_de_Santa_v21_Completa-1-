@@ -144,3 +144,13 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .rg-stage.rg-tv{aspect-ratio:16/9;min-height:0;max-height:none}
 .rg-stage.rg-tv .rg-frame{transform-origin:0 0;right:auto;bottom:auto}
 @media (max-width:760px){.rg-stage{border-radius:14px}}
+.rg-note{margin:0 0 14px}
+.rg-teaser{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f6f1e4;background:radial-gradient(ellipse at 50% 40%,#1b2a5c 0%,#050a1e 70%)}
+.rg-teaser h3{margin:0;font-size:clamp(1.6rem,4vw,2.8rem);color:#ffcf6b}
+.rg-teaser p{margin:0;max-width:560px}
+.rg-t-kick{letter-spacing:.18em;font-weight:700;font-size:.8rem;color:#ff8a94}
+.rg-t-fine{font-size:.85rem;opacity:.75}
+.rg-count{display:flex;gap:12px;margin:10px 0}
+.rg-count span{display:flex;flex-direction:column;align-items:center;min-width:70px;padding:10px 8px;border:1px solid #ffcf6b55;border-radius:14px;background:#0a143499;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+.rg-count b{font-size:clamp(1.5rem,4vw,2.4rem);color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.rg-count{gap:6px}.rg-count span{min-width:58px}}

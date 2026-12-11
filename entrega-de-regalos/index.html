@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El viaje de Santa</title>
+<script src="../entrega-regalos-fecha.js"></script>
+<script>
+/* Candado: antes del 24 de diciembre (ver ../entrega-regalos-fecha.js) solo lo ve el creador dentro de la app,
+   el en vivo (?envivo=1) y OBS (?obs=1). Al público lo lleva a la página de la app con la cuenta regresiva. */
+(function(){var q=new URLSearchParams(location.search),F=window.ALDEA_REGALOS_FECHA,ok=!!(F&&F.abierto())||q.has('envivo')||q.has('obs');
+  try{var w=window;while(!ok&&w!==w.parent){w=w.parent;if(w.ALDEA_PAY&&w.ALDEA_PAY.isCreator&&w.ALDEA_PAY.isCreator())ok=true;}}catch(e){}
+  if(ok)return;window.REGALOS_CERRADO=true;
+  if(window.top===window)location.replace('../#entrega-regalos');else{window.stop();document.documentElement.innerHTML='';}})();
+</script>
 <meta name="claude:search" content="Transmisión «Entrega de regalos»: globo terráqueo 3D de noche con fronteras iluminadas donde Santa recorre en su trineo miles de ciudades y regiones de 195 países, llegando a cada lugar a la hora real de su medianoche de Navidad. Tiene modo en vivo sincronizado con el reloj, modo ensayo en cámara rápida, contador de regalos entregados, banderas, luces que se encienden en cada entrega, el clima actual de cada lugar y la opción de cargar un video propio de Santa con fondo verde. Parecido a un rastreador de Santa para un canal en vivo.">
 <style>
 @font-face{font-family:'Playfair Display';font-style:normal;font-weight:600;font-display:swap;src:url(fuentes/playfair-display-latin-600-normal.woff2) format('woff2')}
