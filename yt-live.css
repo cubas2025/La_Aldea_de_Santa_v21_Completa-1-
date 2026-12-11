@@ -1261,13 +1261,19 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-stage.vertical.cam-baja .yt-cam{bottom:96px;width:1000px;height:562px}
 .yt-stage.cam-baja .yt-rotulo{left:50%;transform:translateX(-50%);bottom:560px;text-align:center;border-left:0;border-radius:18px}
 .yt-stage.vertical.cam-baja .yt-rotulo{bottom:680px}
-/* 🌦 Clima y hora en vivo (desde la Consola del presentador) */
-.yt-clima{position:absolute;right:44px;top:150px;z-index:6;min-width:420px;max-width:560px;padding:20px 26px 18px;border-radius:22px;border:2px solid #ffd76a88;background:linear-gradient(160deg,#0d1f3fee,#08132bee);color:#fff;box-shadow:0 16px 40px #000a;opacity:0;transform:translateX(40px);transition:opacity .5s,transform .5s;font-family:'DM Sans',sans-serif}
+/* 🌦 Clima y hora en vivo (desde la Consola del presentador): chica, translúcida, aparece por ratos */
+.yt-clima{position:absolute;right:44px;top:128px;z-index:6;width:max-content;max-width:340px;padding:10px 16px 10px;border-radius:16px;border:1px solid #ffd76a59;background:#08132b5c;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-shadow:0 1px 6px #000c;box-shadow:0 6px 18px #0004;opacity:0;transform:translateX(30px);transition:opacity .7s,transform .7s;font-family:'DM Sans',sans-serif;pointer-events:none}
 .yt-clima.on{opacity:1;transform:none}
-.yt-clima small{display:block;font:700 22px/1.2 'DM Sans',sans-serif;color:#ffd76a;letter-spacing:.02em}
-.yt-clima-l{display:block;font:800 34px/1.15 'DM Sans',sans-serif;margin:2px 0 8px}
-.yt-clima-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.yt-clima-i{font-size:64px;line-height:1}.yt-clima-t{font:900 66px/1 'DM Sans',sans-serif;color:#ffd76a}
-.yt-clima-d{font:700 26px/1.25 'DM Sans',sans-serif;flex-basis:100%}
-.yt-clima-m{margin:8px 0 0;font:600 21px/1.3 'DM Sans',sans-serif;opacity:.88}
-.yt-stage.vertical .yt-clima{right:40px;left:40px;top:260px;min-width:0;max-width:none}
+.yt-clima small{display:block;font:700 14px/1.2 'DM Sans',sans-serif;color:#ffd76a;letter-spacing:.03em}
+.yt-clima-l{display:block;font:800 20px/1.15 'DM Sans',sans-serif;margin:1px 0 4px}
+.yt-clima-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yt-clima-i{font-size:30px;line-height:1}.yt-clima-t{font:900 34px/1 'DM Sans',sans-serif;color:#ffd76a}
+.yt-clima-d{font:700 16px/1.25 'DM Sans',sans-serif}
+.yt-clima-m{margin:4px 0 0;font:600 13px/1.3 'DM Sans',sans-serif;opacity:.85}
+.yt-stage.vertical .yt-clima{right:34px;top:200px;max-width:420px}
+.yt-stage.vertical .yt-clima-l{font-size:24px}.yt-stage.vertical .yt-clima-t{font-size:40px}
+/* Marca arriba: se despliega y se esconde, alternando «La aldea mágica» y «CUBAS TV» */
+.yt-brand{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:middle;max-width:0;opacity:0;margin-right:-18px;clip-path:inset(0 100% 0 0);transition:max-width 1s ease,opacity .7s,margin .8s,clip-path 1s ease}
+.yt-brand.on{max-width:720px;opacity:1;margin-right:0;clip-path:inset(0 0 0 0)}
+.yt-brand.tv{font-family:'DM Sans',sans-serif;font-weight:900;font-size:36px;letter-spacing:.12em;color:#fff}
+.yt-brand.tv em{font-style:normal;color:var(--gold)}

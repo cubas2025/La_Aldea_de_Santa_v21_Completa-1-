@@ -2172,8 +2172,8 @@ addEventListener('message',e=>{
   onCmd(e.data);
 });
 /* 🌦 Clima y hora en vivo pedido desde la Consola del presentador: tarjeta en pantalla + el narrador lo dice. */
-let wxT=0;
-function climaOff(){clearTimeout(wxT);const c=$('#yt-clima');if(c){c.classList.remove('on');setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true;},600);}}
+let wxT=0,wxData=null,wxAt=0,wxHid=0;
+function climaOff(stop){clearTimeout(wxT);wxHid=Date.now();if(stop===true)wxData=null;const c=$('#yt-clima');if(c){c.classList.remove('on');setTimeout(()=>{if(!c.classList.contains('on'))c.hidden=true;},600);}}
 function climaShow(w){
   if(!w||typeof w!=='object')return;const T=v=>String(v??'').slice(0,80);
   let c=$('#yt-clima');if(!c){c=document.createElement('div');c.id='yt-clima';c.className='yt-clima';c.hidden=true;c.setAttribute('aria-live','polite');stage.appendChild(c);}
@@ -2183,12 +2183,23 @@ function climaShow(w){
     c.querySelector('.yt-clima-t').textContent=Number.isFinite(+w.t)?Math.round(+w.t)+' °C':'';
     c.querySelector('.yt-clima-d').textContent=T(w.desc)+(w.hora?` · 🕒 ${T(w.hora)}`:'');
     c.querySelector('.yt-clima-m').textContent=`Sensación ${Math.round(+w.st||0)} °C · Humedad ${Math.round(+w.hum||0)} % · Viento ${Math.round(+w.vto||0)} km/h`;
-    c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));clearTimeout(wxT);wxT=setTimeout(climaOff,25000);
+    c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));clearTimeout(wxT);wxT=setTimeout(climaOff,12000);
   }
   if(w.dicho&&typeof w.dicho==='string'){if(CONDUCTOR.on)hush();sayForce=true;try{say(w.dicho.slice(0,600));}finally{sayForce=false;}}
 }
+// la tarjeta vuelve a asomarse sola cada ~2 minutos por 10 s, mientras el dato tenga menos de 30 minutos
+setInterval(()=>{const c=$('#yt-clima');if(!wxData||!c||c.classList.contains('on'))return;
+  if(Date.now()-wxAt>30*60e3){wxData=null;return;}
+  if(Date.now()-wxHid>110e3){climaShow(wxData);clearTimeout(wxT);wxT=setTimeout(climaOff,10000);}},5000);
+/* Marca arriba a la izquierda: se despliega un rato y se esconde para no tapar el paisaje; alterna con CUBAS TV. */
+(()=>{const b=document.querySelector('.yt-brand');if(!b)return;
+  const marcas=[['','La aldea mágica',11000],['tv','CUBAS <em>TV</em>',9000]];let k=0;
+  const paso=()=>{const [cls,html,ms]=marcas[k++%marcas.length];b.className='yt-brand'+(cls?' '+cls:'');b.innerHTML=html;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
+    setTimeout(()=>{b.classList.remove('on');setTimeout(paso,22000);},ms);};
+  paso();})();
 function onCmd(d){
-  if(d.cmd==='clima'){climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}
+  if(d.cmd==='clima'){climaShow(d.w);if(d.w&&d.w.card!==false){wxData={...d.w,dicho:''};wxAt=Date.now();wxHid=Date.now();}return;}if(d.cmd==='clima-off'){climaOff(true);return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
   else if(['programa','quiz','biblia','ninos','mundo','musica','tarjetas','colores','cuentos','nochebuena','duende','fotos','portal','reyes','regalos','biblioteca','terror','medianoche'].includes(d.cmd))route(d.cmd);
