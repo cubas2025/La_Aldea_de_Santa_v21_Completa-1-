@@ -22,7 +22,10 @@ const MODOS={
   duende:     {e:'📜',t:'Actualización de nombres',d:'Estelvia lee los nombres que llegan y los envía a Santa.'},
   nochebuena: {e:'🎄',t:'Nochebuena',d:'Santa recorre el mundo repartiendo regalos.'},
   regalos:    {e:'🎁',t:'Entrega de regalos',d:'Sigue a Santa en el globo: llega a cada país a su medianoche de Navidad.'},
-  reyes:      {e:'👑',t:'Regalos de los Reyes',d:'Melchor, Gaspar y Baltasar traen regalos y leen los nombres de la Lista de los buenos.'}
+  reyes:      {e:'👑',t:'Regalos de los Reyes',d:'Melchor, Gaspar y Baltasar traen regalos y leen los nombres de la Lista de los buenos.'},
+  biblioteca: {e:'📚',t:'La Biblioteca de La Aldea Mágica',d:'Cada noche, un capítulo nuevo de una gran obra de la literatura.'},
+  terror:     {e:'🕯️',t:'Cuentos de terror',d:'Suspenso para valientes: Poe, fantasmas y misterios. Para mayores de 12 años.'},
+  medianoche: {e:'🌒',t:'Biblioteca de medianoche',d:'Textos antiguos, filosofía, misterio y amor. Solo para adultos.'}
 };
 const b=(h,modo,titulo)=>({h,modo,titulo});
 /* Temporadas preparadas pero EN PAUSA (por ahora el canal se queda con Santa).
@@ -51,38 +54,60 @@ const PARRILLA_BASE={
   /* Lunes a viernes */
   semana:[
     b('00:00','musica','Noche en la aldea'),
+    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('03:00','musica','Noche en la aldea'),
     b('06:00','tarjetas','Buenos días, aldea'),
     b('09:00','ninos','Mañana de juegos'),
     b('11:00','colores','Hora de colorear'),
     b('12:00','lista','Lista de los buenos'),
     b('14:00','fotos','Fotos y saludos de Santa'),
     b('15:00','quiz','Academia de genios'),
-    b('18:00','cuentos','⭐ Horario estelar: cuentos con voz'),
-    b('20:00','mundo','Cuentos del mundo'),
+    b('16:00','biblioteca','📚 Repetición: La Biblioteca'),
+    b('16:30','quiz','Academia de genios'),
+    b('18:00','cuentos','⭐ Cuentos con voz'),
+    b('19:00','mundo','📖 La hora del cuento'),
+    b('20:00','tarjetas','📺 Ya viene: La Biblioteca'),
+    b('20:15','biblioteca','📚 La Biblioteca: estreno'),
+    b('20:45','tarjetas','📺 Ya vienen los Cuentos de terror'),
+    b('21:00','terror','🕯️ Cuentos de terror'),
     b('22:00','musica','Música para dormir')
   ],
   sabado:[
     b('00:00','musica','Noche en la aldea'),
+    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('03:00','musica','Noche en la aldea'),
     b('07:00','tarjetas','Buenos días, aldea'),
     b('09:00','ninos','Sábado de juegos'),
     b('11:00','portal','Portal mágico'),
     b('12:00','lista','Lista de los buenos'),
     b('14:00','quiz','Gran quiz del sábado'),
     b('17:00','fotos','Fotos y saludos de Santa'),
-    b('18:00','cuentos','⭐ Horario estelar: cuentos con voz'),
-    b('20:00','mundo','Cuentos del mundo'),
+    b('18:00','cuentos','⭐ Cuentos con voz'),
+    b('19:00','mundo','📖 La hora del cuento'),
+    b('20:00','tarjetas','📺 Ya viene: La Biblioteca'),
+    b('20:15','biblioteca','📚 La Biblioteca: estreno'),
+    b('20:45','tarjetas','📺 Ya vienen los Cuentos de terror'),
+    b('21:00','terror','🕯️ Cuentos de terror'),
     b('22:00','musica','Música para dormir')
   ],
   domingo:[
     b('00:00','musica','Noche en la aldea'),
+    b('01:00','medianoche','🌒 Biblioteca de medianoche (solo adultos)'),
+    b('03:00','musica','Noche en la aldea'),
     b('07:00','tarjetas','Buenos días, aldea'),
     b('09:00','biblia','Domingo bíblico'),
     b('11:00','ninos','Quiz Niños'),
     b('12:00','lista','Lista de los buenos'),
     b('14:00','colores','Hora de colorear'),
     b('15:00','quiz','Academia de genios'),
-    b('18:00','cuentos','⭐ Horario estelar: cuentos con voz'),
-    b('20:00','mundo','Cuentos del mundo'),
+    b('16:00','biblioteca','📚 Repetición: La Biblioteca'),
+    b('16:30','quiz','Academia de genios'),
+    b('18:00','cuentos','⭐ Cuentos con voz'),
+    b('19:00','mundo','📖 La hora del cuento'),
+    b('20:00','tarjetas','📺 Ya viene: La Biblioteca'),
+    b('20:15','biblioteca','📚 La Biblioteca: ponte al día'),
+    b('20:45','tarjetas','📺 Ya vienen los Cuentos de terror'),
+    b('21:00','terror','🕯️ Maratón de terror'),
     b('22:00','musica','Música para dormir')
   ],
   /* Temporadas (rango mes-día, puede cruzar el año): tipo 'dia' reemplaza el día completo;
