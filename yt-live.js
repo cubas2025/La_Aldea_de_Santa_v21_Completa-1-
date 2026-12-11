@@ -2321,10 +2321,14 @@ function camStopAll(keep=[]){for(const [id,p] of CAMS)if(!keep.includes(id)){p.t
 let camKey='';
 async function hostCam(){
   const c=CONDUCTOR.on?CONDUCTOR.cam:null,box=camEl(),lay=c?.on?c.layout||'full':'';
-  stage.classList.toggle('cam-full',lay==='full'||lay==='dos');stage.classList.toggle('cam-pip',lay==='pip');stage.classList.toggle('cam-dos',lay==='dos');stage.classList.toggle('cam-baja',lay==='baja');
+  stage.classList.toggle('cam-full',lay==='full'||lay==='dos');stage.classList.toggle('cam-pip',lay==='pip');stage.classList.toggle('cam-dos',lay==='dos');stage.classList.toggle('cam-baja',lay==='baja');stage.classList.toggle('cam-libre',lay==='libre');
   box.hidden=!lay;box.classList.toggle('mirror',!!c?.mirror);
-  const R=$('#yt-rotulo');const rot=CONDUCTOR.on&&CONDUCTOR.rot?.on&&(CONDUCTOR.rot.n1||CONDUCTOR.rot.n2);R.hidden=!rot;
-  if(rot){R.querySelector('b').textContent=CONDUCTOR.rot.n1||'';R.querySelector('span').textContent=CONDUCTOR.rot.n2||'';}
+  let cp=null;if(lay==='libre'){const W=stage.clientWidth||1920,H=stage.clientHeight||1080,w=Math.max(.15,Math.min(.9,(+c.w||38)/100))*W,h=w*9/16;
+    const x=Math.max(0,Math.min(W-w,(+c.x||0)/100*W)),y=Math.max(0,Math.min(H-h,(+c.y||0)/100*H));cp={x,y,w,h,W,H};
+    Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});}else box.style.left=box.style.top=box.style.width=box.style.height='';
+  const R=$('#yt-rotulo'),RT=CONDUCTOR.rot||{};const rot=CONDUCTOR.on&&RT.on&&(RT.logo||RT.n1||RT.n2);R.hidden=!rot;
+  if(rot){R.classList.toggle('logo',!!RT.logo);R.querySelector('b').innerHTML=(RT.logo?'<img src="assets/marca/cubastv.svg" alt="CUBAS TV">':'')+(RT.n1?`<em>${String(RT.n1).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c])}</em>`:'');R.querySelector('span').textContent=RT.n2||'';R.querySelector('span').hidden=!RT.n2;}
+  R.classList.toggle('on-cam',!!cp);if(cp)Object.assign(R.style,{left:(cp.x+22)+'px',bottom:(cp.H-cp.y-cp.h+22)+'px',top:'auto'});else R.style.left=R.style.bottom=R.style.top='';
   const k=lay?`${lay}|${c.d1||''}|${c.d2||''}`:'';if(k===camKey)return;camKey=k;
   const v1=box.querySelector('.c1'),v2=box.querySelector('.c2'),msg=box.querySelector('.yt-cam-msg');msg.textContent='';
   if(!lay){v1.srcObject=v2.srcObject=null;camStopAll();CONDUCTOR.camErr='';return;}

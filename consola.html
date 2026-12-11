@@ -148,7 +148,8 @@ dialog h2{margin:0 0 8px;font-size:20px}
 .filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:9px;background:#18243b;border:1px solid var(--line2);font-weight:600;cursor:pointer}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 .meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fcf7f,#ffd76a,#d3233a)}
-.lay{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
+.lay{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.camlibre{margin-top:10px;padding:12px;border:1px solid #ffd76a55;border-radius:10px;background:#1a1d12}.pres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pres button{font-size:12.5px;padding:7px 6px}.lay button{padding:10px 4px;font-size:13px}
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
 ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:420px;overflow:auto}ol.hoy li{display:flex;gap:10px;padding:5px 6px;border-radius:6px}ol.hoy li b{font-family:var(--mono);color:var(--mut);min-width:48px}ol.hoy li.now{background:#18243b;font-weight:700}
 .camgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:18px}@media (max-width:900px){.camgrid{grid-template-columns:1fr}}
@@ -160,6 +161,9 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:420px;overflow:
 .mon[data-lay=dos] #pv2{display:block;inset:0;width:100%;height:100%}.mon[data-lay=dos] #pv1{display:block;right:2.5%;top:12%;width:27%;height:27%;border:3px solid #ffd76a;border-radius:10px}
 .mon[data-lay=baja] #pv1{display:block;left:50%;transform:translateX(-50%);bottom:4%;width:43%;height:43%;border-radius:10px;border:2px solid #ffd76a88}
 .mon.mirror #pv1{transform:scaleX(-1)}.mon.mirror[data-lay=baja] #pv1{transform:translateX(-50%) scaleX(-1)}
+.mon[data-lay=libre] #pv1{display:block;z-index:3;border:3px solid #ffd76a;border-radius:10px;cursor:move;touch-action:none}
+.mon[data-lay=libre] .mon-rot{bottom:auto;z-index:4}
+.mon-rot.logo{background:linear-gradient(90deg,#0b1220f0,#141e33e6);border-left-color:#ff7a3d}.mon-rot.logo b img{height:22px;display:block}
 .mon[data-lay=full] .mon-bg,.mon[data-lay=dos] .mon-bg{display:none}
 .mon-rot{position:absolute;left:3%;bottom:10%;padding:4px 12px 5px 10px;border-left:4px solid #ffd76a;border-radius:3px 8px 8px 3px;background:linear-gradient(90deg,#b3122ae6,#7a0d1dcc);color:#fff;display:none;flex-direction:column;max-width:60%}
 .mon-rot.on{display:flex}.mon-rot b{font-size:15px}.mon-rot span{font-size:11px;opacity:.9}
@@ -344,7 +348,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <div class="cpg" id="camModos">
 <button type="button" data-cm="programa" data-lay2="pip">📺 Programación<small>Ventanita</small></button>
 <button type="button" data-cm="colores" data-lay2="dos">🎨 Taller en vivo<small>Dos cámaras</small></button>
-<button type="button" data-cm="musica" data-lay2="baja">🎵 Música<small>Abajo</small></button>
+<button type="button" data-cm="musica" data-lay2="libre">🎵 Música<small>Libre · abajo izquierda</small></button>
 <button type="button" data-cm="mundo" data-lay2="pip">🌍 Cuentos<small>Ventanita</small></button>
 <button type="button" data-cm="ninos" data-lay2="pip">🧒 Quiz Niños<small>Ventanita</small></button>
 <button type="button" data-cm="biblia" data-lay2="pip">📖 Quiz Bíblico<small>Ventanita</small></button>
@@ -358,7 +362,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 <div id="camSolo" class="solo"><span>📺 <strong>La ventana de transmisión no está abierta.</strong> Tu cámara sale al aire en esa ventana (la que captura OBS). Aquí solo ves la vista previa.</span><button type="button" class="openTv2">📺 Abrir ventana de transmisión</button></div>
 </div><div>
-<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
+<div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo centro</button><button type="button" data-lay="libre">✋ Libre</button></div>
+<div id="camLibre" class="camlibre" hidden><b>✋ Cámara libre</b> <span class="hint">Arrastra tu cámara en el monitor para moverla.</span><label for="camSize">Tamaño de la cámara <span id="camSizeT">38%</span></label><input type="range" id="camSize" min="18" max="80" value="38" style="width:100%"><div class="pres" role="group" aria-label="Lugar de la cámara"><button type="button" data-pos="bl">↙ Abajo izquierda</button><button type="button" data-pos="bc">⬇ Abajo centro</button><button type="button" data-pos="br">↘ Abajo derecha</button><button type="button" data-pos="tl">↖ Arriba izquierda</button><button type="button" data-pos="tr">↗ Arriba derecha</button></div></div>
 <label>Cámara 1 · tu cara <select id="cam1"></select></label>
 <label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
 <label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
@@ -371,7 +376,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <label>Sensibilidad para detectar tu voz <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
 <p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
 <section class="card"><h2>🏷 Rótulo</h2>
-<input type="text" id="n1" maxlength="40" placeholder="Nombre, ej. cubas.ia" aria-label="Nombre del rótulo">
+<label class="chk"><input type="checkbox" id="rlogo" checked> Usar el logo de CUBAS TV en el rótulo</label>
+<input type="text" id="n1" maxlength="40" placeholder="Tu nombre (opcional), ej. Rolando" aria-label="Nombre del rótulo">
 <input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
 <label class="chk"><input type="checkbox" id="rot" checked> Mostrar el rótulo</label></section>
 <section class="card"><h2>🌐 Tu en vivo también dentro de la web</h2>
@@ -382,5 +388,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs11"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs12"></script>
 </body></html>

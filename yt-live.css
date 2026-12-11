@@ -1296,3 +1296,10 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-stage.cam-baja .yt-rotulo,.yt-stage.cam-baja.show-musica .yt-rotulo{left:calc(50% - 391px + 18px);transform:none;bottom:calc(var(--tk-b) + var(--tk-h) + 36px);text-align:left;border-left:8px solid #ffd76a;border-radius:6px 14px 14px 6px;padding:8px 20px 10px 16px;max-width:740px}
 .yt-stage.cam-baja .yt-rotulo b{font-size:34px}.yt-stage.cam-baja .yt-rotulo span{font-size:22px}
 .yt-stage.vertical.cam-baja .yt-rotulo,.yt-stage.vertical.cam-baja.show-musica .yt-rotulo{left:calc(50% - 480px + 18px);bottom:calc(var(--tk-b) + var(--tk-h) + 36px)}
+
+/* ✋ Cámara libre (posición y tamaño desde la consola) y rótulo con el logo de CUBAS TV */
+.yt-stage.cam-libre .yt-cam{inset:auto;z-index:4;border:5px solid #ffd76a;border-radius:24px;box-shadow:0 18px 50px #000c}
+.yt-rotulo.logo{background:linear-gradient(90deg,#0b1220f2,#152038e6);border-left-color:#ff7a3d}
+.yt-rotulo.logo b{display:flex;align-items:center;gap:16px}.yt-rotulo.logo b img{height:56px;width:auto;display:block}.yt-rotulo b em{font-style:normal}
+.yt-rotulo.on-cam{transform:none!important;max-width:none;padding:8px 18px 10px 14px;border-left-width:8px;text-align:left;border-radius:6px 14px 14px 6px}
+.yt-rotulo.on-cam b{font-size:30px}.yt-rotulo.on-cam span{font-size:20px}.yt-rotulo.on-cam.logo b img{height:40px}

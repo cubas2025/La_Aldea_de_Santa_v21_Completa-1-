@@ -8,13 +8,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 if(!window.BroadcastChannel){document.body.innerHTML='<p style="padding:20px">Este navegador no sirve para la consola. Usa Edge o Chrome actualizados.</p>';return;}
 const ch=new BroadcastChannel('aldea-conductor');
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola-'+k);localStorage.setItem('aldea-consola-'+k,v);}catch{}return null;};
-const S={control:false,manual:false,autoOn:true,autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:LS('n1')??'cubas.ia',n2:LS('n2')??''};
+const S={control:false,manual:false,autoOn:true,autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:(LS('n1')==null||LS('n1')==='cubas.ia')?'':LS('n1'),n2:LS('n2')??'',logo:LS('rlogo')!=='0',cx:+(LS('cx')??2),cy:+(LS('cy')??49),cw:+(LS('cw')??38)};
 let seen=0,paused=false,lista=[],srcs=[],cur=-1,pide=true,last=null;
 const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
 const hablar=()=>S.manual||(S.autoOn&&performance.now()-S.autoT<900);
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
 function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
-  cam:{on:!!S.lay,layout:S.lay,d1:S.d1,d2:S.d2,mirror:S.mirror},rot:{on:S.rot,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
+  cam:{on:!!S.lay,layout:S.lay,d1:S.d1,d2:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
 ch.onmessage=e=>{const d=e.data;
@@ -123,7 +123,7 @@ $('#cam2').addEventListener('change',e=>{S.d2=e.target.value;LS('cam2',S.d2);hol
 $('#cam1').addEventListener('focus',camList);$('#cam2').addEventListener('focus',camList);
 $('#mirror').checked=S.mirror;$('#mirror').addEventListener('change',e=>{S.mirror=e.target.checked;LS('mirror',S.mirror?'1':'0');hola();});
 /* Rótulo */
-$('#n1').value=S.n1;$('#n2').value=S.n2;$('#rot').checked=S.rot;
+$('#n1').value=S.n1;$('#n2').value=S.n2;$('#rot').checked=S.rot;$('#rlogo').checked=S.logo;$('#rlogo').addEventListener('change',e=>{S.logo=e.target.checked;LS('rlogo',S.logo?'1':'0');hola();});
 $('#n1').addEventListener('input',e=>{S.n1=e.target.value;LS('n1',S.n1);hola();});
 $('#n2').addEventListener('input',e=>{S.n2=e.target.value;LS('n2',S.n2);hola();});
 $('#rot').addEventListener('change',e=>{S.rot=e.target.checked;LS('rot',S.rot?'1':'0');hola();});
@@ -329,7 +329,11 @@ async function pvCam(n,id){if(pvS[n]&&pvIds[n]===id)return;pvS[n]?.getTracks().f
   catch(e){$('#pvMsg').textContent=e.name==='NotAllowedError'?'Permite la cámara en esta consola para ver la vista previa (candado de la barra de direcciones).':'No se pudo abrir la cámara '+n+': '+(e.message||e.name);}}
 function pvStop(){for(const n of [1,2]){pvS[n]?.getTracks().forEach(t=>t.stop());pvS[n]=null;pvIds[n]='';$('#pv'+n).srcObject=null;}}
 function pvPaint(){const m=$('#mon');m.dataset.lay=S.lay;m.classList.toggle('mirror',S.mirror);
-  const r=$('#pvRot');r.classList.toggle('on',!!(S.lay&&S.rot&&(S.n1.trim()||S.n2.trim())));r.querySelector('b').textContent=S.n1;r.querySelector('span').textContent=S.n2;
+  const r=$('#pvRot');r.classList.toggle('on',!!(S.lay&&S.rot&&(S.logo||S.n1.trim()||S.n2.trim())));r.classList.toggle('logo',S.logo);
+  r.querySelector('b').innerHTML=(S.logo?'<img src="assets/marca/cubastv.svg" alt="CUBAS TV">':'')+esc(S.n1);r.querySelector('span').textContent=S.n2;
+  const p1=$('#pv1');if(S.lay==='libre'){Object.assign(p1.style,{left:S.cx+'%',top:S.cy+'%',width:S.cw+'%',height:S.cw+'%'});Object.assign(r.style,{left:(S.cx+1.2)+'%',top:(S.cy+S.cw-2)+'%',transform:'translateY(-100%)'});}
+  else{p1.style.left=p1.style.top=p1.style.width=p1.style.height='';r.style.left=r.style.top=r.style.transform='';}
+  $('#camLibre').hidden=S.lay!=='libre';$('#camSize').value=S.cw;$('#camSizeT').textContent=Math.round(S.cw)+'%';
   $('#monTag').textContent=S.lay?(tvOk()&&S.control?'🔴 AL AIRE · así se ve':'VISTA PREVIA · solo tú la ves'):'CÁMARA APAGADA';
   const vis=!$('#p-estudio').hidden;
   if(vis&&S.lay){pvCam(1,S.d1);if(S.lay==='dos')pvCam(2,S.d2);else if(pvS[2]){pvS[2].getTracks().forEach(t=>t.stop());pvS[2]=null;pvIds[2]='';}}else pvStop();
@@ -447,4 +451,15 @@ $$('#camModos [data-cm]').forEach(b=>b.addEventListener('click',async()=>{
   $$('#camModos [data-cm]').forEach(x=>x.classList.toggle('on',x===b));
   $('#pvMsg').textContent=tvOk()?`🔴 En cámara · ${b.textContent.replace(b.querySelector('small').textContent,'').trim()} · ${b.querySelector('small').textContent}`:$('#pvMsg').textContent;}));
 $('#camOff').addEventListener('click',()=>{S.lay='';paint();hola();pvPaint();$$('#camModos [data-cm]').forEach(x=>x.classList.remove('on'));$('#pvMsg').textContent='Cámara quitada. El programa sigue en pantalla.';});
+
+/* ✋ Cámara libre: arrástrala en el monitor, cambia el tamaño o usa un lugar rápido */
+const TK=13;   // espacio de la cinta de abajo (% del alto)
+function camSet(x,y,w){S.cw=Math.max(18,Math.min(80,w));S.cx=Math.max(0,Math.min(100-S.cw,x));S.cy=Math.max(0,Math.min(100-S.cw,y));LS('cx',S.cx);LS('cy',S.cy);LS('cw',S.cw);pvPaint();hola();}
+$('#camSize').addEventListener('input',e=>{const w=+e.target.value,bottom=S.cy+S.cw>=100-TK-1;camSet(S.cx,bottom?100-TK-w:S.cy,w);});
+$$('[data-pos]').forEach(b=>b.addEventListener('click',()=>{const w=S.cw,m=1.5,p=b.dataset.pos;camSet(p[1]==='l'?m:p[1]==='r'?100-w-m:(100-w)/2,p[0]==='b'?100-TK-w:9,w);}));
+(()=>{const mon=$('#mon'),v=$('#pv1');let d=null;
+  v.addEventListener('pointerdown',e=>{if(S.lay!=='libre')return;v.setPointerCapture(e.pointerId);const r=mon.getBoundingClientRect();d={x0:e.clientX,y0:e.clientY,cx:S.cx,cy:S.cy,W:r.width,H:r.height};});
+  v.addEventListener('pointermove',e=>{if(!d)return;camSet(d.cx+(e.clientX-d.x0)/d.W*100,d.cy+(e.clientY-d.y0)/d.H*100,S.cw);});
+  const up=()=>{d=null;};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+  mon.addEventListener('wheel',e=>{if(S.lay!=='libre')return;e.preventDefault();camSet(S.cx,S.cy,S.cw+(e.deltaY<0?2:-2));},{passive:false});})();
 })();
