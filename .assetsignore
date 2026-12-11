@@ -34,3 +34,5 @@ videos/audios para videos de promocion
 videos/libros
 # ZIP originales de las fotos de cuentos (la web usa assets/cuentos-fotos/)
 fotos para cuentos
+# Efectos de sonido originales (algunos pasan de 25 MB): la web usará versiones livianas en assets/en-vivo/efectos/
+videos/efectos de audio
