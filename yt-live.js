@@ -2011,9 +2011,9 @@ const SAVED_DEFAULT=['📤 Invita a tu familia: comparte La aldea mágica con tu
   '💛 Comparte La aldea mágica con tus amigos y familiares y juntos seamos más.','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!',
   '🔔 Toca la pantalla y llenemos el en vivo de corazones','🎄 Genios de la Aldea: comparte La aldea mágica con tus amigos y familiares y juntos seamos más.',
   '✨ Los duendes trabajan día y noche para que tu nombre brille en el cielo','✨ Si te gusta la aldea, comparte La aldea mágica con tus amigos y familiares y juntos seamos más.'];
-let savedRows=[],savedWatch=false,savedKey='',savedDirty=true;
+let savedRows=[],savedWatch=false,savedKey='',savedDirty=true,svT=0;
 const savedPhotos=new Map();
-function startSavedWatch(){if(!savedWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchStrip){savedWatch=true;window.ALDEA_DB.watchStrip(r=>{if(savedRows.some(x=>x.id===r.id))return;savedRows.unshift(r);savedRows.length=Math.min(savedRows.length,30);savedDirty=true;}).catch(()=>{savedWatch=false;});}}
+function startSavedWatch(){if(!savedWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchStrip){savedWatch=true;window.ALDEA_DB.watchStrip(r=>{if(savedRows.some(x=>x.id===r.id))return;savedRows.unshift(r);savedRows.length=Math.min(savedRows.length,30);savedDirty=true;clearTimeout(svT);svT=setTimeout(()=>refreshTicker(true),400);}).catch(()=>{savedWatch=false;});}}
 addEventListener('aldea:on-air',e=>{const d=e.detail||{};if(d.foto)savedPhotos.set(String(d.name).toLocaleLowerCase('es'),{foto:d.foto,lugar:d.lugar,slot:d.slot});});
 function savedItems(){
   const def=SAVED_DEFAULT.map(t=>({tipo:'def',texto:t})),out=[];let k=Math.floor(Date.now()/60000)%def.length;
@@ -2025,7 +2025,8 @@ function renderSaved(){
   let strip=$('#yt-saved');
   if(!strip){strip=document.createElement('div');strip.id='yt-saved';strip.className='ys-saved';strip.innerHTML='<b>📜 Nombres guardados en vivo</b><div class="ys-saved-track"><div class="ys-saved-move"></div></div>';stage.append(strip);
     strip.querySelector('.ys-saved-move').addEventListener('animationiteration',()=>{if(savedDirty)paintSaved(true);});}
-  const on=mode==='lista'&&!paseOn;strip.hidden=!on;   // en el pase no se muestran otros nombres: solo los que dice Santastage.classList.toggle('saved-on',on);if(!on)return;
+  startSavedWatch();const on=false;strip.hidden=true;   // 📜 los nombres y frases del panel salen en la cinta única de abajo
+    // en el pase no se muestran otros nombres: solo los que dice Santastage.classList.toggle('saved-on',on);if(!on)return;
   startSavedWatch();const mv=strip.querySelector('.ys-saved-move');if(!mv.childElementCount)paintSaved(true);
 }
 function paintSaved(){
@@ -2109,7 +2110,20 @@ function tick(){
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
 const move=$('#yt-move');let pending=null;
-function tickerText(){const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';return [pg,rc,...k,t].filter(Boolean).join('     ✦     ');}
+/* 📺 Cinta única: si desde el panel llegan nombres o frases (últimas 6 horas), salen aquí con publicidad del canal entre ellos;
+   si no llega nada, la cinta lleva la programación y la publicidad de CUBAS TV. */
+const TK_SEP='<i class="tk-sep">✦</i>';
+const CANAL_PROMO=['📺 Estás viendo CUBAS TV · La aldea mágica, en vivo todos los días','🔔 Suscríbete y activa la campanita para no perderte ningún en vivo',
+  '🤝 Comparte La aldea mágica con tus amigos y familiares: juntos seamos más','📜 Escribe tu nombre en la web y Santa lo lee en vivo','🎁 Pide tu video personalizado de Santa en la web de La aldea mágica'];
+let tkSaved=false;
+const svRecent=()=>savedRows.filter(r=>!r.creado||Date.now()-Date.parse(r.creado)<6*3600e3);
+const svHtml=r=>r.tipo==='gracias'?`<span class="tk-thanks">💝 ${esc(r.texto)}</span>`:r.tipo==='frase'?`<span class="tk-phrase">💬 ${esc(r.texto)}</span>`
+  :`<span class="tk-name">✨ ${esc(r.texto)}${r.lugar?` <small>📍 ${esc(r.lugar)}</small>`:''}</span>`;
+function tickerText(){const sv=paseOn?[]:svRecent();let k0=Math.floor(Date.now()/60000);const promo=()=>`<span class="tk-promo">${esc(CANAL_PROMO[k0++%CANAL_PROMO.length])}</span>`;
+  tkSaved=sv.length>0;
+  if(tkSaved){const out=[];sv.slice(0,24).forEach((r,i)=>{out.push(svHtml(r));if(i%3===2)out.push(promo());});out.push(promo());return out.join(TK_SEP)+TK_SEP;}
+  const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';
+  return [pg,rc,...k,t].filter(Boolean).map(x=>esc(x).split('     ✦     ').join(TK_SEP)).join(TK_SEP)+TK_SEP+promo()+TK_SEP+promo()+TK_SEP;}
 function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
   if(mode==='ninos')return ['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat',
     ninRank.length?'🏆 Ranking de la semana: '+ninRank.map(r=>`${ninMedal(r.p)} ${r.f} ${r.n} (${r.pts})`).join('  ·  '):'🏆 Juega el Quiz Niños en la web y aparece en el ranking de la semana',
@@ -2118,9 +2132,10 @@ function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')retur
     '👟 La noche del 5 de enero, deja tus zapatos junto a la puerta… ¡y agua y hierba para los camellos!','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');}
   if(mode==='biblia')return ['📖 Quiz Bíblico en vivo: preguntas de la Biblia hebrea, de Génesis a Malaquías','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, cuéntanos cuántas acertaste de 10','📜 Cada respuesta trae su cita bíblica','🤝 Comparte el en vivo con tu familia y tu iglesia'].join('     ✦     ');
   const T=STR[lang],d=countdown(),list=T.ticker(d.xmas?-1:d.days);if(mode==='nochebuena')list.unshift(X[lang].nocheTk);if(mode==='quiz'&&HOSTS?.cintillo)list.unshift(...HOSTS.cintillo);if(recent.length)list.splice(1,0,`${T.recent} ${recent.join(' · ')}`);return list.join('     ✦     ');}
-function applyTicker(t){move.innerHTML=`<span>${esc(t)}</span><span>${esc(t)}</span>`;move.style.animationDuration=Math.max(36,Math.round(t.length*.24))+'s';}
-move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending);pending=null;}});
-function refreshTicker(force){const t=tickerText();if(force||!move.childElementCount)applyTicker(t);else pending=t;}
+function applyTicker(t,sv=tkSaved){move.innerHTML=`<span>${t}</span><span>${t}</span>`;const n=t.replace(/<[^>]+>/g,'').length;move.style.animationDuration=Math.max(36,Math.round(n*.24))+'s';
+  const tg=$('#yt-tag');tg.classList.toggle('tk-saved',sv);tg.textContent=sv?'📜 EN VIVO':STR[lang].live;}
+move.addEventListener('animationiteration',()=>{if(pending){applyTicker(pending.t,pending.sv);pending=null;}});
+function refreshTicker(force){const t=tickerText(),sv=tkSaved;if(force||!move.childElementCount)applyTicker(t,sv);else pending={t,sv};}
 
 /* ---------- Controles ---------- */
 const controls=$('#yt-controls');let hideT=0;

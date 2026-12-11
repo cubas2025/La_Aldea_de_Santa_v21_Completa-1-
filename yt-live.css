@@ -1282,3 +1282,17 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 .yt-mini,.yt-polo{transition:opacity .8s ease,visibility .8s}
 .yt-stage:not(.hud-ver) .yt-mini,.yt-stage:not(.hud-ver) .yt-polo{opacity:0;visibility:hidden}
 .yt-stage.show-musica .yt-rotulo{bottom:300px}.yt-stage.vertical.show-musica .yt-rotulo{bottom:520px}
+
+/* 📺 Cinta única (nombres y frases del panel + publicidad del canal) */
+.yt-move .tk-sep{font-style:normal;color:#ffd65c;margin:0 22px}
+.yt-move .tk-name{font-weight:900;color:#ffe08a}.yt-move .tk-name small{font-size:.78em;font-weight:700;color:#ffe7b0}
+.yt-move .tk-phrase{font-weight:800;color:#fff}.yt-move .tk-thanks{font-weight:900;color:#ffc2d6}
+.yt-move .tk-promo{color:#cfe0ff;font-weight:700}
+.yt-tag.tk-saved{background:linear-gradient(180deg,#1f8a4c,#145c33)}
+.ys-saved{display:none!important}
+/* 📹 Cámara «Abajo»: por encima de la cinta y con el rótulo pegado a la cámara */
+.yt-stage.cam-baja .yt-cam{bottom:calc(var(--tk-b) + var(--tk-h) + 18px);height:440px;width:782px}
+.yt-stage.vertical.cam-baja .yt-cam{bottom:calc(var(--tk-b) + var(--tk-h) + 18px);width:960px;height:540px}
+.yt-stage.cam-baja .yt-rotulo,.yt-stage.cam-baja.show-musica .yt-rotulo{left:calc(50% - 391px + 18px);transform:none;bottom:calc(var(--tk-b) + var(--tk-h) + 36px);text-align:left;border-left:8px solid #ffd76a;border-radius:6px 14px 14px 6px;padding:8px 20px 10px 16px;max-width:740px}
+.yt-stage.cam-baja .yt-rotulo b{font-size:34px}.yt-stage.cam-baja .yt-rotulo span{font-size:22px}
+.yt-stage.vertical.cam-baja .yt-rotulo,.yt-stage.vertical.cam-baja.show-musica .yt-rotulo{left:calc(50% - 480px + 18px);bottom:calc(var(--tk-b) + var(--tk-h) + 36px)}
