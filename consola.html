@@ -94,6 +94,21 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
 .wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#101828;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
 .big{font-size:16px;padding:11px 16px}
+.camgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:18px}@media (max-width:900px){.camgrid{grid-template-columns:1fr}}
+.mon{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#3a0c18,#0c1a33);border:1px solid var(--line)}
+.mon video{position:absolute;object-fit:cover;display:none;background:#000}
+.mon .mon-bg{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff55;font-weight:800;font-size:18px}
+.mon[data-lay=full] #pv1{display:block;inset:0;width:100%;height:100%}
+.mon[data-lay=pip] #pv1{display:block;right:3%;bottom:9%;width:31%;height:31%;border:3px solid #ffd76a;border-radius:10px}
+.mon[data-lay=dos] #pv2{display:block;inset:0;width:100%;height:100%}.mon[data-lay=dos] #pv1{display:block;right:2.5%;top:12%;width:27%;height:27%;border:3px solid #ffd76a;border-radius:10px}
+.mon[data-lay=baja] #pv1{display:block;left:50%;transform:translateX(-50%);bottom:4%;width:43%;height:43%;border-radius:10px;border:2px solid #ffd76a88}
+.mon.mirror #pv1{transform:scaleX(-1)}.mon.mirror[data-lay=baja] #pv1{transform:translateX(-50%) scaleX(-1)}
+.mon[data-lay=full] .mon-bg,.mon[data-lay=dos] .mon-bg{display:none}
+.mon-rot{position:absolute;left:3%;bottom:10%;padding:4px 12px 5px 10px;border-left:4px solid #ffd76a;border-radius:3px 8px 8px 3px;background:linear-gradient(90deg,#b3122ae6,#7a0d1dcc);color:#fff;display:none;flex-direction:column;max-width:60%}
+.mon-rot.on{display:flex}.mon-rot b{font-size:15px}.mon-rot span{font-size:11px;opacity:.9}
+.mon[data-lay=baja] .mon-rot{left:50%;transform:translateX(-50%);bottom:50%;border-left:0;border-radius:8px;text-align:center}
+.mon-tag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:6px;background:#0009;color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em}
+.pasos{padding-left:18px}.pasos li{margin:4px 0}
 .solo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#1c2a44;border:1px solid #5a8be066;color:#cfe0ff;font-size:14px}.solo span{flex:1 1 320px}.solo[hidden]{display:none}
 .warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a1218;border:1px solid #e5484d77;color:#ffc2c4}#djMsg{font-size:14px;margin:10px 0 0}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;max-width:1700px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
@@ -164,6 +179,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <div class="ch"><span class="ico">🎙</span><div><b>Micrófono</b><small>Cuando hablas, la música baja a</small><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
 <button type="button" id="talk">🎙 Hablar (mantén la barra espaciadora)</button>
 <div class="row" style="margin-top:6px"><span class="meter" hidden><i id="lvl"></i></span><span class="fine" id="lvlTxt"></span></div>
+<button type="button" id="goCam2" style="width:100%;margin-top:8px">🎥 Salir en cámara</button>
 <div class="two" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk" style="margin:0"><input type="checkbox" id="narra"> Narrador sigue</label></div>
 <p class="fine">Tu voz sale por <strong>OBS</strong> (fuente «Mic/Aux»); aquí solo se mide para bajar la música. Usa audífonos para no acoplar.</p>
 </section>
@@ -207,17 +223,24 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <div class="page" role="tabpanel" id="p-estudio" aria-labelledby="t-estudio" hidden>
 <div class="ptitle"><h1>Estudio</h1></div>
 <div class="g3">
-<section class="card"><h2>🎙 Tu micrófono</h2>
-<label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
-<label>Sensibilidad para detectar tu voz <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
-<p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
-<section class="card"><h2>📹 Cámara en vivo</h2>
+<section class="card" style="grid-column:1/-1"><h2>📹 Cámara en vivo</h2>
+<div class="camgrid"><div>
+<div class="mon" id="mon" data-lay=""><video id="pv1" muted playsinline autoplay></video><video id="pv2" muted playsinline autoplay></video><div class="mon-bg">🎄 Programa del canal</div><div class="mon-rot" id="pvRot"><b></b><span></span></div><span class="mon-tag" id="monTag">VISTA PREVIA · solo tú la ves</span></div>
+<div class="row" style="margin-top:10px"><button type="button" class="big" id="goCam">🎥 Salir en cámara ahora</button><span class="fine" id="pvMsg"></span></div>
+<div id="camSolo" class="solo"><span>📺 <strong>La ventana de transmisión no está abierta.</strong> Tu cámara sale al aire en esa ventana (la que captura OBS). Aquí solo ves la vista previa.</span><button type="button" class="openTv2">📺 Abrir ventana de transmisión</button></div>
+</div><div>
 <div class="lay" role="group" aria-label="Cámara"><button type="button" data-lay="">Apagada</button><button type="button" data-lay="full">Pantalla completa</button><button type="button" data-lay="pip">Ventanita</button><button type="button" data-lay="dos">Dos cámaras</button><button type="button" data-lay="baja">Abajo</button></div>
 <label>Cámara 1 · tu cara <select id="cam1"></select></label>
 <label>Cámara 2 · manos o mesa (para «Dos cámaras») <select id="cam2"></select></label>
 <label class="chk"><input type="checkbox" id="mirror" checked> Efecto espejo en la cámara 1</label>
 <p class="fine">El celular como cámara: con «Cámara del teléfono» de Windows (Enlace móvil) o la app gratis DroidCam aparece aquí como una cámara más. La primera vez, la ventana de transmisión pedirá permiso: toca «Permitir» allí.</p>
-<p class="fine" id="camErr" style="color:#ff9a9a"></p></section>
+<p class="fine" id="camErr" style="color:#ff9a9a"></p>
+<ol class="fine pasos"><li>Toca «🎥 Salir en cámara ahora»: abre la transmisión (si no está), toma el control y pone tu cámara en pantalla completa.</li><li>La primera vez, en la ventana de transmisión toca <strong>«Permitir»</strong> la cámara (candado de la barra de direcciones) y haz un clic para darle sonido.</li><li>Cambia entre Pantalla completa, Ventanita, Dos cámaras o Abajo cuando quieras. «Apagada» quita la cámara.</li></ol>
+</div></div></section>
+<section class="card"><h2>🎙 Tu micrófono</h2>
+<label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
+<label>Sensibilidad para detectar tu voz <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
+<p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
 <section class="card"><h2>🏷 Rótulo</h2>
 <input type="text" id="n1" maxlength="40" placeholder="Nombre, ej. cubas.ia" aria-label="Nombre del rótulo">
 <input type="text" id="n2" maxlength="70" placeholder="Debajo, ej. Pintamos en vivo · ¡escribe en el chat!" aria-label="Texto debajo del nombre" style="margin-top:6px">
@@ -230,5 +253,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs8"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs9"></script>
 </body></html>

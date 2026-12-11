@@ -302,4 +302,26 @@ setInterval(()=>{if(tvOk())return;if(soloOn)soloVol();
 $('#openTv').addEventListener('click',()=>window.open('en-vivo-youtube.html?obs=1&lang=es','santa-horizontal','popup=yes,width=1280,height=760'));
 if(!$('#mvol').value)$('#mvol').value=80;$('#mvol2').value=$('#mvol').value;volTxt(+$('#mvol').value);
 
+/* 📹 Vista previa de la cámara en la consola (solo la ves tú) + «Salir en cámara ahora» */
+let pvS={1:null,2:null},pvIds={1:'',2:''};
+async function pvCam(n,id){if(pvS[n]&&pvIds[n]===id)return;pvS[n]?.getTracks().forEach(t=>t.stop());pvS[n]=null;
+  try{pvS[n]=await navigator.mediaDevices.getUserMedia({video:{deviceId:id?{exact:id}:undefined,width:{ideal:1280},height:{ideal:720}},audio:false});pvIds[n]=id;$('#pv'+n).srcObject=pvS[n];$('#pvMsg').textContent='';}
+  catch(e){$('#pvMsg').textContent=e.name==='NotAllowedError'?'Permite la cámara en esta consola para ver la vista previa (candado de la barra de direcciones).':'No se pudo abrir la cámara '+n+': '+(e.message||e.name);}}
+function pvStop(){for(const n of [1,2]){pvS[n]?.getTracks().forEach(t=>t.stop());pvS[n]=null;pvIds[n]='';$('#pv'+n).srcObject=null;}}
+function pvPaint(){const m=$('#mon');m.dataset.lay=S.lay;m.classList.toggle('mirror',S.mirror);
+  const r=$('#pvRot');r.classList.toggle('on',!!(S.lay&&S.rot&&(S.n1.trim()||S.n2.trim())));r.querySelector('b').textContent=S.n1;r.querySelector('span').textContent=S.n2;
+  $('#monTag').textContent=S.lay?(tvOk()&&S.control?'🔴 AL AIRE · así se ve':'VISTA PREVIA · solo tú la ves'):'CÁMARA APAGADA';
+  const vis=!$('#p-estudio').hidden;
+  if(vis&&S.lay){pvCam(1,S.d1);if(S.lay==='dos')pvCam(2,S.d2);else if(pvS[2]){pvS[2].getTracks().forEach(t=>t.stop());pvS[2]=null;pvIds[2]='';}}else pvStop();
+  $('#camSolo').hidden=tvOk();}
+setInterval(pvPaint,1000);
+for(const ev of ['click','input','change'])document.addEventListener(ev,()=>setTimeout(pvPaint,30));
+$('#goCam2').addEventListener('click',()=>{tab('t-estudio');$('#goCam').click();});
+$$('.openTv2').forEach(b=>b.addEventListener('click',()=>$('#openTv').click()));
+$('#goCam').addEventListener('click',async()=>{
+  if(!tvOk())$('#openTv').click();
+  S.lay=S.lay||'full';S.control=true;paint();hola();await camList();pvPaint();
+  setTimeout(()=>webSync?.(true),50);
+  $('#pvMsg').textContent=tvOk()?'🔴 Estás en cámara.':'Abriendo la ventana de transmisión… tócala una vez y permite la cámara.';});
+
 })();
