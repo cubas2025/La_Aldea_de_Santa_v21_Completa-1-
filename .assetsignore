@@ -30,3 +30,7 @@ videos/portada cuentos
 # Audios del narrador para los videos promocionales (solo se usan para armarlos)
 videos/voces-promo
 videos/audios para videos de promocion
+# Libros (PDF) para preparar los programas de cuentos: no se publican
+videos/libros
+# ZIP originales de las fotos de cuentos (la web usa assets/cuentos-fotos/)
+fotos para cuentos
