@@ -28,7 +28,7 @@ if(params.get('obs')==='1')document.body.classList.add('obs');
 const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
 const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
-const SILENCIO=params.get('silencio')==='1';
+const SILENCIO=params.get('silencio')==='1';const TVID=Math.random().toString(36).slice(2,8);   // cada ventana de transmisión se identifica ante la consola
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
 let webLive=false;   // 🔴 en la web: se ve el en vivo de YouTube del creador mientras conduce
 let dj=null;   // 🎧 canción elegida por el locutor desde su laptop ({title}); null = canción de la lista del sistema
@@ -73,7 +73,7 @@ function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.
 let dispDuck=1,extDJ=0,extTitle='',rzMute=0;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
-bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
+bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
 bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){featuredOk=false;const next=general.indexOf(seq[bgI+1]);buildSeq();load(Math.max(0,next));}else load(bgI+1);bg.play().catch(()=>{});});
 function musicPlay(){wanted=true;if(bgLoaded<0)load(0);vol();return bg.play();}
 function duckFor(sec){duck=.6;vol();clearTimeout(duckTimer);duckTimer=setTimeout(()=>{duck=1;duckTimer=0;vol();},Math.max(.5,sec)*1000);}
@@ -2268,14 +2268,14 @@ function onCmd(d){
   else if(d.cmd==='dj-prev'){load(bgI-1);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-pause'){wanted=false;bg.pause();}
-  else if(d.cmd==='dj-file'&&d.file instanceof Blob&&!d.file.size)hostCh?.postMessage({t:'dj-err',title:String(d.title||''),why:'vacio'});
+  else if(d.cmd==='dj-file'&&d.file instanceof Blob&&!d.file.size)hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:String(d.title||''),why:'vacio'});
   else if(d.cmd==='dj-file'&&d.file instanceof Blob){djDrop();clearInterval(fundeT);fundeK=1;dj={title:String(d.title||'Canción').slice(0,120),url:URL.createObjectURL(d.file)};
-    bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;musicPlay().then(()=>hostCh?.postMessage({t:'dj-ok',title:dj?.title||''})).catch(e=>hostCh?.postMessage({t:'dj-err',title:dj?.title||'',why:e?.name==='NotAllowedError'?'bloqueo':'formato'}));}
+    bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;musicPlay().then(()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-ok',title:dj?.title||''})).catch(e=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:dj?.title||'',why:e?.name==='NotAllowedError'?'bloqueo':'formato'}));}
   else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
   else if(d.cmd==='dj-stop'){wanted=false;clearInterval(fundeT);fundeK=1;bg.pause();try{bg.currentTime=0;}catch{}}
   else if(d.cmd==='dj-seek'&&Number.isFinite(+d.t)){try{bg.currentTime=Math.max(0,+d.t);}catch{}}
   else if(d.cmd==='dj-fade'){clearInterval(fundeT);const ms=Math.max(500,Math.min(10000,+d.ms||3000)),t0=performance.now();
-    fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({t:'fin',fundido:true});hostState(true);}},60);}
+    fundeT=setInterval(()=>{fundeK=Math.max(0,1-(performance.now()-t0)/ms);vol();if(fundeK<=0){clearInterval(fundeT);wanted=false;bg.pause();fundeK=1;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin',fundido:true});hostState(true);}},60);}
   else if(d.cmd==='disparo'&&DISPAROS[d.k])disparo(d.k);
   else if(d.cmd==='trans')rzTrans(d.k,d.ms);
   else if(d.cmd==='tbar')rzTbar(+d.p);
@@ -2363,7 +2363,7 @@ function hostSet(on){
 let hostProgAt=0;
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
-  const msg={t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
+  const msg={tv:TVID,mudo:SILENCIO,t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
   if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
   if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
     msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||'',m:x.modo}));}catch{}}
