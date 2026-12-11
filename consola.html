@@ -1,99 +1,156 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
-<title>🎛 Mesa de emisión · CUBAS TV</title>
+<title>🎛 Control de emisión · CUBAS TV</title>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#0d1422;--card:#141c2c;--card2:#18223a;--line:#ffffff17;--txt:#eef1f6;--mut:#94a0b8;--acc:#ff7a59;--acc2:#ffb199;--ok:#3fbf73;--warn:#e8c44a;--bad:#e5484d}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,'Segoe UI',sans-serif}
-button{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:#1d2740;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-button:hover{background:#25314f}button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#1f6f43;border-color:#3fbf7388}
-label{display:block;margin:8px 0 3px;font-weight:600}
-select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid #ffffff30;background:#101828;color:#fff;font:inherit}
+:root{--bg:#0a111d;--bg2:#0e1726;--card:#111b2c;--card2:#152238;--line:#ffffff1c;--line2:#ffffff2e;--txt:#f3f6fb;--mut:#a3b0c6;--dim:#7d8aa3;--acc:#ff7a3d;--acc2:#ffb08a;--teal:#4fd1c5;--ok:#3fcf7f;--warn:#f0c64a;--bad:#ff5a5f;
+  --f:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;--mono:'Cascadia Mono','Consolas',ui-monospace,'SF Mono',Menlo,monospace}
+html{color-scheme:dark}
+body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,#16233d 0,transparent 60%),var(--bg);color:var(--txt);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;letter-spacing:.005em}
+button{padding:9px 13px;border-radius:9px;border:1px solid var(--line2);background:#18243b;color:#fff;font:600 14px/1.2 var(--f);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:#21304d;border-color:#ffffff40}button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#1b5e3c;border-color:#3fcf7f88}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+button.acc{background:var(--acc);border-color:transparent;color:#1a0d06}button.acc:hover{background:#ff8d58}
+button.ghost{background:transparent}
+label{display:block;margin:8px 0 4px;font-weight:600;color:#dfe6f2}
+select,input[type=text],input[type=search]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#0b1322;color:#fff;font:14px var(--f)}
 input[type=range]{accent-color:var(--acc)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine{font-size:13px;color:var(--mut);margin:6px 0}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fine,.hint{font-size:13px;color:var(--mut);margin:6px 0}.muted{color:var(--mut)}.sm{font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0;color:#dfe6f2}
+.sp{flex:1}
 /* cabecera */
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#0f1729f2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
-.logo{display:flex;align-items:center;margin-right:4px}.logo img{display:block;height:34px;width:auto}
-@media (max-width:1450px){.clk small{display:none}.onair{padding:6px 9px}}
-.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:#0d1422;font-style:normal;font-size:22px}
-.logo em{font-style:normal;color:var(--acc)}
-nav.tabs{display:flex;gap:6px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
-nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:8px 11px}
-nav.tabs button[aria-selected=true]{background:#1d2740;border-color:var(--line);color:#fff}
-.onair{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.08em;background:#2a1820;color:#ff9aa0;border:1px solid #e5484d55}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:9px 20px;background:#0a111df2;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:12px;margin-right:6px}.logo img{display:block;height:32px;width:auto}
+.logo span{font:700 16px/1 var(--f);color:#dfe6f2;padding-left:12px;border-left:1px solid var(--line2);white-space:nowrap}
+nav.tabs{display:flex;gap:4px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
+nav.tabs button{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:8px 12px}
+nav.tabs button[aria-selected=true]{background:#18243b;border-color:var(--line2);color:#fff;box-shadow:inset 0 -2px var(--acc)}
+.onair{padding:6px 12px;border-radius:7px;font:800 12px/1.2 var(--f);letter-spacing:.1em;background:#2a1820;color:#ff9aa0;border:1px solid #ff5a5f55;white-space:nowrap}
 .onair::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
-.onair.live{background:#3a1218;color:#ff5a60;animation:pul 1.6s infinite}@keyframes pul{50%{opacity:.6}}
-.onair.off{background:#1d2333;color:var(--mut);border-color:var(--line)}
-.clk{text-align:right;line-height:1.1}.clk b{font:800 22px/1 system-ui;font-variant-numeric:tabular-nums}.clk small{display:block;color:var(--mut);font-size:12px}
-#take{background:var(--acc);border-color:transparent;color:#1b0f0b}#take.on{background:var(--bad);color:#fff}
-.page{padding:18px 22px 10px;max-width:1700px;margin:0 auto}
-.ptitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}.ptitle h1{margin:0;font-size:30px}
-.sw{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;cursor:pointer;margin:0}
-.sw input{appearance:none;width:42px;height:22px;border-radius:11px;background:#33405e;position:relative;cursor:pointer;margin:0;transition:background .2s}
-.sw input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
-.sw input:checked{background:var(--ok)}.sw input:checked::after{left:23px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
-.card h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:10px}
-.grid{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(320px,1fr);gap:18px}
-.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.onair.live{background:#3a1218;color:#ff6a6f;animation:pul 1.6s infinite}@keyframes pul{50%{opacity:.6}}
+.onair.off{background:#172033;color:var(--mut);border-color:var(--line)}
+.clk{text-align:right;line-height:1.1}.clk b{font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums}.clk small{display:block;color:var(--mut);font-size:11px}
+#take{background:var(--acc);border-color:transparent;color:#1a0d06}#take.on{background:var(--bad);color:#fff}
+#djOpen{background:linear-gradient(90deg,#ff7a3d,#4fd1c5);border:0;color:#0b1220;font-weight:800}
+@media (max-width:1450px){.clk small{display:none}.logo span{display:none}}
+.page{padding:16px 20px 10px;max-width:1760px;margin:0 auto}
+.ptitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}.ptitle h1{margin:0;font-size:28px}
+.card,.pane{background:linear-gradient(180deg,#121d30,#0f1828);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2,.pane h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.card h2{margin-bottom:12px}
 [role=tabpanel][hidden]{display:none}
-/* ahora suena */
-.np{position:relative}.np .k{color:var(--acc);font-size:12px;font-weight:900;letter-spacing:.14em}
-.np h3{margin:4px 0 2px;font-size:36px;line-height:1.1;word-break:break-word}.np .sub{color:var(--mut)}
-.left{position:absolute;right:20px;top:18px;text-align:right}.left small{display:block;color:var(--mut);font-size:11px;font-weight:800;letter-spacing:.14em}
-.left b{font:900 48px/1 system-ui;color:var(--acc);font-variant-numeric:tabular-nums}
-.wave{position:relative;margin:16px 0 8px;border:1px solid var(--line);border-radius:12px;background:#0f1626;padding:8px 12px 6px;cursor:pointer}
-.wave canvas{display:block;width:100%;height:86px}
-.wave .t{display:flex;justify-content:space-between;font:12px ui-monospace,Consolas,monospace;color:var(--mut)}.wave .t b{color:var(--acc);font-weight:600}
-.tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.tr .ic{width:44px;height:44px;padding:0;font-size:17px;display:grid;place-items:center}
-.tr #pp{width:60px;height:46px;background:var(--acc);border-color:transparent;color:#1b0f0b;font-size:20px}
-.vol{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}.vol input{width:120px}
-#fade{margin-left:auto}
-/* cola */
-.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.qhead h2{margin:0}.pill{padding:2px 9px;border-radius:7px;background:#1d2740;color:var(--mut);font-size:12px;border:1px solid var(--line)}
-.qhead .sp{flex:1}#addTrack{background:#3a2219;border-color:#ff7a5966;color:var(--acc2)}
-table.q{width:100%;border-collapse:collapse;font-size:14px}
-table.q th{text-align:left;color:var(--mut);font-size:12px;font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line)}
-table.q td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.q td.h,table.q td.d{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}table.q td.d,table.q th.d{text-align:right}
-table.q tr.nx td{background:#2a1a1c}table.q tr.nx td:first-child{box-shadow:inset 3px 0 var(--acc)}table.q tr.nx .tt{color:var(--acc2)}
-table.q tr:hover td{background:#1b2438;cursor:pointer}
-.sig{margin-left:8px;padding:1px 6px;border:1px solid var(--acc);border-radius:5px;font-size:10px;font-weight:900;color:var(--acc2);letter-spacing:.06em}
-.tag{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}.tag.mus{background:#1e3a2a;color:#8fe0a8}.tag.lap{background:#2c2440;color:#c9b6ff}
-td.ac{white-space:nowrap;text-align:right}td.ac button{padding:3px 8px;font-size:12px}
-#qempty{padding:14px 8px;color:var(--mut)}
-/* mezclador */
-.vu{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;align-items:center;font:11px ui-monospace,monospace;color:var(--mut)}
-.leds{display:flex;gap:3px}.leds i{flex:1;height:11px;border-radius:2px;background:#243049}
+.lbl{font:800 11.5px/1 var(--f);letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+.lbl.red{color:#ff6a6f;display:inline-flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#ff4d55;box-shadow:0 0 10px #ff4d55;animation:pul 1.6s infinite}
+/* barra de herramientas */
+.tb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-radius:12px;background:#0d1626;margin-bottom:14px}
+.tb button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:82px;padding:7px 8px;background:transparent;border-color:transparent;font-size:12.5px;font-weight:600;color:#dfe6f2}
+.tb button i{font-style:normal;font-size:18px;line-height:1}.tb button:hover{background:#18243b;border-color:var(--line)}
+.tb button[aria-pressed=true]{background:#123a37;border-color:#4fd1c588;color:#bff3ee}
+.tb .sep,.xport .sep{width:1px;align-self:stretch;background:var(--line2);margin:4px 6px}
+.modo{display:flex;align-items:center;gap:8px;margin:0 8px;font-size:13px;color:var(--mut);font-weight:600}.modo select{width:auto;min-width:140px;font-weight:600}
+/* en el aire / siguiente */
+.top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:14px}
+.air{border:1px solid #ff7a3d55;border-radius:14px;padding:14px 18px 12px;background:linear-gradient(120deg,#2a1713 0,#151d2e 55%)}
+.air-h{display:flex;justify-content:space-between;align-items:center}
+.air-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;margin-top:6px}
+.air h3{margin:2px 0;font:700 34px/1.12 var(--f);letter-spacing:-.01em;word-break:break-word}
+.sub{color:var(--mut);font-size:14px}
+.left{text-align:right}.left small{display:block;font:800 11px/1 var(--f);letter-spacing:.16em;color:var(--mut)}
+.left b{display:block;font:700 54px/1.05 var(--mono);color:var(--acc);font-variant-numeric:tabular-nums}
+.ends{font-size:13px;color:var(--mut)}.ends b{display:inline;font:600 13px var(--mono);color:#dfe6f2}
+.vu2{display:grid;grid-template-columns:14px 1fr;gap:4px 8px;align-items:center;margin-top:10px;font:700 11px var(--mono);color:var(--dim);max-width:520px}
+.leds{display:flex;gap:3px}.leds i{flex:1;height:9px;border-radius:2px;background:#1f2a40}
 .leds i.g{background:var(--ok)}.leds i.y{background:var(--warn)}.leds i.r{background:var(--bad)}
-.ch{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;margin:14px 0}
-.ch .ico{width:38px;height:38px;border-radius:9px;background:#1d2740;display:grid;place-items:center;font-size:17px}
-.ch b{display:block;font-size:14px}.ch small{color:var(--mut);font-size:12px}.ch input{width:100%}
-.db{padding:3px 8px;border-radius:7px;border:1px solid var(--line);font:12px ui-monospace,monospace;color:var(--mut);min-width:62px;text-align:center}
-#talk{width:100%;padding:14px;font-size:17px;margin-top:4px}#talk.on{background:var(--bad);box-shadow:0 0 0 5px #e5484d44}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-/* disparo rápido */
-.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pads button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 14px;border-radius:12px;text-align:left;font-size:15px}
-.pads kbd{font:11px ui-monospace,monospace;padding:2px 6px;border-radius:5px;border:1px solid #ffffff40;color:var(--mut)}
-.pads [data-sh=cortina]{background:#2a2440;border-color:#8b7bd855}.pads [data-sh=campanas]{background:#3a2a1c;border-color:#e0a25a55}
-.pads [data-sh=id]{background:#1c2a44;border-color:#5a8be055}.pads [data-sh=cierre]{background:#1c3a26;border-color:#5ae08a55}
-.pads button.fire{outline:3px solid #fff8}
-/* próxima */
-.prox{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
-.prox b{font:800 28px/1 system-ui;color:#8fb4ff;white-space:nowrap}.prox span{display:block;font-weight:700}.prox small{color:var(--mut)}
-ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:auto}ol.hoy li{display:flex;gap:10px;padding:5px 6px;border-radius:6px}ol.hoy li b{font-family:ui-monospace,monospace;color:var(--mut);min-width:48px}ol.hoy li.now{background:#1d2740;font-weight:700}
+.wave{position:relative;margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:#0a1220;padding:6px 10px 4px;cursor:pointer}
+.wave canvas{display:block;width:100%;height:70px}
+.wave .t{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--mut)}.wave .t b{color:var(--acc);font-weight:600}
+.nxt{border:1px solid #4fd1c555;border-radius:14px;padding:14px 18px;background:linear-gradient(140deg,#10272a,#121b2c 60%);display:flex;flex-direction:column}
+.nxt .lbl{color:var(--teal)}
+.nxt h4{margin:6px 0 2px;font:700 22px/1.2 var(--f);word-break:break-word}
+.nx-clock{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:8px}
+.nx-clock small{color:var(--mut);font-size:13px}
+.nxm{list-style:none;margin:12px 0 0;padding:0;font-size:13.5px}.nxm li{display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line);color:#cfd8e6}.nxm li b{font:600 12px var(--mono);color:var(--teal);min-width:62px}.nxm li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxm li i{font-style:normal;font:12px var(--mono);color:var(--dim)}.nx-clock b{font:700 34px/1 var(--mono);color:#fff;font-variant-numeric:tabular-nums}
+/* columnas */
+.mid{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,2.3fr) minmax(300px,1.05fr);gap:14px;margin-top:14px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ib{width:32px;height:32px;padding:0;margin-left:auto;font-size:16px}
+.pill{padding:2px 9px;border-radius:6px;background:#18243b;color:var(--mut);font-size:12px;font-weight:600;border:1px solid var(--line)}
+/* explorador */
+.tree-pane input{margin-bottom:8px}
+.tree{max-height:460px;overflow:auto;font-size:14px;padding-right:4px}
+.tree details{margin:0}.tree summary{list-style:none;cursor:pointer;padding:5px 6px;border-radius:6px;font-weight:600;color:#e7edf7;display:flex;gap:6px;align-items:center}
+.tree summary::-webkit-details-marker{display:none}.tree summary::before{content:'▸';color:var(--dim);width:10px;transition:transform .15s}.tree details[open]>summary::before{transform:rotate(90deg)}
+.tree summary small{margin-left:auto;color:var(--dim);font-weight:500}
+.tree .kids{padding-left:14px;border-left:1px solid var(--line);margin-left:10px}
+.tree .f{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:default;color:#cfd8e6;user-select:none}
+.tree .f span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree .f:hover{background:#ffffff0d}.tree .f.sel{background:#22345a;color:#fff}.tree .f.now span{color:var(--acc2);font-weight:700}
+.tree .f button{padding:1px 7px;font-size:13px;opacity:0;border-radius:6px}.tree .f:hover button,.tree .f.sel button{opacity:1}
+.tree .empty{padding:6px;color:var(--dim);font-size:13px}
+/* lista */
+.qwrap{max-height:470px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.q,table.ev{width:100%;border-collapse:collapse;font-size:14px}
+table.q th,table.ev th{position:sticky;top:0;z-index:1;background:#16223a;text-align:left;color:var(--mut);font:700 11.5px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line2)}
+table.q td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.q td.o{width:58px;font:600 13px var(--mono);color:var(--dim)}table.q td.h,table.q td.d{font:13px var(--mono);white-space:nowrap;color:#dfe6f2}table.q td.d,table.q th.d{text-align:right}
+table.q td .tt{font-weight:600}
+table.q tr.air td{background:#3a1d14;color:#fff}table.q tr.air td:first-child{box-shadow:inset 4px 0 var(--acc);color:var(--acc2)}
+table.q tr.nx td:first-child{box-shadow:inset 4px 0 var(--teal)}
+table.q tbody tr:not(.air):hover td{background:#18243b;cursor:pointer}
+table.q tr.sel td{background:#22345a!important}
+table.q tr.drop td{box-shadow:inset 0 2px var(--teal)}
+.sig{margin-left:8px;padding:1px 6px;border:1px solid var(--teal);border-radius:4px;font:800 10px/1.4 var(--f);color:var(--teal);letter-spacing:.08em}
+.onb{margin-left:8px;padding:1px 6px;border-radius:4px;font:800 10px/1.4 var(--f);background:var(--acc);color:#1a0d06;letter-spacing:.08em}
+.tag{padding:3px 8px;border-radius:5px;font-size:12px;font-weight:700;white-space:nowrap}.tag.mus{background:#173828;color:#8fe8ae}.tag.lap{background:#2a2245;color:#cdbcff}
+#qempty{padding:16px 12px;color:var(--mut);margin:0}
+.pf{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mut)}.pf button{padding:6px 11px;font-size:13px}
+/* eventos */
+table.ev td{padding:8px 8px;border-bottom:1px solid var(--line);font-size:13.5px}table.ev td:first-child{font:13px var(--mono);white-space:nowrap;color:#dfe6f2}
+table.ev td.ty{color:var(--mut);font-size:12.5px}table.ev tr.now td{background:#18243b;font-weight:600}
+.prox{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1626;margin-bottom:10px}
+.prox b{font:700 22px/1 var(--mono);color:#8fb4ff;white-space:nowrap}.prox span{display:block;font-weight:600}.prox small{color:var(--mut);font-size:12px}
+/* mezclador */
+.vu{display:grid;grid-template-columns:40px 1fr;gap:6px 8px;align-items:center;font:700 11px var(--mono);color:var(--dim)}
+.ch{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;margin:12px 0}
+.ch .ico{width:34px;height:34px;border-radius:8px;background:#18243b;display:grid;place-items:center;font-size:16px}
+.ch b{display:block;font-size:13.5px}.ch input{width:100%}
+.db{padding:3px 8px;border-radius:6px;border:1px solid var(--line);font:12px var(--mono);color:#dfe6f2;min-width:62px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* transporte */
+.xport{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:#0d1626f2;backdrop-filter:blur(8px);box-shadow:0 -10px 30px #0007}
+.tx{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px}.tx i{font-style:normal;font-size:17px;line-height:1}
+.tx.play{background:var(--acc);border-color:transparent;color:#1a0d06;min-width:136px;justify-content:center}.tx.play:hover{background:#ff8d58}
+.tx.fade{background:#123a37;border-color:#4fd1c566;color:#c4f5f0}
+.tx.mic.on,#talk.on{background:var(--bad);border-color:transparent;box-shadow:0 0 0 4px #ff5a5f44;color:#fff}
+.vol{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}.vol input{width:150px}.vol b{font:600 13px var(--mono);color:#dfe6f2;min-width:42px}
+/* cuñas */
+.cunas{display:grid;grid-template-columns:auto repeat(9,minmax(0,1fr));gap:8px;align-items:stretch;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#0d1626}
+.clbl{align-self:center;font:800 11.5px/1 var(--f);letter-spacing:.16em;color:var(--mut);padding:0 4px}
+.cunas button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 11px;border-radius:10px;text-align:left;font-size:13.5px;min-height:62px;background:#16223a}
+.cunas kbd{font:700 11px var(--mono);padding:1px 6px;border-radius:4px;border:1px solid #ffffff40;color:var(--mut)}
+.cunas [data-sh=id]{border-color:#ff7a3d88;background:#2a1a14}.cunas [data-sh=cierre]{border-color:#3fcf7f66}.cunas [data-sh=hora]{border-color:#8fb4ff66}
+.cunas button.fire{outline:3px solid #fffa;background:#2c3c5f}
+/* clima */
+.wxd{margin-top:14px}.wxd summary{cursor:pointer;display:flex;align-items:center;gap:12px;list-style:none}.wxd summary::-webkit-details-marker{display:none}
+.wxd summary::after{content:'▾';margin-left:auto;color:var(--mut)}.wxd[open] summary{margin-bottom:10px}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:10px;background:#0b1322;border:1px solid var(--line2);font-size:15px;min-height:70px}.wx-box b{font-size:28px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
+.big{font-size:15px;padding:11px 16px}
+/* avisos */
+.solo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#13233f;border:1px solid #5a8be066;color:#d6e4ff;font-size:14px}.solo span{flex:1 1 320px}.solo[hidden]{display:none}
+.warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a1218;border:1px solid #ff5a5f77;color:#ffc9cb}
+.note{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#122033;border:1px solid var(--line);font-size:14px}
+dialog{border:1px solid var(--line2);border-radius:16px;background:#111b2c;color:var(--txt);max-width:520px;width:92vw;padding:20px 22px}dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 8px;font-size:20px}
 /* biblioteca / estudio */
 .lst{margin:0;padding-left:24px;max-height:520px;overflow:auto}.lst li{padding:4px 4px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center}.lst li span{flex:1}.lst li:hover{background:#ffffff14}.lst li.now{background:#2a3554;font-weight:700}
 .lst li button,.mini{padding:2px 8px;font-size:13px;border-radius:7px}
-.filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:10px;background:#1d2740;border:1px solid var(--line);font-weight:700;cursor:pointer}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
-.meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf73,#ffd76a,#d3233a)}
+.filebtn{display:inline-block;margin:0;padding:9px 13px;border-radius:9px;background:#18243b;border:1px solid var(--line2);font-weight:600;cursor:pointer}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.meter{height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden;flex:1}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fcf7f,#ffd76a,#d3233a)}
 .lay{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lay button{padding:10px 4px;font-size:13px}
 .modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.modos button{font-size:14px;text-align:left}
-.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.wx-box{margin-top:10px;padding:14px;border-radius:12px;background:#101828;border:1px solid #ffffff26;font-size:16px;min-height:70px}.wx-box b{font-size:30px;color:#ffd76a}#wxRes{max-height:170px;margin-top:6px}
-.big{font-size:16px;padding:11px 16px}
+ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:420px;overflow:auto}ol.hoy li{display:flex;gap:10px;padding:5px 6px;border-radius:6px}ol.hoy li b{font-family:var(--mono);color:var(--mut);min-width:48px}ol.hoy li.now{background:#18243b;font-weight:700}
 .camgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:18px}@media (max-width:900px){.camgrid{grid-template-columns:1fr}}
 .mon{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#3a0c18,#0c1a33);border:1px solid var(--line)}
 .mon video{position:absolute;object-fit:cover;display:none;background:#000}
@@ -109,54 +166,125 @@ ol.hoy{margin:10px 0 0;padding-left:0;list-style:none;max-height:260px;overflow:
 .mon[data-lay=baja] .mon-rot{left:50%;transform:translateX(-50%);bottom:50%;border-left:0;border-radius:8px;text-align:center}
 .mon-tag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:6px;background:#0009;color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em}
 .pasos{padding-left:18px}.pasos li{margin:4px 0}
-.solo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#1c2a44;border:1px solid #5a8be066;color:#cfe0ff;font-size:14px}.solo span{flex:1 1 320px}.solo[hidden]{display:none}
-.warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a1218;border:1px solid #e5484d77;color:#ffc2c4}#djMsg{font-size:14px;margin:10px 0 0}
-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;max-width:1700px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px 18px;max-width:1760px;margin:0 auto;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
 #estado b{color:#7ee2a0}#estado.off b{color:#ff9a9a}#estado::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}#estado.off::before{background:var(--bad)}
-@media (max-width:1100px){.grid{grid-template-columns:1fr}.left{position:static;text-align:left;margin-top:10px}.np h3{font-size:28px}}
-@media (max-width:640px){.page{padding:12px}header{padding:10px 12px}.logo img{height:30px}table.q .h,table.q th.hh{display:none}.pads{grid-template-columns:1fr}}
+@media (max-width:1480px){.mid{grid-template-columns:minmax(220px,.8fr) minmax(0,2fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.cunas{grid-template-columns:repeat(5,minmax(0,1fr))}.clbl{grid-column:1/-1}}
+@media (max-width:900px){.top,.mid,.side{grid-template-columns:1fr}.air-b{grid-template-columns:1fr}.left{text-align:left}.air h3{font-size:26px}.cunas{grid-template-columns:repeat(3,1fr)}.tb button{min-width:64px}}
+@media (max-width:640px){.page{padding:12px}header{padding:10px 12px}.logo img{height:28px}table.q .hh,table.q th.hh{display:none}}
 </style></head><body>
 <header>
-<div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"></div>
+<div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
 <nav class="tabs" role="tablist" aria-label="Secciones de la consola">
 <button type="button" role="tab" id="t-emision" aria-controls="p-emision" aria-selected="true">📡 Emisión</button>
 <button type="button" role="tab" id="t-biblio" aria-controls="p-biblio" aria-selected="false">📁 Biblioteca</button>
 <button type="button" role="tab" id="t-prog" aria-controls="p-prog" aria-selected="false">📅 Programación</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
+<button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
 <span class="onair off" id="onair">FUERA DEL AIRE</span>
 <div class="clk"><b id="clk">--:--:--</b><small>Hora de Lima</small></div>
 <button type="button" class="big" id="take">🎛 Tomar el control</button>
 </header>
 
-<div class="page" role="tabpanel" id="p-emision" aria-labelledby="t-emision">
-<div class="ptitle"><h1>Mesa de emisión</h1><label class="sw" title="Al terminar una canción pasa sola a la siguiente de la cola"><input type="checkbox" id="djAuto"> Modo automático</label></div>
-<div class="grid">
-<div class="col">
-<section class="card np" aria-label="Ahora suena">
-<div class="k" id="npK">⏵ REPRODUCIENDO</div>
-<h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la cola o de la Biblioteca.</div>
-<div class="left"><small>TIEMPO RESTANTE</small><b id="npLeft">--:--</b></div>
-<div class="wave" id="wave" title="Toca para saltar a ese punto"><canvas id="wv" height="86"></canvas><div class="t"><b id="tEl">0:00</b><span id="tiempo"></span><span id="tDur">0:00</span></div></div>
-<div class="tr">
-<button type="button" class="ic" data-dj="dj-prev" title="Anterior (sistema)" aria-label="Anterior">⏮</button>
-<button type="button" id="pp" title="Reproducir o pausar" aria-label="Reproducir o pausar">▶</button>
-<button type="button" class="ic" id="nx" title="Siguiente de la cola" aria-label="Siguiente de la cola">⏭</button>
-<button type="button" class="ic" id="stop" title="Detener" aria-label="Detener">⏹</button>
-<span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><span id="volPct">--%</span></span>
-<button type="button" id="fade" title="Baja la música en 3 segundos y entra la siguiente de la cola">⤳ Fundir y seguir</button>
+<div class="page emi" role="tabpanel" id="p-emision" aria-labelledby="t-emision">
+<div class="tb" role="toolbar" aria-label="Herramientas de la lista">
+<button type="button" id="tbNew" title="Vacía la lista de reproducción"><i>📄</i><span>Nueva lista</span></button>
+<button type="button" id="tbDir" title="Carga una carpeta de música de tu laptop"><i>📂</i><span>Abrir carpeta</span></button>
+<button type="button" id="tbLoad" title="Recupera la última lista guardada"><i>🗂</i><span>Cargar lista</span></button>
+<button type="button" id="tbSave" title="Guarda la lista en esta consola y descarga una copia .m3u"><i>💾</i><span>Guardar lista</span></button>
+<span class="sep" aria-hidden="true"></span>
+<button type="button" id="tbAdd" title="Agrega canciones sueltas de tu laptop"><i>➕</i><span>Añadir audio</span></button>
+<button type="button" id="tbDel" title="Quita la pista seleccionada (tecla Supr)"><i>➖</i><span>Quitar</span></button>
+<button type="button" id="tbPre" aria-pressed="false" title="Escucha la pista seleccionada solo en tus audífonos, sin sacarla al aire"><i>🎧</i><span>Preescuchar</span></button>
+<span class="sp"></span>
+<label class="modo" title="Manual: tú pasas cada canción. Automático: al terminar una canción entra sola la siguiente de la lista.">Modo<select id="modo"><option value="manual">Manual</option><option value="auto">Automático</option></select></label>
+<input type="checkbox" id="djAuto" hidden><input type="checkbox" id="djOn" checked hidden>
+<button type="button" id="tbAudio" title="Salida de preescucha, mezcla y micrófono"><i>⚙️</i><span>Ajustes de audio</span></button>
 </div>
+
+<div class="top">
+<section class="air" aria-label="En el aire">
+<div class="air-h"><span class="lbl red"><i class="dot"></i>EN EL AIRE</span><span class="lbl" id="npK">⏹ DETENIDO</span></div>
+<div class="air-b">
+<div class="air-t"><h3 id="song">—</h3><div class="sub" id="npSub">Toma el control y elige una canción de la lista o del explorador.</div>
+<div class="vu2" aria-label="Nivel de salida"><span>L</span><div class="leds" id="vuMus"></div><span>R</span><div class="leds" id="vuMusR"></div></div></div>
+<div class="left"><small>TIEMPO RESTANTE</small><b id="npLeft">--:--</b><span class="ends">Termina a las <b id="npEnd">--:--:--</b></span></div>
+</div>
+<div class="wave" id="wave" title="Toca para saltar a ese punto"><canvas id="wv" height="70"></canvas><div class="t"><b id="tEl">0:00</b><span id="tiempo"></span><span id="tDur">0:00</span></div></div>
+</section>
+<section class="nxt" aria-label="Siguiente">
+<span class="lbl">SIGUIENTE</span>
+<h4 id="nxT">—</h4><div class="sub" id="nxS">La lista está vacía</div>
+<ol class="nxm" id="nxMore" aria-label="Después"></ol>
+<div class="nx-clock"><small id="nxDate">Hora de Lima</small><b id="clk2">--:--:--</b></div>
+</section>
+</div>
+
 <div id="solo" class="solo"><span>🔈 <strong>No hay ventana de transmisión abierta.</strong> Lo que pongas suena aquí, en la consola (OBS lo capta con «Audio del escritorio»). Para que también se vea en pantalla, abre la transmisión y tócala una vez para darle sonido.</span><button type="button" id="openTv">📺 Abrir ventana de transmisión</button></div>
 <p id="noSnd" class="warn" hidden>🔇 La ventana de transmisión está <strong>sin sonido</strong>: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Hasta entonces no se escucha ninguna canción.</p>
-<p id="djMsg" class="fine" role="status" hidden></p>
-<label class="chk" style="margin-top:10px"><input type="checkbox" id="djOn" checked> Yo paso la música (con el control, nada avanza solo salvo el «Modo automático»)</label>
+<p id="djMsg" class="note" role="status" hidden></p>
+
+<div class="mid">
+<section class="pane tree-pane" aria-label="Explorador de audio">
+<div class="ph"><h2>Explorador de audio</h2><button type="button" class="ib" id="treeRef" title="Volver a leer la carpeta" aria-label="Actualizar">⟳</button></div>
+<input type="search" id="treeQ" placeholder="Buscar en el explorador" aria-label="Buscar en el explorador">
+<div id="tree" class="tree" role="tree" aria-label="Carpetas y canciones"></div>
+<p class="hint">Doble clic o <b>＋</b> = a la lista · también puedes arrastrar.</p>
 </section>
-<section class="card" aria-label="Cola de emisión">
-<div class="qhead"><h2>📋 Cola de emisión</h2><span class="pill" id="qn">0 pistas</span><span class="sp"></span><button type="button" id="addTrack">＋ Agregar pista</button><button type="button" id="qclear" title="Vaciar la cola">Vaciar</button></div>
-<table class="q"><thead><tr><th class="hh">Hora</th><th>Título</th><th>Tipo</th><th class="d">Duración</th><th></th></tr></thead><tbody id="queue"></tbody></table>
-<p id="qempty">La cola está vacía. Toca «＋ Agregar pista» para elegir canciones de tu laptop o del sistema.</p>
+
+<section class="pane list-pane" aria-label="Lista de reproducción">
+<div class="ph"><h2>Lista de reproducción</h2><span class="pill" id="qn">0 pistas</span><span class="sp"></span><button type="button" id="addTrack" class="ghost">＋ Agregar pista</button></div>
+<div class="qwrap"><table class="q"><thead><tr><th class="o">Orden</th><th>Título</th><th class="hh">Hora</th><th>Tipo</th><th class="d">Duración</th></tr></thead><tbody id="queue"></tbody></table>
+<p id="qempty">La lista está vacía. Agrega canciones desde el <b>Explorador de audio</b> (doble clic, ＋ o arrastrando).</p></div>
+<div class="pf"><span id="qTot">0 pistas · Duración total 0:00</span><span class="sp"></span><button type="button" id="qUp">▲ Subir</button><button type="button" id="qDown">▼ Bajar</button><button type="button" id="qclear" title="Vaciar la lista">Vaciar</button></div>
 </section>
-<section class="card" id="clima" aria-label="Clima y hora en vivo"><h2>🌦 Clima y hora en vivo <small class="fine">el narrador lo dice al aire</small></h2>
+
+<div class="side">
+<section class="pane" aria-label="Eventos próximos">
+<div class="ph"><h2>Eventos próximos</h2><span class="sp"></span><button type="button" id="plan" class="ghost">📅 Planificar</button></div>
+<div class="prox"><b id="proxH">--:--</b><div><span id="proxT">—</span><small id="proxS">Próximo programa del canal</small></div></div>
+<table class="ev"><thead><tr><th>Hora</th><th>Evento</th><th>Tipo</th></tr></thead><tbody id="evs"><tr><td colspan="3" class="muted">Cargando la parrilla…</td></tr></tbody></table>
+<p class="hint" id="ahora"></p>
+</section>
+<section class="pane" aria-label="Mezclador">
+<div class="ph"><h2>Mezclador</h2><span class="sp"></span><span class="muted sm" id="mxSt"></span></div>
+<div class="vu"><span>MIC</span><div class="leds" id="vuMic"></div></div>
+<div class="ch"><span class="ico">🎵</span><div><b>Reproductor</b><input type="range" id="mvol2" min="0" max="100" step="5" aria-label="Volumen del reproductor"></div><span class="db" id="mvolDb">--</span></div>
+<div class="ch"><span class="ico">🎙</span><div><b>Música al hablar</b><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
+<div class="two"><label class="chk"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk"><input type="checkbox" id="narra"> Narrador sigue</label></div>
+<div class="row" hidden><span class="meter"><i id="lvl"></i></span></div><p class="hint" id="lvlTxt"></p>
+</section>
+</div>
+</div>
+
+<div class="xport" role="group" aria-label="Transporte">
+<button type="button" class="tx" data-dj="dj-prev" title="Anterior (sistema)"><i>⏮</i><span>Anterior</span></button>
+<button type="button" class="tx play" id="pp" title="Reproducir o pausar"><i>▶</i><span>Reproducir</span></button>
+<button type="button" class="tx" id="stop" title="Detener"><i>⏹</i><span>Detener</span></button>
+<button type="button" class="tx" id="nx" title="Siguiente de la lista"><i>⏭</i><span>Siguiente</span></button>
+<button type="button" class="tx fade" id="fade" title="Baja la música en 3 segundos y entra la siguiente de la lista"><i>⤳</i><span>Fundir y seguir</span></button>
+<span class="sep" aria-hidden="true"></span>
+<button type="button" class="tx mic" id="talk" title="Mantén pulsado (o la barra espaciadora) para hablar: la música baja"><i>🎙</i><span>Micrófono</span></button>
+<button type="button" class="tx" id="goCam2" title="Tu cámara al aire"><i>🎥</i><span>Cámara</span></button>
+<span class="sp"></span>
+<span class="vol">🔉<input type="range" id="mvol" min="0" max="100" step="5" aria-label="Volumen de la música"><b id="volPct">--%</b></span>
+</div>
+
+<div class="cunas" role="group" aria-label="Cuñas">
+<span class="clbl">CUÑAS</span>
+<button type="button" data-sh="id"><kbd>1</kbd><span>ID CUBAS TV</span></button>
+<button type="button" data-sh="cortina"><kbd>2</kbd><span>Cortina</span></button>
+<button type="button" data-sh="campanas"><kbd>3</kbd><span>Campanas</span></button>
+<button type="button" data-sh="aplausos"><kbd>4</kbd><span>Aplausos</span></button>
+<button type="button" data-sh="transicion"><kbd>5</kbd><span>Transición</span></button>
+<button type="button" data-sh="separador"><kbd>6</kbd><span>Separador</span></button>
+<button type="button" data-sh="aviso"><kbd>7</kbd><span>Aviso</span></button>
+<button type="button" data-sh="cierre"><kbd>8</kbd><span>Cierre</span></button>
+<button type="button" data-sh="hora"><kbd>9</kbd><span>Hora</span></button>
+</div>
+<p class="hint">Teclas: <b>1–9</b> cuñas · <b>Espacio</b> mantener para hablar · <b>Supr</b> quitar de la lista · doble clic en la lista = suena ahora. «ID», «Cierre» y «Hora» los dice también el narrador.</p>
+
+<details class="pane wxd" id="clima"><summary><h2>🌦 Clima y hora en vivo</h2><span class="muted sm">el narrador lo dice al aire</span></summary>
 <div class="wx-grid">
 <div><label for="wxSel">Lugar</label><select id="wxSel"></select>
 <label for="wxQ">…o busca cualquier ciudad del mundo</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wxQ" placeholder="Ej. Cusco, Madrid, Tokio" autocomplete="off"><button type="button" id="wxFind">🔎 Buscar</button></div>
@@ -165,39 +293,21 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 <label class="chk"><input type="checkbox" id="wxHora" checked> Decir también la hora del lugar</label>
 <label class="chk"><input type="checkbox" id="wxAuto"> Decirlo solo cada <select id="wxMin" style="width:auto;display:inline-block;padding:2px 6px"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> minutos (mientras tienes el control)</label>
 </div>
-<div><div class="row"><button type="button" class="big" id="wxSay">🗣 Decir el clima al aire</button><button type="button" id="wxShow">👁 Solo mostrar</button><button type="button" id="wxHide">✕ Quitar tarjeta</button><button type="button" id="hora">🕒 Mostrar la hora y el Polo Norte (10 s)</button></div>
+<div><div class="row"><button type="button" class="big acc" id="wxSay">🗣 Decir el clima al aire</button><button type="button" id="wxShow">👁 Solo mostrar</button><button type="button" id="wxHide">✕ Quitar tarjeta</button><button type="button" id="hora">🕒 Hora y Polo Norte (10 s)</button></div>
 <div id="wxBox" class="wx-box">Toca «Decir el clima al aire» o «Solo mostrar».</div>
-<p class="fine" id="wxTxt"></p></div>
+<p class="hint" id="wxTxt"></p></div>
 </div>
-<p class="fine">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong>: solo lo que pulsas aquí. Sin el control, cada 5 minutos se asoma 10 s el clima de un país y, en otro momento, la hora.</p>
-</section>
-</div>
-<div class="col">
-<section class="card" aria-label="Mezclador"><h2>🎚 Mezclador <span class="fine" style="margin-left:auto;font-size:12px" id="mxSt"></span></h2>
-<div class="vu"><span>MIC</span><div class="leds" id="vuMic"></div><span>MÚSICA</span><div class="leds" id="vuMus"></div></div>
-<div class="ch"><span class="ico">🎵</span><div><b>Reproductor</b><small>Volumen de la música al aire</small><input type="range" id="mvol2" min="0" max="100" step="5" aria-label="Volumen del reproductor"></div><span class="db" id="mvolDb">--</span></div>
-<div class="ch"><span class="ico">🎙</span><div><b>Micrófono</b><small>Cuando hablas, la música baja a</small><input type="range" id="duck" min="0" max="100" step="5" aria-label="Nivel de la música al hablar"></div><span class="db" id="duckDb">--</span></div>
-<button type="button" id="talk">🎙 Hablar (mantén la barra espaciadora)</button>
-<div class="row" style="margin-top:6px"><span class="meter" hidden><i id="lvl"></i></span><span class="fine" id="lvlTxt"></span></div>
-<button type="button" id="goCam2" style="width:100%;margin-top:8px">🎥 Salir en cámara</button>
-<div class="two" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="auto" checked> Detectar mi voz</label><label class="chk" style="margin:0"><input type="checkbox" id="narra"> Narrador sigue</label></div>
-<p class="fine">Tu voz sale por <strong>OBS</strong> (fuente «Mic/Aux»); aquí solo se mide para bajar la música. Usa audífonos para no acoplar.</p>
-</section>
-<section class="card" aria-label="Disparo rápido"><h2>⚡ Disparo rápido</h2>
-<div class="pads">
-<button type="button" data-sh="cortina"><span>🎵 Cortina</span><kbd>F1</kbd></button>
-<button type="button" data-sh="campanas"><span>🔔 Campanas</span><kbd>F2</kbd></button>
-<button type="button" data-sh="id"><span>📡 ID CUBAS TV</span><kbd>F3</kbd></button>
-<button type="button" data-sh="cierre"><span>✨ Cierre</span><kbd>F4</kbd></button>
-</div>
-<p class="fine">Suenan encima de la música (que baja sola). «ID» y «Cierre» los dice también el narrador.</p>
-</section>
-<section class="card" aria-label="Próxima emisión"><h2>📅 Próxima emisión</h2>
-<div class="prox"><b id="proxH">--:--</b><div><span id="proxT">—</span><small id="proxS">Inicio programado</small></div></div>
-<p class="fine" id="ahora"></p>
-</section>
-</div>
-</div>
+<p class="hint">Datos del clima: Open-Meteo, gratis y en tiempo real. Mientras tienes el control <strong>no sale nada automático</strong>: solo lo que pulsas aquí.</p>
+</details>
+
+<dialog id="dlgAudio" aria-labelledby="dlgAudioT"><form method="dialog">
+<h2 id="dlgAudioT">⚙️ Ajustes de audio</h2>
+<label for="preOut">Salida de la preescucha (tus audífonos)</label><select id="preOut"><option value="">Salida predeterminada</option></select>
+<p class="hint" id="preOutTxt">Elige tus audífonos para escuchar una pista sin que salga al aire. Si tus audífonos son también la salida de la PC, OBS la captaría: usa otra salida.</p>
+<label for="preVol">Volumen de la preescucha</label><input type="range" id="preVol" min="0" max="100" value="80" style="width:100%">
+<p class="hint">Micrófono, cámaras y rótulo están en la pestaña <b>🎙 Estudio</b>. La música sale al aire por la ventana de transmisión (o por esta consola si la transmisión no está abierta).</p>
+<div class="row" style="justify-content:flex-end"><button type="button" id="goEstudio">🎙 Ir a Estudio</button><button value="ok" class="acc">Listo</button></div>
+</form></dialog>
 </div>
 
 <div class="page" role="tabpanel" id="p-biblio" aria-labelledby="t-biblio" hidden>
@@ -253,5 +363,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs9"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs10"></script>
 </body></html>

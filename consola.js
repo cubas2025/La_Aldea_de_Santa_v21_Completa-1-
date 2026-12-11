@@ -23,20 +23,20 @@ ch.onmessage=e=>{const d=e.data;
   if(d?.t==='fin'){if(d.fundido||$('#djAuto').checked)next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
   if(soloOn&&d.song&&!d.paused)soloStop();
   render(d);};
-function render(d){
+function render(d){if(d.solo)last=d;
   if(d.lista){lista=d.lista;srcs=d.srcs||srcs;sysList();qList();}if(d.i!==cur){cur=d.i;sysList();}paused=!!d.paused;
   const songKey=d.local?'m:'+d.song:d.src?'u:'+d.src:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
   $('#song').textContent=d.song||'—';
   $('#npK').textContent=!d.song?'⏹ DETENIDO':paused?'⏸ EN PAUSA':'⏵ REPRODUCIENDO';$('#npK').style.color=paused||!d.song?'var(--mut)':'';
   $('#npSub').textContent=d.song?(d.local?'💻 Música de tu laptop':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
-  $('#pp').textContent=paused?'▶':'⏸';$('#noSnd').hidden=d.snd!==false;
-  const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
+  $('#pp').innerHTML=paused||!d.song?'<i>▶</i><span>Reproducir</span>':'<i>⏸</i><span>Pausa</span>';$('#noSnd').hidden=d.snd!==false;
+  const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#npEnd').textContent=d.dur&&d.song&&!paused?hhmmss(Date.now()+left*1000):'--:--:--';airTrack(d);$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
   $('#camErr').textContent=d.camErr||'';
   for(const id of ['#mvol','#mvol2'])if(document.activeElement!==$(id))$(id).value=d.musica;volTxt(d.musica);
   if(d.prox){$('#proxH').textContent=d.prox.h;$('#proxT').textContent=`${d.prox.e||''} ${d.prox.t}`.trim();}
   if(d.ahora)$('#ahora').textContent=`Ahora en la parrilla: ${d.ahora.e||''} ${d.ahora.t}`;
-  if(d.hoy)hoyList(d.hoy);
+  if(d.hoy){hoyList(d.hoy);evList(d.hoy);}
   if(d.solo){const oa=$('#onair');oa.className='onair live';oa.textContent='🔈 SUENA EN LA CONSOLA';qList();return;}
   const oa=$('#onair');oa.className='onair '+(d.on?'live':'');oa.textContent=d.on?'EN VIVO · TÚ':'EN VIVO · SISTEMA';
   const e2=$('#estado');e2.className='';e2.innerHTML=`Transmisión: <b>conectada</b> · ${esc(d.titulo||d.mode||'')}${d.on?' · 🎛 <b>tú tienes el control</b>':' · 🤖 sistema'}`;
@@ -48,7 +48,8 @@ function tab(id){$$('[role=tab]').forEach(t=>{const on=t.id===id;t.setAttribute(
 if(LS('tab')&&$('#'+LS('tab')))tab(LS('tab'));
 /* Reloj (hora de Lima) */
 const limaF=new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-setInterval(()=>{$('#clk').textContent=limaF.format(new Date());},500);
+const dateF=new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',weekday:'short',day:'numeric',month:'short'});
+setInterval(()=>{const n=new Date(),c=limaF.format(n);$('#clk').textContent=c;$('#clk2').textContent=c;const df=dateF.format(n).replace(/\./g,'');$('#nxDate').textContent=df.charAt(0).toUpperCase()+df.slice(1)+' · Hora de Lima';},500);
 /* Parrilla de hoy */
 let hoyKey='';function hoyList(h){const k=JSON.stringify(h);if(k===hoyKey)return;hoyKey=k;
   const now=limaF.format(new Date()).slice(0,5);let cur=-1;h.forEach((x,i)=>{if(x.h<=now)cur=i;});
@@ -60,9 +61,9 @@ $('#duck').value=LS('duck')??22;$('#duckDb').textContent=dB(+$('#duck').value);
 $('#duck').addEventListener('input',e=>{LS('duck',e.target.value);$('#duckDb').textContent=dB(+e.target.value);hola();});
 $('#mvol2').addEventListener('input',e=>{$('#mvol').value=e.target.value;volTxt(+e.target.value);cmd('musicvol',{v:+e.target.value,show:true});});
 /* Medidores LED */
-const LEDN=26;for(const id of ['#vuMic','#vuMus'])$(id).innerHTML='<i></i>'.repeat(LEDN);
+const LEDN=26;for(const id of ['#vuMic','#vuMus','#vuMusR'])$(id).innerHTML='<i></i>'.repeat(LEDN);
 function leds(id,pct){const n=Math.round(pct/100*LEDN);[...$(id).children].forEach((x,k)=>{x.className=k<n?(k>=LEDN-3?'r':k>=LEDN-8?'y':'g'):'';});}
-setInterval(()=>{const v=last&&!paused&&last.song?(+last.musica||0)*(hablar()&&S.control?duckV():1):0;leds('#vuMus',v);},200);
+setInterval(()=>{const v=last&&!paused&&last.song?(+last.musica||0)*(hablar()&&S.control?duckV():1):0;const j=()=>v*(.72+Math.random()*.3);leds('#vuMus',j());leds('#vuMusR',j());},140);
 /* Forma de onda real de la canción (se decodifica una vez y se guarda) */
 const WAVES=new Map();let waveKey='',waveData=null,wavePos=0;const cv=$('#wv');
 async function waveLoad(key,d){waveKey=key;waveData=WAVES.get(key)||null;waveDraw();if(waveData)return;
@@ -74,17 +75,17 @@ async function waveLoad(key,d){waveKey=key;waveData=WAVES.get(key)||null;waveDra
     const mx=Math.max(...out)||1;WAVES.set(key,out.map(v=>v/mx));if(waveKey===key){waveData=WAVES.get(key);waveDraw();}
     if(key.startsWith('s:'))DUR.set('s'+d.i,ab.duration);
   }catch{}}
-function waveDraw(){const w=cv.clientWidth||600,h=86,r=devicePixelRatio||1;if(cv.width!==w*r){cv.width=w*r;cv.height=h*r;}
+function waveDraw(){const w=cv.clientWidth||600,h=cv.clientHeight||70,r=devicePixelRatio||1;if(cv.width!==w*r){cv.width=w*r;cv.height=h*r;}
   const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
   const N=waveData?waveData.length:120,bw=w/N;
-  for(let i=0;i<N;i++){const v=waveData?Math.max(.06,waveData[i]):.12,bh=v*(h-10);g.fillStyle=i/N<wavePos?'#ff7a59':'#3a4866';g.fillRect(i*bw+1,(h-bh)/2,Math.max(1,bw-2),bh);}
+  for(let i=0;i<N;i++){const v=waveData?Math.max(.06,waveData[i]):.12,bh=v*(h-10);g.fillStyle=i/N<wavePos?'#ff7a3d':'#34435f';g.fillRect(i*bw+1,(h-bh)/2,Math.max(1,bw-2),bh);}
   const x=wavePos*w;g.fillStyle='#ffd2c4';g.fillRect(x-1,0,2,h);}
 addEventListener('resize',waveDraw);
 $('#wave').addEventListener('click',e=>{if(!last?.dur)return;const b=cv.getBoundingClientRect();cmd('dj-seek',{t:(e.clientX-b.left)/b.width*last.dur});});
 ch.postMessage({t:'quien'});
 
 function paint(){$('#take').classList.toggle('on',S.control);$('#take').textContent=S.control?'↩ Devolver al sistema':'🎛 Tomar el control';
-  $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.lay));document.title=(S.control?'🔴 ':'')+'🎛 Mesa de emisión · CUBAS TV';}
+  $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.lay));document.title=(S.control?'🔴 ':'')+'🎛 Control de emisión · CUBAS TV';}
 $('#take').addEventListener('click',()=>{S.control=!S.control;if(!S.control)S.lay='';pide=true;paint();hola();});
 $$('[data-lay]').forEach(b=>b.addEventListener('click',async()=>{S.lay=b.dataset.lay;if(S.lay&&!S.control)S.control=true;paint();hola();if(S.lay)await camList();}));
 /* Hablar: botón o barra espaciadora (mantener) */
@@ -113,6 +114,7 @@ async function devs(){
   const fill=(sel,list,v,def)=>{sel.innerHTML=(def?`<option value="">${def}</option>`:'')+list.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||`Cámara ${i+1}`)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v;};
   fill($('#cam1'),cams,S.d1,'Predeterminada');fill($('#cam2'),cams,S.d2,'Predeterminada');
   const mv=$('#mic').value;fill($('#mic'),mics,mv,'Predeterminado');
+  const outs=ds.filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default'),po=$('#preOut'),pv=po.value||LS('preOut')||'';po.innerHTML='<option value="">Salida predeterminada</option>'+outs.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Salida '+(i+1))}</option>`).join('');if([...po.options].some(o=>o.value===pv))po.value=pv;
 }
 let camAsked=false;
 async function camList(){if(camAsked)return;camAsked=true;try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop());}catch{}await devs();}
@@ -129,7 +131,7 @@ $('#rot').addEventListener('change',e=>{S.rot=e.target.checked;LS('rot',S.rot?'1
 const cmdTV=(c,x={})=>ch.postMessage({t:'cmd',cmd:c,...x});
 const cmd=(c,x={})=>{if(!tvOk()&&soloCmd(c,x))return;cmdTV(c,x);};
 $$('[data-dj]').forEach(b=>b.addEventListener('click',()=>cmd(b.dataset.dj)));
-$('#pp').addEventListener('click',()=>cmd(paused?'dj-play':'dj-pause'));
+$('#pp').addEventListener('click',()=>{if(!last?.song){if(!S.control){S.control=true;paint();hola();}next();return;}cmd(paused?'dj-play':'dj-pause');});
 /* 🎧 Radio: cola + música del sistema + música de la laptop (como SAM Broadcaster / Winamp) */
 const MINE=[];let Q=[],qid=0;
 const AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i,nameOf=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
@@ -144,11 +146,23 @@ function durLoad(x){const key=durKey(x);if(DUR.has(key))return;DUR.set(key,undef
   (async()=>{try{let u;if(x.k==='s')u=srcs[x.i];else if(x.k==='u')u=SYS[x.i]?.src;else{const m=MINE[x.i];if(!m)return;u=URL.createObjectURL(m.f||await m.h.getFile());}if(!u)return;
     const a=new Audio();a.preload='metadata';a.src=u;a.onloadedmetadata=()=>{DUR.set(key,a.duration);if(x.k==='m')URL.revokeObjectURL(u);qList();};}catch{}})();}
 const hhmmss=ms=>limaF.format(new Date(ms));
-let qKey='';
-function qList(){Q.forEach(durLoad);let t=Date.now()+(last&&last.dur&&!paused?Math.max(0,last.dur-last.ct)*1000:0);
-  const rows=Q.map((x,k)=>{const du=durOf(x),h=hhmmss(t);if(du)t+=du*1000;
-    return `<tr data-q="${k}" class="${k===0?'nx':''}"><td class="h">${h}</td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td><td class="ac"><button type="button" data-up="${k}" title="Subir" aria-label="Subir">↑</button> <button type="button" data-rm="${k}" title="Quitar" aria-label="Quitar">✕</button></td></tr>`;}).join('');
-  const k=rows;if(k===qKey)return;qKey=k;$('#queue').innerHTML=rows;$('#qempty').hidden=Q.length>0;$('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');}
+let qKey='',SELQ=-1,airKey='',airStart=0,dragging=false;
+const fmtT=x=>{x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),z=x%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(z).padStart(2,'0')}`:`${m}:${String(z).padStart(2,'0')}`;};
+function airTrack(d){const k=(d.song||'')+'|'+(d.src||d.i);if(k!==airKey||d.paused){airKey=k;airStart=Date.now()-(d.ct||0)*1000;}}
+function qList(){if(dragging)return;Q.forEach(durLoad);
+  const on=!!last?.song,rem=on&&last.dur?Math.max(0,last.dur-(last.ct||0)):0;
+  let t=on&&last.dur&&!paused?airStart+last.dur*1000:Date.now()+rem*1000,tot=0;
+  let rows=on?`<tr class="air"><td class="o">▶</td><td><span class="tt">${esc(last.song)}</span><span class="onb">AL AIRE</span></td><td class="h hh">${hhmmss(airStart)}</td><td><span class="tag ${last.local?'lap':'mus'}">${last.local?'Laptop':'Música'}</span></td><td class="d">${last.dur?mmss(last.dur):'--:--'}</td></tr>`:'';
+  rows+=Q.map((x,k)=>{const du=durOf(x),h=hhmmss(t);if(du){t+=du*1000;tot+=du;}
+    return `<tr data-q="${k}" draggable="true" class="${k===0?'nx':''}${k===SELQ?' sel':''}" aria-selected="${k===SELQ}"><td class="o">${k+1}</td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td class="h hh">${h}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td></tr>`;}).join('');
+  nxPanel();
+  if(rows===qKey)return;qKey=rows;$('#queue').innerHTML=rows;$('#qempty').hidden=Q.length>0;
+  $('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');
+  const unk=Q.some(x=>!durOf(x));$('#qTot').textContent=`${Q.length} ${Q.length===1?'pista':'pistas'} · Duración total ${fmtT(tot)}${unk&&Q.length?' (calculando…)':''}`;}
+function nxPanel(){const x=Q[0],du=x&&durOf(x);
+  $('#nxT').textContent=x?x.t:$('#djAuto').checked?'Música del sistema':'—';
+  let t2=0;$('#nxMore').innerHTML=Q.slice(1,4).map((y,k)=>`<li><b>DESPUÉS</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>4?`<li><b></b><span class="muted">y ${Q.length-4} más en la lista</span></li>`:'');
+  $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:$('#djAuto').checked?'La lista está vacía: sigue la música del sistema':'La lista está vacía';}
 async function playItem(x){if(!S.control){S.control=true;paint();hola();}
   if(!tvOk())return soloItem(x);
   if(x.k==='u'){const u=SYS[x.i]?.src,j=srcs.indexOf(u);if(j>=0)return cmdTV('dj-song',{i:j});
@@ -163,28 +177,34 @@ let djWait=0;
 function aviso(t,mal){const el=$('#djMsg');if(!el)return;el.textContent=t;el.style.color=mal?'#ff9a9a':'';el.hidden=!t;clearTimeout(el._t);if(!mal)el._t=setTimeout(()=>{el.hidden=true;},4000);}
 function next(){if(Q.length){playItem(Q.shift());qList();}else cmd('dj-next');}
 const itemOf=code=>code[0]==='s'?{k:'s',i:+code.slice(1),t:lista[+code.slice(1)]||''}:code[0]==='u'?{k:'u',i:+code.slice(1),t:SYS[+code.slice(1)]?.title||''}:{k:'m',i:+code.slice(1),t:MINE[+code.slice(1)]?.t||''};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){e.stopPropagation();Q.push({...itemOf(a.dataset.add),id:++qid});qList();return;}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){e.stopPropagation();const it=itemOf(a.dataset.add);Q.push({...it,id:++qid});qList();aviso(`＋ «${it.t}» a la lista.`);return;}
   const up=e.target.closest('[data-up]');if(up){const k=+up.dataset.up;if(k>0){[Q[k-1],Q[k]]=[Q[k],Q[k-1]];qList();}return;}
   const rm=e.target.closest('[data-rm]');if(rm){Q.splice(+rm.dataset.rm,1);qList();return;}
   const li=e.target.closest('#songs [data-i]');if(li){playItem({k:'s',i:+li.dataset.i});return;}
   const lu=e.target.closest('#songs [data-u]');if(lu){playItem({k:'u',i:+lu.dataset.u,t:SYS[+lu.dataset.u]?.title||''});return;}
   const lm=e.target.closest('#mine [data-m]');if(lm){playItem({k:'m',i:+lm.dataset.m});return;}
-  const lq=e.target.closest('#queue tr[data-q]');if(lq){const [x]=Q.splice(+lq.dataset.q,1);qList();playItem(x);}});
+  const lq=e.target.closest('#queue tr[data-q]');if(lq){const k=+lq.dataset.q,dbl=dblTest('q'+k);if(dbl){const [x]=Q.splice(k,1);SELQ=-1;qList();playItem(x);return;}SELQ=k;TSEL=null;qKey='';qList();treeSel();return;}
+  const tf=e.target.closest('#tree .f');if(tf){const c=tf.dataset.t;if(dblTest('t'+c)){Q.push({...itemOf(c),id:++qid});qList();aviso(`＋ «${itemOf(c).t}» a la lista.`);return;}TSEL=c;SELQ=-1;qKey='';qList();treeSel();}});
+let dblLast={k:'',t:0};function dblTest(k){const n=performance.now(),r=dblLast.k===k&&n-dblLast.t<380;dblLast={k:r?'':k,t:n};return r;}
 $('#nx').addEventListener('click',next);
 $('#stop').addEventListener('click',()=>cmd('dj-stop'));
 $('#fade').addEventListener('click',()=>{if(!S.control){S.control=true;paint();hola();}if(paused||!last?.song)next();else cmd('dj-fade',{ms:3000});});
-$('#addTrack').addEventListener('click',()=>tab('t-biblio'));
+$('#addTrack').addEventListener('click',()=>{const d=document.querySelector('#tree details[data-k="mine"]');if(d)d.open=true;$('#treeQ').focus();aviso('Elige canciones en el Explorador de audio: doble clic, ＋ o arrástralas a la lista.');});
 /* Disparo rapido (F1-F4) */
 function shoot(k){cmd('disparo',{k});const b=$(`[data-sh="${k}"]`);b?.classList.add('fire');setTimeout(()=>b?.classList.remove('fire'),600);}
 $$('[data-sh]').forEach(b=>b.addEventListener('click',()=>shoot(b.dataset.sh)));
-addEventListener('keydown',e=>{const k={F1:'cortina',F2:'campanas',F3:'id',F4:'cierre'}[e.key];if(k){e.preventDefault();shoot(k);}});$('#qclear').addEventListener('click',()=>{Q=[];qList();});$('#q').addEventListener('input',mineList);
+const CUNAS=['id','cortina','campanas','aplausos','transicion','separador','aviso','cierre','hora'];
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,dialog'))return;let k={F1:'cortina',F2:'campanas',F3:'id',F4:'cierre'}[e.key];
+  if(!k&&/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey)k=CUNAS[+e.key-1];if(k){e.preventDefault();shoot(k);return;}
+  if((e.key==='Delete'||e.key==='Supr')&&SELQ>=0){e.preventDefault();$('#tbDel').click();}});$('#qclear').addEventListener('click',()=>{Q=[];SELQ=-1;qList();});$('#q').addEventListener('input',()=>{mineList();});
 $('#djOn').addEventListener('change',hola);
-$('#files').addEventListener('change',e=>{for(const f of e.target.files)if(AUD.test(f.name)||/^audio\//.test(f.type))MINE.push({t:nameOf(f),f});e.target.value='';MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();});
+$('#files').addEventListener('change',e=>{let n=0;for(const f of e.target.files)if(AUD.test(f.name)||/^audio\//.test(f.type)){MINE.push({t:nameOf(f),f,d:'Agregadas'});n++;}e.target.value='';MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();treeList(true);if(n)aviso(`💻 ${n} ${n===1?'canción agregada':'canciones agregadas'} al Explorador de audio.`);});
 /* Carpeta de música: se recuerda (IndexedDB) para abrirla con un toque la próxima vez */
 const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('aldea-consola',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
 const kv=async(k,v)=>{const db=await idb();return new Promise(ok=>{const tx=db.transaction('kv',v===undefined?'readonly':'readwrite'),st=tx.objectStore('kv');const r=v===undefined?st.get(k):st.put(v,k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);});};
-async function scan(dir,pre=''){for await(const [n,h] of dir.entries()){if(h.kind==='directory')await scan(h,pre+n+' · ');else if(AUD.test(n))MINE.push({t:pre+n.replace(/\.[^.]+$/,''),h});}}
-async function openDir(h){MINE.splice(0,MINE.length,...MINE.filter(m=>m.f));await scan(h);MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();$('#dirAgain').hidden=true;}
+async function scan(dir,pre=''){for await(const [n,h] of dir.entries()){if(h.kind==='directory')await scan(h,(pre?pre+' / ':'')+n);else if(AUD.test(n))MINE.push({t:n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),h,d:pre?dirName+' / '+pre:dirName});}}
+let dirName='Carpeta',dirH=null;
+async function openDir(h){dirH=h;dirName=h.name||'Carpeta';MINE.splice(0,MINE.length,...MINE.filter(m=>m.f));await scan(h);MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();treeList(true);$('#dirAgain').hidden=true;aviso(`📂 «${dirName}»: ${MINE.filter(m=>m.h).length} canciones en el Explorador de audio.`);}
 $('#dir').addEventListener('click',async()=>{if(!window.showDirectoryPicker){$('#files').click();return;}try{const h=await showDirectoryPicker({id:'aldea-musica',mode:'read'});await kv('dir',h);await openDir(h);}catch{}});
 (async()=>{try{const h=await kv('dir');if(!h)return;const b=$('#dirAgain');b.hidden=false;b.textContent=`📂 Volver a abrir «${h.name}»`;
   b.onclick=async()=>{if((await h.requestPermission?.({mode:'read'}))==='granted'||(await h.queryPermission?.({mode:'read'}))==='granted')openDir(h);};}catch{}})();
@@ -270,7 +290,7 @@ paint();devs().catch(()=>{});micOn();
 /* 🔈 Sin ventana de transmisión, la consola suena sola (como Winamp): OBS la capta con «Audio del escritorio».
    En cuanto abres la ventana de transmisión, lo que pongas suena allí y se ve en pantalla. */
 function tvOk(){return Date.now()-seen<6000;}
-const SYS=(()=>{const L=window.ALDEA_LIVE||{},seenS=new Set(),out=[];for(const t of [...(L.laponiaMusica||[]),...(L.musica||[])])if(t?.src&&!seenS.has(t.src)){seenS.add(t.src);out.push({title:t.title||t.src,src:t.src});}return out;})();
+const SYS=(()=>{const L=window.ALDEA_LIVE||{},seenS=new Set(),out=[];for(const [g,arr] of [['Laponia',L.laponiaMusica||[]],['Música navideña',L.musica||[]]])for(const t of arr)if(t?.src&&!seenS.has(t.src)){seenS.add(t.src);out.push({title:t.title||t.src,src:t.src,g});}return out;})();
 const solo=new Audio();solo.preload='auto';let soloOn=false,soloInfo=null,soloUrl='',soloFadeT=0;
 function soloStop(){soloOn=false;clearInterval(soloFadeT);solo.pause();if(soloUrl){URL.revokeObjectURL(soloUrl);soloUrl='';}soloInfo=null;}
 function soloVol(){solo.volume=Math.max(0,Math.min(1,(+$('#mvol').value||0)/100*(hablar()&&S.control?duckV():1)*(soloInfo?.k??1)));}
@@ -286,7 +306,7 @@ async function soloItem(x){
 solo.addEventListener('ended',()=>{if($('#djAuto').checked||Q.length&&soloFading)next();soloFading=false;});
 let soloFading=false;
 function soloCmd(c,x){
-  if(c==='disparo'){const f={cortina:'cortina.mp3',campanas:'campanas.mp3',id:'id.mp3',cierre:'cierre.mp3'}[x.k];if(f){const a=new Audio('assets/en-vivo/disparos/'+f);a.volume=.9;if(soloInfo){soloInfo.k=.3;soloVol();}a.onended=a.onerror=()=>{if(soloInfo){soloInfo.k=1;soloVol();}};a.play().catch(()=>{});}return true;}
+  if(c==='disparo'){const f=CUNAS.includes(x.k)?x.k+'.mp3':'';const vz={id:'Estás viendo CUBAS TV. La aldea mágica.',cierre:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!',hora:'En CUBAS TV '+horaDicha()+', hora de Perú.'}[x.k];if(vz)setTimeout(()=>hablaLocal(vz),x.k==='id'?1200:x.k==='hora'?900:2500);if(f){const a=new Audio('assets/en-vivo/disparos/'+f);a.volume=.9;if(soloInfo){soloInfo.k=.3;soloVol();}a.onended=a.onerror=()=>{if(soloInfo){soloInfo.k=1;soloVol();}};a.play().catch(()=>{});}return true;}
   if(c==='musicvol'){soloVol();return true;}
   if(!soloOn&&c!=='dj-next')return false;
   if(c==='dj-pause'){solo.pause();return true;}
@@ -300,7 +320,7 @@ function soloCmd(c,x){
 setInterval(()=>{if(tvOk())return;if(soloOn)soloVol();
   render({song:soloOn?soloInfo?.t||'':'',local:!!soloInfo?.local,src:soloInfo?.src||'',i:-1,ct:solo.currentTime||0,dur:Number.isFinite(solo.duration)?solo.duration:0,paused:!soloOn||solo.paused,musica:+$('#mvol').value,on:S.control,snd:true,solo:true});},300);
 $('#openTv').addEventListener('click',()=>window.open('en-vivo-youtube.html?obs=1&lang=es','santa-horizontal','popup=yes,width=1280,height=760'));
-if(!$('#mvol').value)$('#mvol').value=80;$('#mvol2').value=$('#mvol').value;volTxt(+$('#mvol').value);
+$('#mvol').value=LS('mvol')||80;$('#mvol').addEventListener('change',e=>LS('mvol',e.target.value));$('#mvol2').addEventListener('change',e=>LS('mvol',e.target.value));$('#mvol2').value=$('#mvol').value;volTxt(+$('#mvol').value);
 
 /* 📹 Vista previa de la cámara en la consola (solo la ves tú) + «Salir en cámara ahora» */
 let pvS={1:null,2:null},pvIds={1:'',2:''};
@@ -324,4 +344,96 @@ $('#goCam').addEventListener('click',async()=>{
   setTimeout(()=>webSync?.(true),50);
   $('#pvMsg').textContent=tvOk()?'🔴 Estás en cámara.':'Abriendo la ventana de transmisión… tócala una vez y permite la cámara.';});
 
+
+/* 🗂 Explorador de audio: carpetas de tu laptop + música del sistema (doble clic, ＋ o arrastrar = a la lista) */
+let TSEL=null,treeKey='';
+function treeSel(){$$('#tree .f').forEach(x=>x.classList.toggle('sel',x.dataset.t===TSEL));}
+function treeList(force){const q=($('#treeQ').value||'').trim().toLowerCase();
+  const k=q+'|'+MINE.length+'|'+SYS.length+'|'+(soloInfo?.src||'')+'|'+(last?.song||'');if(!force&&k===treeKey)return;treeKey=k;
+  const open=new Set([...$$('#tree details[open]')].map(d=>d.dataset.k)),first=!$('#tree').children.length;
+  const f=(code,t,isNow)=>`<div class="f${TSEL===code?' sel':''}${isNow?' now':''}" role="treeitem" draggable="true" data-t="${code}" title="${esc(t)}"><span>${isNow?'▶ ':''}${esc(t)}</span><button type="button" data-add="${code}" title="Agregar a la lista" aria-label="Agregar a la lista">＋</button></div>`;
+  const match=t=>!q||t.toLowerCase().includes(q);
+  const det=(key,label,n,inner,def)=>`<details data-k="${esc(key)}"${open.has(key)||(first&&def)||q?' open':''}><summary>${label}<small>${n}</small></summary><div class="kids">${inner}</div></details>`;
+  const groups=new Map();MINE.forEach((m,i)=>{if(!match(m.t))return;const d=m.d||'Agregadas';if(!groups.has(d))groups.set(d,[]);groups.get(d).push([i,m]);});
+  let mine='',nm=0;for(const [d,items] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'es'))){nm+=items.length;mine+=det('m/'+d,'📁 '+esc(d),items.length,items.map(([i,m])=>f('m'+i,m.t,!!last?.local&&last.song===m.t)).join(''),groups.size===1);}
+  const sg=new Map();SYS.forEach((t,i)=>{if(!match(t.title))return;const g=t.g||'Sistema';if(!sg.has(g))sg.set(g,[]);sg.get(g).push([i,t]);});
+  let sys='';for(const [g,items] of sg)sys+=det('s/'+g,'📁 '+esc(g),items.length,items.map(([i,t])=>f('u'+i,t.title,soloInfo?.src===t.src||(!!last&&!last.local&&last.song===t.title))).join(''),false);
+  $('#tree').innerHTML=det('mine','💻 Mi música (laptop)',nm,mine||`<div class="empty">${MINE.length?'Sin resultados.':'Toca «📂 Abrir carpeta» o «➕ Añadir audio».'}</div>`,true)+det('sys','🎵 Música del sistema',SYS.length,sys||'<div class="empty">Sin resultados.</div>',true);}
+$('#treeQ').addEventListener('input',()=>treeList(true));
+$('#treeRef').addEventListener('click',async()=>{if(dirH){try{if((await dirH.requestPermission?.({mode:'read'}))!=='denied')await openDir(dirH);}catch{}}else{const h=await kv('dir').catch(()=>null);if(h){try{if((await h.requestPermission?.({mode:'read'}))==='granted')await openDir(h);}catch{}}else treeList(true);}});
+setInterval(()=>treeList(false),1000);
+
+/* Arrastrar: del explorador a la lista, y reordenar la lista */
+document.addEventListener('dragstart',e=>{const t=e.target.closest?.('#tree .f');if(t){e.dataTransfer.setData('text/plain','add:'+t.dataset.t);e.dataTransfer.effectAllowed='copy';return;}
+  const r=e.target.closest?.('#queue tr[data-q]');if(r){dragging=true;e.dataTransfer.setData('text/plain','mv:'+r.dataset.q);e.dataTransfer.effectAllowed='move';}});
+document.addEventListener('dragend',()=>{dragging=false;$$('#queue tr.drop').forEach(x=>x.classList.remove('drop'));qKey='';qList();});
+const qw=document.querySelector('.qwrap');
+qw.addEventListener('dragover',e=>{e.preventDefault();$$('#queue tr.drop').forEach(x=>x.classList.remove('drop'));e.target.closest('#queue tr[data-q]')?.classList.add('drop');});
+qw.addEventListener('drop',e=>{e.preventDefault();const v=e.dataTransfer.getData('text/plain')||'';const r=e.target.closest('#queue tr[data-q]');let at=r?+r.dataset.q:Q.length;
+  if(v.startsWith('add:')){const it=itemOf(v.slice(4));Q.splice(at,0,{...it,id:++qid});aviso(`＋ «${it.t}» a la lista.`);}
+  else if(v.startsWith('mv:')){const from=+v.slice(3);if(from!==at&&Q[from]){const [x]=Q.splice(from,1);if(from<at)at--;Q.splice(at,0,x);SELQ=at;}}
+  dragging=false;qKey='';qList();});
+
+/* Barra de herramientas */
+$('#tbNew').addEventListener('click',()=>{if(Q.length&&!confirm('¿Empezar una lista nueva? Se vacía la lista de reproducción.'))return;Q=[];SELQ=-1;qKey='';qList();});
+$('#tbDir').addEventListener('click',()=>$('#dir').click());
+$('#tbAdd').addEventListener('click',()=>$('#files').click());
+$('#tbDel').addEventListener('click',()=>{if(SELQ<0||!Q[SELQ]){aviso('Selecciona primero una pista de la lista (un clic).');return;}Q.splice(SELQ,1);SELQ=Math.min(SELQ,Q.length-1);qKey='';qList();});
+$('#qUp').addEventListener('click',()=>{if(SELQ>0){[Q[SELQ-1],Q[SELQ]]=[Q[SELQ],Q[SELQ-1]];SELQ--;qKey='';qList();}});
+$('#qDown').addEventListener('click',()=>{if(SELQ>=0&&SELQ<Q.length-1){[Q[SELQ+1],Q[SELQ]]=[Q[SELQ],Q[SELQ+1]];SELQ++;qKey='';qList();}});
+$('#plan').addEventListener('click',()=>tab('t-prog'));
+const srcOfItem=x=>x.k==='u'?SYS[x.i]?.src:x.k==='s'?srcs[x.i]:'';
+$('#tbSave').addEventListener('click',()=>{if(!Q.length){aviso('La lista está vacía: no hay nada que guardar.');return;}
+  LS('lista',JSON.stringify(Q.map(x=>({k:x.k,t:x.t,src:srcOfItem(x)||''}))));
+  const m3u=['#EXTM3U',...Q.flatMap(x=>{const du=Math.round(durOf(x)||-1),u=srcOfItem(x);return [`#EXTINF:${du},${x.t}`,u?new URL(u,location.href).href:x.t];})].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([m3u],{type:'audio/x-mpegurl'}));a.download=`lista-cubastv-${new Date().toISOString().slice(0,10)}.m3u`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  aviso(`💾 Lista guardada (${Q.length} pistas). Se recupera con «Cargar lista».`);});
+$('#tbLoad').addEventListener('click',()=>{let L=[];try{L=JSON.parse(LS('lista')||'[]');}catch{}if(!L.length){aviso('Todavía no guardaste ninguna lista.');return;}
+  let falt=0;const out=[];for(const x of L){if(x.k==='m'){const i=MINE.findIndex(m=>m.t===x.t);if(i>=0)out.push({k:'m',i,t:x.t,id:++qid});else falt++;}
+    else{const i=SYS.findIndex(t=>t.src===x.src);if(i>=0)out.push({k:'u',i,t:SYS[i].title,id:++qid});else{const j=srcs.indexOf(x.src);if(j>=0)out.push({k:'s',i:j,t:x.t,id:++qid});else falt++;}}}
+  Q=out;SELQ=-1;qKey='';qList();aviso(falt?`🗂 Lista cargada: ${out.length} pistas. ${falt} de tu laptop no están cargadas: abre su carpeta y vuelve a «Cargar lista».`:`🗂 Lista cargada: ${out.length} pistas.`,!!falt);});
+$('#modo').value=LS('modo')||'manual';$('#djAuto').checked=$('#modo').value==='auto';
+$('#modo').addEventListener('change',e=>{LS('modo',e.target.value);$('#djAuto').checked=e.target.value==='auto';nxPanel();aviso(e.target.value==='auto'?'🔁 Modo automático: al terminar cada canción entra sola la siguiente de la lista.':'✋ Modo manual: tú pasas cada canción.');});
+
+/* 🎧 Preescucha: suena solo en tus audífonos (salida elegida en Ajustes de audio), nunca al aire */
+const pre=new Audio();let preUrl='';
+function preStop(){pre.pause();if(preUrl){URL.revokeObjectURL(preUrl);preUrl='';}$('#tbPre').setAttribute('aria-pressed','false');}
+pre.addEventListener('ended',preStop);
+$('#tbPre').addEventListener('click',async()=>{if(!pre.paused){preStop();return;}
+  const x=SELQ>=0?Q[SELQ]:TSEL?itemOf(TSEL):null;if(!x){aviso('Selecciona una pista (en la lista o en el explorador) para preescucharla.');return;}
+  try{let u=srcOfItem(x);if(x.k==='m'){const m=MINE[x.i];const f=m.f||await m.h.getFile();preUrl=URL.createObjectURL(f);u=preUrl;}if(!u)return;
+    const out=$('#preOut').value;if(out&&pre.setSinkId)await pre.setSinkId(out).catch(()=>{});
+    pre.src=u;pre.volume=(+$('#preVol').value||80)/100;await pre.play();$('#tbPre').setAttribute('aria-pressed','true');
+    aviso(`🎧 Preescuchando «${x.t}»${out?' en tus audífonos':''}. Toca otra vez «Preescuchar» para parar.`);}
+  catch(e){preStop();aviso('⚠️ No se pudo preescuchar: '+(e.message||e.name),true);}});
+$('#preVol').addEventListener('input',e=>{pre.volume=(+e.target.value)/100;});
+$('#preOut').addEventListener('change',async e=>{LS('preOut',e.target.value);if(pre.setSinkId)await pre.setSinkId(e.target.value).catch(()=>{});});
+if(!HTMLMediaElement.prototype.setSinkId)$('#preOutTxt').textContent='Este navegador no deja elegir la salida: usa Edge o Chrome en la laptop.';
+$('#tbAudio').addEventListener('click',async()=>{try{await devs();}catch{}$('#dlgAudio').showModal();});
+$('#goEstudio').addEventListener('click',()=>{$('#dlgAudio').close();tab('t-estudio');});
+
+/* 📅 Eventos próximos: la parrilla del canal (de la transmisión, o la de la consola si no está abierta) */
+const ap12=h=>{const [H,M]=h.split(':').map(Number);return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'am':'pm'}`;};
+let evKey='';
+function evList(h){const k=JSON.stringify(h)+limaF.format(new Date()).slice(0,5);if(k===evKey)return;evKey=k;
+  const now=limaF.format(new Date()).slice(0,5);let cur=-1;h.forEach((x,i)=>{if(x.h<=now)cur=i;});
+  const rows=h.slice(Math.max(0,cur),Math.max(0,cur)+6);
+  $('#evs').innerHTML=rows.length?rows.map((x,i)=>`<tr class="${i===0&&cur>=0?'now':''}"><td>${esc(ap12(x.h))}</td><td>${esc(x.e||'')} ${esc(x.t)}${i===0&&cur>=0?' <span class="onb">AHORA</span>':''}</td><td class="ty">${esc(x.n||'Programa')}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Sin eventos para hoy.</td></tr>';}
+function evLocal(){if(tvOk())return;const PG=window.ALDEA_PROGRAMA;if(!PG)return;try{
+  const h=PG.dayList(null).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||''}));evList(h);hoyList(h);
+  const R=PG.resolve(null);if(R.next){$('#proxH').textContent=PG.ampm(R.next.start);$('#proxT').textContent=`${R.next.e||''} ${R.next.titulo}`.trim();}
+  $('#ahora').textContent=`Ahora en la parrilla: ${R.now.e||''} ${R.now.titulo}`;}catch{}}
+setTimeout(evLocal,400);setInterval(evLocal,30000);
+
+/* 🗣 Voz local (cuando no hay ventana de transmisión) */
+function horaDicha(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+  const H=+p.find(x=>x.type==='hour').value%24,M=+p.find(x=>x.type==='minute').value,h=H%12||12;
+  const N=['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
+  const mm=M===0?' en punto':M===15?' y cuarto':M===30?' y media':` y ${M}`,per=H<12?' de la mañana':H<19?' de la tarde':' de la noche';
+  return `${h===1?'es la':'son las'} ${N[h]}${mm}${per}`;}
+function hablaLocal(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='es-PE';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch{}}
+
+/* 🎚 Mesa DJ (ventana aparte) */
+$('#djOpen').addEventListener('click',()=>{const w=window.open('dj.html','cubastv-dj','popup=yes,width=1600,height=940');if(!w)location.href='dj.html';});
+treeList(true);
 })();

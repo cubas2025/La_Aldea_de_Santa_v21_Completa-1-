@@ -69,8 +69,8 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck));}
-let dispDuck=1;
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)));}
+let dispDuck=1,extDJ=0,extTitle='';   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -2224,16 +2224,22 @@ setInterval(()=>{
   paso();
   window.__marcaTV=()=>{b.className='yt-brand tv';b.innerHTML='<img src="assets/marca/cubastv.svg" alt="CUBAS TV">';requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));setTimeout(()=>{if(b.classList.contains('tv'))b.classList.remove('on');},7000);};})();
 /* ⚡ Disparo rápido de la consola: cortina, campanas, identificación CUBAS TV y cierre (la música baja mientras suenan) */
-const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.mp3',voz:'Estás viendo CUBAS TV. La aldea mágica.'},cierre:{f:'cierre.mp3',voz:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!'}};
+const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.mp3',voz:'Estás viendo CUBAS TV. La aldea mágica.'},cierre:{f:'cierre.mp3',voz:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!'},
+  aplausos:{f:'aplausos.mp3'},transicion:{f:'transicion.mp3'},separador:{f:'separador.mp3'},aviso:{f:'aviso.mp3'},
+  hora:{f:'hora.mp3',voz:()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+    const H=+p.find(x=>x.type==='hour').value%24,M=+p.find(x=>x.type==='minute').value,d=hDicha(H,M,true);return `En CUBAS TV ${d.art==="la"?"es":"son"} ${d.art} ${d.txt}, hora de Perú.`;}}};
 let dispAud=null;
 function disparo(k){const D=DISPAROS[k];try{dispAud?.pause();}catch{}
   const a=new Audio('assets/en-vivo/disparos/'+D.f);dispAud=a;a.volume=SILENCIO?0:Math.min(1,.55+musicLevel*.45);
   dispDuck=.25;vol();const fin=()=>{if(dispAud===a){dispDuck=1;vol();}};a.addEventListener('ended',fin);a.addEventListener('error',fin);
   if(!SILENCIO&&soundOn)a.play().catch(fin);else fin();
-  if(D.voz){setTimeout(()=>{if(CONDUCTOR.on)hush();sayForce=true;try{say(D.voz);}finally{sayForce=false;}},k==='id'?1200:2500);}
+  if(D.voz){setTimeout(()=>{if(CONDUCTOR.on)hush();sayForce=true;try{say(typeof D.voz==='function'?D.voz():D.voz);}finally{sayForce=false;}},k==='id'?1200:k==='hora'?900:2500);}
+  if(k==='hora')hudHasta=Date.now()+RATO_VER;
   if(k==='id')window.__marcaTV?.();
 }
 function onCmd(d){
+  if(d.cmd==='dj-ext'){const was=Date.now()<extDJ;if(d.on){extDJ=Date.now()+9000;const t=String(d.title||'').slice(0,120);if(t&&t!==extTitle){extTitle=t;$('#yt-music').textContent=`${X[lang].playing} ${t}`;}}else{extDJ=0;extTitle='';if(bgLoaded>=0&&seq[bgI])$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+    if(was!==(Date.now()<extDJ))vol();return;}
   if(d.cmd==='clima'){wxManual=Date.now();climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}if(d.cmd==='hora'){hudHasta=Date.now()+RATO_VER;return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
@@ -2325,7 +2331,7 @@ function hostState(force){
   const msg={t:'estado',on:CONDUCTOR.on,mode,titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
   if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
   if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
-    msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||''}));}catch{}}
+    msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||''}));}catch{}}
   hostCh.postMessage(msg);
 }
 if(!EMBED&&window.BroadcastChannel&&!REC){
@@ -2338,7 +2344,7 @@ if(!EMBED&&window.BroadcastChannel&&!REC){
       hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
     else if(d.t==='quien')hostState(true);};
-  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);hostState(false);},1000);
+  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);if(extDJ&&Date.now()>extDJ){extDJ=0;extTitle='';vol();}hostState(false);},1000);
 }
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
 $('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»

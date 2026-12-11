@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
+<title>🎚 Mesa DJ · CUBAS TV</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0a111d;--card:#111b2c;--line:#ffffff1c;--line2:#ffffff2e;--txt:#f3f6fb;--mut:#a3b0c6;--dim:#7d8aa3;--a:#ff8a5b;--a2:#ffb08a;--b:#4fd1c5;--b2:#a6f0e8;--ok:#3fcf7f;--warn:#f0c64a;--bad:#ff5a5f;
+  --f:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:'Cascadia Mono',Consolas,ui-monospace,'SF Mono',Menlo,monospace}
+html{color-scheme:dark}
+body{margin:0;background:radial-gradient(1100px 520px at 10% -15%,#1a2742 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#10302f55 0,transparent 60%),var(--bg);color:var(--txt);font:15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+button{padding:8px 12px;border-radius:9px;border:1px solid var(--line2);background:#18243b;color:#fff;font:600 14px/1.2 var(--f);cursor:pointer}
+button:hover{background:#21304d}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,.knob:focus-visible,.jog:focus-visible{outline:2px solid #fff;outline-offset:2px}
+select,input[type=search]{padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#0b1322;color:#fff;font:14px var(--f)}
+.wrap{max-width:1880px;margin:0 auto;padding:16px 22px 24px}
+header{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+header h1{margin:0;font:800 34px/1.05 var(--f);letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--mut)}
+header .sp{flex:1}header img{height:36px}
+.top-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:800 11.5px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line2);color:var(--mut)}
+.pill.live{color:#ff6a6f;border-color:#ff5a5f66;background:#3a1218}.pill.live::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;animation:pul 1.5s infinite}@keyframes pul{50%{opacity:.5}}
+#start{background:linear-gradient(90deg,var(--a),var(--b));border:0;color:#0b1220;font-weight:800;padding:10px 16px}
+/* layout */
+.rig{display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);gap:16px}
+.deck,.mixer,.panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#121d30,#0f1828)}
+.deck{padding:16px 18px 18px;position:relative}
+.deck.A{border-top:2px solid var(--a);background:linear-gradient(160deg,#2a1915 0,#121b2c 45%)}
+.deck.B{border-top:2px solid var(--b);background:linear-gradient(200deg,#10302d 0,#121b2c 45%)}
+.dh{display:flex;align-items:center;gap:10px}
+.badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:800 18px var(--f);color:#0b1220}
+.A .badge{background:var(--a)}.B .badge{background:var(--b)}
+.dh .lab{font:800 12px/1 var(--f);letter-spacing:.16em;color:var(--mut)}
+.out{margin-left:auto;padding:5px 10px;border-radius:7px;font:800 11px/1 var(--f);letter-spacing:.12em;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.out.onp{color:var(--a2);border-color:#ff8a5b88;background:#3a1f16}.out.pre{color:var(--b2);border-color:#4fd1c588;background:#10302d}.out.both{color:#fff;border-color:#ffffff66;background:#26324c}
+.ti{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:14px 0 8px}
+.ti h2{margin:0;font:700 28px/1.15 var(--f);word-break:break-word}.ti .tm{font:600 14px var(--mono);color:var(--mut);margin-top:4px}.ti .tm b{color:#fff}
+.bpm{text-align:right;white-space:nowrap}.bpm b{font:800 48px/1 var(--mono);letter-spacing:-.02em}.A .bpm b{color:var(--a)}.B .bpm b{color:var(--b)}.bpm small{font:800 12px var(--f);color:var(--mut);margin-left:4px}
+.bpm .orig{display:block;font:12px var(--f);color:var(--dim)}
+.wf{position:relative;border:1px solid var(--line);border-radius:10px;background:#0a1220;cursor:pointer;height:84px}
+.wf canvas{display:block;width:100%;height:100%}
+.wfl{display:flex;justify-content:space-between;font:700 11px/1 var(--f);letter-spacing:.1em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+.db{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:center;margin-top:16px}
+.jog{position:relative;width:230px;height:230px;border-radius:50%;background:repeating-conic-gradient(#ffffff10 0 1deg,transparent 1deg 6deg),radial-gradient(circle,#1b2740 0 58%,#0c1424 59% 100%);border:2px solid #ffffff22;box-shadow:inset 0 0 30px #0008,0 10px 30px #0006;cursor:grab;touch-action:none;user-select:none}
+.jog:active{cursor:grabbing}
+.jog .rot{position:absolute;inset:0;border-radius:50%}
+.jog .rot::before{content:'';position:absolute;left:50%;top:10px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:#fff}
+.A .jog .rot::before{background:var(--a)}.B .jog .rot::before{background:var(--b)}
+.jog .hub{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:grid;place-items:center;font:800 34px var(--f);background:#0f1828;border:2px solid}
+.A .jog .hub{color:var(--a);border-color:var(--a);box-shadow:0 0 22px #ff8a5b55}.B .jog .hub{color:var(--b);border-color:var(--b);box-shadow:0 0 22px #4fd1c555}
+.ctl .btns{display:flex;gap:8px;flex-wrap:wrap}
+.play{width:52px;height:46px;font-size:20px;border:0;color:#0b1220}.A .play{background:var(--a)}.B .play{background:var(--b)}
+.cue{height:46px}.cue.set{border-color:#fff}.sync{height:46px;font-weight:800}.A .sync{color:var(--a2)}.B .sync{color:var(--b2)}.sync.on{background:#26324c;border-color:#fff}
+.kl{height:46px;font-size:12px}.kl.on{background:#26324c;border-color:#fff}
+.lb{display:flex;justify-content:space-between;font-weight:700;margin:16px 0 6px}.lb span{font:700 13px var(--mono)}.A .lb span{color:var(--a)}.B .lb span{color:var(--b)}
+input[type=range]{width:100%}.A input[type=range]{accent-color:var(--a)}.B input[type=range]{accent-color:var(--b)}
+.loops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.loops button{font-family:var(--mono)}.loops button.on{color:#0b1220}.A .loops button.on{background:var(--a)}.B .loops button.on{background:var(--b)}
+.empty{position:absolute;inset:auto 18px 18px 18px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px;color:var(--mut);font-size:13px;text-align:center;pointer-events:none}
+.deck.drag{outline:3px dashed #fff8;outline-offset:-6px}
+/* mezclador */
+.mixer{padding:16px}
+.mh{display:flex;justify-content:space-between;align-items:center}.mh h3{margin:0;font:800 20px var(--f)}.mh small{font:800 11px var(--f);letter-spacing:.14em;color:var(--mut)}
+.leds{display:flex;gap:3px;margin-top:8px}.leds i{flex:1;height:8px;border-radius:2px;background:#1f2a40}.leds i.g{background:var(--ok)}.leds i.y{background:var(--warn)}.leds i.r{background:var(--bad)}
+.eq{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;row-gap:10px;margin-top:16px;text-align:center}
+.eq .h{font:800 14px var(--f)}.eq .h.a{color:var(--a)}.eq .h.b{color:var(--b)}.eq .c{font:800 10.5px var(--f);letter-spacing:.14em;color:var(--mut)}.eq .n{font-size:13.5px;color:#dfe6f2}
+.knob{width:44px;height:44px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a4a6a,#162036 70%);border:1px solid #ffffff33;position:relative;cursor:ns-resize;touch-action:none}
+.knob::after{content:'';position:absolute;left:50%;top:5px;width:3px;height:13px;margin-left:-1.5px;border-radius:2px;background:#fff;transform-origin:50% 17px;transform:rotate(var(--r,0deg))}
+.knob.kill::after{background:var(--bad)}
+.cues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.cues button{font:800 12.5px var(--f);letter-spacing:.08em}.cues #cueA.on{background:#3a1f16;border-color:var(--a);color:var(--a2)}.cues #cueB.on{background:#10302d;border-color:var(--b);color:var(--b2)}
+.faders{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px;justify-items:center}
+.faders input{writing-mode:vertical-lr;direction:rtl;height:150px;width:28px}.faders #volA{accent-color:var(--a)}.faders #volB{accent-color:var(--b)}
+.faders .c{font:800 10.5px/1.4 var(--f);letter-spacing:.14em;color:var(--mut);text-align:center}
+.vfd{display:flex;gap:6px;align-items:flex-end}.vbar{width:8px;height:150px;border-radius:4px;background:#1f2a40;position:relative;overflow:hidden}.vbar i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,var(--ok) 0 70%,var(--warn) 70% 88%,var(--bad) 88%)}
+.xf{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.xf .lb{margin-top:0}.xf .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font:800 13px var(--f)}.xf .row .a{color:var(--a)}.xf .row .b{color:var(--b)}
+#xf{accent-color:#dfe6f2}
+.mst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.mst label{font-size:12.5px;color:var(--mut);font-weight:600}
+/* biblioteca */
+.panel{padding:14px 18px;margin-top:16px}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ph h3{margin:0;font:800 19px var(--f)}.ph .sp{flex:1}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);font:700 12px var(--f);color:var(--mut)}
+.loaded{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.lt{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:#0d1626}.lt b{display:block}.lt small{color:var(--mut);font-family:var(--mono)}.lt .sp{flex:1}
+.lt .tag{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:800}.lt.A .tag{background:#3a1f16;color:var(--a)}.lt.B .tag{background:#10302d;color:var(--b)}
+.lib{margin-top:12px;max-height:290px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.lib table{width:100%;border-collapse:collapse;font-size:14px}
+.lib th{position:sticky;top:0;background:#16223a;text-align:left;color:var(--mut);font:800 11px/1 var(--f);letter-spacing:.1em;text-transform:uppercase;padding:9px 10px}
+.lib td{padding:7px 10px;border-top:1px solid var(--line)}.lib td.m{font:13px var(--mono);color:#dfe6f2;white-space:nowrap}.lib td.x{white-space:nowrap;text-align:right}
+.lib tr:hover td{background:#18243b}.lib tr{cursor:grab}
+.lib .la{color:var(--a2);border-color:#ff8a5b66}.lib .lbB{color:var(--b2);border-color:#4fd1c566}.lib td.x button{padding:4px 12px;font-weight:800}
+.src{font-size:12px;color:var(--dim)}
+/* guía */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.step{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0f1828}.step h4{margin:0 0 6px;font:800 16px var(--f);display:flex;gap:10px;align-items:center}.step p{margin:0;color:var(--mut);font-size:14px}
+.pub{display:grid;grid-template-columns:auto repeat(3,1fr);gap:10px;align-items:center;margin-top:16px;padding:14px 18px}
+.pub h4{margin:0;font:800 16px var(--f);padding-right:16px;border-right:1px solid var(--line)}
+.pz{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px;border-radius:10px;color:var(--mut);font-weight:600}
+.pz .mini{width:90px;height:4px;border-radius:2px;background:#34435f;position:relative}.pz .mini i{position:absolute;top:-5px;width:10px;height:14px;border-radius:3px;background:#dfe6f2}
+.pz.on{background:#18243b;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}.pz b.a{color:var(--a)}.pz b.b{color:var(--b)}
+.note{margin-top:14px;padding:10px 14px;border-radius:10px;background:#13233f;border:1px solid #5a8be066;color:#d6e4ff;font-size:14px}
+.msg{min-height:20px;color:var(--mut);font-size:13.5px}
+details.help summary{cursor:pointer;color:var(--mut);margin-top:16px}
+@media (max-width:1400px){.db{grid-template-columns:1fr}.jog{margin:auto;width:190px;height:190px}.ti h2{font-size:22px}.bpm b{font-size:38px}}
+@media (max-width:1100px){.rig{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.pub{grid-template-columns:1fr}.pub h4{border:0}.loaded{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<header>
+<div><h1>Mesa DJ</h1><p>La pista A o B suena al público según el crossfader. Prepara la otra en tus audífonos con CUE.</p></div>
+<div class="sp"></div>
+<div class="top-bar"><span class="pill" id="air">FUERA DEL AIRE</span><button type="button" id="start">▶ Encender la mesa</button></div>
+<img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="170" height="36">
+</header>
+
+<div class="rig">
+<section class="deck A" id="deckA" data-d="A" aria-label="Deck A">
+<div class="dh"><span class="badge">A</span><span class="lab">DECK A</span><span class="out" id="outA">EN ESPERA</span></div>
+<div class="ti"><div><h2 id="tA">Sin pista</h2><div class="tm"><b id="elA">00:00</b> / <span id="duA">00:00</span></div></div><div class="bpm"><b id="bpmA">---.-</b><small>BPM</small><span class="orig" id="obA"></span></div></div>
+<div class="wf" id="wfA" title="Toca para saltar a ese punto"><canvas></canvas></div>
+<div class="wfl"><span>Forma de onda</span><span id="cpA">Compás –</span></div>
+<div class="db">
+<div class="jog" id="jogA" tabindex="0" role="slider" aria-label="Rueda del deck A: arrastra para empujar o buscar"><div class="rot"></div><div class="hub">A</div></div>
+<div class="ctl">
+<div class="btns"><button type="button" class="play" data-act="play" aria-label="Reproducir o pausar A">▶</button><button type="button" class="cue" data-act="cue" title="Reproduciendo: vuelve al punto CUE y pausa. En pausa: marca aquí el punto CUE">Punto CUE</button><button type="button" class="sync" data-act="sync" title="Iguala el tempo (y el golpe) con el otro deck">SYNC</button><button type="button" class="kl" data-act="kl" title="Mantiene el tono al cambiar el tempo">🔒 Tono</button></div>
+<div class="lb">Ajuste de tempo <span id="tpA">0.0%</span></div>
+<input type="range" min="-16" max="16" step="0.1" value="0" id="tempoA" aria-label="Ajuste de tempo A">
+<div class="lb">Bucle <span id="lpA"></span></div>
+<div class="loops"><button type="button" data-loop="1">1</button><button type="button" data-loop="2">2</button><button type="button" data-loop="4">4</button><button type="button" data-loop="8">8</button></div>
+</div></div>
+<div class="empty" id="emA">Arrastra aquí una pista de la biblioteca o toca «A» en la lista</div>
+</section>
+
+<section class="mixer" aria-label="Mezclador">
+<div class="mh"><h3>Mezclador</h3><small>MASTER</small></div>
+<div class="leds" id="vuL"></div><div class="leds" id="vuR"></div>
+<div class="eq">
+<span class="h a">A</span><span class="c">ECUALIZADOR</span><span class="h b">B</span>
+<div class="knob" data-k="A.hi" tabindex="0" role="slider" aria-label="Agudos A"></div><span class="n">Agudos</span><div class="knob" data-k="B.hi" tabindex="0" role="slider" aria-label="Agudos B"></div>
+<div class="knob" data-k="A.mid" tabindex="0" role="slider" aria-label="Medios A"></div><span class="n">Medios</span><div class="knob" data-k="B.mid" tabindex="0" role="slider" aria-label="Medios B"></div>
+<div class="knob" data-k="A.lo" tabindex="0" role="slider" aria-label="Graves A"></div><span class="n">Graves</span><div class="knob" data-k="B.lo" tabindex="0" role="slider" aria-label="Graves B"></div>
+</div>
+<div class="cues"><button type="button" id="cueA" aria-pressed="false">🎧 CUE A</button><button type="button" id="cueB" aria-pressed="true" class="on">🎧 CUE B</button></div>
+<div class="faders">
+<div class="vfd"><input type="range" id="volA" min="0" max="100" value="85" aria-label="Volumen de canal A"><div class="vbar"><i id="mA"></i></div></div>
+<span class="c">VOLUMEN<br>DE CANAL</span>
+<div class="vfd"><div class="vbar"><i id="mB"></i></div><input type="range" id="volB" min="0" max="100" value="85" aria-label="Volumen de canal B"></div>
+</div>
+<div class="xf"><div class="lb">Crossfader <span id="xfT" style="color:#dfe6f2">A</span></div>
+<div class="row"><span class="a">A</span><input type="range" id="xf" min="0" max="100" value="0" aria-label="Crossfader"><span class="b">B</span></div>
+<div class="row" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr;gap:6px"><button type="button" data-xf="0">⇤ A</button><button type="button" data-xfauto="1" title="Mueve el crossfader al otro lado en 8 segundos">Mezcla auto</button><button type="button" data-xf="100">B ⇥</button></div></div>
+<div class="mst">
+<div><label for="mvol">Master</label><input type="range" id="mvol" min="0" max="100" value="90"></div>
+<div><label for="hmix">Audífonos: CUE ⇄ Master</label><input type="range" id="hmix" min="0" max="100" value="0"></div>
+</div>
+</section>
+
+<section class="deck B" id="deckB" data-d="B" aria-label="Deck B">
+<div class="dh"><span class="badge">B</span><span class="lab">DECK B</span><span class="out" id="outB">EN ESPERA</span></div>
+<div class="ti"><div><h2 id="tB">Sin pista</h2><div class="tm"><b id="elB">00:00</b> / <span id="duB">00:00</span></div></div><div class="bpm"><b id="bpmB">---.-</b><small>BPM</small><span class="orig" id="obB"></span></div></div>
+<div class="wf" id="wfB" title="Toca para saltar a ese punto"><canvas></canvas></div>
+<div class="wfl"><span>Forma de onda</span><span id="cpB">Compás –</span></div>
+<div class="db">
+<div class="jog" id="jogB" tabindex="0" role="slider" aria-label="Rueda del deck B: arrastra para empujar o buscar"><div class="rot"></div><div class="hub">B</div></div>
+<div class="ctl">
+<div class="btns"><button type="button" class="play" data-act="play" aria-label="Reproducir o pausar B">▶</button><button type="button" class="cue" data-act="cue" title="Reproduciendo: vuelve al punto CUE y pausa. En pausa: marca aquí el punto CUE">Punto CUE</button><button type="button" class="sync" data-act="sync" title="Iguala el tempo (y el golpe) con el otro deck">SYNC</button><button type="button" class="kl" data-act="kl" title="Mantiene el tono al cambiar el tempo">🔒 Tono</button></div>
+<div class="lb">Ajuste de tempo <span id="tpB">0.0%</span></div>
+<input type="range" min="-16" max="16" step="0.1" value="0" id="tempoB" aria-label="Ajuste de tempo B">
+<div class="lb">Bucle <span id="lpB"></span></div>
+<div class="loops"><button type="button" data-loop="1">1</button><button type="button" data-loop="2">2</button><button type="button" data-loop="4">4</button><button type="button" data-loop="8">8</button></div>
+</div></div>
+<div class="empty" id="emB">Arrastra aquí una pista de la biblioteca o toca «B» en la lista</div>
+</section>
+</div>
+
+<section class="panel" aria-label="Biblioteca">
+<div class="ph"><span class="num">1</span><h3>Biblioteca</h3><span class="src">Carga una pista en cada deck</span><span class="sp"></span>
+<input type="search" id="q" placeholder="Buscar canción" aria-label="Buscar canción">
+<button type="button" id="dir">📂 Abrir carpeta</button><label class="btn" style="margin:0"><button type="button" id="addF">➕ Añadir audio</button><input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden></label></div>
+<div class="loaded"><div class="lt A"><span>🎵</span><div><b id="lA">Deck A vacío</b><small id="lsA">—</small></div><span class="sp"></span><span class="tag">A</span></div><div class="lt B"><span>🎵</span><div><b id="lB">Deck B vacío</b><small id="lsB">—</small></div><span class="sp"></span><span class="tag">B</span></div></div>
+<div class="lib"><table><thead><tr><th>Título</th><th>Origen</th><th>BPM</th><th>Duración</th><th style="text-align:right">Cargar en</th></tr></thead><tbody id="lib"></tbody></table></div>
+<p class="msg" id="msg" role="status"></p>
+</section>
+
+<div class="steps">
+<div class="step"><h4><span class="num">1</span>Carga y reproduce A</h4><p>Arrastra una pista a cada deck. Con el crossfader en A, el público escucha esa pista.</p></div>
+<div class="step"><h4><span class="num">2</span>Preescucha B</h4><p>Activa CUE B en el mezclador para oír la segunda pista por tus audífonos.</p></div>
+<div class="step"><h4><span class="num">3</span>Alinea los golpes</h4><p>Iguala el tempo en BPM. Alinea los golpes con la rueda del deck o con SYNC.</p></div>
+<div class="step"><h4><span class="num">4</span>Mezcla de A a B</h4><p>Mueve el crossfader poco a poco hacia B. Usa el ecualizador para equilibrar los graves.</p></div>
+</div>
+
+<section class="panel pub" aria-label="Lo que oye el público">
+<h4>Lo que oye el público</h4>
+<div class="pz" id="pz0"><span class="mini"><i style="left:0"></i></span><span>Pista <b class="a">A</b></span></div>
+<div class="pz" id="pz1"><span class="mini"><i style="left:40px"></i></span><span>Pistas <b class="a">A</b> y <b class="b">B</b></span></div>
+<div class="pz" id="pz2"><span class="mini"><i style="left:80px"></i></span><span>Pista <b class="b">B</b></span></div>
+</section>
+
+<section class="panel" aria-label="Salidas de audio">
+<div class="ph"><h3>🔊 Salidas</h3><span class="sp"></span>
+<label class="src" for="outMaster">Público (master)</label><select id="outMaster"><option value="">Salida predeterminada de la PC (la que capta OBS)</option></select>
+<label class="src" for="outHp">Audífonos (CUE)</label><select id="outHp"><option value="">— elige tus audífonos —</option></select></div>
+<p class="note">La mezcla sale por <b>esta ventana</b>: OBS la capta con «Audio del escritorio». Mientras mezclas, la música propia de la transmisión se calla sola. Para que la preescucha (CUE) no salga al aire, tus audífonos deben ser una salida distinta a la de la PC (por ejemplo, audífonos USB o Bluetooth).</p>
+<details class="help"><summary>Atajos de teclado</summary><p class="src">Deck A: <b>Z</b> reproducir · <b>X</b> CUE · <b>C</b> SYNC — Deck B: <b>M</b> reproducir · <b>,</b> CUE · <b>.</b> SYNC — Crossfader: <b>←</b> / <b>→</b> · <b>Inicio</b> = A · <b>Fin</b> = B</p></details>
+</section>
+</div>
+<script defer src="live-data.js?v=lm1"></script><script defer src="dj.js?v=dj1"></script>
+</body></html>
