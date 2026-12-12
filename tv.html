@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CUBAS TV · Todos los canales</title>
+<meta name="description" content="CUBAS TV: La aldea mágica, la radio en vivo, CUBASTV Music y los en vivo del canal, en un solo lugar.">
+<meta name="theme-color" content="#15120f">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/marca/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CUBAS TV">
+<meta property="og:title" content="CUBAS TV"><meta property="og:description" content="La aldea mágica, radio en vivo, música y en vivos en un solo lugar."><meta property="og:image" content="assets/marca/app-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15120f;--card:#1f1b17;--line:#ffffff1a;--or:#ff7a3d;--tx:#fff;--mut:#cfc6bd}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'DM Sans',system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(1200px 600px at 15% -10%,#ff7a3d22,transparent 60%),radial-gradient(900px 500px at 110% 10%,#b9142b22,transparent 60%),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header img{height:34px;width:auto}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#ffffff0d;color:#fff;border-radius:999px;padding:9px 14px;font:700 14px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.hbtn.or{background:var(--or);border-color:var(--or);color:#1a0d06}
+.hbtn[hidden]{display:none}
+.hero{margin:26px 0 18px}
+.hero h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05;letter-spacing:-.02em}
+.hero h1 b{color:var(--or)}
+.hero p{margin:10px 0 0;color:var(--mut);max-width:620px}
+.live{display:none;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,#d3233a33,#ff7a3d1f);border:1px solid #ff5a5a55;text-decoration:none}
+.live.on{display:flex}
+.live i{width:10px;height:10px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 #ff3b3baa;animation:pulse 1.4s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #ff3b3b00}100%{box-shadow:0 0 0 0 #ff3b3b00}}
+.live b{display:block}.live small{color:var(--mut)}.live span.go{margin-left:auto;font-weight:800;color:var(--or);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.ch{position:relative;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-decoration:none;overflow:hidden;transition:transform .15s,border-color .15s}
+.ch:hover,.ch:focus-visible{transform:translateY(-2px);border-color:var(--or);outline:none}
+.ch .e{font-size:38px;line-height:1}
+.ch h2{margin:6px 0 0;font-size:21px}
+.ch p{margin:0;color:var(--mut);font-size:14px}
+.ch .tag{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#ffffff14;color:#fff}
+.ch .tag.red{background:#d3233a}
+.ch.big{grid-column:1/-1;min-height:200px;background:linear-gradient(135deg,#5b0d17,#b9142b 55%,#e2a33a);border:0}
+.ch.big p{color:#ffe9d6}
+@media(min-width:760px){.ch.big{grid-column:span 2}}
+.ch.soon{opacity:.6;cursor:default}
+footer{margin-top:26px;color:var(--mut);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="163" height="34">
+    <div style="display:flex;gap:8px"><button type="button" class="hbtn or" data-instalar hidden>📲 Instalar app</button></div>
+  </header>
+
+  <section class="hero">
+    <h1>Bienvenido a <b>CUBAS TV</b></h1>
+    <p>Tu canal: en vivos, radio, música y programas para toda la familia, todos los días.</p>
+  </section>
+
+  <a class="live" id="live" href="music?radio=1"><i aria-hidden="true"></i><div><b id="liveT">Radio en vivo</b><small id="liveS">Al aire ahora</small></div><span class="go">Escuchar ▶</span></a>
+
+  <main class="grid" aria-label="Canales de CUBAS TV">
+    <a class="ch big" href="./#inicio"><span class="tag">Navidad</span><span class="e" aria-hidden="true">🎄</span><h2>La aldea mágica</h2><p>Santa en vivo, cuentos, quiz, videos personalizados, cartas y juegos para los niños.</p></a>
+    <a class="ch" href="./#en-vivo"><span class="e" aria-hidden="true">📺</span><h2>En vivo</h2><p>La programación del canal las 24 horas: cuentos, música, quiz y especiales.</p></a>
+    <a class="ch" href="music?radio=1"><span class="tag red" id="radioTag" hidden>Al aire</span><span class="e" aria-hidden="true">📻</span><h2>Radio en vivo</h2><p>Los programas de nuestros locutores. Envía tu saludo o pide una canción.</p></a>
+    <a class="ch" href="music"><span class="e" aria-hidden="true">🎵</span><h2>CUBASTV Music</h2><p>Tu música en tu celular: canta, graba tu video con la letra y modo transparente.</p></a>
+    <a class="ch" href="./#entrega-regalos"><span class="tag">24 de diciembre</span><span class="e" aria-hidden="true">🎁</span><h2>Entrega de regalos</h2><p>Sigue a Santa por el mundo, a la medianoche de cada país.</p></a>
+    <div class="ch soon" aria-disabled="true"><span class="tag">Próximamente</span><span class="e" aria-hidden="true">✨</span><h2>Más canales</h2><p>Nuevos programas de CUBAS TV muy pronto.</p></div>
+  </main>
+
+  <footer>CUBAS TV · cubas.ia</footer>
+</div>
+<script>
+(()=>{const esc=s=>String(s||'');
+async function radio(){try{const r=await fetch('api/radio/estado',{cache:'no-store'});const s=await r.json();
+  const on=!!s.on;document.getElementById('live').classList.toggle('on',on);document.getElementById('radioTag').hidden=!on;
+  if(on){document.getElementById('liveT').textContent=`📻 ${esc(s.p)||'Radio CUBAS TV'} · EN VIVO`;document.getElementById('liveS').textContent=(s.c?`Suena: ${esc(s.c)}`:'Al aire ahora')+(s.l?` · presenta ${esc(s.l)}`:'');}}catch{}}
+radio();setInterval(radio,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)radio();});
+})();
+</script>
+<script src="instalar.js?v=2" defer></script>
+</body>
+</html>

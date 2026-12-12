@@ -8,7 +8,7 @@ const ua=navigator.userAgent||'';
 const isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
 const isMusic=/\/music(\.html)?$/.test(location.pathname);
-const appName=isMusic?'CUBASTV Music':'La aldea mágica';
+const appName=isMusic?'CUBASTV Music':'CUBAS TV';
 let deferred=null;
 const btns=()=>document.querySelectorAll('[data-instalar]');
 const show=on=>btns().forEach(b=>{b.hidden=!on;});

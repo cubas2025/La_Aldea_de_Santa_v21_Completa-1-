@@ -174,3 +174,4 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 @media (max-width:480px){.music-btn{padding-inline:12px}}
 .install-btn{white-space:nowrap}.install-btn[hidden]{display:none!important}
 @media (max-width:600px){.install-btn .grb-txt{display:none}.install-btn{padding-inline:12px}}
+.ann-tv{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:1px 8px;border-radius:999px;background:#0006;text-decoration:none;vertical-align:middle}.ann-tv img{height:12px;width:auto}

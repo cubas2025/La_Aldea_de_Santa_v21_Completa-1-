@@ -1,23 +1,79 @@
 {
   "id": "cubastv-aldea",
-  "name": "La aldea mágica · CUBAS TV",
-  "short_name": "La aldea mágica",
-  "description": "Santa en vivo, cuentos, quiz, música y la radio de CUBAS TV",
+  "name": "CUBAS TV",
+  "short_name": "CUBAS TV",
+  "description": "CUBAS TV: La aldea mágica, radio en vivo, CUBASTV Music y los en vivo del canal",
   "lang": "es",
-  "start_url": "./#inicio",
+  "start_url": "./tv",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#15120f",
-  "theme_color": "#b9142b",
+  "theme_color": "#15120f",
   "icons": [
-    { "src": "assets/marca/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/marca/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/marca/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/marca/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/marca/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/marca/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "En vivo", "url": "./#en-vivo", "icons": [{ "src": "assets/marca/app-192.png", "sizes": "192x192" }] },
-    { "name": "CUBASTV Music", "url": "./music", "icons": [{ "src": "assets/marca/music-192.png", "sizes": "192x192" }] }
+    {
+      "name": "La aldea mágica",
+      "url": "./#inicio",
+      "icons": [
+        {
+          "src": "assets/marca/app-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "En vivo",
+      "url": "./#en-vivo",
+      "icons": [
+        {
+          "src": "assets/marca/app-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Radio en vivo",
+      "url": "./music?radio=1",
+      "icons": [
+        {
+          "src": "assets/marca/music-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "CUBASTV Music",
+      "url": "./music",
+      "icons": [
+        {
+          "src": "assets/marca/music-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

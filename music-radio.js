@@ -54,5 +54,6 @@ play.addEventListener('click',()=>{if(!R.el.srcObject){if(R.sesion)join();return
 au.addEventListener('play',()=>{if(R.on)setOn(false);});
 document.addEventListener('visibilitychange',()=>{if(R.on&&!document.hidden)check();});
 let saved='0';try{saved=localStorage.getItem(KEY)||'0';}catch{}
+if(new URLSearchParams(location.search).get('radio')==='1')saved='1';   // desde la portada de CUBAS TV: «Radio en vivo»
 if(saved==='1')setTimeout(()=>setOn(true,false),700);   // después de que Music pinte su pantalla
 })();
