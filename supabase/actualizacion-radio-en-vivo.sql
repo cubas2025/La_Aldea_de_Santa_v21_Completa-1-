@@ -6,5 +6,6 @@
 alter table public.transmision add column if not exists radio_sesion text not null default '';
 alter table public.transmision add column if not exists radio_titulo text not null default '';
 alter table public.transmision add column if not exists radio_hasta timestamptz;
+alter table public.transmision add column if not exists radio_video boolean not null default false;   -- true = en vivo con video (cámara/transmisión)
 select exists (select 1 from information_schema.columns
-               where table_schema = 'public' and table_name = 'transmision' and column_name = 'radio_hasta') as radio_ok;
+               where table_schema = 'public' and table_name = 'transmision' and column_name = 'radio_video') as radio_ok;

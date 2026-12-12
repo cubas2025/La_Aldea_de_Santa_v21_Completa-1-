@@ -101,8 +101,8 @@ export async function ytChat(env, url) {
 /* ---------- 📻 Radio en vivo (Cloudflare Realtime SFU) ----------
    La consola del creador envía UNA señal de audio (su música + su voz) y Cloudflare la reparte a cada oyente.
    Nada se guarda: Realtime solo reenvía el audio en el momento.
-   - POST /api/radio/publicar  {sdp, mid}  → solo el creador (Supabase es_admin()). Devuelve {sesion, sdp}.
-   - POST /api/radio/escuchar  {sesion}    → cualquier usuario con sesión iniciada. Devuelve {sesion, sdp (oferta)}.
+   - POST /api/radio/publicar  {sdp, tracks:[{mid,name:'radio'|'video'}]} → solo el creador (Supabase es_admin()). Devuelve {sesion, sdp}.
+   - POST /api/radio/escuchar  {sesion, video?} → cualquier usuario con sesión iniciada. Devuelve {sesion, sdp (oferta)}.
    - POST /api/radio/responder {sesion, sdp} → el oyente responde la oferta. */
 const RT_BASE = 'https://rtc.live.cloudflare.com/v1/apps/';
 const rtReady = env => !!(env.RT_APP_ID && env.RT_APP_TOKEN);
@@ -156,10 +156,12 @@ export async function radioApi(request, env, url, path) {
   try {
     if (path === '/api/radio/publicar') {
       if (!await sbIsAdmin(env, url, token)) return [{ error: 'Solo el creador puede transmitir la radio.' }, 403];
-      if (typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || !/^[\w-]{1,16}$/.test(String(body.mid ?? ''))) return [{ error: 'Datos no válidos.' }, 400];
+      const list = Array.isArray(body.tracks) ? body.tracks : [{ mid: body.mid, name: 'radio' }];
+      if (typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || !list.length || list.length > 2
+        || list.some(x => !/^[\w-]{1,16}$/.test(String(x?.mid ?? '')) || !['radio', 'video'].includes(x?.name))) return [{ error: 'Datos no válidos.' }, 400];
       const s = await rt(env, '/sessions/new');
       const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', {
-        sessionDescription: { type: 'offer', sdp: body.sdp }, tracks: [{ location: 'local', mid: String(body.mid), trackName: 'radio' }]
+        sessionDescription: { type: 'offer', sdp: body.sdp }, tracks: list.map(x => ({ location: 'local', mid: String(x.mid), trackName: x.name }))
       });
       if (t.tracks?.some(x => x.errorCode)) return [{ error: 'Cloudflare no aceptó la señal de la radio.' }, 502];
       return [{ sesion: s.sessionId, sdp: t.sessionDescription.sdp }, 200];
@@ -167,7 +169,8 @@ export async function radioApi(request, env, url, path) {
     if (path === '/api/radio/escuchar') {
       if (!SID.test(String(body.sesion || ''))) return [{ error: 'Datos no válidos.' }, 400];
       const s = await rt(env, '/sessions/new');
-      const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', { tracks: [{ location: 'remote', sessionId: body.sesion, trackName: 'radio' }] });
+      const names = body.video === true ? ['radio', 'video'] : ['radio'];
+      const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', { tracks: names.map(n => ({ location: 'remote', sessionId: body.sesion, trackName: n })) });
       if (!t.sessionDescription || t.tracks?.some(x => x.errorCode)) return [{ error: 'La radio no está al aire en este momento.', reason: 'off' }, 404];
       return [{ sesion: s.sessionId, sdp: t.sessionDescription.sdp, tipo: t.sessionDescription.type }, 200];
     }

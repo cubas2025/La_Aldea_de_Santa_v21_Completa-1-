@@ -2317,31 +2317,33 @@ let RADIO=null;
 function radioCheck(){
   if(!EMBED)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
   if(!on){if(RADIO)radioEnd();return;}
-  if(RADIO&&RADIO.sesion===r.radio_sesion){RADIO.el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';return;}
+  if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){RADIO.el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';return;}
   if(RADIO)radioEnd();radioStart(r);}
 setInterval(radioCheck,5000);
 function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
 function radioStart(r){
-  const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio';
+  const video=!!r.radio_video;const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio'+(video?' vid':'');
   el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small>CUBAS TV · RADIO EN VIVO</small><b class="yr-song"></b><span>🎙 cubas.ia al micrófono</span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
   el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';
-  const au=new Audio();au.autoplay=true;au.playsInline=true;
-  RADIO={sesion:r.radio_sesion,el,au,pc:null,tries:0,timer:0,dead:false};
+  let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
+    const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i>EN VIVO · CUBAS TV';el.append(tag);}
+  else{au=new Audio();au.autoplay=true;au.playsInline=true;}
+  RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
   stage.append(el);radioLive=true;document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
   radioJoin();}
 async function radioJoin(){
   const R=RADIO;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}
-  radioUI('Conectando con la radio…','');
+  radioUI(R.video?'Conectando con el en vivo…':'Conectando con la radio…','');
   try{
     const tok=await window.ALDEA_DB?.userToken?.();
     if(!tok){radioUI('🔐 Inicia sesión con tu correo para escuchar la radio en vivo.','');return;}
     const api=async(u,b)=>{const x=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(b)});const v=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(v.error||'radio');e.reason=v.reason;e.status=x.status;throw e;}return v;};
     const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
-    window.__radioPc=pc;window.__radioAu=R.au;pc.ontrack=e=>{R.au.srcObject=e.streams[0]||new MediaStream([e.track]);R.au.play().then(()=>radioUI('',''),()=>radioUI('Toca para escuchar la radio en vivo.','🔊 Escuchar la radio'));};
+    window.__radioPc=pc;window.__radioAu=R.au;pc.ontrack=e=>{const ms=R.au.srcObject instanceof MediaStream?R.au.srcObject:new MediaStream();if(!ms.getTracks().includes(e.track))ms.addTrack(e.track);if(R.au.srcObject!==ms)R.au.srcObject=ms;R.au.play().then(()=>radioUI('',''),()=>radioUI(R.video?'Toca para ver y escuchar el en vivo.':'Toca para escuchar la radio en vivo.',R.video?'🔊 Ver con sonido':'🔊 Escuchar la radio'));};
     pc.addEventListener('connectionstatechange',()=>{if(RADIO!==R||R.dead)return;if(pc.connectionState==='connected')R.tries=0;
       if(pc.connectionState==='failed'||pc.connectionState==='disconnected'){radioUI('Se cortó la señal. Reconectando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}});
-    const o=await api('/api/radio/escuchar',{sesion:R.sesion});
+    const o=await api('/api/radio/escuchar',{sesion:R.sesion,video:R.video});
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
     await pc.setLocalDescription(await pc.createAnswer());
     await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});

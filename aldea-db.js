@@ -235,9 +235,9 @@ async function liveStatus(){
 /* «📺 Programación del canal»: parrilla y «Transmitir ahora» (tabla transmision). Llama a onRow con la fila al abrir,
    al instante cuando cambias algo en /admin y, por si se corta el aviso, cada 60 s. Sin la actualización SQL: onRow(null). */
 async function watchPrograma(onRow){
-  const sb=await client();let cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta,conduce_hasta,conduce_video,radio_sesion,radio_titulo,radio_hasta';
+  const sb=await client();let cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta,conduce_hasta,conduce_video,radio_sesion,radio_titulo,radio_hasta,radio_video';
   const load=async()=>{let {data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle();
-    if(error&&/radio_/.test(cols)){cols=cols.replace(',radio_sesion,radio_titulo,radio_hasta','');({data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle());}   // aún sin actualizacion-radio-en-vivo.sql
+    if(error&&/radio_/.test(cols)){cols=cols.replace(',radio_sesion,radio_titulo,radio_hasta,radio_video','');({data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle());}   // aún sin actualizacion-radio-en-vivo.sql
     if(error&&/conduce_/.test(cols)){cols='programa,forzado_modo,forzado_arg,forzado_titulo,forzado_hasta';({data,error}=await sb.from('transmision').select(cols).eq('id',1).maybeSingle());}   // aún sin actualizacion-en-vivo-web.sql
     onRow(error?null:data||null);};
   await load();

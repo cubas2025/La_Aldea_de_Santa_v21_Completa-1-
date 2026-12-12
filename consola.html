@@ -540,6 +540,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 .rd-lv{height:8px;border-radius:5px;background:#000;overflow:hidden}.rd-lv i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd17a,#ffd23d 70%,#ff4d4d);transition:width .08s}
 .rd-btns{display:flex;gap:8px}.rd-btns button{flex:1;justify-content:center;padding:10px;font-weight:800}
 .rd-row{display:flex;align-items:center;gap:10px}.rd-row>span,.rd-row>label{min-width:128px}.rd-row input[type=range]{flex:1}.rd-row.dim{opacity:.85}
+.rd-mode{display:flex;gap:6px}.rd-mode button{flex:1;justify-content:center;padding:8px;font-weight:800}.rd-mode button[aria-pressed="true"]{background:#ff7a3d;color:#1a0d06;border-color:#ff7a3d}.rd-modetxt{margin:0;font-size:12.5px;color:#ccc;line-height:1.4}
 .rd-help{font-size:12.5px;color:#ccc}.rd-help summary{cursor:pointer;font-weight:700;color:#fff}.rd-help ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 @media (max-width:1450px){#radioBtn span{display:none}}
 </style></head><body>
@@ -553,7 +554,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <button type="button" role="tab" id="t-cine" aria-controls="p-cine" aria-selected="false">🎞 Películas</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
-<button type="button" id="celBtn" aria-pressed="false" title="Modo celular: «En el aire» y la lista en tamaño de celular, transparentes y movibles">📱 <span>Celular</span></button><button type="button" id="radioBtn" aria-pressed="false" aria-controls="radioP" title="Transmite tu música y tu voz en vivo dentro de la web, solo para usuarios con sesión">📻 <span>Radio app</span></button><button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
+<button type="button" id="celBtn" aria-pressed="false" title="Modo celular: «En el aire» y la lista en tamaño de celular, transparentes y movibles">📱 <span>Celular</span></button><button type="button" id="radioBtn" aria-pressed="false" aria-controls="radioP" title="Sal en vivo dentro de la web (radio o con video), solo para usuarios con sesión">📡 <span>En vivo app</span></button><button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
 <span class="onair off" id="onair">FUERA DEL AIRE</span>
 <div class="clk"><b id="clk">--:--:--</b><small>Hora de Lima</small></div>
 <button type="button" class="big" id="take">🎛 Tomar el control</button>
@@ -864,21 +865,24 @@ body:has(.page.emi.stmax) header{z-index:61}
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
 <div class="radiop" id="radioP" role="dialog" aria-label="Radio en vivo en la app" hidden>
-<div class="rd-h"><b>📻 Radio en vivo en la app</b><span class="rd-time" id="rdTime"></span><button type="button" id="rdX" aria-label="Cerrar">✕</button></div>
-<p class="rd-st" id="rdSt" role="status">Tu música y tu voz, en vivo dentro de la web. Solo te escuchan los usuarios con sesión. Tus canciones no se suben: solo sale el sonido.</p>
+<div class="rd-h"><b>📡 En vivo en la app</b><span class="rd-time" id="rdTime"></span><button type="button" id="rdX" aria-label="Cerrar">✕</button></div>
+<div class="rd-mode" role="group" aria-label="Qué sale al aire"><button type="button" data-rdm="video">📺 Con video</button><button type="button" data-rdm="radio">📻 Solo radio</button></div>
+<p class="rd-modetxt" id="rdModeTxt"></p>
+<p class="rd-st" id="rdSt" role="status">Solo te ven y te escuchan los usuarios con sesión. Tus archivos no se suben: solo sale la señal en vivo, como una videollamada.</p>
 <div class="rd-lv"><i id="rdLvl"></i></div>
 <div class="rd-btns"><button type="button" class="acc" id="rdGo">🔴 Salir al aire</button><button type="button" id="rdStop" hidden>⏹ Terminar radio</button></div>
 <div class="rd-row" id="rdMicRow"><label class="chk"><input type="checkbox" id="rdMic"> 🎙 Mi micrófono</label><input type="range" id="rdMicV" min="0" max="150" aria-label="Volumen del micrófono en la radio"></div>
 <div class="rd-row"><span>🎵 Música</span><input type="range" id="rdSysV" min="0" max="150" aria-label="Volumen de la música en la radio"></div>
 <details class="rd-help"><summary>¿Cómo funciona? · activar por primera vez</summary>
 <ol>
-<li><b>Al tocar «Salir al aire»</b> el navegador te pide qué compartir: elige <b>Pantalla completa</b> y marca <b>«Compartir audio del sistema»</b>. Así sale todo lo que suena en tu laptop: la consola, la transmisión, el narrador, la Mesa DJ y las cuñas. La imagen no se envía.</li>
+<li><b>📺 Con video:</b> abre la ventana de transmisión y arma tu escena en <i>Realización</i> (tu cámara, mosaico, noticiero…). Al tocar «Salir al aire» elige la <b>pestaña de la transmisión</b> y marca <b>«Compartir audio de la pestaña»</b>. La consola toma el control sola: el público ve exactamente lo que sale en la transmisión, con tu voz.</li>
+<li><b>📻 Solo radio:</b> elige <b>Pantalla completa</b> y marca <b>«Compartir audio del sistema»</b>: sale todo lo que suena en tu laptop (consola, Mesa DJ, cuñas, narrador), sin imagen.</li>
 <li><b>Usa audífonos</b>: si la música sale por los parlantes, tu micrófono la vuelve a captar y suena con eco.</li>
-<li>En la web, quienes iniciaron sesión ven <b>«📻 Radio en vivo»</b> en el en vivo. Cuando terminas, vuelve sola la programación automática.</li>
+<li>En la web, quienes iniciaron sesión te ven (o escuchan) en el en vivo al instante. Cuando terminas, vuelve sola la programación automática.</li>
 <li><b>Solo la primera vez:</b> en Supabase ejecuta <code>supabase/actualizacion-radio-en-vivo.sql</code>. En Cloudflare → <i>Realtime</i> → <i>Serverless SFU</i> → <b>Create</b>; copia el <b>App ID</b> y el <b>App Token</b> y guárdalos en tu Worker (<i>la-aldea-magica → Settings → Variables and Secrets</i>, tipo <b>Secret</b>) como <code>RT_APP_ID</code> y <code>RT_APP_TOKEN</code>. Nunca los pegues en un chat.</li>
 </ol></details>
 </div>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db3"></script><script defer src="consola.js?v=cs32"></script><script defer src="radio-consola.js?v=rd1"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db4"></script><script defer src="consola.js?v=cs32"></script><script defer src="radio-consola.js?v=rd2"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
