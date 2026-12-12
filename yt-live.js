@@ -2343,11 +2343,12 @@ setInterval(radioCheck,5000);
 function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
 function radioStart(r){
   const video=!!r.radio_video;const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio'+(video?' vid':'');
-  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
+  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button><button type="button" class="yr-chat">💬 Enviar mensaje a la radio</button>`;
   let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
     const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i><span>EN VIVO · CUBAS TV</span>';el.append(tag);}
   else{au=new Audio();au.autoplay=true;au.playsInline=true;}
   RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
+  el.querySelector('.yr-chat').addEventListener('click',()=>window.RadioChat?.open({origen:'web'}));
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
   radioPaint(r);stage.append(el);radioLive=true;
   progTick();   // el programa que tocaba queda en pausa mientras suena la radio

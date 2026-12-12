@@ -238,3 +238,7 @@ body.radio-mode .prog,body.radio-mode .ctl,body.radio-mode .lib,body.radio-mode 
 .rplay{width:72px;height:72px;border-radius:50%;border:0;background:#ff7a3d;color:#fff;font-size:30px;box-shadow:0 8px 24px #ff7a3d55}
 .rplay:disabled{opacity:.45}
 .rback{border:1px solid var(--line);background:var(--btn);color:var(--btnTx);border-radius:999px;padding:8px 14px;font-weight:700}
+.rchat{border:0;background:#ff7a3d;color:#1a0d06;border-radius:999px;padding:10px 18px;font-weight:800}
+.rchat[hidden]{display:none}
+.rpanel{grid-column:1/-1}
+@media(max-width:440px){.top .brand b{display:none}}   /* con la campanita no cabe «Music» junto al logo */

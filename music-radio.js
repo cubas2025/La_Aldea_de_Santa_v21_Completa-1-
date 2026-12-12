@@ -35,9 +35,9 @@ async function join(){const ses=R.sesion;clearTimeout(R.timer);try{R.pc?.close()
     say('No se pudo conectar con la radio. Reintentando…',false);R.timer=setTimeout(join,Math.min(20000,3000*(++R.tries)));}}
 async function check(){if(!R.on)return;let s;try{s=await api('api/radio/estado');}catch{s=null;}
   if(!R.on)return;
-  if(!s?.on){dot.hidden=true;if(R.sesion)drop();R.info=null;
+  if(!s?.on){dot.hidden=true;$('#rChat').hidden=true;if(R.sesion)drop();R.info=null;
     setNow('📻 Radio CUBAS TV','La radio no está al aire ahora','Te avisamos aquí apenas empiece. Mientras, puedes volver a tu música.');say('⏳ Esperando que empiece la radio en vivo…',false);return;}
-  dot.hidden=false;R.info=s;paint();
+  dot.hidden=false;$('#rChat').hidden=false;R.info=s;paint();
   if(s.sesion!==R.sesion){drop();R.sesion=s.sesion;R.tries=0;join();}}
 function setOn(on,save=true){R.on=on;btn.setAttribute('aria-pressed',on);body.classList.toggle('radio-mode',on);panel.hidden=!on;if(save)try{localStorage.setItem(KEY,on?'1':'0');}catch{}
   btn.title=on?'Radio activada · toca para volver a tu música':'Escuchar la radio en vivo de CUBAS TV';
@@ -46,6 +46,7 @@ function setOn(on,save=true){R.on=on;btn.setAttribute('aria-pressed',on);body.cl
   else{drop();R.info=null;dot.hidden=true;restoreNow();}}
 btn.addEventListener('click',()=>setOn(!R.on));
 $('#rOff').addEventListener('click',()=>setOn(false));
+$('#rChat')?.addEventListener('click',()=>window.RadioChat?.open({origen:'music'}));
 play.addEventListener('click',()=>{if(!R.el.srcObject){if(R.sesion)join();return;}
   if(R.el.paused){vol();R.el.play().then(()=>{play.textContent='⏸';say('🔊 Escuchando la radio en vivo.',true);},()=>say('Toca otra vez ▶ para escuchar.',true));}
   else{R.el.pause();play.textContent='▶';say('Radio en pausa. Toca ▶ para seguir.',true);}});

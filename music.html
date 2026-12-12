@@ -18,7 +18,7 @@
 <link rel="manifest" href="music.webmanifest">
 <link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/marca/music-192.png">
-<link rel="stylesheet" href="music.css?v=m9">
+<link rel="stylesheet" href="music.css?v=m10">
 </head>
 <body class="th-oscuro">
 <div id="bgLayer" aria-hidden="true"><video id="bgVid" muted playsinline loop></video><img id="bgImg" alt=""></div>
@@ -61,7 +61,7 @@
       <h1 id="nowTitle">Elige o carga una canción</h1>
       <p id="nowSub">Toca «＋ Cargar» para agregar tu música</p>
     </div>
-    <div class="rpanel" id="rPanel" hidden><button type="button" class="rplay" id="rPlay" aria-label="Escuchar la radio">▶</button><p id="rMsg">Buscando la radio…</p><button type="button" class="rback" id="rOff">🎶 Volver a mi música</button></div>
+    <div class="rpanel" id="rPanel" hidden><button type="button" class="rplay" id="rPlay" aria-label="Escuchar la radio">▶</button><p id="rMsg">Buscando la radio…</p><button type="button" class="rchat" id="rChat" hidden>💬 Enviar mensaje a la radio</button><button type="button" class="rback" id="rOff">🎶 Volver a mi música</button></div>
     <div class="prog">
       <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Avance de la canción">
       <div class="times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
@@ -176,7 +176,8 @@
 <audio id="au" preload="metadata"></audio>
 <script src="music-data.js?v=m7" defer></script>
 <script src="music.js?v=m7" defer></script>
-<script src="music-radio.js?v=1" defer></script>
+<script src="radio-chat.js?v=1" defer></script>
+<script src="music-radio.js?v=2" defer></script>
 <script src="music-rec.js?v=m8" defer></script>
 </body>
 </html>

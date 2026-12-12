@@ -1390,3 +1390,8 @@ body.radio-on .yt-mini,body.radio-on .yt-music,body.radio-on .ys-now{visibility:
 .yt-radio:not(.vid) .yr-txt small{font-size:17px}.yt-radio:not(.vid) .yr-txt b{font-size:36px}.yt-radio:not(.vid) .yr-txt span{font-size:20px}
 .yt-radio:not(.vid) .yr-eq{height:52px}
 .yt-stage.vert .yt-radio:not(.vid){padding-bottom:300px}.yt-stage.vert .yt-radio:not(.vid) .yr-card{max-width:88%}
+
+/* 💬 Mensajes a la radio */
+.yr-chat{pointer-events:auto;padding:14px 30px;border:2px solid #ff7a3d;border-radius:999px;background:#000b;color:#fff;font:800 28px/1 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 24px #0008}
+.yt-stage.vert .yr-chat{font-size:40px;padding:20px 40px}
+.yt-radio.vid .yr-chat{position:absolute;right:40px;bottom:40px;z-index:3}

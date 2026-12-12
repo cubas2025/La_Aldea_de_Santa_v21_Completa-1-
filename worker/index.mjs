@@ -157,7 +157,35 @@ async function radioEstado(env, url) {
   let info = {}; try { info = JSON.parse(row.radio_titulo || '{}') || {}; } catch { info = { c: String(row.radio_titulo || '') }; }
   return [{ on: true, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
 }
+/* POST /api/radio/mensaje {nombre, texto, origen} → 💬 mensaje del público a la radio (web o CUBASTV Music).
+   Filtra enlaces y groserías; los límites (30 s por persona, 40 por minuto, bloqueados) los aplica Supabase. */
+const MALAS = ['mierda','puta','puto','pendejo','pendeja','cabron','cabrón','verga','huevon','huevón','cojud','imbecil','imbécil','idiota','estupid','estúpid','maric','perra','chucha','carajo','joder','coño','fuck','shit','bitch','sexo','porno','xxx'];
+const limpio = t => String(t || '').normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+async function radioMensaje(request, env, url) {
+  const body = await readJson(request, 4000);
+  const nombre = limpio(body?.nombre).slice(0, 30), texto = limpio(body?.texto).slice(0, 150);
+  if (!nombre || !texto) return [{ error: 'Escribe tu nombre y tu mensaje.' }, 400];
+  const todo = (nombre + ' ' + texto).toLowerCase();
+  if (/https?:|www\.|\.com\b|\.net\b|\.pe\b|@\w/.test(todo)) return [{ error: 'Por seguridad no se permiten enlaces ni correos en los mensajes.' }, 400];
+  // Groserías al inicio de palabra: «computadora» o «disputa» sí pasan.
+  if (MALAS.some(w => new RegExp('(^|[^a-záéíóúüñ])' + w).test(todo))) return [{ error: 'Tu mensaje tiene palabras que no se pueden enviar. Escríbelo de otra forma, por favor.' }, 400];
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cubastv-radio|' + ip + '|' + (env.RT_APP_TOKEN || '')));
+  const clave = [...new Uint8Array(dig)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const c = await supabaseCfg(env, url);
+  const token = bearer(request);
+  const auth = token && await sbUser(env, url, token) ? token : c.key;
+  const r = await fetch(c.url + '/rest/v1/rpc/enviar_mensaje_radio', { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_nombre: nombre, p_texto: texto, p_origen: body?.origen === 'music' ? 'music' : 'web', p_clave: clave }), signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (!r) return [{ error: 'No se pudo enviar. Inténtalo otra vez.' }, 502];
+  if (!r.ok) return [{ error: r.status === 404 ? 'Los mensajes a la radio todavía no están activados.' : 'No se pudo enviar. Inténtalo otra vez.' }, r.status === 404 ? 503 : 502];
+  const v = await r.json().catch(() => '');
+  const M = { ok: [{ ok: true }, 200], off: [{ error: 'La radio no está al aire en este momento.' }, 409], espera: [{ error: 'Espera unos segundos antes de enviar otro mensaje.' }, 429],
+    lleno: [{ error: 'Están llegando muchos mensajes. Inténtalo en un minuto.' }, 429], bloqueado: [{ error: 'No puedes enviar mensajes a esta radio.' }, 403], vacio: [{ error: 'Escribe tu nombre y tu mensaje.' }, 400] };
+  return M[v] || [{ error: 'No se pudo enviar. Inténtalo otra vez.' }, 502];
+}
 export async function radioApi(request, env, url, path) {
+  if (path === '/api/radio/mensaje' && request.method === 'POST') { try { return await radioMensaje(request, env, url); } catch { return [{ error: 'No se pudo enviar. Inténtalo otra vez.' }, 502]; } }
   if (path === '/api/radio/estado' && request.method === 'GET') { try { return await radioEstado(env, url); } catch { return [{ on: false }, 200]; } }
   if (request.method !== 'POST') return [{ error: 'Método no permitido.' }, 405];
   if (!rtReady(env)) return [{ error: 'La radio aún no está activada: falta crear la aplicación Cloudflare Realtime y guardar RT_APP_ID y RT_APP_TOKEN en el Worker.', reason: 'noKey' }, 503];
