@@ -242,3 +242,4 @@ body.radio-mode .prog,body.radio-mode .ctl,body.radio-mode .lib,body.radio-mode 
 .rchat[hidden]{display:none}
 .rpanel{grid-column:1/-1}
 @media(max-width:440px){.top .brand b{display:none}}   /* con la campanita no cabe «Music» junto al logo */
+.quick.inst[hidden]{display:none!important}.quick.inst{background:linear-gradient(135deg,#ff7a3d,#ffb347);color:#1a0d06}
