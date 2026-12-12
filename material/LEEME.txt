@@ -1,0 +1,22 @@
+﻿MATERIAL ORIGINAL DE LA ALDEA MÁGICA
+====================================
+Aquí van los archivos originales, ordenados. Esta carpeta se guarda en GitHub pero NO se publica en la web.
+
+1-videos               Santa, trineo y renos, paisajes, plantillas de pantalla verde, efectos visuales, episodios
+2-musica               coros navideños, navidad, divertida, halloween y misterio
+3-efectos-de-audio     agua, lluvia, viento, animales, ambientes, pasos, transportes, terror, transiciones...
+                       INDICE_DE_EFECTOS.csv: lista para buscar (con el título real de los sonidos de la BBC)
+4-voces-y-narraciones  cuentos, saludos y frases de Santa, voces de los videos de promoción
+5-libros               por categoría: infantiles, navidad, terror, novelas, poesía, mitos, cristianos...
+6-imagenes             portadas de cuentos, quiz de la Biblia, cuento del cielo y la Tierra
+7-archivos-zip         comprimidos originales
+8-referencia-no-publicar
+_duplicados            copias exactas de archivos que ya están arriba. Se pueden borrar si necesitas espacio.
+
+¿Dónde pongo algo nuevo?  En la carpeta que le toque. Si no sabes cuál, déjalo suelto en «material».
+
+NO MUEVAS NI CAMBIES DE NOMBRE, porque la web las usa:
+assets, videos\ninos-buenos, entrega-de-regalos, obras, datos, vendor, worker, functions, supabase, ni los archivos .js .html .css.
+
+REGISTRO_DE_MOVIMIENTOS.csv dice dónde estaba antes cada archivo.
+DESHACER_ORDEN.ps1 devuelve todo a su lugar anterior (clic derecho > Ejecutar con PowerShell).

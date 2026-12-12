@@ -36,3 +36,5 @@ videos/libros
 fotos para cuentos
 # Efectos de sonido originales (algunos pasan de 25 MB): la web usará versiones livianas en assets/en-vivo/efectos/
 videos/efectos de audio
+# Originales ordenados (videos, musica, efectos, voces, libros, imagenes): no se publican en la web
+material
