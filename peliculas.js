@@ -29,7 +29,13 @@ let sel=-1,cur=-1,st={cur:0,dur:0,paused:true,seen:0},onAir=false,pausa=false;
 const lib=id=>LIB.find(x=>x.id===id);
 
 /* ---------- Leer carpetas y archivos ---------- */
-async function scan(h,path){for await(const [n,e] of h.entries()){if(e.kind==='directory')await scan(e,path?path+'/'+n:n);else if(VID.test(n))LIB.push({id:'p'+(++seq),t:nice(n),file:n,dir:path||dirName,h:e,dur:0});}}
+const DVDRX=/^VTS_(\d\d)_([1-9])\.VOB$/i,MENURX=/^VIDEO_TS\.VOB$|^VTS_\d\d_0\.VOB$/i;
+function addOne(o){const m=o.file.match(DVDRX);if(MENURX.test(o.file))return 0;
+  if(m){const key=(o.dir||'')+'|'+m[1];let d=LIB.find(x=>x.dvdKey===key);
+    if(!d){d={id:'p'+(++seq),t:`DVD · título ${+m[1]}`,file:`VTS_${m[1]}_*.VOB`,dir:o.dir,dvd:true,dvdKey:key,parts:0,bad:true,dur:0};LIB.push(d);}
+    d.parts++;d.file=`VTS_${m[1]}_1…${d.parts}.VOB (${d.parts} parte${d.parts>1?'s':''})`;return 1;}
+  if(/\.vob$/i.test(o.file)){o.dvd=true;o.bad=true;}LIB.push(o);return 1;}
+async function scan(h,path){for await(const [n,e] of h.entries()){if(e.kind==='directory')await scan(e,path?path+'/'+n:n);else if(VID.test(n))addOne({id:'p'+(++seq),t:nice(n),file:n,dir:path||dirName,h:e,dur:0});}}
 async function openDir(h){dirH=h;dirName=h.name||'Películas';for(let i=LIB.length-1;i>=0;i--)if(LIB[i].h)LIB.splice(i,1);
   try{await scan(h,'');}catch{msg('⚠️ No se pudo leer la carpeta. Vuelve a elegirla.');}
   LIB.sort((a,b)=>(a.dir+'/'+a.t).localeCompare(b.dir+'/'+b.t,'es',{numeric:true}));$('#cnAgain').hidden=true;
@@ -40,14 +46,14 @@ $('#cnDir').addEventListener('click',async()=>{if(!window.showDirectoryPicker){$
   b.onclick=async()=>{try{if((await h.requestPermission?.({mode:'read'}))==='granted')openDir(h);}catch{}};}catch{}})();
 $('#cnAdd').addEventListener('click',()=>$('#cnFiles').click());
 $('#cnFiles').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=>VID.test(f.name)||f.type.startsWith('video')||f.type.startsWith('audio'));
-  fs.forEach(f=>LIB.push({id:'p'+(++seq),t:nice(f.name),file:f.name,type:f.type,dir:'Agregadas',f,dur:0}));e.target.value='';
+  fs.forEach(f=>addOne({id:'p'+(++seq),t:nice(f.name),file:f.name,type:f.type,dir:'Agregadas',f,dur:0}));e.target.value='';
   msg(`➕ ${fs.length} video${fs.length===1?'':'s'} agregado${fs.length===1?'':'s'} a la biblioteca.`);tree();probe();});
 async function fileOf(x){if(x.f)return x.f;try{return await x.h.getFile();}catch{return null;}}
 
 /* Duración de cada video (se lee en segundo plano, uno por uno) */
 let probing=false;
 async function probe(){if(probing)return;probing=true;const v=document.createElement('video');v.preload='metadata';v.muted=true;
-  for(const x of LIB){if(x.dur)continue;const f=await fileOf(x);if(!f)continue;const u=URL.createObjectURL(f);
+  for(const x of LIB){if(x.dur||x.dvd)continue;const f=await fileOf(x);if(!f)continue;const u=URL.createObjectURL(f);
     x.dur=await new Promise(ok=>{const t=setTimeout(()=>ok(0),8000);v.onloadedmetadata=()=>{clearTimeout(t);ok(Number.isFinite(v.duration)?v.duration:0);};v.onerror=()=>{clearTimeout(t);x.bad=true;ok(0);};v.src=u;});
     URL.revokeObjectURL(u);if(Q.includes(x.id))list();}
   v.removeAttribute('src');probing=false;tree();list();}
@@ -58,7 +64,7 @@ function tree(){const q=$('#cnQ').value.trim().toLowerCase(),box=$('#cnTree');
   if(!LIB.length){box.innerHTML='<p class="empty">Toca <b>📂 Abrir carpeta</b> para cargar la carpeta donde guardas tus películas, o <b>➕ Añadir videos</b> para elegir archivos sueltos.</p>';return;}
   const g={};it.forEach(x=>(g[x.dir]=g[x.dir]||[]).push(x));
   box.innerHTML=Object.keys(g).map(d=>`<details open data-d="${esc(d)}"><summary>📁 <span>${esc(d)}</span><button type="button" class="addall" data-all="${g[d].map(x=>x.id).join(',')}" title="Agrega todos los videos de esta carpeta a la lista">＋ Todo</button><small>${g[d].length}</small></summary><div class="kids">`+
-    g[d].map(x=>`<div class="f${x.bad?' bad':''}" data-id="${x.id}" title="${esc(x.file)}${x.bad?' · formato no compatible':''}"><span>🎞 ${esc(x.t)}</span><small>${x.dur?hms(x.dur):x.bad?'⚠️':'…'}</small><button type="button" data-add="${x.id}" title="Agregar a la lista">＋</button></div>`).join('')+'</div></details>').join('')||'<p class="empty">Sin resultados.</p>';}
+    g[d].map(x=>`<div class="f${x.bad?' bad':''}" data-id="${x.id}" title="${esc(x.file)}${x.bad?' · formato no compatible':''}"><span>${x.dvd?'💿':'🎞'} ${esc(x.t)}</span><small>${x.dvd?'<b class="dvdt">DVD</b>':x.dur?hms(x.dur):x.bad?'⚠️':'…'}</small><button type="button" data-add="${x.id}" title="Agregar a la lista">＋</button></div>`).join('')+'</div></details>').join('')||'<p class="empty">Sin resultados.</p>';}
 $('#cnQ').addEventListener('input',tree);
 $('#cnTree').addEventListener('click',e=>{const a=e.target.closest('[data-all]');if(a){e.preventDefault();const ids=a.dataset.all.split(',');ids.forEach(id=>Q.push(id));a.textContent='✅ Agregadas';setTimeout(tree,1200);msg(`＋ ${ids.length} videos a la lista.`);list();return;}
   const b=e.target.closest('[data-add]');if(b){Q.push(b.dataset.add);msg('＋ «'+lib(b.dataset.add).t+'» a la lista.');list();}});
@@ -83,14 +89,15 @@ $('#cnClr').addEventListener('click',()=>{if(onAir){Q.splice(0,Q.length,Q[cur]);
 
 /* ---------- 📺 Monitor de la consola: vista previa, y si no hay ventana de transmisión, la película suena aquí ---------- */
 const pv=$('#cnPv');let local=false,pvUrl='',pvId='';
-const BADTXT=n=>`⚠️ El navegador no puede reproducir «${n}» (formato o códec no compatible). Conviértelo gratis a MP4 con HandBrake o VLC («Convertir/Guardar» → MP4, video H.264 y audio AAC).`;
+const DVDTXT='💿 Es un DVD (archivos VOB en MPEG-2): Chrome y Edge no pueden reproducirlo. Conviértelo gratis con HandBrake: «Abrir origen» → elige la carpeta VIDEO_TS → en «Título» deja el más largo (la película) → formato MP4 → «Iniciar». Sale un solo MP4 con la película completa; agrégalo aquí.';
+const BADTXT=n=>/\.vob|VOB \(/i.test(n)?DVDTXT:/\.(ts|m2ts|mts)$/i.test(n)?`⚠️ «${n}» es un video .TS: el navegador no lo abre directo. En HandBrake o VLC («Convertir/Guardar») pásalo a MP4; si ya es H.264 la conversión es rápida.`:`⚠️ El navegador no puede reproducir «${n}» (formato o códec no compatible). Conviértelo gratis a MP4 con HandBrake o VLC («Convertir/Guardar» → MP4, video H.264 y audio AAC).`;
 async function pvLoad(x,sound){const f=await fileOf(x);if(!f)return false;if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(f);pvId=x.id;
   pv.classList.toggle('aud',kindOf(x)==='audio');pv.src=pvUrl;pv.muted=!sound;pv.volume=O.vol/100;$('#cnPvK').textContent=sound?'🔈 SUENA EN LA CONSOLA':'VISTA PREVIA';return true;}
-async function preview(x){if(!x||onAir)return;if(x.bad){msg(BADTXT(x.file),true);}
+async function preview(x){if(!x||onAir)return;if(x.bad){msg(BADTXT(x.file),true);}if(x.dvd){$('#cnT').textContent=x.t;$('#cnSub').textContent=x.dir+' · '+x.file;return;}
   if(await pvLoad(x,false)){pv.currentTime=0;$('#cnT').textContent=x.t;$('#cnSub').textContent=x.dir+' · '+x.file+' · vista previa (no sale al aire)';}}
 pv.addEventListener('timeupdate',()=>{if(local&&onAir){st={cur:pv.currentTime,dur:Number.isFinite(pv.duration)?pv.duration:st.dur,paused:pv.paused,seen:Date.now()};air();}});
 pv.addEventListener('ended',()=>{if(local&&onAir)fin();});
-pv.addEventListener('error',()=>{const x=lib(pvId);if(!x)return;x.bad=true;tree();msg(BADTXT(x.file)+' Paso a la siguiente…',true);if(local&&onAir)setTimeout(fin,4000);});
+pv.addEventListener('error',()=>{const x=lib(pvId);if(!x)return;x.bad=true;tree();msg(BADTXT(x.file)+(local&&onAir?' Paso a la siguiente…':''),true);if(local&&onAir)setTimeout(fin,4000);});
 pv.addEventListener('loadedmetadata',()=>{const x=lib(pvId);if(x&&!x.dur&&Number.isFinite(pv.duration)){x.dur=pv.duration;list();}});
 function ctl(x){if(local){if('play' in x){x.play?pv.play().catch(()=>{}):pv.pause();}if(x.restart)pv.currentTime=0;if(x.seek!=null)pv.currentTime=Math.max(0,x.seek);if(x.vol!=null)pv.volume=x.vol/100;}
   else{C.cmdTV('media-ctl',{...x,movie:true});if('play' in x){x.play?pv.play().catch(()=>{}):pv.pause();}if(x.restart)pv.currentTime=0;if(x.seek!=null)pv.currentTime=Math.max(0,x.seek);}}
@@ -98,6 +105,7 @@ function ctl(x){if(local){if('play' in x){x.play?pv.play().catch(()=>{}):pv.paus
 /* ---------- Al aire ---------- */
 function msg(t,bad){const m=$('#cnMsg');m.textContent=t;m.classList.toggle('bad',!!bad);}
 async function play(i){const id=Q[i],x=lib(id);if(!x)return;
+  if(x.dvd){msg(DVDTXT,true);if(i+1<Q.length&&(onAir||sel<0))setTimeout(()=>play(i+1),3500);return;}
   const f=await fileOf(x);if(!f){msg('⚠️ No se pudo abrir «'+x.t+'». Vuelve a abrir la carpeta.',true);return;}
   local=!C.tvOk();cur=i;sel=-1;onAir=true;pausa=false;st={cur:0,dur:x.dur||0,paused:false,seen:Date.now()};
   await pvLoad(x,local);pv.currentTime=0;pv.play().catch(()=>{});
