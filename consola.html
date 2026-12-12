@@ -551,6 +551,43 @@ body:has(.page.emi.stmax) header{z-index:61}
 .rd-mode{display:flex;gap:6px}.rd-mode button{flex:1;justify-content:center;padding:8px;font-weight:800}.rd-mode button[aria-pressed="true"]{background:#ff7a3d;color:#1a0d06;border-color:#ff7a3d}.rd-modetxt{margin:0;font-size:12.5px;color:#ccc;line-height:1.4}
 .rd-help{font-size:12.5px;color:#ccc}.rd-help summary{cursor:pointer;font-weight:700;color:#fff}.rd-help ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 @media (max-width:1450px){#radioBtn span{display:none}}
+/* 📏 Emisión más delgada: «Siguiente» y «En el aire» bajitos; la Lista y el Explorador suben y ocupan ese espacio */
+.nxt .nxh{display:flex;align-items:center;gap:8px;min-width:0}.nxt .nxh .lbl{flex:none;cursor:pointer}.nxt .nxh .nx1{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:hidden}
+.nxt.nmin .nx1{visibility:visible}.nxt.nmin>*:not(.nxh){display:none!important}.nxt.nclose{display:none!important}
+.nxt:not(.nmax) :is(.nxm,.nx-clock){display:none}.nxt.nmax .nxm{max-height:38vh;overflow:auto}
+.nxm li b{min-width:22px!important}
+#tbNx[hidden]{display:none}#tbNx{border-color:var(--teal)}
+.tree .nubf{display:flex;align-items:center;gap:6px;padding:3px 6px;color:var(--mut);font-size:12px}.tree .nubf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tree .nubf button,.tree .nubadd{padding:2px 8px;font-size:12px;border-radius:6px}.tree .nubadd{margin:4px 6px}
+.tag.nub{background:#12304a;color:#9fd6ff}
+#dlgNube ol,#dlgNube ul{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}#dlgNube a{color:#ffb38f}#dlgNube .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media (min-width:1100px){
+ .emi .tb{margin-bottom:6px;padding:2px 4px}.emi .tb button{padding:4px 9px;font-size:12.5px}.emi .tb .modo{padding:2px 5px 2px 10px}
+ .emi .top{align-items:start}.emi .nxt{padding:6px 10px 7px}.emi .nxt h4{font-size:15px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emi .nxt .sub{font-size:12px}.emi .nxm{margin-top:5px;font-size:12px}.emi .nxm li{padding:2px 0}.emi .nx-clock{padding-top:4px;margin-top:5px}.emi .nx-clock b{font-size:20px}
+ .emi .wbtn button{width:24px;height:22px;font-size:12px;border-radius:6px}
+ .emi .pane h2{font-size:14.5px!important}.emi .tree-pane,.emi .list-pane{padding:7px 10px}
+ .emi .ph{margin-bottom:4px}.emi .ph .ib{width:26px;height:24px;font-size:13px}
+ .emi #treeQ{padding:5px 9px;font-size:13px;margin-bottom:4px}.emi .tree{font-size:12.5px}.emi .tree summary{padding:2px 4px}.emi .tree .f{padding:1px 5px}.emi .tree .f button{padding:0 6px;font-size:12px}.emi .tree .kids{padding-left:8px;margin-left:8px}.emi .tree summary .addall{padding:1px 7px;font-size:11px}
+ .emi .tree-pane .hint{margin:3px 0 0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .page.emi.stmax:not(.stcel) .air h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.page.emi.stmax:not(.stcel) table.q{font-size:13.5px}.page.emi.stmax:not(.stcel) table.q td{padding:3px 10px}.page.emi.stmax:not(.stcel) table.q td.o .qplay{width:19px;height:19px;font-size:9px}.page.emi.stmax:not(.stcel) .list-pane .tag{padding:1px 7px;font-size:11px}.page.emi.stmax:not(.stcel) .list-pane :is(.pf,.ph) button{padding:3px 10px;font-size:12.5px}.page.emi.stmax:not(.stcel) .list-pane .pf{margin-top:5px}
+ .page.emi:not(.stmax) .top>.air{padding:5px 12px 6px}
+ .page.emi:not(.stmax) .air-b{align-items:center;margin-top:0}
+ .page.emi:not(.stmax) .air h3{font-size:18px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.page.emi:not(.stmax) .air .sub{font-size:12px}
+ .page.emi:not(.stmax) .air .vu2{margin-top:2px;gap:2px 8px;font-size:9px;line-height:1}.page.emi:not(.stmax) .air .leds i{height:4px}
+ .page.emi:not(.stmax) .air .left{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:end}
+ .page.emi:not(.stmax) .air .left small{grid-column:1;font-size:9.5px;letter-spacing:.08em}.page.emi:not(.stmax) .air .left>b{grid-column:1;grid-row:2;font-size:25px}
+ .page.emi:not(.stmax) .air .ends{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;height:100%;font:800 9.5px/1 var(--f);letter-spacing:.08em;text-transform:uppercase}.page.emi:not(.stmax) .air .ends b{font-size:25px;line-height:1.05;letter-spacing:0;font-weight:700}
+ .page.emi:not(.stmax) .wave{margin-top:4px;padding:1px 8px 1px}.page.emi:not(.stmax) .wave canvas{height:26px}.page.emi:not(.stmax) .wave .t{font-size:11px;line-height:1.15}
+ .page.emi:not(.stmax) .xport.inair{margin-top:5px;gap:4px}.page.emi:not(.stmax) .xport.inair .tx{padding:3px 10px;font-size:12.5px;min-height:0}.page.emi:not(.stmax) .xport.inair .tx i{font-size:13px}
+ .page.emi:not(.stmax) .list-pane .ph{margin-bottom:3px}.page.emi:not(.stmax) .list-pane .ph button{padding:2px 10px;font-size:12.5px}.page.emi:not(.stmax) .list-pane .pill{padding:0 7px;font-size:11.5px}
+ .page.emi:not(.stmax) table.q{font-size:12.5px}.page.emi:not(.stmax) table.q th{padding:4px 8px;font-size:10px}.page.emi:not(.stmax) table.q td{padding:1px 8px;height:23px}.page.emi:not(.stmax) table.q :is(td.h,td.d){font-size:12px}.page.emi:not(.stmax) table.q td.o{font-size:11.5px}
+ .page.emi:not(.stmax) table.q td.o .qplay{width:17px;height:17px;font-size:8px;margin-right:5px}.page.emi:not(.stmax) table.q .tag{padding:0 6px;font-size:10.5px}.page.emi:not(.stmax) table.q :is(.sig,.onb){font-size:9px;padding:0 5px}
+ .page.emi:not(.stmax) .list-pane .pf{margin-top:3px;font-size:11.5px}.page.emi:not(.stmax) .list-pane .pf button{padding:1px 8px;font-size:11.5px;border-radius:6px}
+}
+@media (min-width:1100px) and (min-height:600px){
+ .emi .mid>#exPane:not(.wmax){margin-top:var(--exm,0px)}
+ .emi .mid>.side{margin-top:var(--sim,0px)}
+ .page.emi:not(.stmax) .mid>.list-pane{margin-top:var(--lpm,calc(-1 * var(--studio-gap,8px)))}
+}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -572,6 +609,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <div class="tb" role="toolbar" aria-label="Herramientas de la lista">
 <button type="button" id="tbNew" title="Vacía la lista de reproducción"><i>📄</i><span>Nueva lista</span></button>
 <button type="button" id="tbDir" title="Carga una carpeta de música de tu laptop"><i>📂</i><span>Abrir carpeta</span></button>
+<button type="button" id="tbNube" title="Trae tu música de Google Drive, OneDrive, Dropbox o iCloud"><i>☁️</i><span>Nube</span></button>
 <button type="button" id="tbLoad" title="Recupera la última lista guardada"><i>🗂</i><span>Cargar lista</span></button>
 <button type="button" id="tbSave" title="Guarda la lista en esta consola y descarga una copia .m3u"><i>💾</i><span>Guardar lista</span></button>
 <span class="sep" aria-hidden="true"></span>
@@ -579,6 +617,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <button type="button" id="tbDel" title="Quita la pista seleccionada (tecla Supr)"><i>➖</i><span>Quitar</span></button>
 <button type="button" id="tbPre" aria-pressed="false" title="Escucha la pista seleccionada solo en tus audífonos, sin sacarla al aire"><i>🎧</i><span>Preescuchar</span></button>
 <span class="sp"></span>
+<button type="button" id="tbNx" hidden title="Volver a mostrar el cuadro Siguiente"><i>⏭</i><span>Siguiente</span></button>
 <label class="modo" title="Manual: tú pasas cada canción. Automático: al terminar una canción entra sola la siguiente de la lista.">Modo<select id="modo"><option value="manual">Manual</option><option value="auto">Automático</option></select></label>
 <input type="checkbox" id="djAuto" hidden><input type="checkbox" id="djOn" checked hidden>
 <button type="button" id="tbAudio" title="Salida de preescucha, mezcla y micrófono"><i>⚙️</i><span>Ajustes de audio</span></button>
@@ -625,8 +664,8 @@ body:has(.page.emi.stmax) header{z-index:61}
 <div class="af"><small>🎵 MÚSICA</small><input type="range" class="vf" id="airVol" min="0" max="100" step="1" aria-label="Volumen de la música"><b id="airVolT">80</b></div>
 <div class="af"><small>🎙 AL HABLAR</small><input type="range" class="vf" id="airDuck" min="0" max="100" step="1" aria-label="Nivel de la música cuando hablas"><b id="airDuckT">22</b></div>
 <div class="ab"><button type="button" id="airDown" title="Baja la música al nivel «Al hablar»">🎙 Voy a hablar</button><button type="button" id="airUp" title="Devuelve la música al volumen de antes">🎵 Subir música</button></div></div></div></section>
-<section class="nxt" aria-label="Siguiente">
-<span class="lbl">SIGUIENTE</span>
+<section class="nxt" id="nxPane" aria-label="Siguiente">
+<div class="nxh"><span class="lbl" id="nxLbl" title="Ver u ocultar las que siguen">SIGUIENTE</span><b class="nx1" id="nx1"></b><span class="wbtn" role="group" aria-label="Ventana Siguiente"><button type="button" data-nw="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" data-nw="max" title="Desplegar las canciones que siguen" aria-label="Desplegar">▾</button><button type="button" data-nw="close" class="wx" title="Cerrar (queda el botón «⏭ Siguiente» arriba)" aria-label="Cerrar">✕</button></span></div>
 <h4 id="nxT">—</h4><div class="sub" id="nxS">La lista está vacía</div>
 <ol class="nxm" id="nxMore" aria-label="Después"></ol>
 <div class="nx-clock"><small id="nxDate">Hora de Lima</small><b id="clk2">--:--:--</b></div>
@@ -690,6 +729,13 @@ body:has(.page.emi.stmax) header{z-index:61}
 
 
 
+<dialog id="dlgNube" aria-labelledby="dlgNubeT"><h2 id="dlgNubeT">☁️ Tu música en la nube</h2>
+<p class="fine">Elige la carpeta de tu nube que aparece en esta computadora. Sus canciones salen en el Explorador, en «☁️ Mi nube», y se arrastran a la lista como las demás.</p>
+<ul><li><b>OneDrive:</b> ya viene con Windows; busca «OneDrive» al elegir la carpeta.</li>
+<li><b>Google Drive:</b> instala una sola vez <a href="https://support.google.com/drive/answer/10838124?hl=es" target="_blank" rel="noopener">Google Drive para computadoras</a> y entra con tu cuenta. Aparece como una unidad más: abre «Mi unidad» y elige tu carpeta de música.</li>
+<li><b>Dropbox o iCloud:</b> igual, con su programa para computadora.</li></ul>
+<p class="fine">Puedes conectar varias. La canción que sigue se descarga antes de sonar, para que no se corte.</p>
+<div class="row"><button type="button" class="acc" id="nubeGo">📁 Elegir carpeta de la nube</button><button type="button" id="nubeX">Cerrar</button></div></dialog>
 <dialog id="dlgAudio" aria-labelledby="dlgAudioT"><form method="dialog">
 <h2 id="dlgAudioT">⚙️ Ajustes de audio</h2>
 <label for="preOut">Salida de la preescucha (tus audífonos)</label><select id="preOut"><option value="">Salida predeterminada</option></select>
@@ -906,7 +952,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <li><b>Solo la primera vez:</b> en Supabase ejecuta <code>supabase/actualizacion-radio-en-vivo.sql</code>. En Cloudflare → <i>Realtime</i> → <i>Serverless SFU</i> → <b>Create</b>; copia el <b>App ID</b> y el <b>App Token</b> y guárdalos en tu Worker (<i>la-aldea-magica → Settings → Variables and Secrets</i>, tipo <b>Secret</b>) como <code>RT_APP_ID</code> y <code>RT_APP_TOKEN</code>. Nunca los pegues en un chat.</li>
 </ol></details>
 </div>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db6"></script><script defer src="consola.js?v=cs36"></script><script defer src="radio-consola.js?v=rd13"></script><script defer src="turnos.js?v=tu1"></script><script defer src="radio-inbox.js?v=2"></script><script defer src="realizacion.js?v=rz4"></script><script defer src="peliculas.js?v=pe4"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db6"></script><script defer src="consola.js?v=cs37"></script><script defer src="radio-consola.js?v=rd13"></script><script defer src="turnos.js?v=tu1"></script><script defer src="radio-inbox.js?v=2"></script><script defer src="realizacion.js?v=rz4"></script><script defer src="peliculas.js?v=pe4"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>

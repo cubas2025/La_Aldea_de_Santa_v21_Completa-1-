@@ -77,7 +77,7 @@ let vmL=0,vmR=0;setInterval(()=>{const v=last&&!paused&&last.song?(+last.musica|
 /* Forma de onda real de la canción (se decodifica una vez y se guarda) */
 const WAVES=new Map();let waveKey='',waveData=null,wavePos=0;const cv=$('#wv');
 async function waveLoad(key,d){waveKey=key;waveData=WAVES.get(key)||null;waveDraw();if(waveData)return;
-  try{let buf;if(key.startsWith('m:')){const m=MINE.find(x=>x.t===d.song);if(!m)return;const f=m.f||await m.h.getFile();buf=await f.arrayBuffer();}
+  try{let buf;if(key.startsWith('m:')){const y=soloOn?soloX:airM,m=(y?.k==='m'&&y.t===d.song&&MINE[y.i])||MINE.find(x=>x.t===d.song);if(!m)return;const f=await fileOf(m);buf=await f.arrayBuffer();}
     else{const u=d.src||srcs[d.i];if(!u)return;buf=await fetch(u).then(r=>r.arrayBuffer());}
     const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,2,44100);const ab=await ac.decodeAudioData(buf);
     const ch0=ab.getChannelData(0),N=180,step=Math.floor(ch0.length/N),out=[];
@@ -162,47 +162,56 @@ const cmd=(c,x={})=>{if((soloOn||!tvOk()||!tvSnd)&&soloCmd(c,x)&&!(c==='musicvol
 $$('[data-dj]').forEach(b=>b.addEventListener('click',()=>cmd(b.dataset.dj)));
 $('#pp').addEventListener('click',()=>{if(!last?.song){if(!S.control){S.control=true;paint();hola();}next();return;}cmd(paused?'dj-play':'dj-pause');});
 /* 🎧 Radio: cola + música del sistema + música de la laptop (como SAM Broadcaster / Winamp) */
+/* MINE nunca se reordena ni se recorta: la lista guarda el número de cada canción. Lo que ya no está se marca con x.
+   c = viene de la nube · pre = copia ya descargada (para que no se corte al aire) */
 const MINE=[];let Q=[],qid=0;
+const fileOf=async m=>m.f||m.pre||await m.h.getFile();
+const esNube=x=>x?.k==='m'&&!!MINE[x.i]?.c,orgOf=x=>x.k!=='m'?'Música':esNube(x)?'Nube':'Laptop',orgCl=x=>x.k!=='m'?'mus':esNube(x)?'nub':'lap';
+const verMias=()=>MINE.map((m,i)=>[i,m]).filter(([,m])=>!m.x).sort((a,b)=>a[1].t.localeCompare(b[1].t,'es'));
+const PRE=[];async function bajar(x){const m=MINE[x.i];if(!m||m.pre||m.bajando||(m.falla&&Date.now()-m.falla<20000))return;m.bajando=true;nxPanel();
+  try{const f=await m.h.getFile(),b=await f.arrayBuffer();m.pre=new File([b],f.name,{type:f.type});m.falla=0;PRE.push(m);while(PRE.length>3)PRE.shift().pre=null;DUR.get('m'+x.i)===undefined&&DUR.delete('m'+x.i);}
+  catch(e){m.falla=Date.now();aviso(`⚠️ No pude descargar «${m.t}» de la nube. Revisa tu internet y que el programa de la nube esté abierto.`,true);}finally{m.bajando=false;qList();}}
 const AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i,nameOf=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
 let sysKey='';
 function sysList(){const tv=tvOk()&&lista.length;const k=(tv?'tv':'loc')+cur+(soloInfo?.src||'')+lista.length;if(k===sysKey)return;sysKey=k;
   $('#songs').innerHTML=tv?lista.map((t,i)=>`<li data-i="${i}" class="${i===cur?'now':''}"><span>${esc(t)}</span><button type="button" data-add="s${i}" title="A la cola">＋</button></li>`).join('')
     :SYS.map((t,i)=>`<li data-u="${i}" class="${soloInfo?.src===t.src?'now':''}"><span>${esc(t.title)}</span><button type="button" data-add="u${i}" title="A la cola">＋</button></li>`).join('');}
 function mineList(){const q=$('#q').value.trim().toLowerCase();
-  $('#mine').innerHTML=MINE.map((m,i)=>q&&!m.t.toLowerCase().includes(q)?'':`<li data-m="${i}"><span>${esc(m.t)}</span><button type="button" data-add="m${i}" title="A la cola">＋</button></li>`).join('');}
+  $('#mine').innerHTML=verMias().map(([i,m])=>q&&!m.t.toLowerCase().includes(q)?'':`<li data-m="${i}"><span>${esc(m.t)}</span><button type="button" data-add="m${i}" title="A la cola">＋</button></li>`).join('');}
 const DUR=new Map();const durKey=x=>x.k+x.i;const durOf=x=>DUR.get(durKey(x));
 function durLoad(x){const key=durKey(x);if(DUR.has(key))return;DUR.set(key,undefined);
-  (async()=>{try{let u;if(x.k==='s')u=srcs[x.i];else if(x.k==='u')u=SYS[x.i]?.src;else{const m=MINE[x.i];if(!m)return;u=URL.createObjectURL(m.f||await m.h.getFile());}if(!u)return;
+  (async()=>{try{let u;if(x.k==='s')u=srcs[x.i];else if(x.k==='u')u=SYS[x.i]?.src;else{const m=MINE[x.i];if(!m)return;u=URL.createObjectURL(await fileOf(m));}if(!u)return;
     const a=new Audio();a.preload='metadata';a.src=u;a.onloadedmetadata=()=>{DUR.set(key,a.duration);if(x.k==='m')URL.revokeObjectURL(u);qList();};}catch{}})();}
 const hhmmss=ms=>limaF.format(new Date(ms));
 let qKey='',SELQ=-1,airKey='',airStart=0,dragging=false;
 const fmtT=x=>{x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),z=x%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(z).padStart(2,'0')}`:`${m}:${String(z).padStart(2,'0')}`;};
 function airTrack(d){const k=(d.song||'')+'|'+(d.src||d.i);if(k!==airKey||d.paused){airKey=k;airStart=Date.now()-(d.ct||0)*1000;}}
-function qList(){if(dragging)return;Q.forEach(durLoad);
+const airTag=()=>!last.local?['mus','Música']:esNube(soloOn?soloX:airM)&&(soloOn?soloX:airM).t===last.song?['nub','Nube']:['lap','Laptop'];
+function qList(){if(dragging)return;Q.forEach((x,k)=>{if(!esNube(x))durLoad(x);else if(MINE[x.i].pre)durLoad(x);else if(k===0)bajar(x);});   // de la nube solo se baja la que sigue
   const on=!!last?.song,rem=on&&last.dur?Math.max(0,last.dur-(last.ct||0)):0;
   let t=on&&last.dur&&!paused?airStart+last.dur*1000:Date.now()+rem*1000,tot=0;
-  let rows=on?`<tr class="air"><td class="o">▶</td><td><span class="tt">${esc(last.song)}</span><span class="onb">AL AIRE</span></td><td class="h hh">${hhmmss(airStart)}</td><td><span class="tag ${last.local?'lap':'mus'}">${last.local?'Laptop':'Música'}</span></td><td class="d">${last.dur?mmss(last.dur):'--:--'}</td></tr>`:'';
+  let rows=on?`<tr class="air"><td class="o">▶</td><td><span class="tt">${esc(last.song)}</span><span class="onb">AL AIRE</span></td><td class="h hh">${hhmmss(airStart)}</td><td><span class="tag ${airTag()[0]}">${airTag()[1]}</span></td><td class="d">${last.dur?mmss(last.dur):'--:--'}</td></tr>`:'';
   rows+=Q.map((x,k)=>{const du=durOf(x),h=hhmmss(t);if(du){t+=du*1000;tot+=du;}
-    return `<tr data-q="${k}" draggable="true" class="${k===0?'nx':''}${k===SELQ?' sel':''}" aria-selected="${k===SELQ}"><td class="o"><button type="button" class="qplay" data-play="${k}" title="Poner esta canción al aire ahora y seguir con las de abajo" aria-label="Reproducir ahora: ${esc(x.t)}">▶</button><span class="qn">${k+1}</span></td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td class="h hh">${h}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td></tr>`;}).join('');
+    return `<tr data-q="${k}" draggable="true" class="${k===0?'nx':''}${k===SELQ?' sel':''}" aria-selected="${k===SELQ}"><td class="o"><button type="button" class="qplay" data-play="${k}" title="Poner esta canción al aire ahora y seguir con las de abajo" aria-label="Reproducir ahora: ${esc(x.t)}">▶</button><span class="qn">${k+1}</span></td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td class="h hh">${h}</td><td><span class="tag ${orgCl(x)}">${orgOf(x)}</span></td><td class="d">${du?mmss(du):'--:--'}</td></tr>`;}).join('');
   nxPanel();
   if(rows===qKey)return;qKey=rows;$('#queue').innerHTML=rows;$('#qempty').hidden=Q.length>0;
   $('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');
-  const unk=Q.some(x=>!durOf(x));$('#qTot').textContent=`${Q.length} ${Q.length===1?'pista':'pistas'} · Duración total ${fmtT(tot)}${unk&&Q.length?' (calculando…)':''}`;}
+  const unk=Q.some(x=>!durOf(x)&&!esNube(x)),nub=Q.some(x=>!durOf(x)&&esNube(x));$('#qTot').textContent=`${Q.length} ${Q.length===1?'pista':'pistas'} · Duración total ${fmtT(tot)}${unk&&Q.length?' (calculando…)':nub?' + las de la nube':''}`;}
 function nxPanel(){const x=Q[0],du=x&&durOf(x);
-  $('#nxT').textContent=x?x.t:'Música del sistema';
-  let t2=0;$('#nxMore').innerHTML=Q.slice(1,4).map((y,k)=>`<li><b>DESPUÉS</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>4?`<li><b></b><span class="muted">y ${Q.length-4} más en la lista</span></li>`:'');
-  $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:'La lista está vacía: al terminar sigue la música del sistema';}
+  $('#nxT').textContent=$('#nx1').textContent=x?x.t:'Música del sistema';$('#nxT').title=x?x.t:'';
+  let t2=0;$('#nxMore').innerHTML=Q.slice(1,11).map((y,k)=>`<li><b>${k+2}</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>11?`<li><b></b><span class="muted">y ${Q.length-11} más en la lista</span></li>`:'');
+  $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k!=='m'?'Música del sistema':!esNube(x)?'Laptop':MINE[x.i].pre?'☁️ Nube · lista para sonar':MINE[x.i].bajando?'☁️ Descargando de la nube…':'☁️ Nube'}`:'La lista está vacía: al terminar sigue la música del sistema';}
 async function playItem(x){if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}if(!S.control){S.control=true;paint();hola();}
   if(!tvOk()||!tvSnd)return soloItem(x);   // sin transmisión, o con su sonido apagado: suena aquí
   if(soloOn||pasando){clearTimeout(paseT);pasando=false;soloStop();hola();}airM=x;
   if(x.k==='u'){const u=SYS[x.i]?.src,j=srcs.indexOf(u);if(j>=0)return cmdTV('dj-song',{i:j});
     try{const b=await fetch(u).then(r=>r.blob());return cmdTV('dj-file',{file:b,title:SYS[x.i].title});}catch{return;}}
-  if(x.k==='s')cmd('dj-song',{i:x.i});else{const m=MINE[x.i];if(!m)return;try{const f=m.f||await m.h.getFile();aviso(`⏳ Cargando «${m.t}»…`);
+  if(x.k==='s')cmd('dj-song',{i:x.i});else{const m=MINE[x.i];if(!m)return;try{const f=await fileOf(m);aviso(`⏳ Cargando «${m.t}»…`);
     // copia en memoria: así la ventana de transmisión la recibe siempre, venga de una carpeta o de «Agregar canciones»
     const buf=await f.arrayBuffer(),ext=(f.name.split('.').pop()||'').toLowerCase();
     const type=f.type||({mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',webm:'audio/webm'}[ext]||'audio/mpeg');
     cmd('dj-file',{file:new Blob([buf],{type}),title:m.t});djWait=setTimeout(()=>aviso('⚠️ La ventana de transmisión no respondió. ¿Está abierta en este mismo navegador?',true),5000);}
-  catch(e){aviso(`⚠️ No pude leer «${m.t}» de tu laptop (${e.name||e}). Vuelve a abrir la carpeta o agrégala con «➕ Agregar canciones».`,true);}}}
+  catch(e){aviso(`⚠️ No pude leer «${m.t}» de ${m.c?'la nube':'tu laptop'} (${e.name||e}). Vuelve a abrir la carpeta o agrégala con «➕ Agregar canciones».`,true);}}}
 let djWait=0;
 function aviso(t,mal){const el=$('#djMsg');if(!el)return;el.textContent=t;el.style.color=mal?'#ff9a9a':'';el.hidden=!t;clearTimeout(el._t);if(!mal)el._t=setTimeout(()=>{el.hidden=true;},4000);}
 function next(){if(Q.length){playItem(Q.shift());qList();}else cmd('dj-next');}
@@ -235,16 +244,33 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,dialog
   if(!k&&/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey)k=CUNAS[+e.key-1];if(k){e.preventDefault();shoot(k);return;}
   if((e.key==='Delete'||e.key==='Supr')&&SELQ>=0){e.preventDefault();$('#tbDel').click();}});$('#qclear').addEventListener('click',()=>{Q=[];SELQ=-1;qList();});$('#q').addEventListener('input',()=>{mineList();});
 $('#djOn').addEventListener('change',hola);
-$('#files').addEventListener('change',e=>{let n=0;for(const f of e.target.files)if(AUD.test(f.name)||/^audio\//.test(f.type)){MINE.push({t:nameOf(f),f,d:'Agregadas'});n++;}e.target.value='';MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();treeList(true);if(n)aviso(`💻 ${n} ${n===1?'canción agregada':'canciones agregadas'} al Explorador de audio.`);});
+$('#files').addEventListener('change',e=>{let n=0;for(const f of e.target.files)if(AUD.test(f.name)||/^audio\//.test(f.type)){MINE.push({t:nameOf(f),f,d:'Agregadas'});n++;}e.target.value='';mineList();treeList(true);if(n)aviso(`💻 ${n} ${n===1?'canción agregada':'canciones agregadas'} al Explorador de audio.`);});
 /* Carpeta de música: se recuerda (IndexedDB) para abrirla con un toque la próxima vez */
 const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('aldea-consola',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
 const kv=async(k,v)=>{const db=await idb();return new Promise(ok=>{const tx=db.transaction('kv',v===undefined?'readonly':'readwrite'),st=tx.objectStore('kv');const r=v===undefined?st.get(k):st.put(v,k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);});};
-async function scan(dir,pre=''){for await(const [n,h] of dir.entries()){if(h.kind==='directory')await scan(h,(pre?pre+' / ':'')+n);else if(AUD.test(n))MINE.push({t:n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),h,d:pre?dirName+' / '+pre:dirName});}}
+/* Lee una carpeta (laptop o nube). Al volver a leerla, cada canción conserva su número; las que faltan se ocultan. */
+async function leer(h,base,c){const name=h.name||'Carpeta',ya=new Map(MINE.filter(m=>m.key?.startsWith(base)).map(m=>[m.key,m])),vis=new Set();let n=0;
+  const anda=async(dir,pre)=>{for await(const [f,e] of dir.entries()){if(e.kind==='directory')await anda(e,(pre?pre+' / ':'')+f);else if(AUD.test(f)){const key=base+name+'|'+pre+'|'+f,m=ya.get(key);vis.add(key);n++;
+    if(m){m.h=e;m.x=false;}else MINE.push({t:f.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),h:e,d:pre?name+' / '+pre:name,key,c});}}};
+  await anda(h,'');for(const m of MINE)if(m.key?.startsWith(base)&&!vis.has(m.key))m.x=true;return n;}
 let dirName='Carpeta',dirH=null;
-async function openDir(h){dirH=h;dirName=h.name||'Carpeta';MINE.splice(0,MINE.length,...MINE.filter(m=>m.f));await scan(h);MINE.sort((a,b)=>a.t.localeCompare(b.t,'es'));mineList();treeList(true);$('#dirAgain').hidden=true;aviso(`📂 «${dirName}»: ${MINE.filter(m=>m.h).length} canciones en el Explorador de audio.`);}
+async function openDir(h){dirH=h;dirName=h.name||'Carpeta';const n=await leer(h,'d|');mineList();treeList(true);$('#dirAgain').hidden=true;aviso(`📂 «${dirName}»: ${n} canciones en el Explorador de audio.`);}
 $('#dir').addEventListener('click',async()=>{if(!window.showDirectoryPicker){$('#files').click();return;}try{const h=await showDirectoryPicker({id:'aldea-musica',mode:'read'});await kv('dir',h);await openDir(h);}catch{}});
 (async()=>{try{const h=await kv('dir');if(!h)return;const b=$('#dirAgain');b.hidden=false;b.textContent=`📂 Volver a abrir «${h.name}»`;
   b.onclick=async()=>{if((await h.requestPermission?.({mode:'read'}))==='granted'||(await h.queryPermission?.({mode:'read'}))==='granted')openDir(h);};}catch{}})();
+/* ☁️ Nube: carpetas de Google Drive, OneDrive, Dropbox o iCloud tal como las muestra su programa en esta computadora */
+let NUBE=[];const nubeSave=()=>kv('nube',NUBE.map(({id,h})=>({id,h})));
+async function nubeLeer(u){u.lee=true;treeList(true);try{u.n=await leer(u.h,'c'+u.id+'|',true);u.ok=true;}catch(e){u.ok=false;throw e;}finally{u.lee=false;mineList();treeList(true);}}
+async function nubeAbrir(u){try{if((await u.h.requestPermission?.({mode:'read'}))==='denied')return;await nubeLeer(u);aviso(`☁️ «${u.h.name}»: ${u.n} ${u.n===1?'canción':'canciones'} en «Mi nube».`);}catch(e){aviso(`⚠️ No pude leer «${u.h.name}». ¿Está abierto el programa de la nube?`,true);}}
+$('#tbNube').addEventListener('click',()=>$('#dlgNube').showModal());$('#nubeX').addEventListener('click',()=>$('#dlgNube').close());
+$('#nubeGo').addEventListener('click',async()=>{if(!window.showDirectoryPicker){$('#dlgNube').close();aviso('Para usar la nube abre la consola en Chrome o Edge, en una computadora.',true);return;}
+  let h;try{h=await showDirectoryPicker({id:'aldea-nube',mode:'read'});}catch(e){if(e.name!=='AbortError')aviso('⚠️ No se pudo abrir esa carpeta. Elige una carpeta que esté dentro de tu nube.',true);return;}
+  $('#dlgNube').close();for(const u of NUBE)if(await u.h.isSameEntry?.(h)){await nubeAbrir(u);return;}
+  const u={id:Date.now().toString(36),h};NUBE.push(u);nubeSave();await nubeAbrir(u);const d=document.querySelector('#tree details[data-k="nube"]');if(d){d.open=true;d.scrollIntoView({block:'nearest'});}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nube]');if(!b)return;e.preventDefault();const [a,id]=b.dataset.nube.split(':'),u=NUBE.find(x=>x.id===id);
+  if(a==='add')$('#dlgNube').showModal();else if(a==='abrir'&&u)nubeAbrir(u);
+  else if(a==='quitar'&&u){NUBE=NUBE.filter(x=>x!==u);nubeSave();for(const m of MINE)if(m.key?.startsWith('c'+u.id+'|'))m.x=true;mineList();treeList(true);aviso(`«${u.h.name}» ya no está en el Explorador. Tus archivos siguen en la nube.`);}});
+(async()=>{try{NUBE=(await kv('nube'))||[];for(const u of NUBE)if((await u.h.queryPermission?.({mode:'read'}))==='granted')await nubeLeer(u).catch(()=>{});treeList(true);}catch{}})();
 qList();
 $('#mvol').addEventListener('input',e=>{$('#mvol2').value=e.target.value;volTxt(+e.target.value);cmd('musicvol',{v:+e.target.value,show:true});});
 $$('[data-m]').forEach(b=>b.addEventListener('click',()=>cmd(b.dataset.m)));
@@ -334,7 +360,7 @@ function soloVol(){solo.volume=Math.max(0,Math.min(1,(+$('#mvol').value||0)/100*
 async function soloItem(x,desde=0){
   if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}
   try{let src,title=x.t;
-    if(x.k==='m'){const m=MINE[x.i];if(!m)return;const f=m.f||await m.h.getFile();title=m.t;if(soloUrl)URL.revokeObjectURL(soloUrl);soloUrl=URL.createObjectURL(f);src=soloUrl;}
+    if(x.k==='m'){const m=MINE[x.i];if(!m)return;const f=await fileOf(m);title=m.t;if(soloUrl)URL.revokeObjectURL(soloUrl);soloUrl=URL.createObjectURL(f);src=soloUrl;}
     else if(x.k==='u'){src=SYS[x.i]?.src;title=SYS[x.i]?.title;}
     else if(x.k==='s'){src=srcs[x.i];title=lista[x.i];}
     if(!src)return;clearInterval(soloFadeT);soloInfo={t:title,src:x.k==='m'?'':src,local:x.k==='m',k:1};soloOn=true;soloX=x;solo.src=src;soloVol();hola();
@@ -414,13 +440,16 @@ function treeList(force){const q=($('#treeQ').value||'').trim().toLowerCase();
   const f=(code,t,isNow)=>`<div class="f${TSEL===code?' sel':''}${isNow?' now':''}" role="treeitem" draggable="true" data-t="${code}" title="${esc(t)}"><span>${isNow?'▶ ':''}${esc(t)}</span><button type="button" data-add="${code}" title="Agregar a la lista" aria-label="Agregar a la lista">＋</button></div>`;
   const match=t=>!q||t.toLowerCase().includes(q);
   const det=(key,label,n,inner,def,codes)=>`<details data-k="${esc(key)}"${open.has(key)||(first&&def)||q?' open':''}><summary>${label}<small>${n}</small>${codes&&codes.length?`<button type="button" class="addall" data-addall="${codes.join(',')}" title="Agregar las ${codes.length} canciones de esta carpeta a la lista">＋ Todo</button>`:''}</summary><div class="kids">${inner}</div></details>`;
-  const groups=new Map();MINE.forEach((m,i)=>{if(!match(m.t))return;const d=m.d||'Agregadas';if(!groups.has(d))groups.set(d,[]);groups.get(d).push([i,m]);});
-  let mine='',nm=0;for(const [d,items] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'es'))){nm+=items.length;mine+=det('m/'+d,'📁 '+esc(d),items.length,items.map(([i,m])=>f('m'+i,m.t,!!last?.local&&last.song===m.t)).join(''),groups.size===1,items.map(([i])=>'m'+i));}
+  const mias=verMias(),nTot=c=>mias.filter(([,m])=>!!m.c===c).length;
+  const arma=(c,pk)=>{const groups=new Map();for(const [i,m] of mias){if(!!m.c!==c||!match(m.t))continue;const d=m.d||'Agregadas';if(!groups.has(d))groups.set(d,[]);groups.get(d).push([i,m]);}
+  let mine='',nm=0;for(const [d,items] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'es'))){nm+=items.length;mine+=det(pk+d,'📁 '+esc(d),items.length,items.map(([i,m])=>f('m'+i,m.t,!!last?.local&&last.song===m.t)).join(''),groups.size===1,items.map(([i])=>'m'+i));}return [mine,nm];};
+  const [mine,nm]=arma(false,'m/'),[nub,nn]=arma(true,'c/');
+  const nubF=NUBE.map(u=>`<div class="nubf"><span>${u.lee?'⏳ Leyendo':u.ok?'✅':'🔒'} ${esc(u.h.name)}</span>${u.ok||u.lee?'':`<button type="button" data-nube="abrir:${u.id}">Reconectar</button>`}<button type="button" data-nube="quitar:${u.id}" title="Quitar del Explorador" aria-label="Quitar ${esc(u.h.name)}">✕</button></div>`).join('')+`<button type="button" class="nubadd" data-nube="add">＋ Conectar ${NUBE.length?'otra carpeta':'Drive, OneDrive o Dropbox'}</button>`;
   const sg=new Map();SYS.forEach((t,i)=>{if(!match(t.title))return;const g=t.g||'Sistema';if(!sg.has(g))sg.set(g,[]);sg.get(g).push([i,t]);});
   let sys='';for(const [g,items] of sg)sys+=det('s/'+g,'📁 '+esc(g),items.length,items.map(([i,t])=>f('u'+i,t.title,soloInfo?.src===t.src||(!!last&&!last.local&&last.song===t.title))).join(''),false,items.map(([i])=>'u'+i));
-  $('#tree').innerHTML=det('mine','💻 Mi música (laptop)',nm,mine||`<div class="empty">${MINE.length?'Sin resultados.':'Toca «📂 Abrir carpeta» o «➕ Añadir audio».'}</div>`,true)+det('sys','🎵 Música del sistema',SYS.length,sys||'<div class="empty">Sin resultados.</div>',true);}
+  $('#tree').innerHTML=det('mine','💻 Mi música (laptop)',nm,mine||`<div class="empty">${nTot(false)?'Sin resultados.':'Toca «📂 Abrir carpeta» o «➕ Añadir audio».'}</div>`,true)+det('nube','☁️ Mi nube',nn,(q?'':nubF)+(nub||(nTot(true)?'<div class="empty">Sin resultados.</div>':'')),true)+det('sys','🎵 Música del sistema',SYS.length,sys||'<div class="empty">Sin resultados.</div>',true);}
 $('#treeQ').addEventListener('input',()=>treeList(true));
-$('#treeRef').addEventListener('click',async()=>{if(dirH){try{if((await dirH.requestPermission?.({mode:'read'}))!=='denied')await openDir(dirH);}catch{}}else{const h=await kv('dir').catch(()=>null);if(h){try{if((await h.requestPermission?.({mode:'read'}))==='granted')await openDir(h);}catch{}}else treeList(true);}});
+$('#treeRef').addEventListener('click',async()=>{for(const u of NUBE)await nubeAbrir(u);if(dirH){try{if((await dirH.requestPermission?.({mode:'read'}))!=='denied')await openDir(dirH);}catch{}}else{const h=await kv('dir').catch(()=>null);if(h){try{if((await h.requestPermission?.({mode:'read'}))==='granted')await openDir(h);}catch{}}else treeList(true);}});
 setInterval(()=>treeList(false),1000);
 
 /* Arrastrar: del explorador a la lista, y reordenar la lista */
@@ -454,7 +483,7 @@ $('#tbSave').addEventListener('click',()=>{if(!Q.length){aviso('La lista está v
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([m3u],{type:'audio/x-mpegurl'}));a.download=`lista-cubastv-${new Date().toISOString().slice(0,10)}.m3u`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   aviso(`💾 Lista guardada (${Q.length} pistas). Se recupera con «Cargar lista».`);});
 $('#tbLoad').addEventListener('click',()=>{let L=[];try{L=JSON.parse(LS('lista')||'[]');}catch{}if(!L.length){aviso('Todavía no guardaste ninguna lista.');return;}
-  let falt=0;const out=[];for(const x of L){if(x.k==='m'){const i=MINE.findIndex(m=>m.t===x.t);if(i>=0)out.push({k:'m',i,t:x.t,id:++qid});else falt++;}
+  let falt=0;const out=[];for(const x of L){if(x.k==='m'){const i=MINE.findIndex(m=>!m.x&&m.t===x.t);if(i>=0)out.push({k:'m',i,t:x.t,id:++qid});else falt++;}
     else{const i=SYS.findIndex(t=>t.src===x.src);if(i>=0)out.push({k:'u',i,t:SYS[i].title,id:++qid});else{const j=srcs.indexOf(x.src);if(j>=0)out.push({k:'s',i:j,t:x.t,id:++qid});else falt++;}}}
   Q=out;SELQ=-1;qKey='';qList();aviso(falt?`🗂 Lista cargada: ${out.length} pistas. ${falt} de tu laptop no están cargadas: abre su carpeta y vuelve a «Cargar lista».`:`🗂 Lista cargada: ${out.length} pistas.`,!!falt);});
 $('#modo').value=LS('modo')||'manual';$('#djAuto').checked=$('#modo').value==='auto';
@@ -466,7 +495,7 @@ function preStop(){pre.pause();if(preUrl){URL.revokeObjectURL(preUrl);preUrl='';
 pre.addEventListener('ended',preStop);
 $('#tbPre').addEventListener('click',async()=>{if(!pre.paused){preStop();return;}
   const x=SELQ>=0?Q[SELQ]:TSEL?itemOf(TSEL):null;if(!x){aviso('Selecciona una pista (en la lista o en el explorador) para preescucharla.');return;}
-  try{let u=srcOfItem(x);if(x.k==='m'){const m=MINE[x.i];const f=m.f||await m.h.getFile();preUrl=URL.createObjectURL(f);u=preUrl;}if(!u)return;
+  try{let u=srcOfItem(x);if(x.k==='m'){const m=MINE[x.i];const f=await fileOf(m);preUrl=URL.createObjectURL(f);u=preUrl;}if(!u)return;
     const out=$('#preOut').value;if(out&&pre.setSinkId)await pre.setSinkId(out).catch(()=>{});
     pre.src=u;pre.volume=(+$('#preVol').value||80)/100;await pre.play();$('#tbPre').setAttribute('aria-pressed','true');
     aviso(`🎧 Preescuchando «${x.t}»${out?' en tus audífonos':''}. Toca otra vez «Preescuchar» para parar.`);}
@@ -687,6 +716,24 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
     pop.hidden=true;aviso2('📌 Ventanita flotante abierta: arrástrala sobre cualquier programa, video o página.');
   }
 })();
+/* ⏭ «Siguiente»: bajito por defecto; minimizar, desplegar las que siguen y cerrar (queda un botón arriba) */
+(()=>{const P=document.getElementById('nxPane'),tb=document.getElementById('tbNx');if(!P)return;const L=window.CONSOLA?.LS||(()=>null);let st=L('nxWin')||'';
+  function set(v){st=v;L('nxWin',v);for(const c of ['min','max','close'])P.classList.toggle('n'+c,v===c);tb.hidden=v!=='close';
+    const mx=P.querySelector('[data-nw="max"]'),mn=P.querySelector('[data-nw="min"]');mx.textContent=v==='max'?'▴':'▾';mx.title=mx.ariaLabel=v==='max'?'Plegar':'Desplegar las canciones que siguen';mn.textContent=v==='min'?'▭':'–';mn.title=mn.ariaLabel=v==='min'?'Restaurar':'Minimizar';dispatchEvent(new Event('resize'));}
+  P.addEventListener('click',e=>{const b=e.target.closest('[data-nw]');if(b)set(st===b.dataset.nw?'':b.dataset.nw);else if(e.target.closest('#nxLbl'))set(st==='max'?'':'max');});
+  tb.addEventListener('click',()=>set(''));set(st);})();
+/* 📏 La Lista sube hasta «En el aire» y el Explorador hasta «Siguiente»: no queda espacio vacío entre cuadros */
+(()=>{const page=document.querySelector('.page.emi'),top=page?.querySelector('.top'),mid=page?.querySelector('.mid');if(!top||!mid)return;
+  const air=top.querySelector('.air'),nx=top.querySelector('.nxt'),mx=top.querySelector('.mxbox'),warn=document.getElementById('noSnd'),mq=matchMedia('(min-width:1100px) and (min-height:600px)');let id=0;
+  const put=(k,v)=>{const t=v==null?'':Math.min(0,Math.round(v))+'px';if(page.style.getPropertyValue(k)!==t)t?page.style.setProperty(k,t):page.style.removeProperty(k);};
+  function mide(){id=0;if(!mq.matches){put('--exm',null);put('--lpm',null);put('--sim',null);return;}if(!page.offsetHeight)return;
+    const y=mid.getBoundingClientRect().top,t=top.getBoundingClientRect().top,free=!warn?.offsetHeight,a=air.getBoundingClientRect(),n=nx.getBoundingClientRect();
+    put('--exm',free?(n.height?n.bottom+7:t)-y:0);
+    const x=mx.getBoundingClientRect();put('--sim',free&&x.height?x.bottom+8-y:0);
+    put('--lpm',!free||page.classList.contains('stmax')?0:(a.height?a.bottom+(page.classList.contains('stmin')?7:-1):t)-y);}
+  const pide=()=>{if(!id)id=requestAnimationFrame(mide);};const ro=new ResizeObserver(pide);[page,top,air,nx,mx,warn].forEach(e=>e&&ro.observe(e));
+  addEventListener('resize',pide);new MutationObserver(pide).observe(page,{attributes:true,attributeFilter:['class','hidden']});pide();})();
+
 /* 🪟 Estudio: minimizar · ventana vertical independiente con borde de luces · cerrar a la barra de abajo */
 (()=>{const page=document.querySelector('.page.emi');if(!page)return;const air=page.querySelector('.top>.air'),lp=page.querySelector('.mid>.list-pane');if(!air||!lp)return;
   const L=window.CONSOLA?.LS||((k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola-'+k);localStorage.setItem('aldea-consola-'+k,v);}catch{}return null;});
@@ -696,7 +743,8 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   let off=JSON.parse(L('stOff')||'{"x":0,"y":0}');
   function place(reset){if(reset){off={x:0,y:0};L('stOff',JSON.stringify(off));}const hd=document.querySelector('header'),top0=(hd?hd.getBoundingClientRect().bottom:0)+18,bot=(ft?ft.getBoundingClientRect().height:0)+18;
     const cel=window.__stSize?.()==='celular';page.classList.toggle('stcel',cel);let H=innerHeight-top0-bot;const W=cel?Math.min(400,innerWidth-(innerWidth<520?12:40)):Math.min(980,Math.max(560,innerWidth*.56));if(cel)H=Math.min(H,844);
-    const left=Math.round((innerWidth-W)/2)+off.x,top=top0+off.y,ah=cel?Math.min(Math.round(H*.5),372):Math.min(Math.round(H*.42),300);
+    const left=Math.round((innerWidth-W)/2)+off.x,top=top0+off.y,tope=cel?Math.min(Math.round(H*.5),372):Math.min(Math.round(H*.42),300);
+    Object.assign(air.style,{width:W+'px',height:'auto'});const ah=cel?tope:Math.min(tope,air.offsetHeight+2);   // solo el alto que necesita: el resto es para la lista
     Object.assign(air.style,{left:left+'px',top:top+'px',width:W+'px',height:ah+'px'});
     Object.assign(lp.style,{left:left+'px',top:(top+ah-1)+'px',width:W+'px',height:(H-ah+1)+'px'});
     const pad=26;Object.assign(fx.style,{left:(left-pad)+'px',top:(top-pad)+'px',width:(W+pad*2)+'px',height:(H+pad*2)+'px'});}
