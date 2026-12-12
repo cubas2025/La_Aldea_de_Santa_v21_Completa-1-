@@ -686,12 +686,16 @@ let agRow=null,agData=null,agWatch=false;
 let vwT=0,vwOn=false;
 const vwMode=()=>fmt==='h'?($('[data-hcmd][aria-selected="true"]')?.dataset.hcmd||'programa'):(vShow||'programa');
 async function vwClient(){const c=window.ALDEA_CUENTA;if(!c?.configured||!c.state?.().email)return null;try{return await c.sb();}catch{return null;}}
-function vwPaint(n){let el=$('#live-viewers');
-  if(!el){const wrap=root?.querySelector('.wrap');if(!wrap)return;el=document.createElement('p');el.id='live-viewers';el.className='live-viewers';el.setAttribute('aria-live','polite');wrap.prepend(el);}
-  if(n==null){el.hidden=true;return;}
+/* 👁 Solo el creador y quien entra por /admin (locutores) ven el contador: un ojito pequeño junto a «Estudio». */
+let vwStaff=false;
+async function vwStaffCheck(){try{vwStaff=!!window.ALDEA_CUENTA?.isAdmin?.()||!!(window.ALDEA_DB?.configured&&await window.ALDEA_DB.adminVerified?.());}catch{vwStaff=false;}}
+function vwPaint(n){$('#live-viewers')?.remove();let el=$('#live-eye');
+  if(n==null||!vwStaff){if(el)el.hidden=true;return;}
+  if(!el){const st=$('#live-studio');if(!st)return;el=document.createElement('span');el.id='live-eye';el.className='live-eye';st.after(el);}
   const p=Number(n.programa)||0,t=Number(n.total)||0;el.hidden=false;
-  el.innerHTML=`<span class="lv-dot" aria-hidden="true"></span>👀 <b>${p}</b> ${p===1?'persona está viendo':'personas están viendo'} la Programación ahora${t>p?` · ${t} en todo el en vivo`:''}`;}
-async function vwBeat(){if(!vwOn)return;const sb=await vwClient();if(!sb){vwPaint(null);return;}
+  el.title=`${p} ${p===1?'persona':'personas'} en la Programación${t>p?` · ${t} en todo el en vivo`:''} (solo lo ves tú)`;
+  el.innerHTML=`👁 <b>${p}</b>`;}
+async function vwBeat(){if(!vwOn)return;await vwStaffCheck();const sb=await vwClient();if(!sb){vwPaint(null);return;}
   const {data,error}=await sb.rpc('latido_en_vivo',{p_modo:vwMode()});vwPaint(error?null:data);}
 function vwStart(){if(vwOn)return;vwOn=true;vwBeat();clearInterval(vwT);vwT=setInterval(vwBeat,30000);}
 async function vwStop(){if(!vwOn)return;vwOn=false;clearInterval(vwT);const sb=await vwClient();if(sb)sb.rpc('salir_en_vivo').then(()=>{},()=>{});}

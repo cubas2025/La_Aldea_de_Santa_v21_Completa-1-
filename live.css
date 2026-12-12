@@ -263,3 +263,5 @@
 .lv-radio.vid{background:#000}.lv-radio.vid .yr-card{display:none}
 .lv-radio .yr-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .lv-radio .yr-vtag{position:absolute;top:14px;left:14px;z-index:2;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#d3233a;color:#fff;font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.08em}
+
+.live-eye{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font:700 12px/1.4 system-ui,sans-serif;vertical-align:middle;white-space:nowrap}.live-eye b{font-weight:800}.live-eye[hidden]{display:none}.live-viewers{display:none!important}
