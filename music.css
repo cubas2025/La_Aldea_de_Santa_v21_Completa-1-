@@ -208,3 +208,21 @@ body.idle .add{max-height:0;opacity:0;transform:translateY(14px);pointer-events:
 .gal-list .gi{flex:1;min-width:0}.gal-list .gi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gal-list .gi small{color:#c9bfb5;font-size:12px}
 .gal-list button,.gal-list a{width:38px;height:38px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff12;color:#fff;display:grid;place-items:center;text-decoration:none;font-size:16px;flex:none}
 .gal-empty{padding:18px;text-align:center;color:#c9bfb5}
+
+/* 🎬 Grabación tipo TikTok: tu cámara, la letra grande y los botones mínimos */
+body.recmode .top,body.recmode .now,body.recmode .lib{display:none}
+body.recmode .lyr{position:fixed;z-index:7;left:10px;right:10px;bottom:calc(118px + env(safe-area-inset-bottom));background:transparent!important;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body.recmode .lyr-h{display:none}
+body.recmode .lyr-txt .lp,body.recmode .lyr-txt .lc,body.recmode .lyr-txt .ln{text-shadow:0 2px 6px #000,0 0 2px #000,0 0 16px #0009}
+body.recmode .lyr-txt .lp{font-size:clamp(15px,4.4vw,22px);color:#ffffffc0}
+body.recmode .lyr-txt .lc{font-size:clamp(26px,7.4vw,42px);color:#fff}
+body.recmode .lyr-txt .ln{font-size:clamp(15px,4.4vw,22px);color:#ffd2bb;font-style:normal}
+.rectitle{position:fixed;z-index:26;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:6px 14px;border-radius:999px;background:#0008;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recbar{position:fixed;z-index:26;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:26px}
+.recbar button{width:56px;height:56px;border-radius:50%;border:2px solid #ffffff55;background:#0009;color:#fff;font-size:22px;padding:0}
+.recbar .stop{width:80px;height:80px;background:#e53945;border:5px solid #fff;font-size:30px;box-shadow:0 6px 24px #000a}
+.countdown{position:fixed;inset:0;z-index:30;display:grid;place-items:center;font:900 34vmin/1 system-ui,sans-serif;color:#fff;text-shadow:0 6px 40px #000;background:#0005;pointer-events:none}
+.countdown.pop{animation:cd .85s ease-out}
+@keyframes cd{from{transform:scale(1.6);opacity:0}25%{opacity:1}to{transform:scale(1);opacity:.85}}
+body.recmode .face.l-pip .face-ctl{display:none}
+.recbar[hidden],.countdown[hidden],.rectitle[hidden],.recbadge[hidden],.face[hidden],.lyr[hidden],.toast[hidden]{display:none!important}

@@ -18,13 +18,20 @@
 <link rel="manifest" href="music.webmanifest">
 <link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/marca/music-192.png">
-<link rel="stylesheet" href="music.css?v=m7">
+<link rel="stylesheet" href="music.css?v=m8">
 </head>
 <body class="th-oscuro">
 <div id="bgLayer" aria-hidden="true"><video id="bgVid" muted playsinline loop></video><img id="bgImg" alt=""></div>
 <div id="face" class="face" hidden><video id="faceVid" muted playsinline autoplay></video>
   <div class="face-ctl"><button type="button" data-f="flip" aria-label="Cambiar entre cámara frontal y trasera">🔄</button><button type="button" data-f="minus" aria-label="Más pequeña">−</button><button type="button" data-f="plus" aria-label="Más grande">＋</button><button type="button" data-f="off" aria-label="Apagar mi cámara">✕</button></div></div>
 <button type="button" class="recbadge" id="recBadge" hidden aria-label="Detener la grabación">● REC <span id="recT">0:00</span></button>
+<div class="rectitle" id="recTitle" hidden></div>
+<div class="countdown" id="countdown" hidden aria-live="assertive"></div>
+<div class="recbar" id="recBar" hidden>
+  <button type="button" id="rbPlay" aria-label="Pausar la música">⏸</button>
+  <button type="button" id="rbStop" class="stop" aria-label="Detener la grabación">⏹</button>
+  <button type="button" id="rbFlip" aria-label="Cambiar entre cámara frontal y trasera">🔄</button>
+</div>
 
 <main class="app" id="app">
   <header class="top">
@@ -39,6 +46,7 @@
     <div class="lyr-h">
       <button type="button" class="chip" id="lyrLive" aria-pressed="false" title="Escucha la canción con el micrófono y escribe la letra en tiempo real">🎙 Letra en vivo</button>
       <select id="lyrLang" aria-label="Idioma de la canción"><option value="es-ES">Español</option><option value="en-US">Inglés</option><option value="pt-BR">Portugués</option><option value="qu-PE">Quechua</option></select>
+      <button type="button" class="chip" id="lyrFind" title="Busca la letra sincronizada en internet por el nombre de la canción">🔎 Buscar</button>
       <label class="chip" for="lrcFile" title="Letra sincronizada (.lrc) o texto (.txt)">📄 Archivo</label><input type="file" id="lrcFile" accept=".lrc,.txt,text/plain">
       <button type="button" class="chip x" id="lyrX" aria-label="Cerrar la letra">✕</button>
     </div>
@@ -131,8 +139,11 @@
 <section class="sheet" id="recOpt" role="dialog" aria-modal="true" aria-labelledby="recOptT" hidden>
   <div class="sheet-h"><h2 id="recOptT">⏺ Grabar video</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
   <p class="hint">Se graba en tu celular, en tiempo real: <b>la música</b>, <b>el fondo</b>, <b>tu cámara</b> y <b>la letra</b>, con el logo de CUBASTV.</p>
+  <label class="chk"><input type="checkbox" id="recFace" checked> 🤳 Salir en cámara, como TikTok</label>
+  <div class="seg" id="recFaceLay"><button type="button" data-rfl="completa">⛶ Toda la pantalla</button><button type="button" data-rfl="abajo">⬇ Abajo</button><button type="button" data-rfl="pip">🔲 Ventanita</button></div>
+  <label class="chk"><input type="checkbox" id="recFromStart" checked> ▶ Cuenta 3-2-1 y la canción empieza desde el inicio</label>
   <label class="chk"><input type="checkbox" id="recVoice" checked> 🎤 Grabar también mi voz (para cantar)</label>
-  <label class="chk"><input type="checkbox" id="recLyr" checked> 📝 Poner la letra en el video</label>
+  <label class="chk"><input type="checkbox" id="recLyr" checked> 📝 Letra en pantalla y en el video (se busca sola en internet)</label>
   <label class="chk"><input type="checkbox" id="recLogo" checked> 🏷 Logo CUBASTV y nombre de la canción</label>
   <label class="chk"><input type="checkbox" id="recAuto" checked> ⬇ Al terminar, descargarlo también a mi galería o Descargas</label>
   <div class="seg" id="recFmt"><button type="button" data-fmt="v">📱 Vertical (TikTok, Reels)</button><button type="button" data-fmt="h">🖥 Horizontal (YouTube)</button></div>
@@ -163,6 +174,6 @@
 <audio id="au" preload="metadata"></audio>
 <script src="music-data.js?v=m7" defer></script>
 <script src="music.js?v=m7" defer></script>
-<script src="music-rec.js?v=m7" defer></script>
+<script src="music-rec.js?v=m8" defer></script>
 </body>
 </html>
