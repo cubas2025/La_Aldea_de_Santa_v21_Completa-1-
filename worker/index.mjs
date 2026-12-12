@@ -17,6 +17,7 @@
 //   MAX_CALL_SECONDS     Duración máxima de cada llamada (por defecto 180)
 import * as phone from '../vendor/libphonenumber-max.js';
 import { CALL_SEQUENCE } from '../call-sequence.mjs';
+import { RadioFlujo as Flujo } from './flujo.mjs';
 
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', ...extra }
@@ -163,7 +164,21 @@ async function radioEstado(env, url) {
   if (!on) return [{ on: false }, 200];
   let info = {}; try { info = JSON.parse(row.radio_titulo || '{}') || {}; } catch { info = { c: String(row.radio_titulo || '') }; }
   if (info.u === false) return [{ on: false }, 200];   // la consola transmite solo al en vivo
-  return [{ on: true, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
+  return [{ on: true, f: +info.f || 0, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
+}
+/* 📻 Transmisión continua para los oyentes (worker/flujo.mjs): /api/radio/subir (consola) y /api/radio/flujo (oyentes) */
+export class RadioFlujo extends Flujo {
+  constructor(state, env) {
+    super(state, env, {
+      esLocutor: async (e, url, token) => !!await sbUser(e, url, token) && await sbIsLocutor(e, url, token),
+      sesionAlAire: async (e, url) => {
+        const c = await supabaseCfg(e, url);
+        const r = await fetch(c.url + '/rest/v1/transmision?id=eq.1&select=radio_sesion,radio_hasta', { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key }, signal: AbortSignal.timeout(8000) });
+        const row = r.ok ? (await r.json())[0] : null;
+        return row?.radio_hasta && Date.parse(row.radio_hasta) > Date.now() ? row.radio_sesion : '';
+      }
+    });
+  }
 }
 /* POST /api/radio/mensaje {nombre, texto, origen} → 💬 mensaje del público a la radio (web o CUBASTV Music).
    Filtra enlaces y groserías; los límites (30 s por persona, 40 por minuto, bloqueados) los aplica Supabase. */
@@ -242,6 +257,10 @@ export async function handleApi(request, env, url) {
   const path = url.pathname.replace(/\/+$/, '');
 
   if (path === '/api/yt-chat' && request.method === 'GET') { const [data, status] = await ytChat(env, url); return reply(data, status); }
+  if ((path === '/api/radio/flujo' || path === '/api/radio/subir') && request.method === 'GET') {
+    if (!env.RADIO_FLUJO) return reply({ error: 'La transmisión continua no está activada.' }, 503);
+    return env.RADIO_FLUJO.get(env.RADIO_FLUJO.idFromName('radio')).fetch(request);
+  }
   if (path.startsWith('/api/radio/')) { const [data, status] = await radioApi(request, env, url, path); return reply(data, status); }
 
   if (path === '/api/llamadas/ready' && request.method === 'GET')

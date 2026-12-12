@@ -2342,7 +2342,7 @@ function airPaint(){const h=airHere();if(RVIEJA)RVIEJA.au.muted=h;if(h&&!EMBED){
 if(VIEWER&&window.BroadcastChannel){const ch=new BroadcastChannel('aldea-radio-aire');ch.onmessage=e=>{if(typeof e.data?.on!=='boolean')return;airAt=e.data.on?Date.now():0;airPaint();};ch.postMessage({q:1});setInterval(airPaint,1000);}
 /* radio_titulo: texto simple (versión anterior) o {c:canción,p:programa,l:locutor,m:habla}. */
 function radioInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
-  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m,tv:o.t!==false}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
+  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m,tv:o.t!==false,f:+o.f||0}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
 function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
   e.querySelector('.yr-song').textContent=i.c;e.querySelector('.yr-prog').textContent=i.p+' · EN VIVO';
   e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;
@@ -2350,9 +2350,13 @@ function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
 function radioCheck(){
   // La radio solo entra en el en vivo de la Programación; en Quiz, Cuentos u otro modo elegido a mano no aparece.
   if(!VIEWER)return;const r=progRow,on=progOn&&(EMBED||!airHere())&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&radioInfo(r).tv!==false;   // la consola puede transmitir solo a Music
-  if(!on){if(RADIO)radioEnd();return;}
-  if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
-  if(RADIO)radioRelevo();radioStart(r);}
+  if(!on){radEsp=0;if(RADIO)radioEnd();return;}
+  const f=!r.radio_video&&window.RADIO_FLUJO&&Date.now()>radNoF?radioInfo(r).f:0;   // 📻 transmisión continua con reserva (radio-flujo.js)
+  if(f&&RADIO?.fj){RADIO.sesion=r.radio_sesion;radioPaint(r);return;}   // cambia el locutor, no la conexión
+  if(f===2&&!RADIO){radEsp=radEsp||Date.now();if(Date.now()-radEsp<28000)return;}radEsp=0;
+  if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video&&!!RADIO.fj===(f===1)){radioPaint(r);return;}
+  if(RADIO)radioRelevo();radioStart(r,f===1);}
+let radEsp=0,radNoF=0;
 /* 🤝 Relevo de locutores: la señal anterior sigue sonando hasta que llega la nueva, y se cruzan suave */
 let RVIEJA=null;
 function rvFin(){const o=RVIEJA;if(!o)return;RVIEJA=null;if(RADIO){RADIO.au.volume=1;RADIO.el.style.opacity='';}clearInterval(o.ft);clearTimeout(o.lim);try{o.pc?.close();}catch{}o.au.pause();o.au.srcObject=null;o.el.remove();}
@@ -2362,7 +2366,7 @@ function rvCruza(R){const o=RVIEJA;if(!o||o.ft)return;R.au.volume=0;o.ft=-1;setT
   o.ft=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3000);R.au.volume=Math.sin(k*Math.PI/2);o.au.volume=Math.cos(k*Math.PI/2);R.el.style.opacity=k;if(k>=1){R.el.style.opacity='';rvFin();}},50);},2200);}
 setInterval(radioCheck,5000);
 function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||(RADIO.au.muted?ECO:'');const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
-function radioStart(r){
+function radioStart(r,fl){
   const video=!!r.radio_video;const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio'+(video?' vid':'');
   el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button><button type="button" class="yr-chat">💬 Enviar mensaje a la radio</button>`;
   let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
@@ -2370,12 +2374,15 @@ function radioStart(r){
   else{au=new Audio();au.autoplay=true;au.playsInline=true;}
   au.muted=airHere();RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-chat').addEventListener('click',()=>window.RadioChat?.open({origen:'web'}));
-  el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
+  el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.fj){RADIO.fj.tocar();return;}if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
   if(RVIEJA){au.volume=0;el.style.opacity=0;au.addEventListener('playing',()=>rvCruza(RADIO),{once:true});}
   radioPaint(r);stage.append(el);radioLive=true;
   progTick();   // el programa que tocaba queda en pausa mientras suena la radio
 document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
-  radioJoin();}
+  if(!fl){radioJoin();return;}
+  const R=RADIO;let mal=0;radioUI('Conectando con la radio…','');
+  R.fj=window.RADIO_FLUJO.oyente(au,{estado(x){if(RADIO!==R)return;if(x==='suena'){mal=0;radioUI('','');}else if(x==='toca')radioUI('Toca para escuchar la radio en vivo.','🔊 Escuchar la radio');
+    else if(x==='espera'){radioUI('Señal débil: reconectando…','');if(++mal>=5){radNoF=Date.now()+300000;radioEnd();radioCheck();}}}});R.fj.tocar();}
 async function radioJoin(){
   const R=RADIO;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}
   radioUI(R.video?'Conectando con el en vivo…':'Conectando con la radio…','');
@@ -2395,7 +2402,7 @@ async function radioJoin(){
   }catch(e){if(RADIO!==R)return;
     if(e.reason==='noKey'){radioUI('La radio todavía no está activada.','');return;}
     radioUI(`No se pudo conectar con la radio (${e.reason==='off'?'la consola no está enviando señal':e.message&&e.message!=='radio'?e.message:'sin respuesta'}). Reintentando…`,'');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
-function radioEnd(){rvFin();const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
+function radioEnd(){rvFin();const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);R.fj?.parar();try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
   radioLive=false;document.body.classList.remove('radio-on');vol();
   if(progOn){progKey='';progTick();}   // vuelve la programación automática
   refreshTicker?.(true);}

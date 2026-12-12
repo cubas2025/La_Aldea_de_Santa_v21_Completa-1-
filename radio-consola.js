@@ -73,7 +73,7 @@ const prog=()=>($('#rdProg').value.trim()||'Radio CUBAS TV').slice(0,60),host=()
 /* radio_titulo lleva la canción, el programa, el locutor y si habla (sin cambiar Supabase). */
 /* t: sale en el en vivo de la Programación · u: sale en la app CUBASTV Music */
 const toTv=()=>$('#rdToTv').checked,toMusic=()=>$('#rdToMusic').checked;
-const info=()=>JSON.stringify({c:title(),p:prog(),l:host(),m:!!R.mic&&$('#rdMic').checked,t:toTv(),u:toMusic()});
+const info=()=>JSON.stringify({c:title(),p:prog(),l:host(),m:!!R.mic&&$('#rdMic').checked,t:toTv(),u:toMusic(),f:flE});
 const destTxt=()=>{$('#rdDestTxt').textContent=toTv()&&toMusic()?'Se escucha en el en vivo y en Music.':toTv()?'Solo en el en vivo: Music sigue con la música de cada persona.':toMusic()?'Solo en Music: el en vivo sigue con su programación normal.':'⚠️ Elige al menos un destino.';};
 $('#rdToTv').checked=LS('toTv')!=='0';$('#rdToMusic').checked=LS('toMusic')!=='0';destTxt();
 ['#rdToTv','#rdToMusic'].forEach(q=>$(q).addEventListener('change',e=>{LS(q==='#rdToTv'?'toTv':'toMusic',e.target.checked?'1':'0');$('.rd-dest').classList.remove('need');destTxt();
@@ -84,6 +84,18 @@ async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:info(
   const {error}=await c.from('transmision').update(on?v:{...v,radio_sesion:''}).eq('id',1);if(error)throw error;}   // sin el SQL de locutores: como antes (solo el creador)
 /* El navegador elige la mejor calidad de Opus: estéreo y 128 kbps (como una radio por internet). */
 const stereo=sdp=>sdp.replace(/a=fmtp:(\d+) (.*)\r\n/g,(m,pt,p)=>/opus/i.test((sdp.match(new RegExp('a=rtpmap:'+pt+' ([^/]+)'))||[])[1]||'')?`a=fmtp:${pt} ${p.replace(/;?(stereo|sprop-stereo|maxaveragebitrate)=[^;]*/g,'')};stereo=1;sprop-stereo=1;maxaveragebitrate=128000\r\n`:m);
+
+/* ---------- 📻 Transmisión continua para los oyentes (radio-flujo.js + worker/flujo.mjs) ----------
+   flE viaja en radio_titulo: 1 = lista, 2 = empezando, 0 = no disponible (los oyentes usan Realtime, como siempre) */
+let FL=null,flE=0,flT=0;
+const flPon=v=>{clearTimeout(flT);if(flE!==v){flE=v;upNow();}};
+const flTarda=ms=>{clearTimeout(flT);flT=setTimeout(()=>flPon(0),ms);};
+async function flujoOn(){const pc=R.pc;if(!flE)return;flTarda(15000);
+  try{const e=await window.RADIO_FLUJO.emisor(R.salida,{sesion:R.sesion,token:async()=>(await (await adminClient()).auth.getSession()).data.session?.access_token,
+      estado:x=>{if(R.pc!==pc)return;if(x==='aire'){clearTimeout(flT);if(flE!==1)flT=setTimeout(()=>{if(FL?.ok)flPon(1);else flTarda(15000);},12500);}   // primero junta la reserva de 12 s
+      else if(x==='corte'){if(flE===1)flTarda(25000);}else if(x==='error')flPon(0);}});
+    if(R.pc!==pc){e?.cerrar();return;}FL=e;if(e)e.aire();else flPon(0);}catch{flPon(0);}}
+function flujoOff(){clearTimeout(flT);try{FL?.fin();}catch{}FL=null;flE=0;}
 
 /* ---------- 🎙 El mando: solo transmite un locutor a la vez (supabase/actualizacion-turnos.sql) ----------
    Quien llega con otro al aire queda LISTO y en espera: su señal ya está conectada, pero nadie la oye. Entra cuando le ceden el
@@ -107,7 +119,7 @@ function mesaPaint(){const e=$('#rdMesa');if(!e)return;e.hidden=!MESA;if(!MESA)r
 /* Sale al aire: ya con el mando */
 function alAire(c){clearInterval(R.espT);R.espera=false;airSet(true);R.on=true;R.t0=Date.now();
   R.hb=setInterval(()=>{if(!R.fin)setRow(c,true).catch(latido);},20000);
-  st(R.vid?'🔴 AL AIRE en la app con video · los usuarios con sesión ven la transmisión y te escuchan.':'🔴 AL AIRE en la app · los usuarios con sesión te escuchan en «📻 Radio en vivo».');meter();paint();
+  st(R.vid?'🔴 AL AIRE en la app con video · los usuarios con sesión ven la transmisión y te escuchan.':'🔴 AL AIRE en la app · los usuarios con sesión te escuchan en «📻 Radio en vivo».');meter();paint();flujoOn();
   window.CONSOLA?.log?.('📻 Radio en la app: al aire');if(hayMesa)mesa().catch(()=>{});}
 const latido=e=>{if(/OCUPADO/.test(e?.message||''))relevado();};
 function esperar(c){R.espera=true;let ocupado=false;const paso=async(forzar=false)=>{if(!R.espera||ocupado)return;ocupado=true;
@@ -173,6 +185,7 @@ async function start(){
     // Si el mezclador no arrancó, se envía el sonido compartido directo (sin control de volumen), nunca silencio.
     const outTrack=ac.state==='running'?dest.stream.getAudioTracks()[0]:R.sys.getAudioTracks()[0];
     if(ac.state!=='running')st('⚠️ El mezclador de la consola no arrancó: sale el sonido compartido directo (sin tu micrófono).',true);
+    R.salida=new MediaStream([outTrack]);
     const tr=pc.addTransceiver(outTrack,{direction:'sendonly'});
     const tv=R.vid?pc.addTransceiver(R.vid,{direction:'sendonly',sendEncodings:[{maxBitrate:2200000,maxFramerate:30}]}):null;
     await pc.setLocalDescription(await pc.createOffer());
@@ -187,6 +200,7 @@ async function start(){
       pc.addEventListener('connectionstatechange',chk);chk();});
     pc.addEventListener('connectionstatechange',()=>{if(R.espera&&pc.connectionState==='failed'){stop(true);st('⚠️ Se cortó la conexión mientras esperabas. Toca «Salir al aire» otra vez.',true);}});
     pc.addEventListener('connectionstatechange',()=>{if(R.on&&pc.connectionState==='failed'){stop(true);st('⚠️ Se cortó la conexión con Cloudflare: la radio salió del aire. Toca «Salir al aire» para volver.',true);}});
+    flE=await window.RADIO_FLUJO?.puede()?2:0;
     const tm=await tomar(c);
     if(tm&&!tm.ok){esperar(c);return;}
     if(!tm){airSet(true);   // antes de anunciar la radio, para que ninguna ventana de aquí llegue a sonar
@@ -195,7 +209,7 @@ async function start(){
   }catch(e){cleanup();st(e.name==='NotAllowedError'?'Cancelaste el permiso. Toca «Salir al aire» para intentarlo otra vez.':(e.message||String(e)),true);}
   finally{$('#rdGo').disabled=false;paint();}
 }
-function cleanup(){airSet(false);tabSet(false);hablo=false;clearInterval(R.hb);clearInterval(R.espT);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
+function cleanup(){flujoOff();airSet(false);tabSet(false);hablo=false;clearInterval(R.hb);clearInterval(R.espT);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
   R.sys?.getTracks().forEach(t=>t.stop());R.vid?.stop();R.mic?.getTracks().forEach(t=>t.stop());try{R.ac?.close();}catch{}
   Object.assign(R,{on:false,espera:false,fin:false,callado:false,paso:null,vid:null,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,an:null});$('#rdLvl').style.width='0%';$('#rdTime').textContent='';}
 async function stop(ya=false){if(R.fin&&!ya)return;

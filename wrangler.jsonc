@@ -9,6 +9,9 @@
     "directory": "./",
     "binding": "ASSETS"
   },
+  // 📻 Transmisión continua de la radio para los oyentes (worker/flujo.mjs). Incluido en el plan gratuito.
+  "durable_objects": { "bindings": [{ "name": "RADIO_FLUJO", "class_name": "RadioFlujo" }] },
+  "migrations": [{ "tag": "radio-flujo-1", "new_sqlite_classes": ["RadioFlujo"] }],
   // Conserva las variables que pongas en el panel de Cloudflare (p. ej. ALLOWED_ORIGINS) en cada despliegue.
   "keep_vars": true,
   "vars": {
