@@ -2338,7 +2338,7 @@ let RADIO=null;
 /* 🔁 Sin eco: si la consola transmite desde este mismo navegador, aquí no debe sonar la radio: se volvería a capturar y la
    canción se repetiría con cortes. Dentro de la web se ve sin sonido; el Modo estudio (que es la propia transmisión) no la abre. */
 let airAt=0;const airHere=()=>Date.now()-airAt<15000,ECO='🔇 Transmites desde esta computadora: aquí va sin sonido para que no haga eco.';
-function airPaint(){const h=airHere();if(h&&!EMBED){if(RADIO)radioEnd();return;}if(RADIO&&RADIO.au.muted!==h){RADIO.au.muted=h;radioUI('','');}}
+function airPaint(){const h=airHere();if(RVIEJA)RVIEJA.au.muted=h;if(h&&!EMBED){if(RADIO)radioEnd();return;}if(RADIO&&RADIO.au.muted!==h){RADIO.au.muted=h;radioUI('','');}}
 if(VIEWER&&window.BroadcastChannel){const ch=new BroadcastChannel('aldea-radio-aire');ch.onmessage=e=>{if(typeof e.data?.on!=='boolean')return;airAt=e.data.on?Date.now():0;airPaint();};ch.postMessage({q:1});setInterval(airPaint,1000);}
 /* radio_titulo: texto simple (versión anterior) o {c:canción,p:programa,l:locutor,m:habla}. */
 function radioInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
@@ -2352,7 +2352,14 @@ function radioCheck(){
   if(!VIEWER)return;const r=progRow,on=progOn&&(EMBED||!airHere())&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&radioInfo(r).tv!==false;   // la consola puede transmitir solo a Music
   if(!on){if(RADIO)radioEnd();return;}
   if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
-  if(RADIO)radioEnd();radioStart(r);}
+  if(RADIO)radioRelevo();radioStart(r);}
+/* 🤝 Relevo de locutores: la señal anterior sigue sonando hasta que llega la nueva, y se cruzan suave */
+let RVIEJA=null;
+function rvFin(){const o=RVIEJA;if(!o)return;RVIEJA=null;if(RADIO){RADIO.au.volume=1;RADIO.el.style.opacity='';}clearInterval(o.ft);clearTimeout(o.lim);try{o.pc?.close();}catch{}o.au.pause();o.au.srcObject=null;o.el.remove();}
+function radioRelevo(){const o=RADIO;if(o.pc?.connectionState!=='connected'||o.au.paused||!o.au.srcObject){radioEnd();return;}
+  rvFin();o.dead=true;clearTimeout(o.timer);RADIO=null;RVIEJA=o;o.lim=setTimeout(rvFin,14000);}
+function rvCruza(R){const o=RVIEJA;if(!o||o.ft)return;R.au.volume=0;o.ft=-1;setTimeout(()=>{if(RVIEJA!==o||RADIO!==R){R.au.volume=1;return;}clearTimeout(o.lim);const t0=performance.now();
+  o.ft=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3000);R.au.volume=Math.sin(k*Math.PI/2);o.au.volume=Math.cos(k*Math.PI/2);R.el.style.opacity=k;if(k>=1){R.el.style.opacity='';rvFin();}},50);},2200);}
 setInterval(radioCheck,5000);
 function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||(RADIO.au.muted?ECO:'');const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
 function radioStart(r){
@@ -2364,6 +2371,7 @@ function radioStart(r){
   au.muted=airHere();RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-chat').addEventListener('click',()=>window.RadioChat?.open({origen:'web'}));
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
+  if(RVIEJA){au.volume=0;el.style.opacity=0;au.addEventListener('playing',()=>rvCruza(RADIO),{once:true});}
   radioPaint(r);stage.append(el);radioLive=true;
   progTick();   // el programa que tocaba queda en pausa mientras suena la radio
 document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
@@ -2387,7 +2395,7 @@ async function radioJoin(){
   }catch(e){if(RADIO!==R)return;
     if(e.reason==='noKey'){radioUI('La radio todavía no está activada.','');return;}
     radioUI(`No se pudo conectar con la radio (${e.reason==='off'?'la consola no está enviando señal':e.message&&e.message!=='radio'?e.message:'sin respuesta'}). Reintentando…`,'');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
-function radioEnd(){const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
+function radioEnd(){rvFin();const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
   radioLive=false;document.body.classList.remove('radio-on');vol();
   if(progOn){progKey='';progTick();}   // vuelve la programación automática
   refreshTicker?.(true);}

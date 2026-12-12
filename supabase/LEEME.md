@@ -47,3 +47,7 @@ La llamada suena siempre: duende → Santa 1 → Santa 2 (`call-sequence.mjs`). 
 ## 👀 Conectados al en vivo
 
 Ejecuta `actualizacion-conectados-en-vivo.sql` (una vez) para que el en vivo muestre cuántas personas ven la Programación y el Panel del creador muestre quiénes son. Necesita antes `actualizacion-celular.sql`.
+
+## 🎙 Turnos de locutores
+
+Ejecuta `actualizacion-turnos.sql` (después de `actualizacion-locutores.sql`) para que solo un locutor tenga el mando de la radio a la vez y para usar el horario «📅 Turnos de los locutores» de la consola. El archivo se prueba solo: si algo falla, no cambia nada. Al final debe salir `turnos_ok = true`.

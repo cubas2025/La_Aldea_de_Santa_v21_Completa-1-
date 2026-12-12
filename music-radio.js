@@ -6,11 +6,11 @@ const $=s=>document.querySelector(s),body=document.body,au=$('#au');
 const btn=$('#radioBtn'),panel=$('#rPanel'),play=$('#rPlay'),msg=$('#rMsg'),dot=$('#radioDot');
 if(!btn||!panel)return;
 const KEY='cubastv-music-radio';
-const R={on:false,sesion:'',pc:null,el:new Audio(),timer:0,poll:0,tries:0,info:null};
-R.el.autoplay=true;R.el.playsInline=true;
+const nuevoEl=()=>{const e=new Audio();e.autoplay=true;e.playsInline=true;return e;};
+const R={on:false,sesion:'',pc:null,el:nuevoEl(),rel:null,timer:0,poll:0,tries:0,info:null};
 /* 🔁 Sin eco: si la consola transmite desde este mismo navegador, la radio aquí va sin sonido (si no, se volvería a capturar). */
 let airAt=0;const here=()=>Date.now()-airAt<15000,ECO='🔇 Estás transmitiendo desde esta computadora: aquí va sin sonido para que no haga eco. Escúchala en otro equipo, con audífonos.';
-const airPaint=()=>{const h=here();if(R.el.muted===h)return;R.el.muted=h;if(R.on&&R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);};
+const airPaint=()=>{const h=here();if(R.rel)R.rel.el.muted=h;if(R.el.muted===h)return;R.el.muted=h;if(R.on&&R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);};
 if(window.BroadcastChannel){const ch=new BroadcastChannel('aldea-radio-aire');ch.onmessage=e=>{if(typeof e.data?.on!=='boolean')return;airAt=e.data.on?Date.now():0;airPaint();};ch.postMessage({q:1});setInterval(airPaint,1000);}
 const vol=()=>{R.el.volume=Math.max(0,Math.min(1,(+($('#vol')?.value??85))/100));};
 $('#vol')?.addEventListener('input',vol);
@@ -23,7 +23,7 @@ function bloqueo(){if(!('mediaSession' in navigator)||!R.on)return;const i=R.inf
     m.metadata=new MediaMetadata({title:i.c||'CUBAS TV Radio',artist:`🔴 ${i.p||'Radio CUBAS TV'} · ${i.l||'cubas.ia'}`,album:'CUBAS TV · en vivo',artwork:[{src:'assets/marca/music-192.png',sizes:'192x192',type:'image/png'},{src:'assets/marca/music-512.png',sizes:'512x512',type:'image/png'}]});
     m.setPositionState?.();for(const a of ['previoustrack','nexttrack','seekto','seekbackward','seekforward'])try{m.setActionHandler(a,null);}catch{}
     m.setActionHandler('play',()=>{if(R.el.paused)play.click();});m.setActionHandler('pause',()=>{if(!R.el.paused)play.click();});}catch{}}
-for(const ev of ['play','pause'])R.el.addEventListener(ev,bloqueo);
+const oirEl=e=>{for(const ev of ['play','pause'])e.addEventListener(ev,()=>{if(R.el===e)bloqueo();});};oirEl(R.el);
 const keep={};
 function setNow(tag,title,sub){if(!keep.saved){keep.saved=true;keep.tag=$('#nowTag').textContent;keep.title=$('#nowTitle').textContent;keep.sub=$('#nowSub').textContent;}
   $('#nowTag').textContent=tag;$('#nowTitle').textContent=title;$('#nowSub').textContent=sub;document.title=`📻 ${title} · CUBASTV Music`;}
@@ -31,17 +31,30 @@ function restoreNow(){if(!keep.saved)return;keep.saved=false;$('#nowTag').textCo
 const say=(t,canPlay)=>{msg.textContent=R.el.muted&&t.startsWith('🔊')?ECO:t;play.disabled=!canPlay;};
 function paint(){const i=R.info||{};
   setNow(`🔴 ${i.p||'Radio CUBAS TV'} · EN VIVO`,i.c||'CUBAS TV Radio',i.m?`🎙 ${i.l||'cubas.ia'} al micrófono`:`🎶 Solo música · presenta ${i.l||'cubas.ia'}`);}
-function drop(){clearTimeout(R.timer);try{R.pc?.close();}catch{}R.pc=null;R.el.pause();R.el.srcObject=null;R.sesion='';play.textContent='▶';}
+function relFin(){const L=R.rel;if(!L)return;R.rel=null;clearInterval(L.t);try{L.pc.close();}catch{}L.el.pause();L.el.srcObject=null;vol();}
+function drop(){relFin();clearTimeout(R.timer);try{R.pc?.close();}catch{}R.pc=null;R.el.pause();R.el.srcObject=null;R.sesion='';play.textContent='▶';}
 const api=async(u,b)=>{const x=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});
   const v=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(v.error||'radio');e.reason=v.reason;throw e;}return v;};
+/* 🤝 Relevo de locutores: la señal nueva se conecta mientras sigue sonando la anterior, y se cruzan suave en 3 segundos */
+async function relevo(ses){if(R.rel)relFin();const el=nuevoEl(),pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'}),L=R.rel={ses,el,pc,t:0};
+  el.muted=here();el.volume=0;const duro=()=>{if(R.rel!==L)return;relFin();drop();R.sesion=ses;R.tries=0;join();};   // si algo falla, cambio normal
+  const lim=setTimeout(duro,12000);
+  try{pc.ontrack=e=>{colchon(e.receiver);el.srcObject=new MediaStream([e.track]);
+      el.play().then(()=>setTimeout(()=>{if(R.rel!==L||pc.connectionState!=='connected')return;clearTimeout(lim);
+        const t0=performance.now();L.t=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3000),v=Math.max(0,Math.min(1,(+($('#vol')?.value??85))/100));el.volume=v*Math.sin(k*Math.PI/2);R.el.volume=v*Math.cos(k*Math.PI/2);
+          if(k<1)return;clearInterval(L.t);const v0=R.el,p0=R.pc;R.rel=null;clearTimeout(R.timer);R.el=el;R.pc=pc;R.sesion=ses;R.tries=0;oirEl(el);try{p0.close();}catch{}v0.pause();v0.srcObject=null;vol();play.textContent='⏸';say('🔊 Escuchando la radio en vivo.',true);bloqueo();},50);},2200),duro);};
+    pc.addEventListener('connectionstatechange',()=>{if(R.pc===pc)estado(pc);else if(pc.connectionState==='failed')duro();});
+    const o=await api('api/radio/escuchar',{sesion:ses,video:false});await pc.setRemoteDescription({type:'offer',sdp:o.sdp});await pc.setLocalDescription(await pc.createAnswer());
+    await api('api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});}catch{clearTimeout(lim);duro();}}
+function estado(pc){clearTimeout(R.timer);if(pc.connectionState==='connected'){R.tries=0;if(R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);}
+  else if(pc.connectionState==='disconnected'){say('Señal débil: esperando que vuelva…',true);R.timer=setTimeout(join,8000);}   // casi siempre vuelve sola en unos segundos
+  else if(pc.connectionState==='failed'){say('Se cortó la señal. Reconectando…',false);R.timer=setTimeout(join,Math.min(20000,1500*(++R.tries)));}}
 async function join(){const ses=R.sesion;clearTimeout(R.timer);try{R.pc?.close();}catch{}
   say('Conectando con la radio…',false);
   try{const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
     pc.ontrack=e=>{colchon(e.receiver);if(R.pc!==pc)return;const m=R.el.srcObject instanceof MediaStream?R.el.srcObject:new MediaStream();if(!m.getTracks().includes(e.track))m.addTrack(e.track);if(R.el.srcObject!==m)R.el.srcObject=m;vol();
       R.el.play().then(()=>{play.textContent='⏸';say('🔊 Escuchando la radio en vivo.',true);},()=>{play.textContent='▶';say('Toca ▶ para escuchar la radio.',true);});};
-    pc.addEventListener('connectionstatechange',()=>{if(R.pc!==pc)return;clearTimeout(R.timer);if(pc.connectionState==='connected'){R.tries=0;if(R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);}
-      else if(pc.connectionState==='disconnected'){say('Señal débil: esperando que vuelva…',true);R.timer=setTimeout(join,8000);}   // casi siempre vuelve sola en unos segundos
-      else if(pc.connectionState==='failed'){say('Se cortó la señal. Reconectando…',false);R.timer=setTimeout(join,Math.min(20000,1500*(++R.tries)));}});
+    pc.addEventListener('connectionstatechange',()=>{if(R.pc===pc)estado(pc);});
     const o=await api('api/radio/escuchar',{sesion:ses,video:false});if(R.sesion!==ses)return;
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});await pc.setLocalDescription(await pc.createAnswer());
     await api('api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
@@ -56,6 +69,8 @@ async function check(){if(!R.on)return;let s;try{s=await api('api/radio/estado')
   if(!s?.on){dot.hidden=true;$('#rChat').hidden=true;if(R.sesion)drop();R.info=null;
     setNow('📻 Radio CUBAS TV','La radio no está al aire ahora','Te avisamos aquí apenas empiece. Mientras, puedes volver a tu música.');say('⏳ Esperando que empiece la radio en vivo…',false);return;}
   dot.hidden=false;$('#rChat').hidden=false;R.info=s;paint();bloqueo();
+  if(R.rel?.ses===s.sesion)return;
+  if(s.sesion!==R.sesion&&viva()&&!R.el.paused&&R.el.srcObject){relevo(s.sesion);return;}
   if(s.sesion!==R.sesion){drop();R.sesion=s.sesion;R.tries=0;join();}}
 function setOn(on,save=true){R.on=on;btn.setAttribute('aria-pressed',on);body.classList.toggle('radio-mode',on);panel.hidden=!on;if(save)try{localStorage.setItem(KEY,on?'1':'0');}catch{}
   btn.title=on?'Radio activada · toca para volver a tu música':'Escuchar la radio en vivo de CUBAS TV';
@@ -67,7 +82,7 @@ $('#rOff').addEventListener('click',()=>setOn(false));
 $('#rChat')?.addEventListener('click',()=>window.RadioChat?.open({origen:'music'}));
 play.addEventListener('click',()=>{if(!R.el.srcObject){if(R.sesion)join();return;}
   if(R.el.paused){pausa=false;vol();R.el.play().then(()=>{play.textContent='⏸';say('🔊 Escuchando la radio en vivo.',true);},()=>say('Toca otra vez ▶ para escuchar.',true));}
-  else{pausa=true;R.el.pause();play.textContent='▶';say('Radio en pausa. Toca ▶ para seguir.',true);}});
+  else{pausa=true;relFin();R.el.pause();play.textContent='▶';say('Radio en pausa. Toca ▶ para seguir.',true);}});
 /* Si con la radio activada alguien pone su música, la radio se apaga para no sonar las dos */
 au.addEventListener('play',()=>{if(R.on)setOn(false);});
 /* Al encender la pantalla o volver el internet: si el celular la había callado, sigue sola */

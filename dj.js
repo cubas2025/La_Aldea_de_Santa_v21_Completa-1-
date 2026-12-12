@@ -295,6 +295,7 @@ if(ch)ch.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;const n=
   if(d.t==='estado'&&d.tv&&!d.mudo&&d.snd){TV.visto=n;if(RT.id&&d.djr===RT.id)TV.djr=n;negro=!!d.rz?.ftb;}
   else if(d.t==='hola'){hostHab=d.control&&d.hablar?n+2500:0;if(Number.isFinite(+d.duck))hostDk=Math.max(.02,Math.min(1,+d.duck));}
   else if(d.t==='cmd'&&d.cmd==='disparo')cunaH=n+5000;
+  else if(d.t==='cmd'&&d.cmd==='dj-soltar'){if(ctx&&alAire())$('#soltar').click();}   // otro locutor tomó el mando
   else if(d.t==='cmd'&&d.cmd==='ftb')negro=!!d.on;
   else if(d.t==='radio-tab')TV.tab=d.on?n:0;
   else if(d.t==='djrtc'&&d.tv)rtcMsg(d);};
