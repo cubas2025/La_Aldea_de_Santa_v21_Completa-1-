@@ -101,7 +101,7 @@ export async function ytChat(env, url) {
 /* ---------- 📻 Radio en vivo (Cloudflare Realtime SFU) ----------
    La consola del creador envía UNA señal de audio (su música + su voz) y Cloudflare la reparte a cada oyente.
    Nada se guarda: Realtime solo reenvía el audio en el momento.
-   - POST /api/radio/publicar  {sdp, tracks:[{mid,name:'radio'|'video'}]} → solo el creador (Supabase es_admin()). Devuelve {sesion, sdp}.
+   - POST /api/radio/publicar  {sdp, tracks:[{mid,name:'radio'|'video'}]} → el creador o un locutor (Supabase es_locutor()). Devuelve {sesion, sdp}.
    - POST /api/radio/escuchar  {sesion, video?} → cualquiera que esté en la página En vivo. Devuelve {sesion, sdp (oferta)}.
    - POST /api/radio/responder {sesion, sdp} → el oyente responde la oferta. */
 const RT_BASE = 'https://rtc.live.cloudflare.com/v1/apps/';
@@ -131,6 +131,13 @@ async function sbIsAdmin(env, url, token) {
   const c = await supabaseCfg(env, url);
   const r = await fetch(c.url + '/rest/v1/rpc/es_admin', { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }).catch(() => null);
   return !!r?.ok && (await r.json().catch(() => false)) === true;
+}
+/* 🎙 Creador o locutor (Pase Mágico de regalo). Sin el SQL de locutores, solo el creador. */
+async function sbIsLocutor(env, url, token) {
+  const c = await supabaseCfg(env, url);
+  const r = await fetch(c.url + '/rest/v1/rpc/es_locutor', { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (r?.ok) return (await r.json().catch(() => false)) === true;
+  return sbIsAdmin(env, url, token);
 }
 async function rt(env, path, method = 'POST', body) {
   const r = await fetch(RT_BASE + encodeURIComponent(env.RT_APP_ID) + path, {
@@ -195,9 +202,9 @@ export async function radioApi(request, env, url, path) {
   if (!body) return [{ error: 'Datos no válidos.' }, 400];
   try {
     if (path === '/api/radio/publicar') {
-      // Escuchar no pide cuenta (a la página En vivo ya se entra con el correo); transmitir, solo el creador.
-      if (!await sbUser(env, url, token)) return [{ error: 'Tu sesión de creador venció: entra otra vez a /admin.', reason: 'login' }, 401];
-      if (!await sbIsAdmin(env, url, token)) return [{ error: 'Solo el creador puede transmitir la radio.' }, 403];
+      // Escuchar no pide cuenta (a la página En vivo ya se entra con el correo); transmitir, el creador o un locutor (Pase Mágico de regalo).
+      if (!await sbUser(env, url, token)) return [{ error: 'Tu sesión venció: entra otra vez con tu correo y vuelve a abrir la consola.', reason: 'login' }, 401];
+      if (!await sbIsLocutor(env, url, token)) return [{ error: 'Solo el creador o un locutor con Pase Mágico puede transmitir la radio.' }, 403];
       const list = Array.isArray(body.tracks) ? body.tracks : [{ mid: body.mid, name: 'radio' }];
       if (typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || !list.length || list.length > 2
         || list.some(x => !/^[\w-]{1,16}$/.test(String(x?.mid ?? '')) || !['radio', 'video'].includes(x?.name))) return [{ error: 'Datos no válidos.' }, 400];

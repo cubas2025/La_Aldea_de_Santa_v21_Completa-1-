@@ -8,7 +8,7 @@ const list=$('#rdMsgs'),stx=$('#rdMsgSt'),badge=$('#rdMsgN'),btn=$('#radioBtn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],seen=new Set(),first=true,busy=false,okDb=true,ding=null;
 async function sb(){const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');
-  if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador para leer los mensajes.');return db.adminClient();}
+  return db.locutorClient();}
 function beep(){try{ding=ding||new AudioContext();const o=ding.createOscillator(),g=ding.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,ding.currentTime);
   g.gain.exponentialRampToValueAtTime(.15,ding.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ding.currentTime+.35);o.connect(g).connect(ding.destination);o.start();o.stop(ding.currentTime+.4);}catch{}}
 function paint(){const nuevos=rows.filter(r=>r.estado==='nuevo').length;

@@ -78,7 +78,8 @@ async function refresh(){
   const {data,error}=await sb.rpc('mi_acceso');
   const who=(u.email||'').toLowerCase()||(u.phone?'+'+String(u.phone).replace(/\D/g,''):'');
   if(error||!data){setState({email:who,creado:u.created_at,admin:false,vence:null,offset:0});return;}
-  setState({email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  let loc=!!data.admin;if(!loc){try{const r=await sb.rpc('es_locutor');loc=r.data===true;}catch{}}   // 🎙 locutor: Pase Mágico de regalo
+  setState({locutor:loc,email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
 }
 /* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
 async function useDownload(tipo,reto=false){
@@ -157,7 +158,7 @@ function sendFormHtml(){
 }
 function panelHtml(){
   if(!configured)return '<p class="fine">El inicio de sesión con correo se activará pronto.</p>';
-  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
+  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}${st.locutor?'<p class="ac-status ac-ok">🎙 <strong>Locutor de CUBAS TV</strong>: puedes transmitir la radio desde la consola.</p><p><a class="button gold small" href="consola.html" target="_blank" rel="noopener">🎙 Abrir la consola de locutor</a></p>':''}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
   if(codeSent){
     const phone=isPhone(pendingEmail);
     const help=phone?'<p class="fine">El SMS puede tardar hasta un minuto.</p>':'<p class="fine">Revisa también la carpeta de spam o promociones. ¿Te llegó un botón «Confirmar» en vez de números? Ábrelo <strong>en este mismo celular o computadora</strong> y entrarás igual.</p>';

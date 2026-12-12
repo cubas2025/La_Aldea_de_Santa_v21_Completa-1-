@@ -23,8 +23,8 @@ $('#rdMic').checked=LS('mic')!=='0';$('#rdMic').addEventListener('change',e=>{LS
 $('#rdMicV').value=LS('micV')||'100';$('#rdMicV').addEventListener('input',e=>{LS('micV',e.target.value);if(R.micG&&$('#rdMic').checked)R.micG.gain.value=+e.target.value/100;});
 $('#rdSysV').value=LS('sysV')||'100';$('#rdSysV').addEventListener('input',e=>{LS('sysV',e.target.value);if(R.sysG)R.sysG.gain.value=+e.target.value/100;});
 
-async function adminClient(){const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');
-  if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador: solo el creador puede transmitir la radio.');return db.adminClient();}
+/* El creador (sesión de /admin) o un locutor con Pase Mágico de regalo (sesión de la web) */
+async function adminClient(){const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');return db.locutorClient();}
 const title=()=>{const t=($('#song')?.textContent||'').trim();return t&&t!=='—'?t.slice(0,140):'CUBAS TV Radio';};
 const prog=()=>($('#rdProg').value.trim()||'Radio CUBAS TV').slice(0,60),host=()=>($('#rdHost').value.trim()||'cubas.ia').slice(0,40);
 /* radio_titulo lleva la canción, el programa, el locutor y si habla (sin cambiar Supabase). */
@@ -36,7 +36,9 @@ $('#rdToTv').checked=LS('toTv')!=='0';$('#rdToMusic').checked=LS('toMusic')!=='0
 ['#rdToTv','#rdToMusic'].forEach(q=>$(q).addEventListener('change',e=>{LS(q==='#rdToTv'?'toTv':'toMusic',e.target.checked?'1':'0');$('.rd-dest').classList.remove('need');destTxt();
   if(R.on&&!toTv()&&!toMusic()){e.target.checked=true;LS(q==='#rdToTv'?'toTv':'toMusic','1');destTxt();st('Al aire tiene que quedar al menos un destino. Para terminar usa «⏹ Terminar radio».',true);return;}upNow();}));
 async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:info(),radio_hasta:new Date(Date.now()+60000).toISOString(),radio_video:!!R.vid}:{radio_sesion:'',radio_hasta:null,radio_video:false};
-  const {error}=await c.from('transmision').update(v).eq('id',1);if(error)throw error;}
+  const r=await c.rpc('radio_estado',{p_sesion:v.radio_sesion,p_titulo:v.radio_titulo??'',p_hasta:v.radio_hasta,p_video:v.radio_video});
+  if(!r.error)return;
+  const {error}=await c.from('transmision').update(v).eq('id',1);if(error)throw r.error.code==='PGRST202'?error:r.error;}   // sin el SQL de locutores: como antes (solo el creador)
 /* El navegador elige la mejor calidad de Opus: estéreo y 128 kbps (como una radio por internet). */
 const stereo=sdp=>sdp.replace(/a=fmtp:(\d+) (.*)\r\n/g,(m,pt,p)=>/opus/i.test((sdp.match(new RegExp('a=rtpmap:'+pt+' ([^/]+)'))||[])[1]||'')?`a=fmtp:${pt} ${p.replace(/;?(stereo|sprop-stereo|maxaveragebitrate)=[^;]*/g,'')};stereo=1;sprop-stereo=1;maxaveragebitrate=128000\r\n`:m);
 
@@ -51,7 +53,7 @@ async function start(){
   try{R.ac=new AudioContext({latencyHint:'playback'});R.ac.resume().catch(()=>{});}catch{R.ac=null;}
   try{
     const c=await adminClient();
-    const tok=(await c.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Tu sesión de creador venció: entra otra vez a /admin.');
+    const tok=(await c.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Tu sesión venció: entra otra vez con tu correo y vuelve a abrir la consola.');
     const AUD={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
     if(MODE==='video'){
       const C=window.CONSOLA;
@@ -125,7 +127,7 @@ $('#rdProg').addEventListener('input',e=>{e.target.classList.remove('need');upNo
 $('#rdMic').addEventListener('change',upNow);
 const songEl=document.getElementById('song');let lastSong=title();if(songEl)new MutationObserver(()=>{const t=title();if(t!==lastSong){lastSong=t;upNow();}}).observe(songEl,{childList:true,characterData:true,subtree:true});   // cambia la canción → la web lo ve al instante
 $('#rdGo').addEventListener('click',start);$('#rdStop').addEventListener('click',stop);
-addEventListener('pagehide',()=>{if(!R.on)return;const db=window.ALDEA_DB;db?.adminClient?.().then(c=>c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1)).catch(()=>{});});
+addEventListener('pagehide',()=>{if(!R.on)return;const db=window.ALDEA_DB;db?.locutorClient?.().then(c=>c.rpc('radio_estado',{p_sesion:'',p_titulo:'',p_hasta:null,p_video:false}).then(r=>{if(r.error)return c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1);})).catch(()=>{});});
 paint();
 window.RADIO_APP={start,stop,get on(){return R.on;}};
 })();

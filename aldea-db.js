@@ -264,6 +264,23 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
 /* Token de la cuenta con la que se inició sesión en la web (aldea-cuenta.js la guarda con la clave «aldea-cuenta»).
    Si no hay, sirve la sesión del creador (/admin). Lo usa la radio en vivo para comprobar que quien escucha tiene cuenta. */
 let userPromise=null;
+/* 🎙 Locutor: el creador (sesión de /admin) o quien activó con su correo uno de los 10 Pases Mágicos de regalo
+   (sesión de la web en este navegador). Devuelve el cliente con el que la consola transmite y lee los mensajes. */
+let locMemo=null;
+async function locutorClient(){
+  if(locMemo&&Date.now()-locMemo.t<60000)return locMemo.c;
+  if(await adminVerified().catch(()=>false)){const c=await adminClient();locMemo={c,t:Date.now(),who:'admin'};return c;}
+  await client();
+  let raw=null;try{raw=localStorage.getItem('aldea-cuenta');}catch{}
+  if(!raw)throw new Error('Entra primero a la web con tu correo (botón «Entrar») en este navegador y vuelve a abrir la consola.');
+  if(!userPromise)userPromise=Promise.resolve(window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:'aldea-cuenta',autoRefreshToken:false,detectSessionInUrl:false}}));
+  const c=await userPromise;const s=(await c.auth.getSession()).data.session;
+  if(!s)throw new Error('Tu sesión venció: entra otra vez a la web con tu correo y vuelve a abrir la consola.');
+  const {data,error}=await c.rpc('es_locutor');
+  if(error)throw new Error('Falta activar los locutores: ejecuta supabase/actualizacion-locutores.sql en Supabase.');
+  if(data!==true)throw new Error('Tu cuenta no tiene un Pase Mágico de locutor. Pídele al creador que te envíe uno.');
+  locMemo={c,t:Date.now(),who:s.user?.email||'locutor'};return c;}
+async function locutorName(){try{await locutorClient();return locMemo?.who||'';}catch{return '';}}
 async function userToken(){
   try{
     await client();
@@ -274,7 +291,7 @@ async function userToken(){
     if(has('aldea-admin')){const t=(await (await adminClient()).auth.getSession()).data.session?.access_token;if(t)return t;}
   }catch{}
   return '';}
-window.ALDEA_DB={userToken,configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={locutorClient,locutorName,userToken,configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;
