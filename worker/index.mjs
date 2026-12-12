@@ -112,7 +112,9 @@ async function supabaseCfg(env, url) {
   if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) return (sbCfg = { url: env.SUPABASE_URL.replace(/\/$/, ''), key: env.SUPABASE_ANON_KEY });
   const r = await env.ASSETS.fetch(new Request(url.origin + '/supabase-config.js'));
   const t = await r.text();
-  const u = (t.match(/url:\s*['"]([^'"]+)['"]/) || [])[1], k = (t.match(/anonKey:\s*['"]([^'"]+)['"]/) || [])[1];
+  // Solo el objeto real (el comentario de arriba también dice «url:» y «anonKey:»).
+  const obj = (t.match(/ALDEA_SUPABASE\s*=\s*\{([\s\S]*?)\}/) || [])[1] || '';
+  const u = (obj.match(/url:\s*['"](https:\/\/[^'"\s]+)['"]/) || [])[1], k = (obj.match(/anonKey:\s*['"]([^'"\s]{20,})['"]/) || [])[1];
   if (!u || !k) throw new Error('supabase');
   return (sbCfg = { url: u.replace(/\/$/, ''), key: k });
 }
