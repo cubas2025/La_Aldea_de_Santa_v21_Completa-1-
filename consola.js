@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 if(!window.BroadcastChannel){document.body.innerHTML='<p style="padding:20px">Este navegador no sirve para la consola. Usa Edge o Chrome actualizados.</p>';return;}
 const ch=new BroadcastChannel('aldea-conductor');
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-consola-'+k);localStorage.setItem('aldea-consola-'+k,v);}catch{}return null;};
-const S={control:false,manual:false,autoOn:true,autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:(LS('n1')==null||LS('n1')==='cubas.ia')?'':LS('n1'),n2:LS('n2')??'',logo:LS('rlogo')!=='0',cx:+(LS('cx')??2),cy:+(LS('cy')??49),cw:+(LS('cw')??38)};
+const S={control:false,manual:false,autoOn:localStorage.getItem('aldea-consola-vozDet')==='1',autoT:0,narra:false,lay:'',d1:LS('cam1')||'',d2:LS('cam2')||'',mirror:LS('mirror')!=='0',rot:LS('rot')!=='0',n1:(LS('n1')==null||LS('n1')==='cubas.ia')?'':LS('n1'),n2:LS('n2')??'',logo:LS('rlogo')!=='0',cx:+(LS('cx')??2),cy:+(LS('cy')??49),cw:+(LS('cw')??38)};
 let seen=0,paused=false,lista=[],srcs=[],cur=-1,pide=true,last=null;
 const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
 const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB='auto';
@@ -99,7 +99,9 @@ const talk=$('#talk');
 talk.addEventListener('pointerdown',()=>{S.manual=true;});['pointerup','pointerleave','pointercancel'].forEach(t=>talk.addEventListener(t,()=>{S.manual=false;}));
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,select,button')){e.preventDefault();S.manual=true;}});
 addEventListener('keyup',e=>{if(e.code==='Space')S.manual=false;});
-$('#auto').addEventListener('change',e=>{S.autoOn=e.target.checked;if(S.autoOn)micOn();});
+$('#auto').checked=S.autoOn;
+$('#auto').addEventListener('change',e=>{S.autoOn=e.target.checked;try{localStorage.setItem('aldea-consola-vozDet',S.autoOn?'1':'0');}catch{}if(S.autoOn)micOn();else micOff();});
+function micOff(){try{micS?.getTracks().forEach(t=>t.stop());}catch{}micS=null;clearInterval(meterT);}
 $('#narra').addEventListener('change',e=>{S.narra=e.target.checked;hola();});
 /* Detección de voz con el micrófono (no se transmite: solo mide el nivel) */
 let micS=null,meterT=0;
@@ -294,7 +296,7 @@ async function wxFind(){const q=$('#wxQ').value.trim();const ol=$('#wxRes');if(q
   catch{ol.innerHTML='<li>No se pudo buscar. Revisa tu internet.</li>';}}
 $('#wxFind').addEventListener('click',wxFind);$('#wxQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wxFind();}});
 let wxAutoT=0;setInterval(()=>{if(!$('#wxAuto').checked||!S.control){wxAutoT=Date.now();return;}if(Date.now()-wxAutoT>=(+$('#wxMin').value||15)*60e3){wxAutoT=Date.now();wxGo(true);}},5000);
-paint();devs().catch(()=>{});micOn();
+paint();devs().catch(()=>{});if(S.autoOn)micOn();   // 🎙 la detección de voz solo se activa si marcas la casilla (se recuerda en este dispositivo)
 /* 🔈 Sin ventana de transmisión, la consola suena sola (como Winamp): OBS la capta con «Audio del escritorio».
    En cuanto abres la ventana de transmisión, lo que pongas suena allí y se ve en pantalla. */
 function tvOk(){return Date.now()-seen<6000;}
