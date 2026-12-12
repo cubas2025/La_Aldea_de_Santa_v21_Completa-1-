@@ -73,9 +73,9 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
 function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,(radioLive?0:1)*base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*extK*(rzMute?0:1)*mediaDuck));}
-let extK=1,extCt=0,extDur=0,extAt=0,bgVivo=false,extRel=performance.now();const extNow=()=>Date.now()<extDJ;
+let extK=1,extCt=0,extDur=0,extAt=0,bgVivo=false,extRel=performance.now();let soloH=0;const djExt=()=>Date.now()<extDJ,extNow=()=>djExt()||Date.now()<soloH;   // soloH: la consola tiene su propia canción sonando
 let dispDuck=1,extDJ=0,extTitle='',rzMute=0,mediaDuck=1;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
-bg.addEventListener('playing',()=>{bgVivo=true;});bg.addEventListener('pause',()=>{bgVivo=false;});
+bg.addEventListener('playing',()=>{bgVivo=true;$('#yt-tap')?.remove();});bg.addEventListener('pause',()=>{bgVivo=false;});
 /* La entrada y la salida de la Mesa DJ son suaves (1 s y 2 s) y la canción del canal espera en pausa donde quedó */
 setInterval(()=>{const n=performance.now(),dt=(n-extRel)/1000;extRel=n;const on=extNow(),m=on?0:1;
   if(extK!==m){extK=on?Math.max(0,extK-dt):Math.min(1,extK+dt/2);vol();}
@@ -2152,7 +2152,8 @@ addEventListener('mousemove',showControls);addEventListener('touchstart',showCon
 function enableSound(){
   if(SILENCIO)return;
   soundOn=true;
-  musicPlay().then(()=>{$('#yt-start').hidden=true;$('#yt-note').textContent='';showControls();tell('sound-on');}).catch(()=>{$('#yt-start').hidden=false;$('#yt-note').textContent=X[lang].blocked;tell('sound-blocked');tapToStart();});
+  musicPlay().then(()=>{$('#yt-start').hidden=true;$('#yt-note').textContent='';showControls();tell('sound-on');}).catch(e=>{if(e?.name==='AbortError'){$('#yt-start').hidden=true;return;}   // solo cambió de canción: no está bloqueado
+    $('#yt-start').hidden=false;$('#yt-note').textContent=X[lang].blocked;tell('sound-blocked');tapToStart();});
   if(mode==='lista'||mode==='nochebuena')namer?.setSound(true);
   if(isEp()){video.muted=false;video.play().catch(()=>{});}
 }
@@ -2252,6 +2253,8 @@ const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.
   hora:{f:'hora.mp3',voz:()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
     const H=+p.find(x=>x.type==='hour').value%24,M=+p.find(x=>x.type==='minute').value,d=hDicha(H,M,true);return `En CUBAS TV ${d.art==="la"?"es":"son"} ${d.art} ${d.txt}, hora de Perú.`;}}};
 let dispAud=null;
+/* La canción que sonaba en la consola sigue aquí en el mismo segundo */
+function desde(d){if(!(+d.desde>0))return;soloH=0;extK=1;const t0=performance.now();bg.addEventListener('loadedmetadata',()=>{bg.currentTime=Math.min(+d.desde+(performance.now()-t0)/1000,Math.max(0,bg.duration-1));},{once:true});}
 function disparo(k){const D=DISPAROS[k];try{dispAud?.pause();}catch{}
   const a=new Audio('assets/en-vivo/disparos/'+D.f);dispAud=a;a.volume=SILENCIO?0:Math.min(1,.55+musicLevel*.45);
   dispDuck=.25;vol();const fin=()=>{if(dispAud===a){dispDuck=1;vol();}};a.addEventListener('ended',fin);a.addEventListener('error',fin);
@@ -2274,11 +2277,11 @@ function onCmd(d){
   /* 🎧 Locutor: el presentador pasa la música como en la radio */
   else if(d.cmd==='dj-next'){load(bgI+1);musicPlay().catch(()=>{});}
   else if(d.cmd==='dj-prev'){load(bgI-1);musicPlay().catch(()=>{});}
-  else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);musicPlay().catch(()=>{});}
+  else if(d.cmd==='dj-song'&&Number.isInteger(d.i)&&d.i>=0&&d.i<seq.length){load(d.i);desde(d);const t=seq[d.i].title,p=musicPlay();if(d.pase)p.then(()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-ok',title:t})).catch(()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:t,why:'bloqueo'}));else p.catch(()=>{});}
   else if(d.cmd==='dj-pause'){wanted=false;bg.pause();}
   else if(d.cmd==='dj-file'&&d.file instanceof Blob&&!d.file.size)hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:String(d.title||''),why:'vacio'});
   else if(d.cmd==='dj-file'&&d.file instanceof Blob){djDrop();clearInterval(fundeT);fundeK=1;dj={title:String(d.title||'Canción').slice(0,120),url:URL.createObjectURL(d.file)};
-    bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;musicPlay().then(()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-ok',title:dj?.title||''})).catch(e=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:dj?.title||'',why:e?.name==='NotAllowedError'?'bloqueo':'formato'}));}
+    bg.src=dj.url;bgLoaded=Math.max(bgLoaded,0);fade=0;$('#yt-music').textContent=`${X[lang].playing} ${dj.title}`;desde(d);musicPlay().then(()=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-ok',title:dj?.title||''})).catch(e=>hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'dj-err',title:dj?.title||'',why:e?.name==='NotAllowedError'?'bloqueo':'formato'}));}
   else if(d.cmd==='dj-play')musicPlay().catch(()=>{});
   else if(d.cmd==='dj-stop'){wanted=false;clearInterval(fundeT);fundeK=1;bg.pause();try{bg.currentTime=0;}catch{}}
   else if(d.cmd==='dj-seek'&&Number.isFinite(+d.t)){try{bg.currentTime=Math.max(0,+d.t);}catch{}}
@@ -2422,7 +2425,7 @@ async function hostCam(){
   R.classList.toggle('on-cam',!!cp);if(cp)Object.assign(R.style,{left:(cp.x+22)+'px',bottom:(cp.H-cp.y-cp.h+22)+'px',top:'auto'});else R.style.left=R.style.bottom=R.style.top='';
   stage.classList.toggle('cam-multi',lay==='multi');
   if(lay==='multi'){box.hidden=true;multiPaint(c);if(camKey!=='multi'){camKey='multi';box.querySelector('.c1').srcObject=box.querySelector('.c2').srcObject=null;}return;}
-  multiOff();
+  multiOff();multiPre(CONDUCTOR.on?CONDUCTOR.cam?.mc:null);
   const k=lay?`${lay}|${c.d1||''}|${c.d2||''}`:'';if(k===camKey)return;camKey=k;
   const v1=box.querySelector('.c1'),v2=box.querySelector('.c2'),msg=box.querySelector('.yt-cam-msg');msg.textContent='';
   if(!lay){v1.srcObject=v2.srcObject=null;camStopAll();CONDUCTOR.camErr='';return;}
@@ -2467,7 +2470,11 @@ function multiPaint(c){const mc=c.mc||{},ly=ML[c.esc]?c.esc:'c1',vert=stage.clas
   for(const [sl,x,y,w,h] of L){const el=box.querySelector(`.mt[data-s="${sl}"]`);Object.assign(el.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});el.classList.add('on');if(w<100||h<100)el.classList.add('win');}
   if(ly==='lado'||ly==='mosaico')box.querySelectorAll('.mt.win').forEach(el=>el.classList.add('tile'));else box.querySelectorAll('.mt').forEach(el=>el.classList.remove('tile'));
   camStopAll(keep);mediaPaint();}
-function multiOff(){if(!multiBox||multiBox.hidden)return;multiBox.hidden=true;multiBox.querySelectorAll('.mt[data-s^="c"]').forEach(el=>{el._k='';el.querySelector('.ms').innerHTML='';});mediaPaint();}
+function multiOff(){if(!multiBox||multiBox.hidden)return;multiBox.hidden=true;mediaPaint();}
+/* Los celulares por enlace se conectan antes de salir al aire: al elegirlos aparecen al instante. Los que llevan audio no
+   (se oirían sin estar en pantalla). */
+function multiPre(mc){const cams=Array.isArray(mc?.cams)?mc.cams.slice(0,4):[],pre=s=>s?.t==='ninja'&&!s.aud;if(!multiBox&&!cams.some(pre))return;
+  [...multiEl().querySelectorAll('.mt[data-s^="c"]')].forEach((el,i)=>{const s=cams[i],k=pre(s)?JSON.stringify([s.t,s.nid||'',false]):'';if((el._k||'')===k)return;el._k=k;el.querySelector('.ms').innerHTML=k?srcInner(s,i):'';});}
 /* Ventana de imagen o video */
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:'';}
 function mediaPaint(){if(!multiBox)return;const mm=multiBox.querySelector('.mm'),ms=mm.querySelector('.ms'),shown=!multiBox.hidden&&mm.classList.contains('on');
@@ -2506,7 +2513,7 @@ async function djrMsg(d){const di=(k,x)=>hostCh.postMessage({t:'djrtc',k,id:d.id
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
   const msg={tv:TVID,mudo:SILENCIO,t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100),djr:djrOk()?DR.id:''};
-  if(extNow())Object.assign(msg,{ext:true,song:extTitle,local:false,i:-1,ct:extCt+(Date.now()-extAt)/1000,dur:extDur,paused:false});
+  if(djExt())Object.assign(msg,{ext:true,song:extTitle,local:false,i:-1,ct:extCt+(Date.now()-extAt)/1000,dur:extDur,paused:false});
   if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
   if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
     msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||'',m:x.modo}));}catch{}}
@@ -2515,7 +2522,7 @@ function hostState(force){
 if(!EMBED&&window.BroadcastChannel&&!REC){
   hostCh=new BroadcastChannel('aldea-conductor');
   hostCh.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;
-    if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.dj=d.dj!==false;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
+    if(d.t==='hola'){CONDUCTOR.last=Date.now();if(d.solo){if(!soloH&&bg.currentTime<2){extK=0;vol();}soloH=Date.now()+4000;}else soloH=0;CONDUCTOR.narra=!!d.narra;CONDUCTOR.dj=d.dj!==false;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
       const dk=Number.isFinite(+d.duck)?Math.max(0,Math.min(1,+d.duck)):.22;CONDUCTOR.duckTo=dk;
       const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;if(h&&!CONDUCTOR.narra)hush();}
       const hd=CONDUCTOR.hablar?dk:1;if(hd!==hostDuck&&!webLive&&!radioLive){hostDuck=hd;vol();}
@@ -2523,6 +2530,7 @@ if(!EMBED&&window.BroadcastChannel&&!REC){
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
     else if(d.t==='djrtc'&&!d.tv||d.t==='djrtc'&&d.k==='con')djrMsg(d);
     else if(d.t==='quien')hostState(true);};
+  hostCh.postMessage({t:'tv-hola'});addEventListener('pagehide',()=>hostCh.postMessage({tv:TVID,mudo:SILENCIO,t:'adios'}));
   setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);if(extDJ&&Date.now()>extDJ){extDJ=0;extTitle='';}hostState(false);},1000);
 }
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});

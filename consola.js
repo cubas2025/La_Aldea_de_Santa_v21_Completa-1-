@@ -13,7 +13,7 @@ let seen=0,paused=false,lista=[],srcs=[],cur=-1,pide=true,last=null;
 const mmss=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
 const hablar=()=>HAB!=='manual'&&(S.manual||(S.autoOn&&performance.now()-S.autoT<900));let HAB='auto';
 const duckV=()=>Math.max(0,Math.min(100,+($('#duck')?.value??22)))/100;
-function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,pide,duck:duckV(),
+function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra:S.narra,dj:$('#djOn')?.checked!==false,solo:soloOn&&!solo.paused&&!pasando,pide,duck:duckV(),
   cam:{on:!!S.lay,layout:S.lay,esc:S.esc||'c1',mc:S.mc||null,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
@@ -22,13 +22,16 @@ let PRI='';const TVS={};let extDJ=null;   // 🎚 Mesa DJ al aire
 function oaSet(c,t){const oa=document.getElementById('onair');if(!oa)return;if(oa.className!==c)oa.className=c;if(oa.textContent!==t)oa.textContent=t;}
 ch.onmessage=e=>{const d=e.data;
   if(d?.tv){const n=Date.now();TVS[d.tv]={t:n,mudo:!!d.mudo};const P=TVS[PRI];if(!P||n-P.t>5000||(P.mudo&&!d.mudo))PRI=d.tv;if(d.tv!==PRI)return;}
+  if(d?.t==='tv-hola'){hola();return;}   // se abrió una transmisión: sabe enseguida si aquí ya suena una canción
+  if(d?.t==='adios'){seen=0;PRI='';delete TVS[d.tv];rescate();return;}
   if(d?.t==='media'||d?.t==='media-fin'||d?.t==='media-err'){document.dispatchEvent(new CustomEvent('consola-media',{detail:d}));return;}
+  if(d?.t==='dj-ok'&&pasando){paseFin(true);return;}if(d?.t==='dj-err'&&pasando){paseFin(false);return;}
   if(d?.t==='dj-ok'){clearTimeout(djWait);aviso(`▶ Suena «${d.title}» en la transmisión.`);return;}
   if(d?.t==='dj-err'){clearTimeout(djWait);aviso(d.why==='bloqueo'?'🔇 La ventana de transmisión no tiene permiso de sonido: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Luego vuelve a tocar la canción.':d.why==='vacio'?`⚠️ «${d.title}» llegó vacía. Vuelve a abrir la carpeta.`:`⚠️ La transmisión no pudo reproducir «${d.title}»: el formato no es compatible. Prueba con MP3 o M4A.`,true);return;}
   if(d?.t==='cmd'&&d.cmd==='dj-ext'){extDJ=d.on?{t:String(d.title||'Mesa DJ'),ct:+d.ct||0,dur:+d.dur||0,at:Date.now()}:null;if(d.on&&soloOn){soloStop();aviso('🎚 La Mesa DJ está al aire: detuve la canción de la consola para que no suenen dos a la vez.');}return;}
-  if(d?.t==='fin'){next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
-  if(soloOn&&d.song&&!d.paused)soloStop();
-  render(d);};
+  if(d?.t==='fin'){next();return;}if(!d||d.t!=='estado')return;seen=Date.now();tvSnd=d.snd!==false;tvVivo=true;
+  if(d.srcs)srcs=d.srcs;if(soloOn){if(tvSnd)pase(d);Object.assign(d,soloEst());}
+  last=d;render(d);};
 function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('consola-estado',{detail:d}));
   if(d.lista){lista=d.lista;srcs=d.srcs||srcs;sysList();qList();}if(d.i!==cur){cur=d.i;sysList();}paused=!!d.paused;
   const songKey=d.local?'m:'+d.song:d.src?'u:'+d.src:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
@@ -155,7 +158,7 @@ $('#n2').addEventListener('input',e=>{S.n2=e.target.value;LS('n2',S.n2);hola();}
 $('#rot').addEventListener('change',e=>{S.rot=e.target.checked;LS('rot',S.rot?'1':'0');hola();});
 /* Música y programa */
 const cmdTV=(c,x={})=>ch.postMessage({t:'cmd',cmd:c,...x});
-const cmd=(c,x={})=>{if(!tvOk()&&soloCmd(c,x))return;cmdTV(c,x);};
+const cmd=(c,x={})=>{if((soloOn||!tvOk()||!tvSnd)&&soloCmd(c,x)&&!(c==='musicvol'&&tvOk()))return;cmdTV(c,x);};
 $$('[data-dj]').forEach(b=>b.addEventListener('click',()=>cmd(b.dataset.dj)));
 $('#pp').addEventListener('click',()=>{if(!last?.song){if(!S.control){S.control=true;paint();hola();}next();return;}cmd(paused?'dj-play':'dj-pause');});
 /* 🎧 Radio: cola + música del sistema + música de la laptop (como SAM Broadcaster / Winamp) */
@@ -190,7 +193,8 @@ function nxPanel(){const x=Q[0],du=x&&durOf(x);
   let t2=0;$('#nxMore').innerHTML=Q.slice(1,4).map((y,k)=>`<li><b>DESPUÉS</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>4?`<li><b></b><span class="muted">y ${Q.length-4} más en la lista</span></li>`:'');
   $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:'La lista está vacía: al terminar sigue la música del sistema';}
 async function playItem(x){if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}if(!S.control){S.control=true;paint();hola();}
-  if(!tvOk())return soloItem(x);
+  if(!tvOk()||!tvSnd)return soloItem(x);   // sin transmisión, o con su sonido apagado: suena aquí
+  if(soloOn||pasando){clearTimeout(paseT);pasando=false;soloStop();hola();}airM=x;
   if(x.k==='u'){const u=SYS[x.i]?.src,j=srcs.indexOf(u);if(j>=0)return cmdTV('dj-song',{i:j});
     try{const b=await fetch(u).then(r=>r.blob());return cmdTV('dj-file',{file:b,title:SYS[x.i].title});}catch{return;}}
   if(x.k==='s')cmd('dj-song',{i:x.i});else{const m=MINE[x.i];if(!m)return;try{const f=m.f||await m.h.getFile();aviso(`⏳ Cargando «${m.t}»…`);
@@ -327,17 +331,33 @@ const SYS=(()=>{const L=window.ALDEA_LIVE||{},seenS=new Set(),out=[];for(const [
 const solo=new Audio();solo.preload='auto';let soloOn=false,soloInfo=null,soloUrl='',soloFadeT=0;
 function soloStop(){soloOn=false;clearInterval(soloFadeT);solo.pause();if(soloUrl){URL.revokeObjectURL(soloUrl);soloUrl='';}soloInfo=null;}
 function soloVol(){solo.volume=Math.max(0,Math.min(1,(+$('#mvol').value||0)/100*(hablar()&&S.control?duckV():1)*(soloInfo?.k??1)));}
-async function soloItem(x){
+async function soloItem(x,desde=0){
   if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}
   try{let src,title=x.t;
     if(x.k==='m'){const m=MINE[x.i];if(!m)return;const f=m.f||await m.h.getFile();title=m.t;if(soloUrl)URL.revokeObjectURL(soloUrl);soloUrl=URL.createObjectURL(f);src=soloUrl;}
     else if(x.k==='u'){src=SYS[x.i]?.src;title=SYS[x.i]?.title;}
     else if(x.k==='s'){src=srcs[x.i];title=lista[x.i];}
-    if(!src)return;clearInterval(soloFadeT);soloInfo={t:title,src:x.k==='m'?'':src,local:x.k==='m',k:1};soloOn=true;solo.src=src;soloVol();
-    await solo.play();aviso(`🔈 Suena «${title}» aquí en la consola.`);sysList();
+    if(!src)return;clearInterval(soloFadeT);soloInfo={t:title,src:x.k==='m'?'':src,local:x.k==='m',k:1};soloOn=true;soloX=x;solo.src=src;soloVol();hola();
+    if(desde>0)solo.addEventListener('loadedmetadata',()=>{solo.currentTime=Math.min(desde,Math.max(0,solo.duration-1));},{once:true});
+    await solo.play();aviso(desde>0?`🔈 «${title}» sigue sonando aquí: la ventana de transmisión se cerró.`:`🔈 Suena «${title}» aquí en la consola.`);sysList();hola();
   }catch(e){aviso(`⚠️ No se pudo reproducir «${x.t}» (${e.name||e}). Prueba con MP3 o M4A.`,true);}
 }
 solo.addEventListener('ended',()=>{next();soloFading=false;});
+/* 🔁 Pase sin cortes: si abres la transmisión con una canción sonando aquí, la misma canción sigue allá en el mismo segundo;
+   recién cuando ya suena allá, se apaga aquí. Si la ventana se cierra, la canción vuelve a la consola. */
+let tvSnd=true,tvVivo=false,pasando=false,paseT=0,paseAt=0,soloX=null,airM=null;
+const soloEst=()=>({song:soloInfo?.t||'',local:!!soloInfo?.local,src:soloInfo?.src||'',i:-1,ct:solo.currentTime||0,dur:Number.isFinite(solo.duration)?solo.duration:0,paused:solo.paused,snd:true});
+async function pase(d){if(pasando||solo.paused||extDJ||!S.control||!d.on||Date.now()-paseAt<8000)return;paseAt=Date.now();
+  const inf=soloInfo,j=inf?.src?srcs.indexOf(inf.src):-1;let file=null;
+  if(j<0)try{file=await fetch(solo.src).then(r=>r.blob());}catch{return;}
+  if(!soloOn||soloInfo!==inf||pasando||solo.paused)return;
+  if(Number.isFinite(solo.duration)&&solo.duration-solo.currentTime<6)return;   // ya termina: la siguiente sale directo en la transmisión
+  pasando=true;airM=soloX;cmdTV(j>=0?'dj-song':'dj-file',{...(j>=0?{i:j}:{file,title:inf.t}),desde:solo.currentTime,pase:true});paseT=setTimeout(()=>paseFin(false),6000);}
+function paseFin(ok){clearTimeout(paseT);if(!pasando)return;if(!ok){pasando=false;hola();return;}
+  const t0=performance.now(),inf=soloInfo;clearInterval(soloFadeT);soloFadeT=setInterval(()=>{if(soloInfo!==inf){clearInterval(soloFadeT);return;}const k=Math.max(0,1-(performance.now()-t0)/500);inf.k=k;soloVol();if(k<=0){soloStop();pasando=false;hola();aviso(`📺 «${inf.t}» sigue en la ventana de transmisión.`);}},40);}
+function rescate(){if(!tvVivo)return;tvVivo=false;const L=last;if(soloOn){if(pasando)paseFin(false);return;}
+  if(!L?.song||L.paused||L.ext||L.solo||extDJ||!(S.control||window.RADIO_APP?.on))return;
+  if(L.local){if(airM)soloItem(airM,L.ct||0);}else if(srcs[L.i])soloItem({k:'s',i:L.i,t:L.song},L.ct||0);}
 let soloFading=false;
 function soloCmd(c,x){
   if(c==='disparo'){const f=CUNAS.includes(x.k)?x.k+'.mp3':'';const vz={id:'Estás viendo CUBAS TV. La aldea mágica.',cierre:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!',hora:'En CUBAS TV '+horaDicha()+', hora de Perú.'}[x.k];if(vz)setTimeout(()=>hablaLocal(vz),x.k==='id'?1200:x.k==='hora'?900:2500);if(f){const a=new Audio('assets/en-vivo/disparos/'+f);a.volume=.9;if(soloInfo){soloInfo.k=.3;soloVol();}a.onended=a.onerror=()=>{if(soloInfo){soloInfo.k=1;soloVol();}};a.play().catch(()=>{});}return true;}
@@ -351,7 +371,8 @@ function soloCmd(c,x){
   if(c==='dj-next'||c==='dj-prev'){if(!SYS.length)return true;const j=SYS.findIndex(t=>t.src===soloInfo?.src);const n=((j<0?0:j+(c==='dj-next'?1:-1))%SYS.length+SYS.length)%SYS.length;soloItem({k:'u',i:n,t:SYS[n].title});return true;}
   return false;
 }
-setInterval(()=>{if(extDJ&&Date.now()-extDJ.at>9000)extDJ=null;if(tvOk())return;if(soloOn)soloVol();
+setInterval(()=>{if(extDJ&&Date.now()-extDJ.at>9000)extDJ=null;if(!tvOk())rescate();if(soloOn&&!pasando)soloVol();
+  if(tvOk()){if(soloOn&&last)render(last=Object.assign({...last,lista:null,solo:false},soloEst()));return;}
   if(extDJ&&!soloOn){render({song:extDJ.t,ext:true,local:false,src:'',i:-1,ct:extDJ.ct+(Date.now()-extDJ.at)/1000,dur:extDJ.dur,paused:false,musica:+$('#mvol').value,on:S.control,snd:true,solo:true});return;}
   render({song:soloOn?soloInfo?.t||'':'',local:!!soloInfo?.local,src:soloInfo?.src||'',i:-1,ct:solo.currentTime||0,dur:Number.isFinite(solo.duration)?solo.duration:0,paused:!soloOn||solo.paused,musica:+$('#mvol').value,on:S.control,snd:true,solo:true});},300);
 $('#openTv').addEventListener('click',()=>window.open('en-vivo-youtube.html?obs=1&lang=es','santa-horizontal','popup=yes,width=1280,height=760'));

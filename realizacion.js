@@ -60,7 +60,7 @@ function srcHtml(x,big){if(!x)return '<div class="src blk"><b>Sin señal</b></di
   if(x.lay==='full')return `<div class="src"><video muted playsinline data-dev="${x.sw?'2':'1'}" class="${mir}"></video><span class="lbl">${x.e} ${esc(x.n)}</span></div>`;
   if(x.lay==='dos')return `<div class="src"><video muted playsinline data-dev="2"></video><video muted playsinline data-dev="1" class="mini${mir}"></video><span class="lbl">🎥 Dos cámaras</span></div>`;
   return `<div class="src" style="background:linear-gradient(135deg,${c})"><span class="e">${p.e}</span><small>${esc(p.n)}</small><video muted playsinline data-dev="1" class="mini${mir}"></video></div>`;}
-function fill(el,x,big){const k=(x?.id||'')+'|'+(big?C.last?.titulo||'':'')+'|'+(x?.k==='CAM'?(C.last?.prog?'programa':C.last?.mode)+S.mirror+(x.lay==='multi'?JSON.stringify(mcOut())+(MED.prev||''):''):'');if(el._k===k)return;el._k=k;
+function fill(el,x,big){const k=(x?.id||'')+'|'+(big?C.last?.titulo||'':'')+'|'+(x?.k==='CAM'?(C.last?.prog?'programa':C.last?.mode)+S.mirror+(x.lay==='multi'?JSON.stringify(mcOut())+MC.cams.map((c,i)=>c.t==='ninja'?njTxt(i):'').join()+(MED.prev||''):''):'');if(el._k===k)return;el._k=k;
   el.innerHTML=srcHtml(x,big);if(!visible())return;el.querySelectorAll('video[data-dev]').forEach(v=>attach(v,v.dataset.dev==='2'?S.d2:v.dataset.dev==='1'?S.d1:v.dataset.dev.slice(3)));}
 const visible=()=>!$('#p-rz').hidden;
 
@@ -90,8 +90,11 @@ function apply(x){if(!x)return;
   else{C.cmdTV('slate',{k:''});S.control=true;
     if(x.k==='CAM'){S.lay=x.lay;S.esc=x.esc||'';S.sw=!!x.sw;C.camList();}else{S.lay='';S.sw=false;C.cmd(x.m);}}
   C.paint();C.hola();C.pvPaint?.();setTimeout(tally,120);}
+/* Sin ventana de transmisión: se abre sola y, en cuanto conecta, sale lo que elegiste */
+let espT=0;function espera(id,tr){const n=$('#pgmN');$('#openTv')?.click();clearInterval(espT);const t0=Date.now();C.aviso?.('📺 Abriendo la ventana de transmisión: no la cierres. Lo que elegiste sale en unos segundos.');
+  espT=setInterval(()=>{if(C.tvOk()){clearInterval(espT);setTimeout(()=>take(id,tr),600);}else if(Date.now()-t0>20000){clearInterval(espT);C.aviso?.('⚠️ No se abrió la ventana de transmisión. Permite las ventanas emergentes (ícono al final de la barra de direcciones) y vuelve a tocar «Al aire».',true);tally();}else n.textContent='⏳ Abriendo transmisión…';},300);}
 function take(id,tr=TR,why=''){const x=byId(id);if(!x)return;const prev=pgmId();
-  if(!C.tvOk()){C.aviso?.('⚠️ Abre la ventana de transmisión para salir al aire.',true);$('#rzOut').textContent='Salida: ⚠️ sin ventana de transmisión';return;}
+  if(!C.tvOk()){if(!why){espera(id,tr);return;}C.aviso?.('⚠️ Abre la ventana de transmisión para salir al aire.',true);$('#rzOut').textContent='Salida: ⚠️ sin ventana de transmisión';return;}
   const ms=+$('#rzMs').value||900;if(tr!=='cut'){C.cmdTV('trans',{k:tr,ms});setTimeout(()=>apply(x),ms*.48);}else apply(x);
   log(`${TRN[tr]||tr} → ${x.n}${why?' · '+why:''}`);
   if(!why&&prev&&prev!==id&&byId(prev))setPvw(prev);}   // como en vMix: lo que salió del aire queda en vista previa
@@ -205,14 +208,28 @@ const MED={prev:'',kind:'',name:'',vol:+(C.LS('mvol-v')||80),mute:false,loop:tru
 function mcSave(){C.LS('mc',JSON.stringify(MC));C.hola();setTimeout(tally,150);}
 function mcOut(){return {names:MC.names,mt:MC.mt,cams:MC.cams.map((c,i)=>({t:c.t,n:c.n,mir:c.mir,aud:c.aud,nid:c.nid,id:c.t==='dev'?(i===0?S.d1:i===1?S.d2:c.id):''}))};}
 Object.defineProperty(S,'mc',{get:mcOut,configurable:true,enumerable:true});
-const pushUrl=c=>`https://vdo.ninja/?push=${c.nid}&webcam&quality=1&autostart${c.n?'&label='+encodeURIComponent(c.n):''}`;
+const pushUrl=c=>`https://vdo.ninja/?push=${c.nid}&webcam&quality=1&autostart${c.aud?'':'&audiodevice=0'}${c.n?'&label='+encodeURIComponent(c.n):''}`;
+/* 📱 Imagen de los celulares dentro de la consola. Cada uno tiene un solo visor liviano (gasta pocos datos del celular), que
+   se coloca encima del monitor donde toca: vista previa, al aire o su tarjeta. */
+const NJ={};const capa=document.createElement('div');capa.id='njCapa';capa.setAttribute('aria-hidden','true');$('#p-rz').append(capa);
+const njTxt=i=>NJ[i]?.ok?'✅ conectado':'⏳ esperando al celular…';
+function njSync(){const vis=visible(),base=capa.getBoundingClientRect();
+  MC.cams.forEach((c,i)=>{let n=NJ[i];if(n&&(!vis||c.t!=='ninja'||n.nid!==c.nid)){n.el.remove();delete NJ[i];n=null;}
+    if(!vis||c.t!=='ninja')return;
+    if(!n){const el=document.createElement('iframe');el.allow='autoplay';el.tabIndex=-1;el.title='Celular '+(i+1);el.src=`https://vdo.ninja/?view=${c.nid}&solo&cleanoutput&cover&transparent&noaudio&videobitrate=350&scale=50`;capa.append(el);n=NJ[i]={el,nid:c.nid,ok:false};}
+    const s=['#pvwScr','#pgmScr','#mcCams'].map(q=>$(`${q} [data-nj="${i}"]`)).find(e=>e&&e.getBoundingClientRect().width>0),r=s?.getBoundingClientRect(),k=r?[r.left-base.left,r.top-base.top,r.width,r.height].map(Math.round).join():'';
+    if(k!==n.k){n.k=k;const v=k.split(',');Object.assign(n.el.style,k?{visibility:'visible',left:v[0]+'px',top:v[1]+'px',width:v[2]+'px',height:v[3]+'px'}:{visibility:'hidden'});}
+    const t=$(`#mcCams [data-njt="${i}"]`),tx=njTxt(i);if(t&&t.textContent!==tx)t.textContent=tx;});}
+addEventListener('message',e=>{if(e.origin!=='https://vdo.ninja')return;for(const i in NJ)if(NJ[i].el.contentWindow===e.source)njMsg(+i,e.data);});
+function njMsg(i,d){const n=NJ[i],a=d?.action;if(a==='new-video-track-added'||a==='video-element-created'||a==='view-stats-updated')n.ok=true;else if((a==='view-connection'||a==='new-view-connection')&&d.value===false||a==='hssConnection'&&d.value==='failed')n.ok=false;else return;if(n.ok!==n.was){n.was=n.ok;tally();}}
+setInterval(njSync,250);
 function multiHtml(x){const o=mcOut();return '<div class="src" style="background:'+(x.esc==='noticia'||x.esc==='entrevista'?'radial-gradient(circle at 68% 30%,#1c2c4d,#070b14 72%)':'#000')+'">'+(LY[x.esc]||LY.c1).map(([s,X,Y,W,H])=>{
     const st=`left:${X}%;top:${Y}%;width:${W}%;height:${H}%`,win=W<100||H<100?' win':'';
     if(s==='m'){const m=MED.prev?(MED.kind==='video'?`<video muted loop autoplay playsinline src="${esc(MED.prev)}"></video>`:MED.kind==='img'?`<img alt="" src="${esc(MED.prev)}">`:`<b>▶ ${esc(MED.name)}</b>`):'<b>🎞 Ventana</b>';
       return `<div class="mt mmt${win}" style="${st}">${m}${MC.mt?`<i class="mh">${esc(MC.mt)}</i>`:''}</div>`;}
     const i=+s.slice(1)-1,c=o.cams[i];let inner;
     if(c.t==='dev')inner=`<video muted playsinline data-dev="${i===0?'1':i===1?'2':'id:'+esc(c.id)}" class="${c.mir?'mir':''}"></video>`;
-    else if(c.t==='ninja')inner=`<b>📱 ${esc(c.n||'Celular '+(i+1))}</b><small>por enlace</small>`;else inner=`<small>Cámara ${i+1} sin usar</small>`;
+    else if(c.t==='ninja')inner=`<span data-nj="${i}" class="njs"></span><b>📱 ${esc(c.n||'Celular '+(i+1))}</b><small>${njTxt(i)}</small>`;else inner=`<small>Cámara ${i+1} sin usar</small>`;
     return `<div class="mt${win}" style="${st}">${inner}${MC.names&&c.n?`<i class="mnm">${esc(c.n)}</i>`:''}</div>`;}).join('')+`<span class="lbl lt">${x.e} ${esc(x.n)}</span></div>`;}
 async function devOpts(){let ds=[];try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');}catch{}
   return ds.map((d,k)=>({id:d.deviceId,n:d.label||'Cámara '+(k+1)}));}
@@ -221,12 +238,12 @@ async function srcPaint(){const ds=await devOpts();
     return `<div class="mcc" data-i="${i}"><div class="mch"><b>Cámara ${i+1}</b><select data-f="t" aria-label="Tipo de la cámara ${i+1}"><option value="">Sin usar</option><option value="dev"${c.t==='dev'?' selected':''}>De este equipo (USB, DroidCam…)</option><option value="ninja"${c.t==='ninja'?' selected':''}>Celular o invitado (enlace)</option></select></div>
     <input type="text" data-f="n" maxlength="30" value="${esc(c.n)}" placeholder="Nombre en pantalla, ej.: ${i===0?'Rolando · CUBAS TV':'Invitado'}" aria-label="Nombre de la cámara ${i+1}">
     ${c.t==='dev'?`<select data-f="id" aria-label="Dispositivo de la cámara ${i+1}"><option value="">Predeterminada</option>${ds.map(d=>`<option value="${esc(d.id)}"${d.id===cur?' selected':''}>${esc(d.n)}</option>`).join('')}</select><label class="chk"><input type="checkbox" data-f="mir"${c.mir?' checked':''}> Efecto espejo</label>`:''}
-    ${c.t==='ninja'?`<div class="mcl"><button type="button" data-a="copy">📋 Copiar enlace</button><button type="button" data-a="wa">💬 WhatsApp</button><button type="button" data-a="new" title="Crea un enlace nuevo (el anterior deja de servir)">🔄</button></div><label class="chk"><input type="checkbox" data-f="aud"${c.aud?' checked':''}> Usar su audio (invitado que habla)</label><p class="fine">Abre el enlace en el celular, toca «Start» y permite la cámara. Llega en unos segundos.</p>`:''}</div>`;}).join('');
+    ${c.t==='ninja'?`<div class="mcl"><button type="button" data-a="copy">📋 Copiar enlace</button><button type="button" data-a="wa">💬 WhatsApp</button><button type="button" data-a="new" title="Crea un enlace nuevo (el anterior deja de servir)">🔄</button></div><label class="chk"><input type="checkbox" data-f="aud"${c.aud?' checked':''}> Usar su audio (invitado que habla)</label><p class="fine"><b data-njt="${i}">${njTxt(i)}</b></p><div class="njc"><span data-nj="${i}" class="njs"></span></div><p class="fine">Abre el enlace en el celular y permite la cámara. Deja esa página abierta y la pantalla encendida. ${c.aud?'Este enlace usa también su micrófono.':'Este enlace no usa el micrófono del celular.'}</p>`:''}</div>`;}).join('');
   $('#mcNames').checked=MC.names!==false;$('#mcTitle').value=MC.mt||'';}
 $('#mcCams')?.addEventListener('change',e=>{const card=e.target.closest('[data-i]');if(!card)return;const i=+card.dataset.i,c=MC.cams[i],f=e.target.dataset.f;
   if(f==='t'){c.t=e.target.value;if(c.t==='dev')C.camList();srcPaint();}
   else if(f==='id'){if(i===0){S.d1=e.target.value;C.LS('cam1',S.d1);}else if(i===1){S.d2=e.target.value;C.LS('cam2',S.d2);}else c.id=e.target.value;}
-  else if(f==='mir')c.mir=e.target.checked;else if(f==='aud')c.aud=e.target.checked;mcSave();});
+  else if(f==='mir')c.mir=e.target.checked;else if(f==='aud'){c.aud=e.target.checked;srcPaint();C.aviso?.('📋 Vuelve a enviar el enlace al celular: cambió el uso de su micrófono.');}mcSave();});
 $('#mcCams')?.addEventListener('input',e=>{if(e.target.dataset.f!=='n')return;MC.cams[+e.target.closest('[data-i]').dataset.i].n=e.target.value.slice(0,30);clearTimeout(srcPaint.t);srcPaint.t=setTimeout(mcSave,400);});
 $('#mcCams')?.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,c=MC.cams[i];
   if(b.dataset.a==='new'){c.nid=rid();mcSave();srcPaint();log(`Cámara ${i+1}: enlace nuevo`);return;}
