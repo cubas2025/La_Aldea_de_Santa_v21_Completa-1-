@@ -200,7 +200,7 @@ function buildChannel(){
   $('#live-full').addEventListener('click',()=>{const p=$('#live-player');(p.requestFullscreen||p.webkitRequestFullscreen)?.call(p);});
 }
 let fmt=pref.get('aldea-live-fmt','')||(matchMedia('(min-width:900px)').matches?'h':'v'),pageOn=false;
-const hUrl=(ep,embed=true)=>`en-vivo-youtube.html?lang=${lang}${ep?'&modo=episodios':''}${embed?'&embed=1':''}`;
+const hUrl=(ep,embed=true)=>`en-vivo-youtube.html?lang=${lang}${ep?'&modo=episodios':''}${embed?'&embed=1':'&ver=1'}`;   // ver=1: «Abrir aparte» (público): recibe la radio en vivo
 let hSound=false;
 const hSend=msg=>$('#live-h-frame')?.contentWindow?.postMessage(msg,'*');   // solo órdenes (quiz, sonido…), sin datos privados
 function hSoundBtn(){const b=$('#live-h-sound');if(b)b.textContent=STR[lang][hSound?'hMute':'hSound'];for(const x of $$('[data-hlang]'))x.setAttribute('aria-pressed',String(x.dataset.hlang===lang));}
@@ -277,6 +277,7 @@ function renderTexts(){
 function applyAudio(){
   vids();const v=vA;if(!v)return;
   const lista=mode==='lista',T=STR[lang];
+  if(RD){v.muted=true;if(vB)vB.muted=true;namer?.setSound(false);bgStop();return;}   // 📻 la radio en vivo manda
   v.muted=lista?true:!soundOn;if(vB)vB.muted=true;
   namer?.setSound(lista&&soundOn);
   if(lista&&soundOn)playBg();else bgStop();
@@ -331,7 +332,7 @@ function syncChannel(){
       if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
       if(el!==vA){vB=vA;vA=el;}
       vA.classList.remove('lv-off');vB?.classList.add('lv-off');vB?.pause();
-      vA.muted=lista?true:!soundOn;if(vB)vB.muted=true;
+      vA.muted=RD||lista?true:!soundOn;if(vB)vB.muted=true;
     }
     $('#live-now').textContent=titleOf(pos.item,lang);
     const next=[];for(let k=1;k<=4;k++)next.push(titleOf(list[(pos.index+k)%list.length],lang));
@@ -349,6 +350,48 @@ function syncChannel(){
   if(s)s.textContent=n.count?(n.source==='aprobados'?T.approved(fmtN(n.count,T.loc)):T.recorded(fmtN(n.count,T.loc))):'';
 }
 window.addEventListener('aldea:live-names',updateListInfo);
+/* ---------- 📻 Radio / en vivo de la consola, en el formato vertical (celulares) ----------
+   En horizontal lo hace la ventana del canal (yt-live.js). Aquí, el reproductor vertical muestra la tarjeta,
+   calla su propia música y reproduce la señal de Cloudflare Realtime. */
+var RD=null;   // var: applyAudio puede llamarse antes de esta línea
+function rdInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
+  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
+function rdPaint(r){const e=RD?.el;if(!e)return;const i=rdInfo(r);e.querySelector('.yr-song').textContent=i.c;e.querySelector('.yr-prog').textContent=i.p+' · EN VIVO';
+  e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;const vt=e.querySelector('.yr-vtag span');if(vt)vt.textContent='EN VIVO · '+i.p;}
+function rdUI(t,btn){const e=RD?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
+function rdCheck(){
+  const r=agRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&pageOn&&fmt==='v'&&!vShow;
+  if(!on){if(RD)rdEnd();return;}
+  if(RD&&RD.sesion===r.radio_sesion&&RD.video===!!r.radio_video){rdPaint(r);return;}
+  if(RD)rdEnd();rdStart(r);}
+function rdStart(r){const box=$('#live-player');if(!box)return;const video=!!r.radio_video;
+  const el=document.createElement('div');el.className='lv-radio'+(video?' vid':'');
+  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
+  let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
+    const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i><span>EN VIVO · CUBAS TV</span>';el.append(tag);}
+  else{au=document.createElement('audio');au.autoplay=true;el.append(au);}
+  RD={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
+  el.querySelector('.yr-play').addEventListener('click',()=>{if(RD?.pc&&RD.au.srcObject)RD.au.play().then(()=>rdUI('',''),()=>{});else rdJoin();});
+  box.append(el);rdPaint(r);applyAudio();rdJoin();}
+async function rdJoin(){
+  const R=RD;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}
+  rdUI(R.video?'Conectando con el en vivo…':'Conectando con la radio…','');
+  try{
+    const api=async(u,b)=>{const x=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const v=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(v.error||'radio');e.reason=v.reason;throw e;}return v;};
+    const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
+    pc.ontrack=e=>{const ms=R.au.srcObject instanceof MediaStream?R.au.srcObject:new MediaStream();if(!ms.getTracks().includes(e.track))ms.addTrack(e.track);if(R.au.srcObject!==ms)R.au.srcObject=ms;
+      R.au.play().then(()=>rdUI('',''),()=>rdUI(R.video?'Toca para ver y escuchar el en vivo.':'Toca para escuchar la radio en vivo.',R.video?'🔊 Ver con sonido':'▶ Escuchar la radio'));};
+    pc.addEventListener('connectionstatechange',()=>{if(RD!==R||R.dead)return;if(pc.connectionState==='connected')R.tries=0;
+      if(pc.connectionState==='failed'||pc.connectionState==='disconnected'){rdUI('Se cortó la señal. Reconectando…','');R.timer=setTimeout(rdJoin,Math.min(20000,3000*(++R.tries)));}});
+    const o=await api('/api/radio/escuchar',{sesion:R.sesion,video:R.video});
+    await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
+    await pc.setLocalDescription(await pc.createAnswer());
+    await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+  }catch(e){if(RD!==R)return;
+    if(e.reason==='noKey'){rdUI('La radio todavía no está activada.','');return;}
+    rdUI('No se pudo conectar con la radio. Reintentando…','');R.timer=setTimeout(rdJoin,Math.min(20000,3000*(++R.tries)));}}
+function rdEnd(){const R=RD;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RD=null;applyAudio();}
+setInterval(()=>{if(pageOn&&fmt==='v'&&!agWatch)renderAgenda();rdCheck();},5000);
 function startChannel(){if(channelTimer||!items.length)return;current=-1;syncChannel();channelTimer=setInterval(syncChannel,250);if(mode==='lista')namer?.start();applyAudio();updateListInfo();}
 function stopChannel(){clearInterval(channelTimer);channelTimer=0;for(const v of [$('#live-video'),$('#live-video2')])v?.pause();bgStop();namer?.stop();}
 
@@ -705,7 +748,7 @@ function renderAgenda(){
   if(!box&&!pageOn)return;
   if(!box){const anchor=$('#live-v');if(!anchor)return;box=document.createElement('section');box.id='live-agenda';box.className='live-agenda';box.setAttribute('aria-label','Programación de hoy');anchor.after(box);}
   if(!agWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){agWatch=true;
-    window.ALDEA_DB.watchPrograma(row=>{agRow=row;agData=PGM.normalize(row?.programa||null);renderAgenda();}).catch(()=>{agWatch=false;});}
+    window.ALDEA_DB.watchPrograma(row=>{agRow=row;agData=PGM.normalize(row?.programa||null);renderAgenda();rdCheck();}).catch(()=>{agWatch=false;});}
   const now=Date.now(),p=agData||PGM.normalize(null),ov=PGM.override(agRow,now),list=PGM.dayList(p,now);
   const rows=list.map((x,i)=>{const st=PGM.limaAt(now,PGM.toMin(x.h)),en=list[i+1]?PGM.limaAt(now,PGM.toMin(list[i+1].h)):PGM.limaAt(now,0,1),M=PGM.MODOS[x.modo];
     return {st,en,e:M.e,t:x.titulo||M.t,d:M.d,on:!ov&&st<=now&&now<en,past:en<=now};});

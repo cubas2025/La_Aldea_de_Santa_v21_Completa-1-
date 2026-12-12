@@ -29,7 +29,7 @@ const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embe
 const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');
 /* Público de la web: dentro de la página (embed) o en «Modo estudio». Ven la radio y el en vivo del creador.
    La ventana de transmisión del creador (la que captura OBS) no, para no mezclar sonidos. */
-const VIEWER=EMBED||STUDIO;
+const VIEWER=EMBED||STUDIO||params.get('ver')==='1';   // ver=1: «Abrir aparte» desde la web
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
 const SILENCIO=params.get('silencio')==='1';const TVID=Math.random().toString(36).slice(2,8);   // cada ventana de transmisión se identifica ante la consola
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */

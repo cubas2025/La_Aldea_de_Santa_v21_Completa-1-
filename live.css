@@ -240,3 +240,26 @@
 .cr-steps code{font-size:.85em;word-break:break-all}
 .cr-steps a[data-goto]{font-weight:700}
 @media (max-width:600px){.cr-sec>summary{padding:14px}.cr-sec>.cr-grid{padding:2px 10px 14px}}
+
+/* 📻 Radio / en vivo de la consola en el reproductor vertical (celulares) */
+.lv-radio{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(circle at 50% 40%,#2a1408e6,#0b0a09f2)}
+.lv-radio .yr-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 18px 18px;width:min(100%,340px);border-radius:20px;background:#141210;border:2px solid #ff7a3d;box-shadow:0 14px 40px #000a}
+.lv-radio .yr-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:#d3233a;color:#fff;font:800 13px/1 'DM Sans',sans-serif;letter-spacing:.1em}
+.lv-radio .yr-tag i,.lv-radio .yr-vtag i{width:9px;height:9px;border-radius:50%;background:#fff;animation:lvrb 1.2s infinite}
+@keyframes lvrb{50%{opacity:.25}}
+.lv-radio .yr-ico{font-size:58px;line-height:1}
+.lv-radio .yr-txt{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}
+.lv-radio .yr-txt small{font:800 13px/1.2 'DM Sans',sans-serif;letter-spacing:.1em;color:#ff7a3d}
+.lv-radio .yr-txt b{font:800 22px/1.2 'DM Sans',sans-serif;color:#fff;overflow-wrap:anywhere}
+.lv-radio .yr-txt span{font:600 15px/1.3 'DM Sans',sans-serif;color:#ddd}
+.lv-radio .yr-eq{display:flex;align-items:flex-end;gap:5px;height:40px}
+.lv-radio .yr-eq i{width:8px;border-radius:3px;background:linear-gradient(#ffb36b,#ff7a3d);animation:lvre 1s ease-in-out infinite}
+.lv-radio .yr-eq i:nth-child(2){animation-delay:-.3s}.lv-radio .yr-eq i:nth-child(3){animation-delay:-.6s}.lv-radio .yr-eq i:nth-child(4){animation-delay:-.15s}.lv-radio .yr-eq i:nth-child(5){animation-delay:-.45s}
+@keyframes lvre{0%,100%{height:20%}50%{height:100%}}
+.lv-radio .yr-msg{margin:0;padding:8px 14px;border-radius:10px;background:#000c;color:#fff;font:700 15px/1.3 'DM Sans',sans-serif;text-align:center;position:relative;z-index:2}
+.lv-radio .yr-msg:empty{display:none}
+.lv-radio .yr-play{position:relative;z-index:2;padding:14px 26px;border:0;border-radius:14px;background:#ff7a3d;color:#1a0d06;font:800 18px/1 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px #0008}
+.lv-radio .yr-play[hidden]{display:none}
+.lv-radio.vid{background:#000}.lv-radio.vid .yr-card{display:none}
+.lv-radio .yr-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.lv-radio .yr-vtag{position:absolute;top:14px;left:14px;z-index:2;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#d3233a;color:#fff;font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.08em}
