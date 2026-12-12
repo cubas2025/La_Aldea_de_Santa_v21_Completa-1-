@@ -17,7 +17,7 @@ function hola(){ch.postMessage({t:'hola',control:S.control,hablar:hablar(),narra
   cam:{on:!!S.lay,layout:S.lay,esc:S.esc||'c1',mc:S.mc||null,d1:S.sw?S.d2:S.d1,d2:S.sw?S.d1:S.d2,mirror:S.mirror,x:S.cx,y:S.cy,w:S.cw},rot:{on:S.rot,logo:S.logo,n1:S.n1.trim(),n2:S.n2.trim()}});pide=false;}
 setInterval(hola,1500);
 let lastTalk=false;setInterval(()=>{const h=hablar();if(h!==lastTalk){lastTalk=h;$('#talk').classList.toggle('on',h&&S.control);hola();}},120);
-let PRI='';const TVS={};
+let PRI='';const TVS={};let extDJ=null;   // 🎚 Mesa DJ al aire
 /* Cartel EN VIVO: solo se toca si cambia (evita parpadeos) */
 function oaSet(c,t){const oa=document.getElementById('onair');if(!oa)return;if(oa.className!==c)oa.className=c;if(oa.textContent!==t)oa.textContent=t;}
 ch.onmessage=e=>{const d=e.data;
@@ -25,6 +25,7 @@ ch.onmessage=e=>{const d=e.data;
   if(d?.t==='media'||d?.t==='media-fin'||d?.t==='media-err'){document.dispatchEvent(new CustomEvent('consola-media',{detail:d}));return;}
   if(d?.t==='dj-ok'){clearTimeout(djWait);aviso(`▶ Suena «${d.title}» en la transmisión.`);return;}
   if(d?.t==='dj-err'){clearTimeout(djWait);aviso(d.why==='bloqueo'?'🔇 La ventana de transmisión no tiene permiso de sonido: ve a esa ventana y toca «▶ Iniciar transmisión con sonido». Luego vuelve a tocar la canción.':d.why==='vacio'?`⚠️ «${d.title}» llegó vacía. Vuelve a abrir la carpeta.`:`⚠️ La transmisión no pudo reproducir «${d.title}»: el formato no es compatible. Prueba con MP3 o M4A.`,true);return;}
+  if(d?.t==='cmd'&&d.cmd==='dj-ext'){extDJ=d.on?{t:String(d.title||'Mesa DJ'),ct:+d.ct||0,dur:+d.dur||0,at:Date.now()}:null;if(d.on&&soloOn){soloStop();aviso('🎚 La Mesa DJ está al aire: detuve la canción de la consola para que no suenen dos a la vez.');}return;}
   if(d?.t==='fin'){next();return;}if(!d||d.t!=='estado')return;seen=Date.now();last=d;
   if(soloOn&&d.song&&!d.paused)soloStop();
   render(d);};
@@ -33,7 +34,7 @@ function render(d){if(d.solo)last=d;document.dispatchEvent(new CustomEvent('cons
   const songKey=d.local?'m:'+d.song:d.src?'u:'+d.src:'s:'+d.i;if(songKey!==waveKey)waveLoad(songKey,d);
   $('#song').textContent=d.song||'—';
   $('#npK').textContent=!d.song?'⏹ DETENIDO':paused?'⏸ EN PAUSA':'⏵ REPRODUCIENDO';$('#npK').style.color=paused||!d.song?'var(--mut)':'';
-  $('#npSub').textContent=d.song?(d.local?'':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
+  $('#npSub').textContent=d.song?(d.ext?'🎚 Suena la Mesa DJ':d.local?'':'🎵 Música del sistema · La aldea mágica')+(d.titulo?` · ${d.titulo}`:''):'Toma el control y elige una canción de la cola o de la Biblioteca.';
   {const h=paused||!d.song?'<i>▶</i><span>Reproducir</span>':'<i>⏸</i><span>Pausa</span>';if($('#pp')._h!==h){$('#pp')._h=h;$('#pp').innerHTML=h;}}$('#noSnd').hidden=d.snd!==false;
   const left=Math.max(0,(d.dur||0)-(d.ct||0));$('#npLeft').textContent=d.dur?mmss(left):'--:--';$('#npEnd').textContent=d.dur&&d.song&&!paused?hhmmss(Date.now()+left*1000):'--:--:--';airTrack(d);$('#tEl').textContent=mmss(d.ct||0);$('#tDur').textContent=d.dur?mmss(d.dur):'0:00';
   wavePos=d.dur?Math.min(1,(d.ct||0)/d.dur):0;waveDraw();
@@ -188,7 +189,7 @@ function nxPanel(){const x=Q[0],du=x&&durOf(x);
   $('#nxT').textContent=x?x.t:'Música del sistema';
   let t2=0;$('#nxMore').innerHTML=Q.slice(1,4).map((y,k)=>`<li><b>DESPUÉS</b><span>${esc(y.t)}</span><i>${durOf(y)?mmss(durOf(y)):'--:--'}</i></li>`).join('')+(Q.length>4?`<li><b></b><span class="muted">y ${Q.length-4} más en la lista</span></li>`:'');
   $('#nxS').textContent=x?`Duración ${du?mmss(du):'--:--'} · ${x.k==='m'?'Laptop':'Música del sistema'}`:'La lista está vacía: al terminar sigue la música del sistema';}
-async function playItem(x){if(!S.control){S.control=true;paint();hola();}
+async function playItem(x){if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}if(!S.control){S.control=true;paint();hola();}
   if(!tvOk())return soloItem(x);
   if(x.k==='u'){const u=SYS[x.i]?.src,j=srcs.indexOf(u);if(j>=0)return cmdTV('dj-song',{i:j});
     try{const b=await fetch(u).then(r=>r.blob());return cmdTV('dj-file',{file:b,title:SYS[x.i].title});}catch{return;}}
@@ -327,6 +328,7 @@ const solo=new Audio();solo.preload='auto';let soloOn=false,soloInfo=null,soloUr
 function soloStop(){soloOn=false;clearInterval(soloFadeT);solo.pause();if(soloUrl){URL.revokeObjectURL(soloUrl);soloUrl='';}soloInfo=null;}
 function soloVol(){solo.volume=Math.max(0,Math.min(1,(+$('#mvol').value||0)/100*(hablar()&&S.control?duckV():1)*(soloInfo?.k??1)));}
 async function soloItem(x){
+  if(extDJ){aviso('🎚 La Mesa DJ está al aire. Para poner música desde aquí, toca «🏁 Devolver al canal» en la mesa.',true);return;}
   try{let src,title=x.t;
     if(x.k==='m'){const m=MINE[x.i];if(!m)return;const f=m.f||await m.h.getFile();title=m.t;if(soloUrl)URL.revokeObjectURL(soloUrl);soloUrl=URL.createObjectURL(f);src=soloUrl;}
     else if(x.k==='u'){src=SYS[x.i]?.src;title=SYS[x.i]?.title;}
@@ -349,7 +351,8 @@ function soloCmd(c,x){
   if(c==='dj-next'||c==='dj-prev'){if(!SYS.length)return true;const j=SYS.findIndex(t=>t.src===soloInfo?.src);const n=((j<0?0:j+(c==='dj-next'?1:-1))%SYS.length+SYS.length)%SYS.length;soloItem({k:'u',i:n,t:SYS[n].title});return true;}
   return false;
 }
-setInterval(()=>{if(tvOk())return;if(soloOn)soloVol();
+setInterval(()=>{if(extDJ&&Date.now()-extDJ.at>9000)extDJ=null;if(tvOk())return;if(soloOn)soloVol();
+  if(extDJ&&!soloOn){render({song:extDJ.t,ext:true,local:false,src:'',i:-1,ct:extDJ.ct+(Date.now()-extDJ.at)/1000,dur:extDJ.dur,paused:false,musica:+$('#mvol').value,on:S.control,snd:true,solo:true});return;}
   render({song:soloOn?soloInfo?.t||'':'',local:!!soloInfo?.local,src:soloInfo?.src||'',i:-1,ct:solo.currentTime||0,dur:Number.isFinite(solo.duration)?solo.duration:0,paused:!soloOn||solo.paused,musica:+$('#mvol').value,on:S.control,snd:true,solo:true});},300);
 $('#openTv').addEventListener('click',()=>window.open('en-vivo-youtube.html?obs=1&lang=es','santa-horizontal','popup=yes,width=1280,height=760'));
 $('#mvol').value=LS('mvol')||80;$('#mvol').addEventListener('change',e=>LS('mvol',e.target.value));$('#mvol2').addEventListener('change',e=>LS('mvol',e.target.value));$('#mvol2').value=$('#mvol').value;volTxt(+$('#mvol').value);

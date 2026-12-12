@@ -72,8 +72,14 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,(radioLive?0:1)*base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)*mediaDuck));}
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,(radioLive?0:1)*base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*extK*(rzMute?0:1)*mediaDuck));}
+let extK=1,extCt=0,extDur=0,extAt=0,bgVivo=false,extRel=performance.now();const extNow=()=>Date.now()<extDJ;
 let dispDuck=1,extDJ=0,extTitle='',rzMute=0,mediaDuck=1;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
+bg.addEventListener('playing',()=>{bgVivo=true;});bg.addEventListener('pause',()=>{bgVivo=false;});
+/* La entrada y la salida de la Mesa DJ son suaves (1 s y 2 s) y la canción del canal espera en pausa donde quedó */
+setInterval(()=>{const n=performance.now(),dt=(n-extRel)/1000;extRel=n;const on=extNow(),m=on?0:1;
+  if(extK!==m){extK=on?Math.max(0,extK-dt):Math.min(1,extK+dt/2);vol();}
+  if(on&&extK===0&&bgVivo&&!bg.paused)bg.pause();else if(!on&&wanted&&bg.paused&&!bg.ended&&extK<1)bg.play().catch(()=>{});},60);
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
@@ -81,7 +87,7 @@ bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){fe
 function musicPlay(){wanted=true;if(bgLoaded<0)load(0);vol();return bg.play();}
 function duckFor(sec){duck=.6;vol();clearTimeout(duckTimer);duckTimer=setTimeout(()=>{duck=1;duckTimer=0;vol();},Math.max(.5,sec)*1000);}
 setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
-  if(!wanted||!seq.length)return;
+  if(!wanted||!seq.length||extNow())return;
   if(djMode()){if(bg.paused&&!bg.ended)bg.play().catch(()=>{});lastT=bg.currentTime;vol();return;}   // con el locutor no se salta nada
   if(bg.ended){load(bgI+1);bg.play().catch(()=>{});stuck=0;return;}
   if(bg.paused){bg.play().catch(()=>{});return;}
@@ -2255,8 +2261,8 @@ function disparo(k){const D=DISPAROS[k];try{dispAud?.pause();}catch{}
   if(k==='id')window.__marcaTV?.();
 }
 function onCmd(d){
-  if(d.cmd==='dj-ext'){const was=Date.now()<extDJ;if(d.on){extDJ=Date.now()+9000;const t=String(d.title||'').slice(0,120);if(t&&t!==extTitle){extTitle=t;$('#yt-music').textContent=`${X[lang].playing} ${t}`;}}else{extDJ=0;extTitle='';if(bgLoaded>=0&&seq[bgI])$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
-    if(was!==(Date.now()<extDJ))vol();return;}
+  if(d.cmd==='dj-ext'){const was=Date.now()<extDJ;if(d.on){extDJ=Date.now()+9000;extCt=+d.ct||0;extDur=+d.dur||0;extAt=Date.now();const t=String(d.title||'').slice(0,120);if(t&&t!==extTitle){extTitle=t;$('#yt-music').textContent=`${X[lang].playing} ${t}`;}}else{extDJ=0;extTitle='';if(bgLoaded>=0&&seq[bgI])$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+    if(was!==extNow())hostState(true);return;}
   if(d.cmd==='clima'){wxManual=Date.now();climaShow(d.w);return;}if(d.cmd==='clima-off'){climaOff();return;}if(d.cmd==='hora'){hudHasta=Date.now()+RATO_VER;return;}
   if(d.cmd==='sound')enableSound();else if(d.cmd==='mute')mute();
   else if(d.cmd==='lista'){progOn=false;startLista();}else if(d.cmd==='episodio'){progOn=false;startEpisode(typeof d.which==='string'?d.which:'episodio1');}
@@ -2485,9 +2491,22 @@ function hostSet(on){
   document.body.classList.toggle('host-on',on);hostCam();hostState(true);
 }
 let hostProgAt=0;
+/* 🎚 La Mesa DJ puede enviar su mezcla a esta ventana (RTC entre ventanas del mismo navegador): así sale en lo que captures de aquí */
+let DR=null;const djrOk=()=>!!(DR?.ok&&soundOn&&!DR.el.paused&&DR.pc.connectionState==='connected');
+function djrFin(){if(!DR)return;try{DR.pc.close();}catch{}DR.el.pause();DR.el.srcObject=null;DR=null;}
+async function djrMsg(d){const di=(k,x)=>hostCh.postMessage({t:'djrtc',k,id:d.id,tv:TVID,...x});
+  if(d.k==='offer'&&typeof d.sdp==='string'){if(!soundOn||SILENCIO)return;djrFin();const pc=new RTCPeerConnection(),el=new Audio(),R=DR={id:d.id,pc,el,ok:false};el.volume=0;
+    pc.ontrack=e=>{el.srcObject=new MediaStream([e.track]);};
+    pc.onconnectionstatechange=()=>{if(DR!==R)return;if(pc.connectionState==='connected')el.play().then(()=>di('lista')).catch(()=>{if(DR===R)djrFin();});else if(pc.connectionState==='failed')djrFin();};
+    try{await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await pc.setLocalDescription(await pc.createAnswer());
+      await new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,1500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}});});
+      if(DR===R)di('answer',{sdp:pc.localDescription.sdp});}catch{if(DR===R)djrFin();}}
+  else if(DR?.id!==d.id)return;
+  else if(d.k==='con'){if(d.tv!==TVID)djrFin();}else if(d.k==='sube'){DR.ok=true;DR.el.volume=1;hostState(true);}else if(d.k==='fin')djrFin();}
 function hostState(force){
   if(!hostCh)return;const list=seq.map(t=>t.title||''),lk=list.join('|');
-  const msg={tv:TVID,mudo:SILENCIO,t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100)};
+  const msg={tv:TVID,mudo:SILENCIO,t:'estado',on:CONDUCTOR.on,mode,prog:!!progOn,rz:{...RZ},titulo:progOn&&PG?(progTarget()?.titulo||''):'',song:dj?dj.title:seq[bgI]?.title||'',local:!!dj,i:dj?-1:bgI,ct:bg.currentTime||0,dur:Number.isFinite(bg.duration)?bg.duration:0,paused:bg.paused||!wanted,snd:!!soundOn&&!SILENCIO,camErr:CONDUCTOR.camErr||'',musica:Math.round(musicLevel*100),djr:djrOk()?DR.id:''};
+  if(extNow())Object.assign(msg,{ext:true,song:extTitle,local:false,i:-1,ct:extCt+(Date.now()-extAt)/1000,dur:extDur,paused:false});
   if(force||lk!==hostListSent){msg.lista=list;msg.srcs=seq.map(t=>t.src||'');hostListSent=lk;}
   if(PG&&progData&&(force||Date.now()-hostProgAt>20000)){hostProgAt=Date.now();try{const R=PG.resolve(progData);msg.prox=R.next?{h:PG.ampm(R.next.start),t:R.next.titulo,e:R.next.e}:null;msg.ahora={t:R.now.titulo,e:R.now.e};
     msg.hoy=PG.dayList(progData).map(x=>({h:x.h,t:x.titulo||PG.MODOS[x.modo]?.t||x.modo,e:PG.MODOS[x.modo]?.e||'',n:PG.MODOS[x.modo]?.t||'',m:x.modo}));}catch{}}
@@ -2502,8 +2521,9 @@ if(!EMBED&&window.BroadcastChannel&&!REC){
       const hd=CONDUCTOR.hablar?dk:1;if(hd!==hostDuck&&!webLive&&!radioLive){hostDuck=hd;vol();}
       hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
+    else if(d.t==='djrtc'&&!d.tv||d.t==='djrtc'&&d.k==='con')djrMsg(d);
     else if(d.t==='quien')hostState(true);};
-  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);if(extDJ&&Date.now()>extDJ){extDJ=0;extTitle='';vol();}hostState(false);},1000);
+  setInterval(()=>{if(CONDUCTOR.on&&Date.now()-CONDUCTOR.last>12000)hostSet(false);if(extDJ&&Date.now()>extDJ){extDJ=0;extTitle='';}hostState(false);},1000);
 }
 for(const b of $$('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;namer?.setLang(lang);texts();renderMode();});
 $('#yt-eps').innerHTML='';   // los episodios ya no tienen botón (siguen con ?modo=episodios); en su lugar está «Quiz Niños»
