@@ -501,6 +501,13 @@ body.pipb{margin:0;padding:8px;min-height:100vh;box-sizing:border-box;background
 .page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(5){width:58px;text-align:right}.page.emi.stcel .mid>.list-pane table.q :is(th,td):nth-child(1){width:30px!important}
 .page.emi.stcel .mid>.list-pane .qwrap{overflow-x:hidden}.page.emi.stcel .top>.air .wave canvas{height:30px}
 .page.emi.stcel .mid>.list-pane table.q th{font-size:9.5px;letter-spacing:.02em;overflow:hidden;text-overflow:clip}
+/* 📱 Botón «Celular» siempre visible en la barra principal */
+body:has(.page.emi.stmax) header{z-index:61}
+#celBtn{background:linear-gradient(90deg,#3a2a20,#ff7a3d);border:0;color:#fff;font-weight:800;white-space:nowrap}
+#celBtn[aria-pressed="true"]{background:#ff7a3d;color:#1a0d06;box-shadow:0 0 0 2px #ffd2bb}
+@media (max-width:1450px){#celBtn{padding:7px 10px}}
+@media (max-width:900px){#celBtn{order:-1;padding:8px 12px;font-size:15px}}
+@media (max-width:640px){header{gap:6px;padding:6px 8px}nav.tabs{order:9;width:100%;overflow-x:auto;white-space:nowrap;display:flex}#djOpen{display:none}}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -512,7 +519,7 @@ body.pipb{margin:0;padding:8px;min-height:100vh;box-sizing:border-box;background
 <button type="button" role="tab" id="t-cine" aria-controls="p-cine" aria-selected="false">🎞 Películas</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
-<button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
+<button type="button" id="celBtn" aria-pressed="false" title="Modo celular: «En el aire» y la lista en tamaño de celular, transparentes y movibles">📱 <span>Celular</span></button><button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
 <span class="onair off" id="onair">FUERA DEL AIRE</span>
 <div class="clk"><b id="clk">--:--:--</b><small>Hora de Lima</small></div>
 <button type="button" class="big" id="take">🎛 Tomar el control</button>
@@ -831,7 +838,7 @@ body.pipb{margin:0;padding:8px;min-height:100vh;box-sizing:border-box;background
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs30"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs31"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe2"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>

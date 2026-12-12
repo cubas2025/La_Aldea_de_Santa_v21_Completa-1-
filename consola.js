@@ -600,6 +600,7 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   $('#stVidPick').addEventListener('click',()=>$('#stVidFile').click());
   $('#stVidFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);$('#stVidName').textContent=f.name;mode='video';L('stBgM',mode);apply();});
   window.__stSize=()=>sz;
+  window.__stSetSize=z=>{sz=z;L('stSz',z);if(z==='celular'&&th!=='transparente'){th='transparente';L('stTh',th);}apply();};
   window.__stBg=v=>{on=v;if(!v)pop.hidden=true;apply();};
   window.__stBgPop=btn=>{pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden));if(!pop.hidden){const r=btn.getBoundingClientRect();pop.style.top=Math.max(8,Math.min(innerHeight-200,r.bottom+8))+'px';pop.style.left=Math.max(8,Math.min(innerWidth-370,r.right-360))+'px';camList();}};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;e.stopImmediatePropagation();}},true);
@@ -646,7 +647,7 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   const ft=document.querySelector('body>footer');
   let off=JSON.parse(L('stOff')||'{"x":0,"y":0}');
   function place(reset){if(reset){off={x:0,y:0};L('stOff',JSON.stringify(off));}const hd=document.querySelector('header'),top0=(hd?hd.getBoundingClientRect().bottom:0)+18,bot=(ft?ft.getBoundingClientRect().height:0)+18;
-    const cel=window.__stSize?.()==='celular';page.classList.toggle('stcel',cel);let H=innerHeight-top0-bot;const W=cel?Math.min(400,innerWidth-40):Math.min(980,Math.max(560,innerWidth*.56));if(cel)H=Math.min(H,844);
+    const cel=window.__stSize?.()==='celular';page.classList.toggle('stcel',cel);let H=innerHeight-top0-bot;const W=cel?Math.min(400,innerWidth-(innerWidth<520?12:40)):Math.min(980,Math.max(560,innerWidth*.56));if(cel)H=Math.min(H,844);
     const left=Math.round((innerWidth-W)/2)+off.x,top=top0+off.y,ah=cel?Math.min(Math.round(H*.5),372):Math.min(Math.round(H*.42),300);
     Object.assign(air.style,{left:left+'px',top:top+'px',width:W+'px',height:ah+'px'});
     Object.assign(lp.style,{left:left+'px',top:(top+ah-1)+'px',width:W+'px',height:(H-ah+1)+'px'});
@@ -668,6 +669,13 @@ window.CONSOLA={S,hola,cmd,cmdTV,tvOk,paint,pvPaint,camList,LS,esc,tab,shoot,avi
   addEventListener('resize',()=>{if(st==='max')place();});
 
   window.__stPlace=r=>{if(st==='max')place(r);};
+  /* 📱 Botón «Celular» de la barra principal: abre (o cierra) el estudio en tamaño celular y transparente */
+  const cb=document.getElementById('celBtn');
+  const celOn=()=>st==='max'&&window.__stSize?.()==='celular';
+  const celPaint=()=>cb?.setAttribute('aria-pressed',String(celOn()));
+  cb?.addEventListener('click',()=>{if(celOn()){window.__stSetSize?.('normal');set('');celPaint();return;}
+    document.getElementById("t-emision")?.click();window.__stSetSize?.('celular');if(st!=='max')set('max');else place(true);celPaint();});
+  setInterval(celPaint,800);
   /* Arrastrar la ventana desde la barra «EN EL AIRE» */
   air.querySelector('.air-h')?.addEventListener('pointerdown',e=>{if(st!=='max'||e.target.closest('button'))return;e.preventDefault();const x0=e.clientX,y0=e.clientY,o0={...off};page.classList.add('stdrag');
     const mv=ev=>{off={x:o0.x+ev.clientX-x0,y:o0.y+ev.clientY-y0};place();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);page.classList.remove('stdrag');L('stOff',JSON.stringify(off));};
