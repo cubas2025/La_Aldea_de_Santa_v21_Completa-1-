@@ -155,6 +155,7 @@ async function radioEstado(env, url) {
   const on = !!(row?.radio_sesion && row?.radio_hasta && Date.parse(row.radio_hasta) > Date.now());
   if (!on) return [{ on: false }, 200];
   let info = {}; try { info = JSON.parse(row.radio_titulo || '{}') || {}; } catch { info = { c: String(row.radio_titulo || '') }; }
+  if (info.u === false) return [{ on: false }, 200];   // la consola transmite solo al en vivo
   return [{ on: true, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
 }
 /* POST /api/radio/mensaje {nombre, texto, origen} → 💬 mensaje del público a la radio (web o CUBASTV Music).

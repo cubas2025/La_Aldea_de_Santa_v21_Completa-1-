@@ -2328,14 +2328,14 @@ setInterval(webLiveCheck,5000);
 let RADIO=null;
 /* radio_titulo: texto simple (versión anterior) o {c:canción,p:programa,l:locutor,m:habla}. */
 function radioInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
-  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
+  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m,tv:o.t!==false}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
 function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
   e.querySelector('.yr-song').textContent=i.c;e.querySelector('.yr-prog').textContent=i.p+' · EN VIVO';
   e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;
   const vt=e.querySelector('.yr-vtag');if(vt)vt.lastChild.textContent='EN VIVO · '+i.p;}
 function radioCheck(){
   // La radio solo entra en el en vivo de la Programación; en Quiz, Cuentos u otro modo elegido a mano no aparece.
-  if(!VIEWER)return;const r=progRow,on=progOn&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
+  if(!VIEWER)return;const r=progRow,on=progOn&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&radioInfo(r).tv!==false;   // la consola puede transmitir solo a Music
   if(!on){if(RADIO)radioEnd();return;}
   if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
   if(RADIO)radioEnd();radioStart(r);}

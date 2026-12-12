@@ -28,7 +28,13 @@ async function adminClient(){const db=window.ALDEA_DB;if(!db?.configured)throw n
 const title=()=>{const t=($('#song')?.textContent||'').trim();return t&&t!=='—'?t.slice(0,140):'CUBAS TV Radio';};
 const prog=()=>($('#rdProg').value.trim()||'Radio CUBAS TV').slice(0,60),host=()=>($('#rdHost').value.trim()||'cubas.ia').slice(0,40);
 /* radio_titulo lleva la canción, el programa, el locutor y si habla (sin cambiar Supabase). */
-const info=()=>JSON.stringify({c:title(),p:prog(),l:host(),m:!!R.mic&&$('#rdMic').checked});
+/* t: sale en el en vivo de la Programación · u: sale en la app CUBASTV Music */
+const toTv=()=>$('#rdToTv').checked,toMusic=()=>$('#rdToMusic').checked;
+const info=()=>JSON.stringify({c:title(),p:prog(),l:host(),m:!!R.mic&&$('#rdMic').checked,t:toTv(),u:toMusic()});
+const destTxt=()=>{$('#rdDestTxt').textContent=toTv()&&toMusic()?'Se escucha en el en vivo y en Music.':toTv()?'Solo en el en vivo: Music sigue con la música de cada persona.':toMusic()?'Solo en Music: el en vivo sigue con su programación normal.':'⚠️ Elige al menos un destino.';};
+$('#rdToTv').checked=LS('toTv')!=='0';$('#rdToMusic').checked=LS('toMusic')!=='0';destTxt();
+['#rdToTv','#rdToMusic'].forEach(q=>$(q).addEventListener('change',e=>{LS(q==='#rdToTv'?'toTv':'toMusic',e.target.checked?'1':'0');$('.rd-dest').classList.remove('need');destTxt();
+  if(R.on&&!toTv()&&!toMusic()){e.target.checked=true;LS(q==='#rdToTv'?'toTv':'toMusic','1');destTxt();st('Al aire tiene que quedar al menos un destino. Para terminar usa «⏹ Terminar radio».',true);return;}upNow();}));
 async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:info(),radio_hasta:new Date(Date.now()+60000).toISOString(),radio_video:!!R.vid}:{radio_sesion:'',radio_hasta:null,radio_video:false};
   const {error}=await c.from('transmision').update(v).eq('id',1);if(error)throw error;}
 /* El navegador elige la mejor calidad de Opus: estéreo y 128 kbps (como una radio por internet). */
@@ -39,6 +45,7 @@ async function start(){
   const miss=['#rdProg','#rdHost'].filter(q=>!$(q).value.trim());
   document.querySelectorAll('#rdProg,#rdHost').forEach(x=>x.classList.toggle('need',miss.includes('#'+x.id)));
   if(miss.length){st('✍️ Escribe el nombre del programa y tu nombre o apelativo antes de salir al aire.',true);$(miss[0]).focus();return;}
+  if(!toTv()&&!toMusic()){$('.rd-dest').classList.add('need');st('📡 Marca a dónde transmitir: 📺 En vivo, 🎵 App Music o los dos.',true);return;}
   $('#rdGo').disabled=true;
   // 🔊 El mezclador se crea YA, con el clic: si se crea después de la ventana de compartir, Chrome lo deja en pausa y envía silencio.
   try{R.ac=new AudioContext({latencyHint:'playback'});R.ac.resume().catch(()=>{});}catch{R.ac=null;}
