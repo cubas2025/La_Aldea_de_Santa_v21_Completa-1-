@@ -98,6 +98,7 @@ $$('[data-lay]').forEach(b=>b.addEventListener('click',async()=>{S.lay=b.dataset
 const talk=$('#talk');
 talk.addEventListener('pointerdown',()=>{S.manual=true;});['pointerup','pointerleave','pointercancel'].forEach(t=>talk.addEventListener(t,()=>{S.manual=false;}));
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,select,button')){e.preventDefault();S.manual=true;}});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('input,select,button,textarea,dialog')&&SELQ>=0&&Q[SELQ]){e.preventDefault();playFrom(SELQ);}});   // Enter: suena la seleccionada
 addEventListener('keyup',e=>{if(e.code==='Space')S.manual=false;});
 $('#auto').checked=S.autoOn;
 $('#auto').addEventListener('change',e=>{S.autoOn=e.target.checked;try{localStorage.setItem('aldea-consola-vozDet',S.autoOn?'1':'0');}catch{}if(S.autoOn)micOn();else micOff();});
@@ -162,7 +163,7 @@ function qList(){if(dragging)return;Q.forEach(durLoad);
   let t=on&&last.dur&&!paused?airStart+last.dur*1000:Date.now()+rem*1000,tot=0;
   let rows=on?`<tr class="air"><td class="o">▶</td><td><span class="tt">${esc(last.song)}</span><span class="onb">AL AIRE</span></td><td class="h hh">${hhmmss(airStart)}</td><td><span class="tag ${last.local?'lap':'mus'}">${last.local?'Laptop':'Música'}</span></td><td class="d">${last.dur?mmss(last.dur):'--:--'}</td></tr>`:'';
   rows+=Q.map((x,k)=>{const du=durOf(x),h=hhmmss(t);if(du){t+=du*1000;tot+=du;}
-    return `<tr data-q="${k}" draggable="true" class="${k===0?'nx':''}${k===SELQ?' sel':''}" aria-selected="${k===SELQ}"><td class="o">${k+1}</td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td class="h hh">${h}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td></tr>`;}).join('');
+    return `<tr data-q="${k}" draggable="true" class="${k===0?'nx':''}${k===SELQ?' sel':''}" aria-selected="${k===SELQ}"><td class="o"><button type="button" class="qplay" data-play="${k}" title="Poner esta canción al aire ahora y seguir con las de abajo" aria-label="Reproducir ahora: ${esc(x.t)}">▶</button><span class="qn">${k+1}</span></td><td><span class="tt">${esc(x.t)}</span>${k===0?'<span class="sig">SIGUE</span>':''}</td><td class="h hh">${h}</td><td><span class="tag ${x.k==='m'?'lap':'mus'}">${x.k==='m'?'Laptop':'Música'}</span></td><td class="d">${du?mmss(du):'--:--'}</td></tr>`;}).join('');
   nxPanel();
   if(rows===qKey)return;qKey=rows;$('#queue').innerHTML=rows;$('#qempty').hidden=Q.length>0;
   $('#qn').textContent=Q.length+(Q.length===1?' pista':' pistas');
@@ -184,6 +185,10 @@ async function playItem(x){if(!S.control){S.control=true;paint();hola();}
 let djWait=0;
 function aviso(t,mal){const el=$('#djMsg');if(!el)return;el.textContent=t;el.style.color=mal?'#ff9a9a':'';el.hidden=!t;clearTimeout(el._t);if(!mal)el._t=setTimeout(()=>{el.hidden=true;},4000);}
 function next(){if(Q.length){playItem(Q.shift());qList();}else cmd('dj-next');}
+/* ▶ Reproducir desde aquí: la canción elegida sale al aire ya y la lista sigue con las de abajo, en orden, hasta el final.
+   Las que estaban antes no se pierden: pasan al final de la lista. */
+function playFrom(k){if(!Q[k])return;const before=Q.splice(0,k),x=Q.shift();Q.push(...before);SELQ=-1;qKey='';qList();playItem(x);
+  aviso(`▶ Al aire: «${x.t}». Sigue la lista en orden${before.length?` (las ${before.length} de arriba pasaron al final)`:''}.`);}
 const itemOf=code=>code[0]==='s'?{k:'s',i:+code.slice(1),t:lista[+code.slice(1)]||''}:code[0]==='u'?{k:'u',i:+code.slice(1),t:SYS[+code.slice(1)]?.title||''}:{k:'m',i:+code.slice(1),t:MINE[+code.slice(1)]?.t||''};
 document.addEventListener('click',e=>{const aa=e.target.closest('[data-addall]');if(aa){e.preventDefault();e.stopPropagation();const cs=aa.dataset.addall.split(',').filter(Boolean);
   for(const c of cs){const it=itemOf(c);if(it)Q.push({...it,id:++qid});}qList();aviso(`＋ ${cs.length} ${cs.length===1?'canción':'canciones'} de la carpeta a la lista.`);aa.textContent='✅ Agregadas';setTimeout(()=>{aa.textContent='＋ Todo';},1600);return;}
@@ -193,7 +198,8 @@ document.addEventListener('click',e=>{const aa=e.target.closest('[data-addall]')
   const li=e.target.closest('#songs [data-i]');if(li){playItem({k:'s',i:+li.dataset.i});return;}
   const lu=e.target.closest('#songs [data-u]');if(lu){playItem({k:'u',i:+lu.dataset.u,t:SYS[+lu.dataset.u]?.title||''});return;}
   const lm=e.target.closest('#mine [data-m]');if(lm){playItem({k:'m',i:+lm.dataset.m});return;}
-  const lq=e.target.closest('#queue tr[data-q]');if(lq){const k=+lq.dataset.q,dbl=dblTest('q'+k);if(dbl){const [x]=Q.splice(k,1);SELQ=-1;qList();playItem(x);return;}SELQ=k;TSEL=null;qKey='';qList();treeSel();return;}
+  const qp=e.target.closest('#queue [data-play]');if(qp){e.stopPropagation();playFrom(+qp.dataset.play);return;}
+  const lq=e.target.closest('#queue tr[data-q]');if(lq){const k=+lq.dataset.q,dbl=dblTest('q'+k);if(dbl){playFrom(k);return;}SELQ=k;TSEL=null;qKey='';qList();treeSel();return;}
   const tf=e.target.closest('#tree .f');if(tf){const c=tf.dataset.t;if(dblTest('t'+c)){Q.push({...itemOf(c),id:++qid});qList();aviso(`＋ «${itemOf(c).t}» a la lista.`);return;}TSEL=c;SELQ=-1;qKey='';qList();treeSel();}});
 let dblLast={k:'',t:0};function dblTest(k){const n=performance.now(),r=dblLast.k===k&&n-dblLast.t<380;dblLast={k:r?'':k,t:n};return r;}
 $('#nx').addEventListener('click',next);

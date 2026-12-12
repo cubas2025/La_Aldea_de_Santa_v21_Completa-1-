@@ -95,6 +95,7 @@ nav.tabs button[aria-selected=true]{background:#24221f;border-color:var(--line2)
 table.q,table.ev{width:100%;border-collapse:collapse;font-size:14px}
 table.q th,table.ev th{position:sticky;top:0;z-index:1;background:#22201d;text-align:left;color:var(--mut);font:700 11.5px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line2)}
 table.q td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.q td.o .qplay{width:24px;height:24px;border-radius:50%;border:0;background:#ff7a3d;color:#1b1310;font-size:11px;font-weight:900;cursor:pointer;margin-right:6px;vertical-align:middle;display:inline-grid;place-items:center;padding:0 0 0 2px;opacity:.55;transition:opacity .15s,transform .15s}table.q tr:hover .qplay,table.q tr.sel .qplay,table.q .qplay:focus-visible{opacity:1}table.q .qplay:hover{transform:scale(1.12)}table.q .qplay:focus-visible{outline:2px solid #fff}table.q tr.nx .qplay{background:#fff;color:#16824a}
 table.q td.o{width:58px;font:600 13px var(--mono);color:var(--dim)}table.q td.h,table.q td.d{font:13px var(--mono);white-space:nowrap;color:#e9e7e4}table.q td.d,table.q th.d{text-align:right}
 table.q td .tt{font-weight:600}
 table.q tr.air td{background:#3a1d14;color:#fff}table.q tr.air td:first-child{box-shadow:inset 4px 0 var(--acc);color:var(--acc2)}
@@ -359,7 +360,7 @@ ol.log{list-style:none;margin:0;padding:8px 10px;height:210px;overflow:auto;back
 /* aviso de ventana unificado en la barra de abajo; lista más amplia */
 #solo,#cnTv{display:none!important}
 footer{align-items:center;padding:6px 20px 8px}footer .sp{flex:1}#ftTv{padding:4px 12px;font-size:13px;background:#22201d;border-color:#5a8be088}
-table.q{table-layout:fixed}table.q th.o,table.q td.o{width:58px}table.q th.hh,table.q td.h{width:92px}table.q th.d,table.q td.d{width:78px}
+table.q{table-layout:fixed}table.q th.o,table.q td.o{width:70px}table.q th.hh,table.q td.h{width:92px}table.q th.d,table.q td.d{width:78px}
 #p-emision table.q th:nth-child(4),#p-emision table.q td:nth-child(4){width:84px}
 table.q td .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.q td{overflow:hidden}
 .qwrap{overflow-x:hidden!important}
@@ -886,7 +887,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <li><b>Solo la primera vez:</b> en Supabase ejecuta <code>supabase/actualizacion-radio-en-vivo.sql</code>. En Cloudflare → <i>Realtime</i> → <i>Serverless SFU</i> → <b>Create</b>; copia el <b>App ID</b> y el <b>App Token</b> y guárdalos en tu Worker (<i>la-aldea-magica → Settings → Variables and Secrets</i>, tipo <b>Secret</b>) como <code>RT_APP_ID</code> y <code>RT_APP_TOKEN</code>. Nunca los pegues en un chat.</li>
 </ol></details>
 </div>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db4"></script><script defer src="consola.js?v=cs32"></script><script defer src="radio-consola.js?v=rd4"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db4"></script><script defer src="consola.js?v=cs33"></script><script defer src="radio-consola.js?v=rd4"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
