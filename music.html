@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Music · CUBAS TV</title>
-<meta name="description" content="Music de CUBAS TV: reproductor sencillo para tus canciones, con modo transparente.">
+<title>CUBASTV Music</title>
+<meta name="description" content="CUBASTV Music: escucha tus canciones, canta con la letra y graba tu video con la cámara. Todo se guarda en tu propio celular o computadora.">
+<meta property="og:title" content="CUBASTV Music">
+<meta property="og:description" content="Escucha, canta y graba tu video musical. Gratis, desde tu celular o PC.">
+<meta property="og:image" content="assets/marca/music-512.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#15120f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Music">
+<meta name="apple-mobile-web-app-title" content="CUBASTV Music">
 <link rel="manifest" href="music.webmanifest">
 <link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/marca/music-192.png">
-<link rel="stylesheet" href="music.css?v=m6">
+<link rel="stylesheet" href="music.css?v=m7">
 </head>
 <body class="th-oscuro">
 <div id="bgLayer" aria-hidden="true"><video id="bgVid" muted playsinline loop></video><img id="bgImg" alt=""></div>
@@ -23,8 +28,8 @@
 
 <main class="app" id="app">
   <header class="top">
-    <a class="back" href="./" aria-label="Volver a La aldea mágica">←</a>
-    <div class="brand"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="120" height="25"><b>Music</b></div>
+    <div class="brand"><img src="assets/marca/cubastv.svg" alt="CUBASTV" width="120" height="25"><b>Music</b></div>
+    <button type="button" class="ic gal" id="galBtn" aria-haspopup="dialog" title="Mis grabaciones (guardadas en este dispositivo)" aria-label="Mis grabaciones">🎬<em id="galN" hidden>0</em></button>
     <button type="button" class="ic" id="modeBtn" aria-haspopup="dialog" aria-controls="sheet" title="Modo y fondo">🎨</button>
     <button type="button" class="ic" id="listBtn" aria-pressed="false" title="Ocultar la lista para ver el fondo" aria-label="Ocultar la lista para ver el fondo">▾</button>
     <button type="button" class="ic" id="fsBtn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
@@ -69,7 +74,7 @@
   <section class="lib card" aria-label="Canciones">
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabMine" aria-selected="true">🎶 Mi lista <em id="nMine">0</em></button>
-      <button type="button" role="tab" id="tabSys" aria-selected="false">🎄 Del canal <em id="nSys">0</em></button>
+      <button type="button" role="tab" id="tabSys" aria-selected="false">📻 CUBASTV <em id="nSys">0</em></button>
     </div>
     <ol class="list" id="list" aria-live="polite"></ol>
     <div class="add">
@@ -125,10 +130,11 @@
 
 <section class="sheet" id="recOpt" role="dialog" aria-modal="true" aria-labelledby="recOptT" hidden>
   <div class="sheet-h"><h2 id="recOptT">⏺ Grabar video</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
-  <p class="hint">Se graba en tu celular, en tiempo real: <b>la música</b>, <b>el fondo</b>, <b>tu cámara</b> y <b>la letra</b>, con el logo de CUBAS TV.</p>
+  <p class="hint">Se graba en tu celular, en tiempo real: <b>la música</b>, <b>el fondo</b>, <b>tu cámara</b> y <b>la letra</b>, con el logo de CUBASTV.</p>
   <label class="chk"><input type="checkbox" id="recVoice" checked> 🎤 Grabar también mi voz (para cantar)</label>
   <label class="chk"><input type="checkbox" id="recLyr" checked> 📝 Poner la letra en el video</label>
-  <label class="chk"><input type="checkbox" id="recLogo" checked> 🏷 Logo CUBAS TV y nombre de la canción</label>
+  <label class="chk"><input type="checkbox" id="recLogo" checked> 🏷 Logo CUBASTV y nombre de la canción</label>
+  <label class="chk"><input type="checkbox" id="recAuto" checked> ⬇ Al terminar, descargarlo también a mi galería o Descargas</label>
   <div class="seg" id="recFmt"><button type="button" data-fmt="v">📱 Vertical (TikTok, Reels)</button><button type="button" data-fmt="h">🖥 Horizontal (YouTube)</button></div>
   <button type="button" class="quick" id="recGo">⏺ Empezar a grabar <small>Se detiene con ⏹ o tocando «● REC» arriba</small></button>
   <p class="hint">🎧 Para cantar, usa audífonos: así tu voz se graba limpia y la música entra directa al video.</p>
@@ -146,10 +152,17 @@
   <p class="hint">Si «Guardar» no hace nada, abre Music en <b>Chrome</b> (no dentro de WhatsApp) o usa «Compartir».</p>
 </section>
 
+<section class="sheet" id="galSheet" role="dialog" aria-modal="true" aria-labelledby="galT" hidden>
+  <div class="sheet-h"><h2 id="galT">🎬 Mis grabaciones</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
+  <p class="hint">🔒 Se guardan <b>solo en este dispositivo</b>. No se suben a ningún servidor.</p>
+  <ol class="gal-list" id="galList"></ol>
+  <p class="hint" id="galStore"></p>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="au" preload="metadata"></audio>
-<script src="live-data.js" defer></script>
-<script src="music.js?v=m6" defer></script>
-<script src="music-rec.js?v=m6" defer></script>
+<script src="music-data.js?v=m7" defer></script>
+<script src="music.js?v=m7" defer></script>
+<script src="music-rec.js?v=m7" defer></script>
 </body>
 </html>

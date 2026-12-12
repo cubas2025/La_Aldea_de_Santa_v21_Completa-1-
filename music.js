@@ -1,6 +1,6 @@
-/* CUBAS TV · Music: reproductor sencillo para celular y computadora.
+/* CUBASTV Music: reproductor sencillo para celular y computadora.
    - Mi lista: canciones del dispositivo (se guardan en este navegador con IndexedDB, no se suben a ningún servidor).
-   - Del canal: música libre de La aldea mágica (live-data.js).
+   - CUBASTV: música libre del canal (music-data.js). La página no depende de ninguna otra.
    - Modos: 8 estilos + transparente, con fondo de cámara, video, foto o magenta para OBS.
    - No usa el micrófono. */
 (()=>{
@@ -14,9 +14,9 @@ const fmt=t=>{if(!isFinite(t)||t<0)t=0;t=Math.floor(t);const h=Math.floor(t/3600
 let toastT=0;function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms);}
 
 /* ---------- Canciones ---------- */
-const D=window.ALDEA_LIVE||{};
+const D=window.CUBASTV_MUSIC_DATA||{};
 const nice=s=>s.replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
-const SYS=[...(D.laponiaMusica||[]),...(D.musica||[])].filter(t=>t&&t.src).map((t,i)=>({id:'sys'+i,title:t.title||nice(t.src.split('/').pop()),sub:'Música del canal · CUBAS TV',src:t.src,gain:t.gain||1}));
+const SYS=[...(D.laponiaMusica||[]),...(D.musica||[])].filter(t=>t&&t.src).map((t,i)=>({id:'sys'+i,title:t.title||nice(t.src.split('/').pop()),sub:'Música libre · CUBASTV',src:t.src,gain:t.gain||1}));
 let mine=[];           // [{id,title,sub,src(objectURL),gain:1,bad?}]
 let view=LS('tab')==='sys'?'sys':'mine';
 let playList='mine',cur=-1,shuffle=LS('shuf')==='1',rep=LS('rep')||'all',order=[];
@@ -110,11 +110,11 @@ function showNow(){const it=listOf(playList)[cur];
   $('#nowTitle').textContent=it?it.title:'Elige o carga una canción';
   $('#nowSub').textContent=it?it.sub:'Toca «＋ Cargar canciones» para agregar tu música';
   $('#nowTag').textContent=it?(au.paused?'En pausa':'Sonando ahora'):'Listo para sonar';
-  document.title=it?`${it.title} · Music CUBAS TV`:'Music · CUBAS TV';}
+  document.title=it?`${it.title} · CUBASTV Music`:'CUBASTV Music';}
 
 /* Controles en la pantalla de bloqueo y en los audífonos */
 function ms(){if(!('mediaSession' in navigator))return;const it=listOf(playList)[cur];if(!it)return;
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'CUBAS TV · Music',album:it.sub,artwork:[{src:'assets/marca/music-192.png',sizes:'192x192',type:'image/png'},{src:'assets/marca/music-512.png',sizes:'512x512',type:'image/png'}]});
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'CUBASTV Music',album:it.sub,artwork:[{src:'assets/marca/music-192.png',sizes:'192x192',type:'image/png'},{src:'assets/marca/music-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.playbackState=au.paused?'paused':'playing';}catch{}}
 if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f);}catch{}};
   h('play',()=>au.play().catch(()=>{}));h('pause',()=>au.pause());h('previoustrack',prev);h('nexttrack',next);

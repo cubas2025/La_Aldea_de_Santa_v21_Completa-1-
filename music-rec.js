@@ -1,4 +1,4 @@
-/* CUBAS TV · Music: grabación de video, cámara de rostro, letra en tiempo real y barra que se esconde.
+/* CUBASTV Music: grabación de video, cámara de rostro, letra en tiempo real y barra que se esconde.
    Todo ocurre dentro del celular: nada se sube a ningún servidor. */
 (()=>{
 'use strict';
@@ -124,7 +124,7 @@ const logo=new Image();logo.src='assets/marca/cubastv.svg';
 let ac=null,mSrc=null,dest=null,mic=null,micNode=null,mr=null,chunks=[],t0=0,tick=0,drawT=0,blobUrl=null,lastBlob=null,lastName='',fmt2=LS('rfmt')||(innerWidth>innerHeight?'h':'v');
 function paintFmt(){document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmt===fmt2)));}
 $('#recFmt').addEventListener('click',e=>{const b=e.target.closest('[data-fmt]');if(!b)return;fmt2=b.dataset.fmt;LS('rfmt',fmt2);paintFmt();});
-['recVoice','recLyr','recLogo'].forEach(id=>{const v=LS(id);if(v!==null)$('#'+id).checked=v==='1';$('#'+id).addEventListener('change',e=>LS(id,e.target.checked?'1':'0'));});
+['recVoice','recLyr','recLogo','recAuto'].forEach(id=>{const v=LS(id);if(v!==null)$('#'+id).checked=v==='1';$('#'+id).addEventListener('change',e=>LS(id,e.target.checked?'1':'0'));});
 paintFmt();
 function cover(src,x,y,w,h,mirror){const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;if(!sw||!sh)return false;
   const k=Math.max(w/sw,h/sh),dw=sw*k,dh=sh*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
@@ -148,7 +148,7 @@ function draw(){
   if($('#recLogo').checked){
     if(logo.complete&&logo.naturalWidth){const lw=200*u,lh=lw*logo.naturalHeight/logo.naturalWidth;g.save();g.shadowColor='#000a';g.shadowBlur=8*u;g.drawImage(logo,24*u,24*u,lw,lh);g.restore();}
     if(n){const bh=104*u,bx=24*u,bw=W-48*u,by=H-bh-28*u;g.save();g.fillStyle='rgba(0,0,0,.55)';rrect(bx,by,bw,bh,22*u);g.fill();
-      g.fillStyle='#ff7a3d';g.font=`800 ${20*u}px system-ui,sans-serif`;g.fillText('♪ CUBAS TV · MUSIC',bx+22*u,by+34*u);
+      g.fillStyle='#ff7a3d';g.font=`800 ${20*u}px system-ui,sans-serif`;g.fillText('♪ CUBASTV MUSIC',bx+22*u,by+34*u);
       g.fillStyle='#fff';g.font=`800 ${32*u}px system-ui,sans-serif`;let t=n.title;while(g.measureText(t).width>bw-44*u&&t.length>4)t=t.slice(0,-2);if(t!==n.title)t=t.slice(0,-1)+'…';g.fillText(t,bx+22*u,by+74*u);
       const d=au.duration||0;if(d){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(bx+22*u,by+bh-14*u,bw-44*u,5*u);g.fillStyle='#ff7a3d';g.fillRect(bx+22*u,by+bh-14*u,(bw-44*u)*Math.min(1,au.currentTime/d),5*u);}
       g.restore();}}
@@ -178,25 +178,64 @@ async function recStart(){
   const rb=$('#recBtn');rb.textContent='⏹ Detener';rb.classList.add('on');
   drawT=setInterval(draw,1000/30);tick=setInterval(()=>{$('#recT').textContent=fmt((Date.now()-t0)/1000);},500);
   if(au.paused&&au.getAttribute('src'))au.play().catch(()=>{});
-  toast('⏺ Grabando… toca ⏹ o «● REC» para terminar.');
+  toast('⏺ Grabando… toca ⏹ o «● REC» para terminar. Se guarda solo en este dispositivo.');
 }
 function cleanup(){clearInterval(drawT);clearInterval(tick);mic?.getTracks().forEach(t=>t.stop());mic=null;try{micNode?.disconnect();}catch{}micNode=null;
   REC.on=false;body.classList.remove('recording');$('#recBadge').hidden=true;const rb=$('#recBtn');rb.textContent='⏺ Grabar';rb.classList.remove('on');}
 function recStop(){if(mr&&mr.state!=='inactive')mr.stop();else cleanup();}
 function finish(){const secs=(Date.now()-t0)/1000;cleanup();if(!chunks.length){toast('La grabación quedó vacía.');return;}
   const type=mr.mimeType||chunks[0].type||'video/webm';lastBlob=new Blob(chunks,{type});chunks=[];
-  const d=new Date(),p=x=>String(x).padStart(2,'0');lastName=`CUBAS-TV-Music-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${/mp4/.test(type)?'mp4':'webm'}`;
+  const d=new Date(),p=x=>String(x).padStart(2,'0');lastName=`CUBASTV-Music-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${/mp4/.test(type)?'mp4':'webm'}`;
   if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(lastBlob);
   $('#recVid').src=blobUrl;$('#recSave').href=blobUrl;$('#recSave').download=lastName;
   $('#recInfo').textContent=`${fmt(secs)} · ${(lastBlob.size/1048576).toFixed(1)} MB · ${/mp4/.test(type)?'MP4':'WebM'}${/webm/.test(type)?' (si tu galería no lo abre, súbelo directo a TikTok o YouTube)':''}`;
   $('#recShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([lastBlob],lastName,{type})]}));
   openSheet('#recSheet');
+  autoSave(lastBlob,lastName,secs);
 }
+/* 💾 Cada grabación se guarda sola en ESTE dispositivo (IndexedDB) y, si quieres, también en Descargas.
+   Nada se sube a ningún servidor: no usa la memoria de la web. */
+let rdbP=null,curRecId=null;
+function rdb(){if(rdbP)return rdbP;rdbP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('sin IndexedDB'));const r=indexedDB.open('cubastv-music-rec',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('recs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});return rdbP;}
+async function rdo(mode,fn){const d=await rdb();return new Promise((ok,no)=>{const tx=d.transaction('recs',mode);const r=fn(tx.objectStore('recs'));tx.oncomplete=()=>ok(r?.result);tx.onerror=tx.onabort=()=>no(tx.error);});}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);}
+async function autoSave(blob,name,secs){
+  const info=$('#recInfo');const id='r'+Date.now().toString(36);let saved=false;
+  try{navigator.storage?.persist?.();}catch{}
+  try{await rdo('readwrite',st=>st.put({id,name,type:blob.type,blob,secs,size:blob.size,t:Date.now(),title:M.now()?.title||''}));saved=true;curRecId=id;}catch{}
+  let dl=false;if($('#recAuto').checked){try{download(blobUrl,name);dl=true;}catch{}}
+  info.textContent+=(saved?' · ✅ Guardado en «🎬 Mis grabaciones» de este dispositivo':' · ⚠️ No hubo espacio para guardarlo aquí: usa «Guardar»')+(dl?' · ⬇ También se descargó':'');
+  toast(saved?'✅ Tu video quedó guardado en este dispositivo':'⚠️ Falta espacio: guárdalo con «Guardar»',4000);
+  galCount();
+}
+async function galCount(){try{const n=await rdo('readonly',st=>st.count());$('#galN').textContent=n;$('#galN').hidden=!n;}catch{}}
+const galUrls=[];
+async function galOpen(){
+  openSheet('#galSheet');const ul=$('#galList');galUrls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+  let list=[];try{list=await rdo('readonly',st=>st.getAll());}catch{}
+  list.sort((a,b)=>b.t-a.t);
+  if(!list.length){ul.innerHTML='<li class="gal-empty">Todavía no tienes grabaciones.<br>Toca <b>⏺ Grabar</b> para hacer la primera.</li>';}
+  else ul.innerHTML=list.map(r=>{const u=URL.createObjectURL(r.blob);galUrls.push(u);const d=new Date(r.t);
+    return `<li data-id="${r.id}"><video src="${u}#t=0.5" preload="metadata" muted playsinline></video><span class="gi"><b>${M.esc(r.title||r.name)}</b><small>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${fmt(r.secs)} · ${(r.size/1048576).toFixed(1)} MB</small></span>
+      <button type="button" data-g="ver" aria-label="Ver">▶</button><a href="${u}" download="${M.esc(r.name)}" aria-label="Descargar">⬇</a><button type="button" data-g="del" aria-label="Borrar">🗑</button></li>`;}).join('');
+  try{const e=await navigator.storage?.estimate?.();if(e)$('#galStore').textContent=`💾 Espacio usado por CUBASTV Music en este dispositivo: ${(e.usage/1048576).toFixed(0)} MB de ${(e.quota/1073741824).toFixed(1)} GB disponibles.`;}catch{}
+}
+$('#galBtn').addEventListener('click',galOpen);
+$('#galList').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const id=b.closest('li').dataset.id;
+  if(b.dataset.g==='del'){if(!confirm('¿Borrar esta grabación de este dispositivo?'))return;try{await rdo('readwrite',st=>st.delete(id));}catch{}galCount();galOpen();return;}
+  const r=await rdo('readonly',st=>st.get(id));if(!r)return;
+  lastBlob=r.blob;lastName=r.name;curRecId=id;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(r.blob);
+  $('#recVid').src=blobUrl;$('#recSave').href=blobUrl;$('#recSave').download=r.name;
+  $('#recInfo').textContent=`${fmt(r.secs)} · ${(r.size/1048576).toFixed(1)} MB · guardado en este dispositivo`;
+  $('#recShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([r.blob],r.name,{type:r.type})]}));
+  openSheet('#recSheet');});
+galCount();
 $('#recBtn').addEventListener('click',()=>REC.on?recStop():openSheet('#recOpt'));
 $('#recBadge').addEventListener('click',recStop);
 $('#recGo').addEventListener('click',recStart);
-$('#recShare').addEventListener('click',async()=>{if(!lastBlob)return;try{await navigator.share({files:[new File([lastBlob],lastName,{type:lastBlob.type})],title:'CUBAS TV · Music'});}catch(e){if(e?.name!=='AbortError')toast('No se pudo compartir; usa «Guardar».');}});
-$('#recDel').addEventListener('click',()=>{if(!confirm('¿Borrar este video?'))return;$('#recVid').removeAttribute('src');if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=null;lastBlob=null;closeAll();});
+$('#recShare').addEventListener('click',async()=>{if(!lastBlob)return;try{await navigator.share({files:[new File([lastBlob],lastName,{type:lastBlob.type})],title:"CUBASTV Music"});}catch(e){if(e?.name!=='AbortError')toast('No se pudo compartir; usa «Guardar».');}});
+$('#recDel').addEventListener('click',()=>{if(!confirm('¿Borrar este video de este dispositivo?'))return;if(curRecId){rdo('readwrite',st=>st.delete(curRecId)).then(galCount).catch(()=>{});curRecId=null;}$('#recVid').removeAttribute('src');if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=null;lastBlob=null;closeAll();});
 addEventListener('beforeunload',e=>{if(REC.on){e.preventDefault();e.returnValue='';}});
 window.MUSIC_REC={REC,draw,cv};
 })();

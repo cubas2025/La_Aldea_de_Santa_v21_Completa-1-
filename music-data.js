@@ -1,212 +1,332 @@
-window.SANTA_MUSIC = Object.freeze([
+/* CUBASTV Music · canciones libres del canal (independiente de la web principal) */
+window.CUBASTV_MUSIC_DATA={
+ "laponiaMusica": [
   {
-    "id": "village",
-    "start": 6,
-    "title": "Village Christmas Lights",
-    "src": "assets/navidad/village-christmas-lights.mp3",
-    "duration": 23.544
+   "src": "assets/en-vivo/laponia-musica/a-christmas-epiphany.mp3",
+   "title": "A Christmas Epiphany",
+   "gain": 0.6
   },
   {
-    "id": "sleigh-bells",
-    "start": 6,
-    "title": "Sleigh bells in the air",
-    "src": "assets/musica/sleigh-bells.mp3",
-    "duration": 23.832
+   "src": "assets/en-vivo/laponia-musica/a-fairy-tale-christmas-waltz.mp3",
+   "title": "A Fairy-Tale Christmas Waltz",
+   "gain": 0.62
   },
   {
-    "id": "sleigh-takeoff-2",
-    "start": 7,
-    "title": "Sleigh Takeoff · Versión 2",
-    "src": "assets/musica/sleigh-takeoff-2.mp3",
-    "duration": 24.36
+   "src": "assets/en-vivo/laponia-musica/a-winter-universe-ii.mp3",
+   "title": "A Winter Universe · II",
+   "gain": 0.62
   },
   {
-    "id": "final-bell-2",
-    "start": 4,
-    "title": "The Final Bell · Versión 2",
-    "src": "assets/musica/final-bell-2.mp3",
-    "duration": 25.152
+   "src": "assets/en-vivo/laponia-musica/a-winter-universe.mp3",
+   "title": "A Winter Universe",
+   "gain": 0.67
   },
   {
-    "id": "final-bell",
-    "start": 4,
-    "title": "The Final Bell",
-    "src": "assets/musica/final-bell.mp3",
-    "duration": 24.84
+   "src": "assets/en-vivo/laponia-musica/christmas-fairytale.mp3",
+   "title": "Christmas Fairytale",
+   "gain": 0.76
   },
   {
-    "id": "fourth-note",
-    "start": 2,
-    "title": "The Fourth Note",
-    "src": "assets/musica/fourth-note.mp3",
-    "duration": 24.744
+   "src": "assets/en-vivo/laponia-musica/cozy-cabin-christmas.mp3",
+   "title": "Cozy Cabin Christmas",
+   "gain": 0.84
   },
   {
-    "id": "fourth-note-2",
-    "start": 3,
-    "title": "The Fourth Note · Versión 2",
-    "src": "assets/musica/fourth-note-2.mp3",
-    "duration": 24.624
+   "src": "assets/en-vivo/laponia-musica/dreamy-christmas-stream.mp3",
+   "title": "Dreamy Christmas Stream",
+   "gain": 0.75
   },
   {
-    "id": "music-box-waltz",
-    "start": 5,
-    "title": "The Music Box Waltz",
-    "src": "assets/musica/music-box-waltz.mp3",
-    "duration": 26.424
+   "src": "assets/en-vivo/laponia-musica/enchanted-winter-forest.mp3",
+   "title": "Enchanted Winter Forest",
+   "gain": 0.65
   },
   {
-    "id": "final-note",
-    "start": 5,
-    "title": "The Final Note",
-    "src": "assets/musica/final-note.mp3",
-    "duration": 24.792
+   "src": "assets/en-vivo/laponia-musica/glory-of-the-nativity.mp3",
+   "title": "Glory of the Nativity",
+   "gain": 0.72
   },
   {
-    "id": "sleigh-takeoff",
-    "start": 7,
-    "title": "Sleigh Takeoff",
-    "src": "assets/musica/sleigh-takeoff.mp3",
-    "duration": 23.904
+   "src": "assets/en-vivo/laponia-musica/heavenly-hymn.mp3",
+   "title": "Heavenly Hymn",
+   "gain": 0.64
   },
   {
-    "id": "crystal-chime",
-    "start": 5,
-    "title": "Crystal Chime",
-    "src": "assets/musica/crystal-chime.mp3",
-    "duration": 24.84
+   "src": "assets/en-vivo/laponia-musica/hushed-prayer-glowing-wonder.mp3",
+   "title": "Hushed Prayer, Glowing Wonder",
+   "gain": 0.86
   },
   {
-    "id": "ancient-tales-by-the-fire",
-    "start": 3,
-    "title": "Ancient Tales by the Fire",
-    "src": "assets/en-vivo/musica/ancient-tales-by-the-fire.mp3",
-    "duration": 146.6
+   "src": "assets/en-vivo/laponia-musica/luminous-christmas.mp3",
+   "title": "Luminous Christmas",
+   "gain": 0.84
   },
   {
-    "id": "celestial-winter-wonder",
-    "start": 3,
-    "title": "Celestial Winter Wonder",
-    "src": "assets/en-vivo/musica/celestial-winter-wonder.mp3",
-    "duration": 173.5
+   "src": "assets/en-vivo/laponia-musica/luminous-stillness.mp3",
+   "title": "Luminous Stillness",
+   "gain": 0.72
   },
   {
-    "id": "christmas-fairytale",
-    "start": 3,
-    "title": "Christmas Fairytale",
-    "src": "assets/en-vivo/musica/christmas-fairytale.mp3",
-    "duration": 174.2
+   "src": "assets/en-vivo/laponia-musica/magical-north-workshop.mp3",
+   "title": "Magical North Workshop",
+   "gain": 0.79
   },
   {
-    "id": "christmas-orchestral",
-    "start": 3,
-    "title": "A Christmas Orchestral",
-    "src": "assets/en-vivo/musica/christmas-orchestral.mp3",
-    "duration": 162.8
+   "src": "assets/en-vivo/laponia-musica/merry-christmas.mp3",
+   "title": "Merry Christmas",
+   "gain": 0.72
   },
   {
-    "id": "christmas-waltz",
-    "start": 3,
-    "title": "A Christmas Waltz",
-    "src": "assets/en-vivo/musica/christmas-waltz.mp3",
-    "duration": 166
+   "src": "assets/en-vivo/laponia-musica/midnight-in-the-winter-forest.mp3",
+   "title": "Midnight in the Winter Forest",
+   "gain": 0.69
   },
   {
-    "id": "galactic-sleigh-ride-2",
-    "start": 3,
-    "title": "Galactic Sleigh Ride · Versión 2",
-    "src": "assets/en-vivo/musica/galactic-sleigh-ride-2.mp3",
-    "duration": 193.2
+   "src": "assets/en-vivo/laponia-musica/north-workshop.mp3",
+   "title": "North Workshop",
+   "gain": 0.69
   },
   {
-    "id": "galactic-sleigh-ride",
-    "start": 3,
-    "title": "Galactic Sleigh Ride",
-    "src": "assets/en-vivo/musica/galactic-sleigh-ride.mp3",
-    "duration": 184.4
+   "src": "assets/en-vivo/laponia-musica/share-the-gladness.mp3",
+   "title": "Share the Gladness",
+   "gain": 0.72
   },
   {
-    "id": "gallop-of-the-sleigh",
-    "start": 3,
-    "title": "Gallop of the Sleigh",
-    "src": "assets/en-vivo/musica/gallop-of-the-sleigh.mp3",
-    "duration": 143.6
+   "src": "assets/en-vivo/laponia-musica/the-celtic-christmas.mp3",
+   "title": "The Celtic Christmas",
+   "gain": 0.7
   },
   {
-    "id": "heavenly-christmas",
-    "start": 3,
-    "title": "Heavenly Christmas",
-    "src": "assets/en-vivo/musica/heavenly-christmas.mp3",
-    "duration": 204.7
+   "src": "assets/en-vivo/laponia-musica/the-christmas-carol.mp3",
+   "title": "The Christmas Carol",
+   "gain": 0.74
   },
   {
-    "id": "heavenly-winter-wonder",
-    "start": 3,
-    "title": "Heavenly Winter Wonder",
-    "src": "assets/en-vivo/musica/heavenly-winter-wonder.mp3",
-    "duration": 186.8
+   "src": "assets/en-vivo/laponia-musica/the-heavenly-christmas.mp3",
+   "title": "The Heavenly Christmas",
+   "gain": 0.72
   },
   {
-    "id": "kingdom-of-frost",
-    "start": 3,
-    "title": "The Kingdom of Frost",
-    "src": "assets/en-vivo/musica/kingdom-of-frost.mp3",
-    "duration": 299.6
+   "src": "assets/en-vivo/laponia-musica/the-holly-and-the-ivy.mp3",
+   "title": "The Holly and the Ivy",
+   "gain": 0.71
   },
   {
-    "id": "magical-north-workshop",
-    "start": 2,
-    "title": "Magical North Workshop",
-    "src": "assets/en-vivo/musica/magical-north-workshop.mp3",
-    "duration": 39.6
+   "src": "assets/en-vivo/laponia-musica/the-starlit-nativity.mp3",
+   "title": "The Starlit Nativity",
+   "gain": 0.74
   },
   {
-    "id": "moonlight-frozen-king",
-    "start": 3,
-    "title": "Moonlight on the Frozen King",
-    "src": "assets/en-vivo/musica/moonlight-frozen-king.mp3",
-    "duration": 168.4
+   "src": "assets/en-vivo/laponia-musica/the-winding-motif.mp3",
+   "title": "The Winding Motif",
+   "gain": 0.9
   },
   {
-    "id": "musica-navidad",
-    "start": 3,
-    "title": "Música de Navidad",
-    "src": "assets/en-vivo/musica/musica-navidad.mp3",
-    "duration": 198
+   "src": "assets/en-vivo/laponia-musica/village-christmas-lights.mp3",
+   "title": "Village Christmas Lights",
+   "gain": 0.81
   },
   {
-    "id": "north-workshop",
-    "start": 3,
-    "title": "North Workshop",
-    "src": "assets/en-vivo/musica/north-workshop.mp3",
-    "duration": 144.8
+   "src": "assets/en-vivo/laponia-musica/winter-forest-hymn.mp3",
+   "title": "Winter Forest Hymn",
+   "gain": 0.71
   },
   {
-    "id": "quiet-christmas-miracle",
-    "start": 3,
-    "title": "A Quiet Christmas Miracle",
-    "src": "assets/en-vivo/musica/quiet-christmas-miracle.mp3",
-    "duration": 173.6
+   "src": "assets/en-vivo/laponia-musica/winter-night-lullaby.mp3",
+   "title": "Winter Night Lullaby",
+   "gain": 0.76
   },
   {
-    "id": "sleigh-bells-dance",
-    "start": 3,
-    "title": "The Sleigh Bells' Dance",
-    "src": "assets/en-vivo/musica/sleigh-bells-dance.mp3",
-    "duration": 66.6
+   "src": "assets/en-vivo/laponia-musica/musica-de-navidad.mp3",
+   "title": "Música de Navidad",
+   "gain": 0.83
   },
   {
-    "id": "the-winding-motif",
-    "start": 3,
-    "title": "The Winding Motif",
-    "src": "assets/en-vivo/musica/the-winding-motif.mp3",
-    "duration": 162.7
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-i.mp3",
+   "title": "Melodía de Laponia I",
+   "gain": 0.64
   },
   {
-    "id": "village-christmas-lights-2",
-    "start": 2,
-    "title": "Village Christmas Lights · Versión 2",
-    "src": "assets/en-vivo/musica/village-christmas-lights-2.mp3",
-    "duration": 24
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-ii.mp3",
+   "title": "Melodía de Laponia II",
+   "gain": 0.66
+  },
+  {
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-iii.mp3",
+   "title": "Melodía de Laponia III",
+   "gain": 0.71
+  },
+  {
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-iv.mp3",
+   "title": "Melodía de Laponia IV",
+   "gain": 0.6
+  },
+  {
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-v.mp3",
+   "title": "Melodía de Laponia V",
+   "gain": 0.65
+  },
+  {
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-vi.mp3",
+   "title": "Melodía de Laponia VI",
+   "gain": 0.6
+  },
+  {
+   "src": "assets/en-vivo/laponia-musica/melodia-de-laponia-vii.mp3",
+   "title": "Melodía de Laponia VII",
+   "gain": 0.69
   }
-]);
+ ],
+ "musica": [
+  {
+   "src": "assets/en-vivo/musica/christmas-waltz.mp3",
+   "title": "A Christmas Waltz",
+   "gain": 0.8
+  },
+  {
+   "src": "assets/en-vivo/musica/heavenly-winter-wonder.mp3",
+   "title": "Heavenly Winter Wonder",
+   "gain": 0.87
+  },
+  {
+   "src": "assets/en-vivo/musica/moonlight-frozen-king.mp3",
+   "title": "Moonlight on the Frozen King",
+   "gain": 0.95
+  },
+  {
+   "src": "assets/en-vivo/musica/quiet-christmas-miracle.mp3",
+   "title": "A Quiet Christmas Miracle",
+   "gain": 0.89
+  },
+  {
+   "src": "assets/en-vivo/musica/galactic-sleigh-ride.mp3",
+   "title": "Galactic Sleigh Ride",
+   "gain": 0.96
+  },
+  {
+   "src": "assets/en-vivo/musica/heavenly-christmas.mp3",
+   "title": "Heavenly Christmas",
+   "gain": 0.81
+  },
+  {
+   "src": "assets/en-vivo/musica/sleigh-bells-dance.mp3",
+   "title": "The Sleigh Bells' Dance",
+   "gain": 0.91
+  },
+  {
+   "src": "assets/en-vivo/musica/christmas-orchestral.mp3",
+   "title": "A Christmas Orchestral",
+   "gain": 0.88
+  },
+  {
+   "src": "assets/en-vivo/musica/galactic-sleigh-ride-2.mp3",
+   "title": "Galactic Sleigh Ride · II",
+   "gain": 1
+  },
+  {
+   "src": "assets/en-vivo/musica/gallop-of-the-sleigh.mp3",
+   "title": "Gallop of the Sleigh",
+   "gain": 0.81
+  },
+  {
+   "src": "assets/navidad/village-christmas-lights.mp3",
+   "title": "Village Christmas Lights",
+   "gain": 0.8
+  },
+  {
+   "src": "assets/musica/sleigh-bells.mp3",
+   "title": "Sleigh Bells in the Air",
+   "gain": 1
+  },
+  {
+   "src": "assets/musica/sleigh-takeoff.mp3",
+   "title": "Sleigh Takeoff",
+   "gain": 0.88
+  },
+  {
+   "src": "assets/musica/sleigh-takeoff-2.mp3",
+   "title": "Sleigh Takeoff · II",
+   "gain": 0.81
+  },
+  {
+   "src": "assets/musica/final-bell.mp3",
+   "title": "The Final Bell",
+   "gain": 0.95
+  },
+  {
+   "src": "assets/musica/final-bell-2.mp3",
+   "title": "The Final Bell · II",
+   "gain": 0.93
+  },
+  {
+   "src": "assets/musica/fourth-note.mp3",
+   "title": "The Fourth Note",
+   "gain": 0.96
+  },
+  {
+   "src": "assets/musica/fourth-note-2.mp3",
+   "title": "The Fourth Note · II",
+   "gain": 1
+  },
+  {
+   "src": "assets/musica/music-box-waltz.mp3",
+   "title": "The Music Box Waltz",
+   "gain": 0.91
+  },
+  {
+   "src": "assets/musica/final-note.mp3",
+   "title": "The Final Note",
+   "gain": 0.9
+  },
+  {
+   "src": "assets/musica/crystal-chime.mp3",
+   "title": "Crystal Chime",
+   "gain": 0.91
+  },
+  {
+   "src": "assets/en-vivo/musica/ancient-tales-by-the-fire.mp3",
+   "title": "Ancient Tales by the Fire",
+   "gain": 0.75
+  },
+  {
+   "src": "assets/en-vivo/musica/celestial-winter-wonder.mp3",
+   "title": "Celestial Winter Wonder",
+   "gain": 0.8
+  },
+  {
+   "src": "assets/en-vivo/musica/kingdom-of-frost.mp3",
+   "title": "The Kingdom of Frost",
+   "gain": 0.75
+  },
+  {
+   "src": "assets/en-vivo/musica/christmas-fairytale.mp3",
+   "title": "Christmas Fairytale",
+   "gain": 0.87
+  },
+  {
+   "src": "assets/en-vivo/musica/magical-north-workshop.mp3",
+   "title": "Magical North Workshop",
+   "gain": 0.86
+  },
+  {
+   "src": "assets/en-vivo/musica/north-workshop.mp3",
+   "title": "North Workshop",
+   "gain": 0.8
+  },
+  {
+   "src": "assets/en-vivo/musica/the-winding-motif.mp3",
+   "title": "The Winding Motif",
+   "gain": 1
+  },
+  {
+   "src": "assets/en-vivo/musica/village-christmas-lights-2.mp3",
+   "title": "Village Christmas Lights · II",
+   "gain": 0.83
+  },
+  {
+   "src": "assets/en-vivo/musica/musica-navidad.mp3",
+   "title": "Música de Navidad",
+   "gain": 0.93
+  }
+ ]
+};
