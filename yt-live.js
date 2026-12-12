@@ -1749,6 +1749,9 @@ function progTicker(){
 const progKeyOf=t=>t.modo+'|'+(t.arg||'')+'|'+(t.ov?'ov':'');
 function progTick(){
   if(!progOn||!PG)return;
+  /* 📻 La radio en vivo toma el control: el programa de la parrilla queda en pausa y se ven los paisajes de Laponia.
+     Al terminar la radio, la programación automática vuelve sola. */
+  if(radioLive){if(progKey!=='📻radio'){progWait=0;corteEnd(true);progKey='📻radio';progRouting=true;try{route('musica');}finally{progRouting=false;}refreshTicker(true);}return;}
   const now=Date.now(),t=progTarget(now);if(!t)return;
   const key=progKeyOf(t);
   if(key!==progKey){
@@ -1777,10 +1780,16 @@ function progTick(){
 function startPrograma(){
   if(!PG){startLista();return;}
   progOn=true;progKey='';
-  if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
-    window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();radioCheck();progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
+  progWatchOn();
   progTick();
 }
+/* Escucha la fila «transmision» de Supabase (parrilla, en vivo del creador, radio). En la web se escucha siempre,
+   aunque se esté viendo otro programa, para que la radio en vivo llegue a todos. */
+function progWatchOn(){
+  if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
+    window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();radioCheck();progData=PG?PG.normalize(row?.programa||null):progData;if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
+}
+if(EMBED){progWatchOn();setTimeout(progWatchOn,1500);setTimeout(progWatchOn,5000);}   // aldea-db.js puede cargar después
 setInterval(progTick,1000);
 
 /* ---------- 📺 Tandas: cortes de ~30 s, como en un canal de TV ----------
@@ -2336,7 +2345,9 @@ function radioStart(r){
   else{au=new Audio();au.autoplay=true;au.playsInline=true;}
   RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
-  radioPaint(r);stage.append(el);radioLive=true;document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
+  radioPaint(r);stage.append(el);radioLive=true;
+  if(progOn)progTick();else{progRouting=true;try{route('musica');}finally{progRouting=false;}}   // el programa que sonaba queda en pausa
+document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
   radioJoin();}
 async function radioJoin(){
   const R=RADIO;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}
@@ -2360,7 +2371,9 @@ async function radioJoin(){
     if(e.reason==='noKey'){radioUI('La radio todavía no está activada.','');return;}
     radioUI(`No se pudo conectar con la radio (${e.reason==='off'?'la consola no está enviando señal':e.message&&e.message!=='radio'?e.message:'sin respuesta'}). Reintentando…`,'');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
 function radioEnd(){const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
-  radioLive=false;document.body.classList.remove('radio-on');vol();refreshTicker?.(true);}
+  radioLive=false;document.body.classList.remove('radio-on');vol();
+  if(progOn){progKey='';progTick();}else route('programa');   // vuelve el modo automático (la programación)
+  refreshTicker?.(true);}
 
 
 /* ---------- 🎛 Consola del presentador ----------
