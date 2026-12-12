@@ -2314,23 +2314,29 @@ setInterval(webLiveCheck,5000);
    (se renueva cada 20 s). En la web (embed=1) aparece la tarjeta «Radio en vivo» y, para quien inició sesión, suena su
    música y su voz por Cloudflare Realtime; lo automático calla. Al terminar (o si vence), vuelve la programación. */
 let RADIO=null;
+/* radio_titulo: texto simple (versión anterior) o {c:canción,p:programa,l:locutor,m:habla}. */
+function radioInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
+  return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
+function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
+  e.querySelector('.yr-song').textContent=i.c;e.querySelector('.yr-prog').textContent=i.p+' · EN VIVO';
+  e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;
+  const vt=e.querySelector('.yr-vtag');if(vt)vt.lastChild.textContent='EN VIVO · '+i.p;}
 function radioCheck(){
   if(!EMBED)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
   if(!on){if(RADIO)radioEnd();return;}
-  if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){RADIO.el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';return;}
+  if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
   if(RADIO)radioEnd();radioStart(r);}
 setInterval(radioCheck,5000);
 function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
 function radioStart(r){
   const video=!!r.radio_video;const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio'+(video?' vid':'');
-  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small>CUBAS TV · RADIO EN VIVO</small><b class="yr-song"></b><span>🎙 cubas.ia al micrófono</span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
-  el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';
+  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
   let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
-    const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i>EN VIVO · CUBAS TV';el.append(tag);}
+    const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i><span>EN VIVO · CUBAS TV</span>';el.append(tag);}
   else{au=new Audio();au.autoplay=true;au.playsInline=true;}
   RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
-  stage.append(el);radioLive=true;document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
+  radioPaint(r);stage.append(el);radioLive=true;document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
   radioJoin();}
 async function radioJoin(){
   const R=RADIO;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}

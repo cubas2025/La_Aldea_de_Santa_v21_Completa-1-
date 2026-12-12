@@ -26,7 +26,10 @@ $('#rdSysV').value=LS('sysV')||'100';$('#rdSysV').addEventListener('input',e=>{L
 async function adminClient(){const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');
   if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador: solo el creador puede transmitir la radio.');return db.adminClient();}
 const title=()=>{const t=($('#song')?.textContent||'').trim();return t&&t!=='—'?t.slice(0,140):'CUBAS TV Radio';};
-async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:title(),radio_hasta:new Date(Date.now()+60000).toISOString(),radio_video:!!R.vid}:{radio_sesion:'',radio_hasta:null,radio_video:false};
+const prog=()=>($('#rdProg').value.trim()||'Radio CUBAS TV').slice(0,60),host=()=>($('#rdHost').value.trim()||'cubas.ia').slice(0,40);
+/* radio_titulo lleva la canción, el programa, el locutor y si habla (sin cambiar Supabase). */
+const info=()=>JSON.stringify({c:title(),p:prog(),l:host(),m:!!R.mic&&$('#rdMic').checked});
+async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:info(),radio_hasta:new Date(Date.now()+60000).toISOString(),radio_video:!!R.vid}:{radio_sesion:'',radio_hasta:null,radio_video:false};
   const {error}=await c.from('transmision').update(v).eq('id',1);if(error)throw error;}
 /* El navegador elige la mejor calidad de Opus: estéreo y 128 kbps (como una radio por internet). */
 const stereo=sdp=>sdp.replace(/a=fmtp:(\d+) (.*)\r\n/g,(m,pt,p)=>/opus/i.test((sdp.match(new RegExp('a=rtpmap:'+pt+' ([^/]+)'))||[])[1]||'')?`a=fmtp:${pt} ${p.replace(/;?(stereo|sprop-stereo|maxaveragebitrate)=[^;]*/g,'')};stereo=1;sprop-stereo=1;maxaveragebitrate=128000\r\n`:m);
@@ -97,6 +100,11 @@ async function stop(){const was=R.on;cleanup();paint();if(!was)return;st('⏹ Sa
 function meter(){const a=R.an;if(!a)return;const d=new Uint8Array(a.fftSize);
   const f=()=>{if(!R.an)return;a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('#rdLvl').style.width=Math.min(100,m/1.1)+'%';
     const s=Math.floor((Date.now()-R.t0)/1000);$('#rdTime').textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;R.raf=requestAnimationFrame(f);};f();}
+$('#rdProg').value=LS('prog')||'';$('#rdHost').value=LS('host')||'';
+let upT=0;const upNow=()=>{if(upT||!R.on)return;upT=setTimeout(()=>{upT=0;if(R.on)adminClient().then(c=>setRow(c,true)).catch(()=>{});},700);};
+$('#rdProg').addEventListener('input',e=>{LS('prog',e.target.value);upNow();});$('#rdHost').addEventListener('input',e=>{LS('host',e.target.value);upNow();});
+$('#rdMic').addEventListener('change',upNow);
+const songEl=document.getElementById('song');let lastSong=title();if(songEl)new MutationObserver(()=>{const t=title();if(t!==lastSong){lastSong=t;upNow();}}).observe(songEl,{childList:true,characterData:true,subtree:true});   // cambia la canción → la web lo ve al instante
 $('#rdGo').addEventListener('click',start);$('#rdStop').addEventListener('click',stop);
 addEventListener('pagehide',()=>{if(!R.on)return;const db=window.ALDEA_DB;db?.adminClient?.().then(c=>c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1)).catch(()=>{});});
 paint();
