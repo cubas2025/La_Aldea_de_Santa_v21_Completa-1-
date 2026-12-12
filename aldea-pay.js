@@ -301,7 +301,7 @@ function gateOptions(feature,el){
   if(tipo&&c?.destelloActive?.()&&!c.destelloCredits(tipo))html+=`<p class="fine ap-opt-hint">Ya usaste las descargas de ${tipo==='video'?'videos':tipo==='colorear'?'libros para colorear':'cuento'} de tu Pase Destello.</p>`;
   if(feature==='colorear')html+=`<div class="ap-opt ap-opt-plan"><div><strong>🖍️ ${esc(PACK.name)} · ${esc(fmt(packPrice()))}</strong><span>Los 30 libros para siempre: descárgalos e imprímelos cuantas veces quieras. Se activa al instante.</span></div><button type="button" class="button gold" data-pagar="pack">Comprar el pack</button></div>`;
   if(tipo)html+=`<div class="ap-opt ap-opt-plan"><div><strong>⚡ ${esc(DESTELLO.name)} · ${esc(dp)}</strong><span>24 horas: 5 videos, 5 libros para colorear, 1 cuento y Santa en vivo. Se activa al instante.</span></div><button type="button" class="button gold" data-pagar="destello">Pagar ${esc(dp)}</button></div>`;
-  html+=`<div class="ap-opt ap-opt-plan"><div><strong>✨ ${esc(PASS.name)} · ${esc(ap)}</strong><span>Toda la aldea por 12 meses y descargas sin límite.</span></div><button type="button" class="button" data-pagar="anual">Quiero el anual</button></div>`;
+  html+=`<div class="ap-opt ap-opt-plan"><div><strong>✨ ${esc(PASS.name)} · ${esc(ap)}</strong><span>Toda la aldea por 12 meses y descargas sin límite.</span></div><button type="button" class="button" data-pagar="anual">Quiero el pase anual</button></div>`;
   return html;
 }
 function buildGate(){

@@ -8,13 +8,17 @@ if(!btn||!panel)return;
 const KEY='cubastv-music-radio';
 const R={on:false,sesion:'',pc:null,el:new Audio(),timer:0,poll:0,tries:0,info:null};
 R.el.autoplay=true;R.el.playsInline=true;
+/* 🔁 Sin eco: si la consola transmite desde este mismo navegador, la radio aquí va sin sonido (si no, se volvería a capturar). */
+let airAt=0;const here=()=>Date.now()-airAt<15000,ECO='🔇 Estás transmitiendo desde esta computadora: aquí va sin sonido para que no haga eco. Escúchala en otro equipo, con audífonos.';
+const airPaint=()=>{const h=here();if(R.el.muted===h)return;R.el.muted=h;if(R.on&&R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);};
+if(window.BroadcastChannel){const ch=new BroadcastChannel('aldea-radio-aire');ch.onmessage=e=>{if(typeof e.data?.on!=='boolean')return;airAt=e.data.on?Date.now():0;airPaint();};ch.postMessage({q:1});setInterval(airPaint,1000);}
 const vol=()=>{R.el.volume=Math.max(0,Math.min(1,(+($('#vol')?.value??85))/100));};
 $('#vol')?.addEventListener('input',vol);
 const keep={};
 function setNow(tag,title,sub){if(!keep.saved){keep.saved=true;keep.tag=$('#nowTag').textContent;keep.title=$('#nowTitle').textContent;keep.sub=$('#nowSub').textContent;}
   $('#nowTag').textContent=tag;$('#nowTitle').textContent=title;$('#nowSub').textContent=sub;document.title=`📻 ${title} · CUBASTV Music`;}
 function restoreNow(){if(!keep.saved)return;keep.saved=false;$('#nowTag').textContent=keep.tag;$('#nowTitle').textContent=keep.title;$('#nowSub').textContent=keep.sub;document.title='CUBASTV Music';}
-const say=(t,canPlay)=>{msg.textContent=t;play.disabled=!canPlay;};
+const say=(t,canPlay)=>{msg.textContent=R.el.muted&&t.startsWith('🔊')?ECO:t;play.disabled=!canPlay;};
 function paint(){const i=R.info||{};
   setNow(`🔴 ${i.p||'Radio CUBAS TV'} · EN VIVO`,i.c||'CUBAS TV Radio',i.m?`🎙 ${i.l||'cubas.ia'} al micrófono`:`🎶 Solo música · presenta ${i.l||'cubas.ia'}`);}
 function drop(){clearTimeout(R.timer);try{R.pc?.close();}catch{}R.pc=null;R.el.pause();R.el.srcObject=null;R.sesion='';play.textContent='▶';}

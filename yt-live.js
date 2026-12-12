@@ -2326,6 +2326,11 @@ setInterval(webLiveCheck,5000);
    (se renueva cada 20 s). En la web (embed=1) aparece la tarjeta «Radio en vivo» y, para quien inició sesión, suena su
    música y su voz por Cloudflare Realtime; lo automático calla. Al terminar (o si vence), vuelve la programación. */
 let RADIO=null;
+/* 🔁 Sin eco: si la consola transmite desde este mismo navegador, aquí no debe sonar la radio: se volvería a capturar y la
+   canción se repetiría con cortes. Dentro de la web se ve sin sonido; el Modo estudio (que es la propia transmisión) no la abre. */
+let airAt=0;const airHere=()=>Date.now()-airAt<15000,ECO='🔇 Transmites desde esta computadora: aquí va sin sonido para que no haga eco.';
+function airPaint(){const h=airHere();if(h&&!EMBED){if(RADIO)radioEnd();return;}if(RADIO&&RADIO.au.muted!==h){RADIO.au.muted=h;radioUI('','');}}
+if(VIEWER&&window.BroadcastChannel){const ch=new BroadcastChannel('aldea-radio-aire');ch.onmessage=e=>{if(typeof e.data?.on!=='boolean')return;airAt=e.data.on?Date.now():0;airPaint();};ch.postMessage({q:1});setInterval(airPaint,1000);}
 /* radio_titulo: texto simple (versión anterior) o {c:canción,p:programa,l:locutor,m:habla}. */
 function radioInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))try{o=JSON.parse(t);}catch{}
   return o?{c:o.c||'CUBAS TV Radio',p:o.p||'Radio CUBAS TV',l:o.l||'cubas.ia',m:!!o.m,tv:o.t!==false}:{c:t||'CUBAS TV Radio',p:'Radio CUBAS TV',l:'cubas.ia',m:true};}
@@ -2335,19 +2340,19 @@ function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
   const vt=e.querySelector('.yr-vtag');if(vt)vt.lastChild.textContent='EN VIVO · '+i.p;}
 function radioCheck(){
   // La radio solo entra en el en vivo de la Programación; en Quiz, Cuentos u otro modo elegido a mano no aparece.
-  if(!VIEWER)return;const r=progRow,on=progOn&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&radioInfo(r).tv!==false;   // la consola puede transmitir solo a Music
+  if(!VIEWER)return;const r=progRow,on=progOn&&(EMBED||!airHere())&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&radioInfo(r).tv!==false;   // la consola puede transmitir solo a Music
   if(!on){if(RADIO)radioEnd();return;}
   if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
   if(RADIO)radioEnd();radioStart(r);}
 setInterval(radioCheck,5000);
-function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
+function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||(RADIO.au.muted?ECO:'');const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
 function radioStart(r){
   const video=!!r.radio_video;const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio'+(video?' vid':'');
   el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small class="yr-prog"></small><b class="yr-song"></b><span class="yr-host"></span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button><button type="button" class="yr-chat">💬 Enviar mensaje a la radio</button>`;
   let au;if(video){au=document.createElement('video');au.className='yr-video';au.autoplay=true;au.playsInline=true;au.setAttribute('playsinline','');el.prepend(au);
     const tag=document.createElement('span');tag.className='yr-vtag';tag.innerHTML='<i></i><span>EN VIVO · CUBAS TV</span>';el.append(tag);}
   else{au=new Audio();au.autoplay=true;au.playsInline=true;}
-  RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
+  au.muted=airHere();RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-chat').addEventListener('click',()=>window.RadioChat?.open({origen:'web'}));
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
   radioPaint(r);stage.append(el);radioLive=true;

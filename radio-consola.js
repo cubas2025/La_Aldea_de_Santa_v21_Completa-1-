@@ -9,6 +9,12 @@ const box=$('#radioP'),btn=$('#radioBtn');if(!box||!btn)return;
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-radio-'+k);localStorage.setItem('aldea-radio-'+k,v);}catch{}};
 let MODE=LS('modo')==='video'?'video':'radio';
 const R={on:false,vid:null,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,sesion:'',hb:0,an:null,raf:0,t0:0};
+/* 🔁 Sin eco: mientras transmites, avisa a las otras ventanas de este navegador (Music, la web, Modo estudio) para que no
+   reproduzcan aquí la radio. Si sonara en esta laptop, se volvería a capturar y la canción se repetiría una y otra vez. */
+const airCh=window.BroadcastChannel?new BroadcastChannel('aldea-radio-aire'):null;let airT=0;
+const airSay=on=>{try{airCh?.postMessage({on});}catch{}};
+const airSet=on=>{clearInterval(airT);airT=0;airSay(on);if(on)airT=setInterval(()=>airSay(true),2000);};
+if(airCh)airCh.onmessage=e=>{if(e.data?.q&&airT)airSay(true);};
 const st=(t,bad)=>{const e=$('#rdSt');e.textContent=t;e.classList.toggle('bad',!!bad);};
 const modePaint=()=>{document.querySelectorAll('[data-rdm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rdm===MODE?'true':'false'));
   $('#rdModeTxt').innerHTML=MODE==='video'?'Se ve y se escucha <b>la ventana de transmisión</b> (tu cámara, la realización, las películas…) más tu micrófono. Al compartir elige la <b>pestaña de la transmisión</b> y marca «Compartir audio de la pestaña».':'Solo sonido: tu música y tu voz. Al compartir elige <b>Pantalla completa</b> y marca «Compartir audio del sistema».';};
@@ -38,8 +44,22 @@ $('#rdX').addEventListener('click',()=>{box.hidden=true;});
   addEventListener('resize',()=>{if(box.style.left)place(parseInt(box.style.left),parseInt(box.style.top));});
 })();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)box.hidden=true;});
-$('#rdMic').checked=LS('mic')!=='0';$('#rdMic').addEventListener('change',e=>{LS('mic',e.target.checked?'1':'0');if(R.micG)R.micG.gain.value=e.target.checked?+$('#rdMicV').value/100:0;});
-$('#rdMicV').value=LS('micV')||'100';$('#rdMicV').addEventListener('input',e=>{LS('micV',e.target.value);if(R.micG&&$('#rdMic').checked)R.micG.gain.value=+e.target.value/100;});
+/* 🎙 El micrófono sale al aire solo cuando hablas: si queda abierto, capta el parlante del celular (o de la laptop) donde
+   suena la radio y la canción se repite con eco. Se abre con «Hablar al aire», «Voy a hablar», el botón Micrófono o la barra
+   espaciadora, o solo si activaste «Detectar mi voz». «Siempre abierto» es para quien usa audífonos. */
+let hablo=false,micWas=null;
+const micOpen=()=>{const S=window.CONSOLA?.S;return $('#rdMic').checked&&($('#rdMicAll').checked||hablo||!!S?.manual||!!(S?.autoOn&&performance.now()-S.autoT<900));};
+const micSet=()=>{const op=micOpen();if(R.micG)R.micG.gain.setTargetAtTime(op?+$('#rdMicV').value/100:0,R.ac.currentTime,.02);
+  const k=`${op}|${hablo}|${!!R.mic}|${$('#rdMic').checked}|${$('#rdMicAll').checked}`;if(k===micWas)return;micWas=k;
+  const b=$('#rdTalk');b.disabled=!R.mic||!$('#rdMic').checked||$('#rdMicAll').checked;b.setAttribute('aria-pressed',String(hablo));b.textContent=hablo?'⏹ Cerrar micrófono':'🎙 Hablar al aire';
+  $('#rdMicSt').textContent=!R.mic||!$('#rdMic').checked?'Micrófono apagado':op?'🔴 Micrófono ABIERTO: te escuchan':'🔇 Micrófono cerrado: solo sale la música';};
+$('#rdMicAll').checked=LS('micAll')==='1';$('#rdMicAll').addEventListener('change',e=>{LS('micAll',e.target.checked?'1':'0');hablo=false;micSet();});
+$('#rdTalk').addEventListener('click',()=>{hablo=!hablo;micSet();});
+document.getElementById('kDown')?.addEventListener('click',()=>{if(R.mic){hablo=true;micSet();}});
+document.getElementById('kUp')?.addEventListener('click',()=>{hablo=false;micSet();});
+setInterval(micSet,50);
+$('#rdMic').checked=LS('mic')!=='0';$('#rdMic').addEventListener('change',e=>{LS('mic',e.target.checked?'1':'0');micSet();});
+$('#rdMicV').value=LS('micV')||'100';$('#rdMicV').addEventListener('input',e=>{LS('micV',e.target.value);micSet();});
 $('#rdSysV').value=LS('sysV')||'100';$('#rdSysV').addEventListener('input',e=>{LS('sysV',e.target.value);if(R.sysG)R.sysG.gain.value=+e.target.value/100;});
 
 /* El creador (sesión de /admin) o un locutor con Pase Mágico de regalo (sesión de la web) */
@@ -99,7 +119,7 @@ async function start(){
       catch{R.mic=null;st('⚠️ Sin micrófono: la radio sale solo con la música. Revisa el permiso del micrófono si quieres hablar.',true);}}
     const ac=R.ac||(R.ac=new AudioContext({latencyHint:'playback'}));try{await ac.resume();}catch{}const dest=ac.createMediaStreamDestination();dest.channelCount=2;
     R.sysG=ac.createGain();R.sysG.gain.value=+$('#rdSysV').value/100;ac.createMediaStreamSource(R.sys).connect(R.sysG).connect(dest);
-    R.micG=ac.createGain();R.micG.gain.value=$('#rdMic').checked?+$('#rdMicV').value/100:0;
+    R.micG=ac.createGain();R.micG.gain.value=0;hablo=false;   // empieza cerrado
     R.an=ac.createAnalyser();R.an.fftSize=512;
     if(R.mic){const ms=ac.createMediaStreamSource(R.mic);ms.connect(R.micG);R.micG.connect(dest);R.micG.connect(R.an);}
     R.sysG.connect(R.an);
@@ -120,6 +140,7 @@ async function start(){
     await new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('Cloudflare no respondió. Revisa tu internet y vuelve a intentar.')),15000);
       const chk=()=>{if(pc.connectionState==='connected'){clearTimeout(t);ok();}else if(pc.connectionState==='failed'){clearTimeout(t);ko(new Error('No se pudo conectar el audio con Cloudflare.'));}};
       pc.addEventListener('connectionstatechange',chk);chk();});
+    airSet(true);   // antes de anunciar la radio, para que ninguna ventana de aquí llegue a sonar
     await setRow(c,true).catch(e=>{throw new Error(/radio_|column/i.test(e.message||'')?'Falta preparar Supabase: ejecuta supabase/actualizacion-radio-en-vivo.sql.':(e.message||String(e)));});
     pc.addEventListener('connectionstatechange',()=>{if(R.on&&pc.connectionState==='failed'){stop();st('⚠️ Se cortó la conexión con Cloudflare: la radio salió del aire. Toca «Salir al aire» para volver.',true);}});
     R.on=true;R.t0=Date.now();
@@ -129,7 +150,7 @@ async function start(){
   }catch(e){cleanup();st(e.name==='NotAllowedError'?'Cancelaste el permiso. Toca «Salir al aire» para intentarlo otra vez.':(e.message||String(e)),true);}
   finally{$('#rdGo').disabled=false;paint();}
 }
-function cleanup(){clearInterval(R.hb);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
+function cleanup(){airSet(false);hablo=false;clearInterval(R.hb);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
   R.sys?.getTracks().forEach(t=>t.stop());R.vid?.stop();R.mic?.getTracks().forEach(t=>t.stop());try{R.ac?.close();}catch{}
   Object.assign(R,{on:false,vid:null,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,an:null});$('#rdLvl').style.width='0%';$('#rdTime').textContent='';}
 async function stop(){const was=R.on;cleanup();paint();if(!was)return;$('#rdProg').value='';$('#rdHost').value='';st('⏹ Saliste del aire en la app. La web vuelve a la programación automática.');
@@ -146,7 +167,7 @@ $('#rdProg').addEventListener('input',e=>{e.target.classList.remove('need');upNo
 $('#rdMic').addEventListener('change',upNow);
 const songEl=document.getElementById('song');let lastSong=title();if(songEl)new MutationObserver(()=>{const t=title();if(t!==lastSong){lastSong=t;upNow();}}).observe(songEl,{childList:true,characterData:true,subtree:true});   // cambia la canción → la web lo ve al instante
 $('#rdGo').addEventListener('click',start);$('#rdStop').addEventListener('click',stop);
-addEventListener('pagehide',()=>{if(!R.on)return;const db=window.ALDEA_DB;db?.locutorClient?.().then(c=>c.rpc('radio_estado',{p_sesion:'',p_titulo:'',p_hasta:null,p_video:false}).then(r=>{if(r.error)return c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1);})).catch(()=>{});});
+addEventListener('pagehide',()=>{if(!R.on)return;airSet(false);const db=window.ALDEA_DB;db?.locutorClient?.().then(c=>c.rpc('radio_estado',{p_sesion:'',p_titulo:'',p_hasta:null,p_video:false}).then(r=>{if(r.error)return c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1);})).catch(()=>{});});
 paint();
 window.RADIO_APP={start,stop,get on(){return R.on;}};
 })();
