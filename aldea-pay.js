@@ -380,7 +380,9 @@ window.ALDEA_MARCA={text:MARK,on:markOn,draw(c,w,h){
   c.shadowColor='rgba(0,0,0,.15)';c.shadowBlur=w*.004;c.fillStyle='rgba(255,255,255,.24)';   // muy tenue: apenas se notac.fillText(MARK,w/2,h/2);c.restore();
 }};
 function refreshLocks(){
-  document.body.classList.toggle('sin-marca',!markOn());placeMarks();
+  /* Creador o pase pagado: la marca se quita del todo (no solo se oculta), para que no confunda. */
+  const on=markOn();document.body.classList.toggle('sin-marca',!on);
+  if(on)placeMarks();else document.querySelectorAll('.cubas-marca').forEach(m=>{m.parentElement?.classList.remove('marca-host');m.remove();});
   document.body.classList.toggle('ap-unlocked',unlocked());
   document.body.classList.toggle('ap-creator',isCreator());
   for(const a of $$('.magic-links a, .site-header nav a'))a.classList.toggle('ap-free-link',['#buzon','#tarjeta-navidad','#juego-santa'].includes(a.hash));
@@ -658,6 +660,8 @@ window.ALDEA_PAY={PACK,packPrice,COUNTRIES,PASS,DESTELLO,TYPES,EJEMPLOS_URL,coun
 })();
 
 buildPackages();addShareBars();refreshLocks();
+/* La cuenta y el pase se comprueban con el servidor unos segundos después de abrir: se revisa otra vez la marca. */
+[1500,4000,9000].forEach(t=>setTimeout(refreshLocks,t));
 window.addEventListener('aldea:country',()=>{renderFlags();renderPrices();if(payDlg?.open)renderPayDialog();refreshWaLinks();});
 window.addEventListener('aldea:kid-name',refreshWaLinks);
 refreshWaLinks();
