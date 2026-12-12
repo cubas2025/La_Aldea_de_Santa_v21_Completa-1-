@@ -2518,7 +2518,7 @@ addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))re
    del quiz y luego las plantillas de las bienvenidas. Así no se traban aunque el internet baje durante la transmisión. */
 setTimeout(()=>{const VC=window.ALDEA_VCACHE,C=window.ALDEA_CHROMA;if(!VC)return;
   const tpl=[...new Set([...(V?FT.vertical:FT.horizontal)||['portal-vertical'],...(V?PORTAL_TPL.v:PORTAL_TPL.h),ELF.plantillaFoto,...(V?[]:['puerta-horizontal','cuadro-horizontal'])].filter(Boolean))];
-  VC.warm([...PASE_VIDS.map(v=>v.src),PORTAL_FX,PORTAL_FX_OUT,...tpl.map(id=>C?.TEMPLATES[id]?.src)]);},4000);
+  VC.warm([...PASE_VIDS.map(v=>v.src),PORTAL_FX,PORTAL_FX_OUT,C?.RELLENO?.h.src,C?.RELLENO?.v.src,...tpl.map(id=>C?.TEMPLATES[id]?.src)]);},4000);
 setInterval(tick,1000);setInterval(syncLista,250);
 setInterval(()=>refreshTicker(),60000);
 texts();
