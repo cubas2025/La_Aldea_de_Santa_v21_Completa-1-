@@ -102,7 +102,7 @@ export async function ytChat(env, url) {
    La consola del creador envía UNA señal de audio (su música + su voz) y Cloudflare la reparte a cada oyente.
    Nada se guarda: Realtime solo reenvía el audio en el momento.
    - POST /api/radio/publicar  {sdp, tracks:[{mid,name:'radio'|'video'}]} → solo el creador (Supabase es_admin()). Devuelve {sesion, sdp}.
-   - POST /api/radio/escuchar  {sesion, video?} → cualquier usuario con sesión iniciada. Devuelve {sesion, sdp (oferta)}.
+   - POST /api/radio/escuchar  {sesion, video?} → cualquiera que esté en la página En vivo. Devuelve {sesion, sdp (oferta)}.
    - POST /api/radio/responder {sesion, sdp} → el oyente responde la oferta. */
 const RT_BASE = 'https://rtc.live.cloudflare.com/v1/apps/';
 const rtReady = env => !!(env.RT_APP_ID && env.RT_APP_TOKEN);
@@ -151,12 +151,12 @@ export async function radioApi(request, env, url, path) {
   if (request.method !== 'POST') return [{ error: 'Método no permitido.' }, 405];
   if (!rtReady(env)) return [{ error: 'La radio aún no está activada: falta crear la aplicación Cloudflare Realtime y guardar RT_APP_ID y RT_APP_TOKEN en el Worker.', reason: 'noKey' }, 503];
   const token = bearer(request);
-  const user = await sbUser(env, url, token);
-  if (!user) return [{ error: 'Inicia sesión con tu correo para escuchar la radio.', reason: 'login' }, 401];
   const body = await readJson(request, 40000);
   if (!body) return [{ error: 'Datos no válidos.' }, 400];
   try {
     if (path === '/api/radio/publicar') {
+      // Escuchar no pide cuenta (a la página En vivo ya se entra con el correo); transmitir, solo el creador.
+      if (!await sbUser(env, url, token)) return [{ error: 'Tu sesión de creador venció: entra otra vez a /admin.', reason: 'login' }, 401];
       if (!await sbIsAdmin(env, url, token)) return [{ error: 'Solo el creador puede transmitir la radio.' }, 403];
       const list = Array.isArray(body.tracks) ? body.tracks : [{ mid: body.mid, name: 'radio' }];
       if (typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || !list.length || list.length > 2
