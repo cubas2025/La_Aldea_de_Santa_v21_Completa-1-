@@ -27,6 +27,9 @@ let lang=STR[params.get('lang')]?params.get('lang'):'es';
 if(params.get('obs')==='1')document.body.classList.add('obs');
 const EMBED=params.get('embed')==='1';if(EMBED)document.body.classList.add('embed');
 const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classList.add('estudio');
+/* Público de la web: dentro de la página (embed) o en «Modo estudio». Ven la radio y el en vivo del creador.
+   La ventana de transmisión del creador (la que captura OBS) no, para no mezclar sonidos. */
+const VIEWER=EMBED||STUDIO;
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
 const SILENCIO=params.get('silencio')==='1';const TVID=Math.random().toString(36).slice(2,8);   // cada ventana de transmisión se identifica ante la consola
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
@@ -1789,7 +1792,7 @@ function progWatchOn(){
   if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
     window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();radioCheck();progData=PG?PG.normalize(row?.programa||null):progData;if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
 }
-if(EMBED){progWatchOn();setTimeout(progWatchOn,1500);setTimeout(progWatchOn,5000);}   // aldea-db.js puede cargar después
+if(VIEWER){progWatchOn();setTimeout(progWatchOn,1500);setTimeout(progWatchOn,5000);}   // aldea-db.js puede cargar después
 setInterval(progTick,1000);
 
 /* ---------- 📺 Tandas: cortes de ~30 s, como en un canal de TV ----------
@@ -2308,7 +2311,7 @@ function ytEmbed(u){u=String(u||'').trim();
   if(id)return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
   const ch=(u.match(/(UC[\w-]{22})/)||[])[1];return ch?`https://www.youtube.com/embed/live_stream?channel=${ch}&autoplay=1&playsinline=1`:'';}
 function webLiveCheck(){
-  if(!EMBED)return;const r=progRow,src=r?.conduce_hasta&&Date.parse(r.conduce_hasta)>Date.now()?ytEmbed(r.conduce_video):'';
+  if(!VIEWER)return;const r=progRow,src=r?.conduce_hasta&&Date.parse(r.conduce_hasta)>Date.now()?ytEmbed(r.conduce_video):'';
   let el=$('#yt-envivo');
   if(!src){if(el){el.remove();webLive=false;hostDuck=1;vol();refreshTicker(true);}return;}
   if(el&&el.dataset.src===src)return;
@@ -2331,7 +2334,7 @@ function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
   e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;
   const vt=e.querySelector('.yr-vtag');if(vt)vt.lastChild.textContent='EN VIVO · '+i.p;}
 function radioCheck(){
-  if(!EMBED)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
+  if(!VIEWER)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
   if(!on){if(RADIO)radioEnd();return;}
   if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
   if(RADIO)radioEnd();radioStart(r);}
