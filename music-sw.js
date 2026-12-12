@@ -1,7 +1,7 @@
 /* CUBAS TV · Music: guarda la página en el celular para que abra y suene sin internet.
    Tus canciones y tu fondo viven en el dispositivo (IndexedDB); aquí solo se guarda la página. */
-const C='cubastv-music-v1';
-const SHELL=['music.html','music.css?v=m5','music.js?v=m4','live-data.js','music.webmanifest',
+const C='cubastv-music-v2';
+const SHELL=['music.html','music.css?v=m6','music.js?v=m6','music-rec.js?v=m6','live-data.js','music.webmanifest',
   'assets/marca/cubastv.svg','assets/marca/cubastv-icono.svg','assets/marca/music-192.png','assets/marca/music-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('cubastv-music-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

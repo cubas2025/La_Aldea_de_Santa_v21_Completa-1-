@@ -13,10 +13,13 @@
 <link rel="manifest" href="music.webmanifest">
 <link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/marca/music-192.png">
-<link rel="stylesheet" href="music.css?v=m5">
+<link rel="stylesheet" href="music.css?v=m6">
 </head>
 <body class="th-oscuro">
 <div id="bgLayer" aria-hidden="true"><video id="bgVid" muted playsinline loop></video><img id="bgImg" alt=""></div>
+<div id="face" class="face" hidden><video id="faceVid" muted playsinline autoplay></video>
+  <div class="face-ctl"><button type="button" data-f="flip" aria-label="Cambiar entre cámara frontal y trasera">🔄</button><button type="button" data-f="minus" aria-label="Más pequeña">−</button><button type="button" data-f="plus" aria-label="Más grande">＋</button><button type="button" data-f="off" aria-label="Apagar mi cámara">✕</button></div></div>
+<button type="button" class="recbadge" id="recBadge" hidden aria-label="Detener la grabación">● REC <span id="recT">0:00</span></button>
 
 <main class="app" id="app">
   <header class="top">
@@ -26,6 +29,16 @@
     <button type="button" class="ic" id="listBtn" aria-pressed="false" title="Ocultar la lista para ver el fondo" aria-label="Ocultar la lista para ver el fondo">▾</button>
     <button type="button" class="ic" id="fsBtn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
   </header>
+
+  <section class="lyr card" id="lyr" aria-label="Letra de la canción" hidden>
+    <div class="lyr-h">
+      <button type="button" class="chip" id="lyrLive" aria-pressed="false" title="Escucha la canción con el micrófono y escribe la letra en tiempo real">🎙 Letra en vivo</button>
+      <select id="lyrLang" aria-label="Idioma de la canción"><option value="es-ES">Español</option><option value="en-US">Inglés</option><option value="pt-BR">Portugués</option><option value="qu-PE">Quechua</option></select>
+      <label class="chip" for="lrcFile" title="Letra sincronizada (.lrc) o texto (.txt)">📄 Archivo</label><input type="file" id="lrcFile" accept=".lrc,.txt,text/plain">
+      <button type="button" class="chip x" id="lyrX" aria-label="Cerrar la letra">✕</button>
+    </div>
+    <div class="lyr-txt" id="lyrTxt" aria-live="polite"><p class="lp" id="lyrPrev"></p><p class="lc" id="lyrCur">Toca «🎙 Letra en vivo» o carga la letra en «📄 Archivo».</p><p class="ln" id="lyrInt"></p></div>
+  </section>
 
   <section class="now card" aria-label="Ahora suena">
     <div class="art" id="art" aria-hidden="true"><img src="assets/marca/cubastv-icono.svg" alt=""><i></i><i></i><i></i><i></i><i></i></div>
@@ -44,6 +57,11 @@
       <button type="button" class="lg" id="playBtn" aria-label="Reproducir">▶</button>
       <button type="button" class="md" id="nextBtn" aria-label="Siguiente">⏭</button>
       <button type="button" class="sm" id="repBtn" data-r="all" title="Repetir lista" aria-label="Repetir">🔁</button>
+    </div>
+    <div class="tools" role="group" aria-label="Cámara, letra y grabación">
+      <button type="button" id="faceBtn" aria-haspopup="dialog">🤳 Mi cámara</button>
+      <button type="button" id="lyrBtn" aria-pressed="false">📝 Letra</button>
+      <button type="button" id="recBtn" class="rec">⏺ Grabar</button>
     </div>
     <label class="vol"><span aria-hidden="true">🔈</span><input type="range" id="vol" min="0" max="100" value="85" aria-label="Volumen"><span aria-hidden="true">🔊</span></label>
   </section>
@@ -90,9 +108,48 @@
   <p class="hint">💡 El navegador no puede dejar ver otras apps detrás. Para eso usa <b>📷 Cámara</b> (ves lo que capta tu celular) o <b>🟪 OBS</b> con el filtro «Clave de color» #FF00FF.</p>
 </section>
 
+<section class="sheet" id="faceSheet" role="dialog" aria-modal="true" aria-labelledby="faceT" hidden>
+  <div class="sheet-h"><h2 id="faceT">🤳 Mi cámara</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
+  <h3><b>1</b> ¿Dónde se ve tu rostro?</h3>
+  <div class="seg" id="faceLay">
+    <button type="button" data-fl="off">Apagada</button>
+    <button type="button" data-fl="pip">🔲 Ventanita</button>
+    <button type="button" data-fl="abajo">⬇ Abajo</button>
+    <button type="button" data-fl="completa">⛶ Completa</button>
+  </div>
+  <h3><b>2</b> Cámara</h3>
+  <div class="seg"><button type="button" id="faceFlip">🔄 Usar la trasera</button></div>
+  <label class="chk"><input type="checkbox" id="faceMirror" checked> Efecto espejo (como te ves al cantar)</label>
+  <p class="hint">👆 La <b>ventanita</b> se arrastra con el dedo a donde no estorbe; usa <b>−</b> y <b>＋</b> para cambiar su tamaño. Toca <b>▾</b> arriba para ocultar la lista y ver más tu rostro.</p>
+</section>
+
+<section class="sheet" id="recOpt" role="dialog" aria-modal="true" aria-labelledby="recOptT" hidden>
+  <div class="sheet-h"><h2 id="recOptT">⏺ Grabar video</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
+  <p class="hint">Se graba en tu celular, en tiempo real: <b>la música</b>, <b>el fondo</b>, <b>tu cámara</b> y <b>la letra</b>, con el logo de CUBAS TV.</p>
+  <label class="chk"><input type="checkbox" id="recVoice" checked> 🎤 Grabar también mi voz (para cantar)</label>
+  <label class="chk"><input type="checkbox" id="recLyr" checked> 📝 Poner la letra en el video</label>
+  <label class="chk"><input type="checkbox" id="recLogo" checked> 🏷 Logo CUBAS TV y nombre de la canción</label>
+  <div class="seg" id="recFmt"><button type="button" data-fmt="v">📱 Vertical (TikTok, Reels)</button><button type="button" data-fmt="h">🖥 Horizontal (YouTube)</button></div>
+  <button type="button" class="quick" id="recGo">⏺ Empezar a grabar <small>Se detiene con ⏹ o tocando «● REC» arriba</small></button>
+  <p class="hint">🎧 Para cantar, usa audífonos: así tu voz se graba limpia y la música entra directa al video.</p>
+</section>
+
+<section class="sheet" id="recSheet" role="dialog" aria-modal="true" aria-labelledby="recSheetT" hidden>
+  <div class="sheet-h"><h2 id="recSheetT">🎬 Tu video está listo</h2><button type="button" class="ic" data-close aria-label="Cerrar">✕</button></div>
+  <video id="recVid" controls playsinline></video>
+  <p class="hint" id="recInfo"></p>
+  <div class="row2">
+    <a class="btn pri" id="recSave" download>⬇ Guardar en el celular</a>
+    <button type="button" class="btn" id="recShare">📤 Compartir</button>
+    <button type="button" class="btn ghost" id="recDel" aria-label="Borrar este video">🗑</button>
+  </div>
+  <p class="hint">Si «Guardar» no hace nada, abre Music en <b>Chrome</b> (no dentro de WhatsApp) o usa «Compartir».</p>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="au" preload="metadata"></audio>
 <script src="live-data.js" defer></script>
-<script src="music.js?v=m4" defer></script>
+<script src="music.js?v=m6" defer></script>
+<script src="music-rec.js?v=m6" defer></script>
 </body>
 </html>

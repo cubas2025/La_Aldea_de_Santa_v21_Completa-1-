@@ -186,10 +186,10 @@ function applyMode(){
 const UA=navigator.userAgent;
 const IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INAPP=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Bytedance|Line\/|Snapchat|Twitter|; wv\)|GSA\//i.test(UA);
-async function openCam(){
+async function openCam(f=facing){
   if(!window.isSecureContext)return{ok:false,why:'https'};
   if(!navigator.mediaDevices?.getUserMedia)return{ok:false,why:INAPP?'inapp':'nosoporta'};
-  const tries=[{video:{facingMode:{ideal:facing}},audio:false},{video:true,audio:false}];
+  const tries=[{video:{facingMode:{ideal:f}},audio:false},{video:true,audio:false}];
   let last=null;
   for(const c of tries){try{return{ok:true,s:await navigator.mediaDevices.getUserMedia(c)};}catch(e){last=e;if(e?.name==='NotAllowedError'||e?.name==='SecurityError')break;}}
   const n=last?.name||'';
@@ -267,6 +267,12 @@ $('#blur').addEventListener('input',e=>{blur=+e.target.value;LS('blur',blur);app
 $('#listBtn').addEventListener('click',()=>{nolist=!nolist;LS('nolist',nolist?'1':'0');applyMode();});
 /* 📴 Funciona sin internet: guarda la página en el celular */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('music-sw.js',{scope:'./music'}).catch(()=>{});
+/* Enlace con el módulo de grabación, cámara de rostro y letra (music-rec.js) */
+window.MUSIC={au,toast,esc,LS,paintRange,openCam,camHelp,openSheet,closeSheet,
+  now:()=>{const it=listOf(playList)[cur];return it?{id:it.id,title:it.title,sub:it.sub}:null;},
+  count:()=>mine.length,
+  bg:()=>({kind:bgm,vid:$('#bgVid'),img:$('#bgImg'),front:facing==='user'}),
+  stopBgCam:()=>{if(bgm!=='camara')return false;stopCam();bgm='nada';LS('bg','nada');applyMode();return true;}};
 addEventListener('offline',()=>toast('📴 Sin internet: tus canciones y tu fondo siguen funcionando.'));
 loadMine();
 })();

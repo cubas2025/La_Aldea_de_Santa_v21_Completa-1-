@@ -147,3 +147,54 @@ body .sheet,body .sheet button{text-shadow:none}
 body.nolist .lib{display:none}
 body.nolist .now{margin-top:auto}
 #listBtn[aria-pressed=true]{background:var(--ac);color:#fff;border-color:transparent}
+
+/* ---------- 🤳 Cámara del rostro ---------- */
+.face{position:fixed;z-index:0;overflow:hidden;background:#000}
+.face video{width:100%;height:100%;object-fit:cover;display:block}
+.face.mirror video{transform:scaleX(-1)}
+.face.l-completa{inset:0}
+.face.l-abajo{left:0;right:0;bottom:0;height:46%}
+.face.l-pip{z-index:6;width:min(var(--fw,34vw),70dvh);aspect-ratio:3/4;border-radius:18px;border:3px solid var(--ac);box-shadow:0 10px 30px #0009;touch-action:none;cursor:grab}
+.face.l-pip.drag{cursor:grabbing;opacity:.9}
+.face-ctl{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-around;padding:4px;background:linear-gradient(transparent,#000b)}
+.face.l-pip .face-ctl{display:flex}
+.face-ctl button{width:32px;height:32px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:15px;padding:0}
+body.face-full .card,body.face-low .card{--op:.35}
+body.face-full,body.face-low{background:#000}
+
+/* ---------- Herramientas: cámara, letra, grabar ---------- */
+.tools{grid-column:1/-1;display:flex;gap:6px}
+.tools button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--btn);color:var(--btnTx);font-weight:800;font-size:14px;padding:0 6px;white-space:nowrap}
+.tools button.on,.tools button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:transparent}
+.tools .rec{color:#ff5a64}
+.tools .rec.on{background:#e53945;color:#fff;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px #e5394555}}
+.recbadge{position:fixed;z-index:25;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);border:0;border-radius:999px;padding:8px 16px;background:#e53945;color:#fff;font-weight:900;font-size:15px;box-shadow:0 6px 18px #0008;font-variant-numeric:tabular-nums}
+
+/* ---------- 📝 Letra ---------- */
+.lyr{flex:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.lyr-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lyr-h input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--btnTx);font-weight:700;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:#e53945;color:#fff;border-color:transparent}
+.chip.x{margin-left:auto;width:34px;justify-content:center;padding:0}
+.lyr-h select{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--btnTx);padding:0 8px;font-weight:700;font-size:13px}
+.lyr-h select option{color:#000}
+.lyr-txt{text-align:center;min-height:86px;display:flex;flex-direction:column;justify-content:center}
+.lyr-txt p{margin:2px 0;word-break:break-word}
+.lyr-txt .lp{font-size:14px;color:var(--tx2);opacity:.8}
+.lyr-txt .lc{font-size:clamp(18px,5vw,24px);font-weight:900;line-height:1.25}
+.lyr-txt .ln{font-size:14px;color:var(--ac2);font-style:italic}
+
+/* ---------- ⏳ Barra de abajo que se esconde ---------- */
+.add{max-height:70px;transition:max-height .45s ease,opacity .35s ease,transform .35s ease,margin .35s}
+body.idle .add{max-height:0;opacity:0;transform:translateY(14px);pointer-events:none;overflow:hidden}
+
+/* ---------- Hojas nuevas ---------- */
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;color:#fff}
+.chk input{width:22px;height:22px;accent-color:#ff7a3d}
+#recVid{width:100%;max-height:52dvh;border-radius:14px;background:#000;margin-top:10px}
+.sheet .row2{display:flex;gap:8px;margin-top:10px}
+.sheet .row2 .btn.pri{flex:1;text-decoration:none;background:#ff7a3d;color:#1a0d06}
+.sheet .row2 .btn.ghost{width:46px;padding:0}
+@media (max-height:700px){.tools button{min-height:36px;font-size:13px}.lyr-txt{min-height:64px}}
