@@ -27,9 +27,9 @@ const canPlay=f=>{const t=f.type||({mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/
 
 /* IndexedDB: tus canciones quedan guardadas en este dispositivo */
 let dbP=null;
-function db(){if(dbP)return dbP;dbP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('sin IndexedDB'));const r=indexedDB.open('cubastv-music',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});return dbP;}
-async function dbDo(mode,fn){const d=await db();return new Promise((ok,no)=>{const tx=d.transaction('songs',mode),st=tx.objectStore('songs');const r=fn(st);tx.oncomplete=()=>ok(r?.result);tx.onerror=tx.onabort=()=>no(tx.error);});}
+function db(){if(dbP)return dbP;dbP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('sin IndexedDB'));const r=indexedDB.open('cubastv-music',2);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('songs'))d.createObjectStore('songs',{keyPath:'id'});if(!d.objectStoreNames.contains('bg'))d.createObjectStore('bg',{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});return dbP;}
+async function dbDo(mode,fn,store='songs'){const d=await db();return new Promise((ok,no)=>{const tx=d.transaction(store,mode),st=tx.objectStore(store);const r=fn(st);tx.oncomplete=()=>ok(r?.result);tx.onerror=tx.onabort=()=>no(tx.error);});}
 const saveOrder=()=>LS('order',JSON.stringify(mine.map(x=>x.id)));
 async function loadMine(){
   try{const all=await dbDo('readonly',st=>st.getAll());const ord=JSON.parse(LS('order')||'[]');
@@ -165,7 +165,7 @@ function restore(){
 /* ---------- Modo de la pantalla ---------- */
 const THS=[['oscuro','Oscuro','#15120f','#ff7a3d'],['transparente','Transparente','#0000','#fff'],['celeste','Celeste','#d9f1ff','#1497dc'],['claro','Claro','#f7f4ef','#ff6a24'],
   ['neon','Neón','#07040f','#ff2bd6'],['navidad','Navidad','#0c2e1d','#e53945'],['dorado','Dorado','#140f06','#f4c34a'],['noche','Noche','#070d24','#8fb3ff'],['menta','Menta','#dcf7ec','#12a97c']];
-let th=LS('th')||'oscuro',bgm=LS('bg')||'nada',alpha=+(LS('alpha')??55),facing=LS('facing')||'environment',stream=null,bgUrl=null;
+let th=LS('th')||'oscuro',bgm=LS('bg')||'nada',alpha=+(LS('alpha')??55),blur=+(LS('blur')??0),nolist=LS('nolist')==='1',facing=LS('facing')||'environment',stream=null,bgUrl=null;
 $('#thGrid').innerHTML=THS.map(([k,n,a,b])=>`<button type="button" data-th="${k}" style="background:${a==='#0000'?'repeating-conic-gradient(#555 0 25%,#333 0 50%) 0 0/14px 14px':a};color:${['celeste','claro','menta'].includes(k)?'#222':'#fff'}"><i style="background:linear-gradient(90deg,${b} 0 40%,${k==='transparente'?'#ffffff55':a==='#0000'?'#0000':'#ffffff22'} 40%)"></i>${n}</button>`).join('');
 const glassy=()=>th==='transparente'||bgm!=='nada';
 function applyMode(){
@@ -173,6 +173,9 @@ function applyMode(){
   body.classList.add('th-'+th,'bg-'+bgm);body.classList.toggle('glass',glassy());
   body.classList.toggle('cam-front',bgm==='camara'&&facing==='user');
   body.style.setProperty('--op',glassy()?String((100-alpha)/100):'1');
+  body.style.setProperty('--blur',blur+'px');body.classList.toggle('nolist',nolist);
+  $('#blur').value=blur;paintRange($('#blur'));$('#listBtn').setAttribute('aria-pressed',String(nolist));$('#listBtn').textContent=nolist?'☰':'▾';
+  $('#listBtn').setAttribute('aria-label',nolist?'Mostrar la lista':'Ocultar la lista para ver el fondo');$('#listBtn').title=$('#listBtn').getAttribute('aria-label');
   document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===th)));
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===bgm)));
   $('#camRow').hidden=bgm!=='camara';$('#alpha').value=alpha;paintRange($('#alpha'));
@@ -227,12 +230,17 @@ async function setBg(m,pick=true){
   }else if(m==='video'||m==='imagen'){
     if(pick){const f=$('#bgFile');f.accept=m==='video'?'video/*':'image/*';f.dataset.m=m;f.click();return;}
   }else{v.srcObject=null;}
-  bgm=m;LS('bg',m==='obs'?'obs':'nada');applyMode();   // la cámara no se abre sola al volver: así no pide permiso cada vez
+  bgm=m;if(m!=='video'&&m!=='imagen'){LS('bg',m==='obs'?'obs':'nada');dbDo('readwrite',st=>st.delete('bg'),'bg').catch(()=>{});}applyMode();   // la cámara no se abre sola al volver: así no pide permiso cada vez
 }
 $('#bgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=e.target.dataset.m;
   if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(f);stopCam();const v=$('#bgVid');
-  if(m==='video'){v.srcObject=null;v.src=bgUrl;v.play().catch(()=>{});}else{$('#bgImg').src=bgUrl;}
-  bgm=m;applyMode();});
+  showBg(m,f);
+  /* se guarda en el dispositivo: vuelve sola al abrir Music, también sin internet */
+  dbDo('readwrite',st=>st.put({id:'bg',kind:m,blob:f}),'bg').then(()=>LS('bg',m)).catch(()=>{toast('El fondo no se pudo guardar para la próxima vez (falta espacio).');LS('bg','nada');});
+  if(alpha<70){alpha=75;LS('alpha',alpha);}applyMode();});
+function showBg(m,blob){if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(blob);stopCam();const v=$('#bgVid');
+  if(m==='video'){v.srcObject=null;v.src=bgUrl;v.play().catch(()=>{});}else{$('#bgImg').src=bgUrl;}bgm=m;applyMode();}
+async function restoreBg(){try{const r=await dbDo('readonly',st=>st.get('bg'),'bg');if(r?.blob)showBg(r.kind,r.blob);else{bgm='nada';applyMode();}}catch{bgm='nada';applyMode();}}
 $('#bgSeg').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(b)setBg(b.dataset.bg);});
 $('#camHelp').addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;const a=b.dataset.cam;
   if(a==='retry'){th='transparente';LS('th',th);setBg('camara');}else{camHelp('');setBg(a==='video'?'video':'imagen');}});
@@ -254,6 +262,11 @@ fs.addEventListener('click',()=>{const on=document.fullscreenElement||document.w
   if(on)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de).catch?.(()=>{});});
 document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'🗗':'⛶';fs.setAttribute('aria-label',document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa');});
 
-if(bgm!=='obs')bgm='nada';applyMode();
+const savedBg=bgm;if(bgm!=='obs')bgm='nada';applyMode();if(savedBg==='video'||savedBg==='imagen')restoreBg();
+$('#blur').addEventListener('input',e=>{blur=+e.target.value;LS('blur',blur);applyMode();});
+$('#listBtn').addEventListener('click',()=>{nolist=!nolist;LS('nolist',nolist?'1':'0');applyMode();});
+/* 📴 Funciona sin internet: guarda la página en el celular */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('music-sw.js',{scope:'./music'}).catch(()=>{});
+addEventListener('offline',()=>toast('📴 Sin internet: tus canciones y tu fondo siguen funcionando.'));
 loadMine();
 })();

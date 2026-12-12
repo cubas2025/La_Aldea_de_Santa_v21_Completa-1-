@@ -35,7 +35,7 @@ body.bg-camara,body.bg-video,body.bg-imagen{background:#000}
   max-width:560px;margin:0 auto}
 .card{background:color-mix(in srgb,var(--card) calc(var(--op)*100%),transparent);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #0000003d}
 body:not(.th-oscuro):not(.th-transparente) .card{box-shadow:0 8px 26px #00000018}
-body.glass .card{-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
+body.glass .card{-webkit-backdrop-filter:blur(var(--blur,0px));backdrop-filter:blur(var(--blur,0px))}
 
 .top{display:flex;align-items:center;gap:8px;flex:none}
 .back{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--btn);color:var(--btnTx);text-decoration:none;font-size:20px;font-weight:800;border:1px solid var(--line)}
@@ -130,7 +130,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .hint{margin:8px 0 0;font-size:13px;color:#c9bfb5;line-height:1.45}
 .hint b{color:#fff}
 
-.toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 24px);padding:10px 16px;border-radius:14px;background:#1c1713f0;color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px #0008;text-shadow:none}
+.toast{position:fixed;z-index:30;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100% - 24px);padding:10px 16px;border-radius:14px;background:#1c1713f0;color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px #0008;text-shadow:none}
 
 /* Pantallas bajitas (celular acostado, laptops pequeñas) */
 @media (max-height:640px){.now{padding:10px 12px 8px;gap:4px 12px}.art{width:58px}.ctl .lg{width:60px;height:60px;font-size:24px}.ctl .md{width:46px;height:46px}.app{gap:8px}}
@@ -142,3 +142,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .camhelp p{margin:0}.camhelp ol{margin:6px 0 0;padding-left:20px}.camhelp li+li{margin-top:4px}
 .camhelp .row2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.camhelp .btn{min-height:40px;font-size:14px;flex:1 1 auto}
 body .sheet,body .sheet button{text-shadow:none}
+
+/* ▾ Lista oculta: solo el reproductor abajo y el fondo despejado */
+body.nolist .lib{display:none}
+body.nolist .now{margin-top:auto}
+#listBtn[aria-pressed=true]{background:var(--ac);color:#fff;border-color:transparent}
