@@ -1,0 +1,81 @@
+/* 📻 Radio en vivo en la app (Consola del presentador)
+   Junta el sonido de tu laptop (la música de la consola, la transmisión, el narrador, las cuñas…) y tu micrófono, y lo envía
+   UNA sola vez a Cloudflare Realtime, que lo reparte a quienes iniciaron sesión en la web. Tus canciones no se suben:
+   solo sale el sonido en vivo, como en una llamada. Nada queda guardado. */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const box=$('#radioP'),btn=$('#radioBtn');if(!box||!btn)return;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aldea-radio-'+k);localStorage.setItem('aldea-radio-'+k,v);}catch{}};
+const R={on:false,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,sesion:'',hb:0,an:null,raf:0,t0:0};
+const st=(t,bad)=>{const e=$('#rdSt');e.textContent=t;e.classList.toggle('bad',!!bad);};
+const paint=()=>{btn.setAttribute('aria-pressed',R.on?'true':'false');btn.classList.toggle('live',R.on);
+  $('#rdGo').hidden=R.on;$('#rdStop').hidden=!R.on;$('#rdMicRow').classList.toggle('dim',!R.on);};
+btn.addEventListener('click',()=>{box.hidden=!box.hidden;});
+$('#rdX').addEventListener('click',()=>{box.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)box.hidden=true;});
+$('#rdMic').checked=LS('mic')!=='0';$('#rdMic').addEventListener('change',e=>{LS('mic',e.target.checked?'1':'0');if(R.micG)R.micG.gain.value=e.target.checked?+$('#rdMicV').value/100:0;});
+$('#rdMicV').value=LS('micV')||'100';$('#rdMicV').addEventListener('input',e=>{LS('micV',e.target.value);if(R.micG&&$('#rdMic').checked)R.micG.gain.value=+e.target.value/100;});
+$('#rdSysV').value=LS('sysV')||'100';$('#rdSysV').addEventListener('input',e=>{LS('sysV',e.target.value);if(R.sysG)R.sysG.gain.value=+e.target.value/100;});
+
+async function adminClient(){const db=window.ALDEA_DB;if(!db?.configured)throw new Error('Supabase no está conectado.');
+  if(!(await db.adminVerified?.()))throw new Error('Entra primero a /admin en este navegador: solo el creador puede transmitir la radio.');return db.adminClient();}
+const title=()=>{const t=($('#song')?.textContent||'').trim();return t&&t!=='—'?t.slice(0,140):'CUBAS TV Radio';};
+async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:title(),radio_hasta:new Date(Date.now()+60000).toISOString()}:{radio_sesion:'',radio_hasta:null};
+  const {error}=await c.from('transmision').update(v).eq('id',1);if(error)throw error;}
+/* El navegador elige la mejor calidad de Opus: estéreo y 128 kbps (como una radio por internet). */
+const stereo=sdp=>sdp.replace(/a=fmtp:(\d+) (.*)\r\n/g,(m,pt,p)=>/opus/i.test((sdp.match(new RegExp('a=rtpmap:'+pt+' ([^/]+)'))||[])[1]||'')?`a=fmtp:${pt} ${p.replace(/;?(stereo|sprop-stereo|maxaveragebitrate)=[^;]*/g,'')};stereo=1;sprop-stereo=1;maxaveragebitrate=128000\r\n`:m);
+
+async function start(){
+  if(R.on)return;$('#rdGo').disabled=true;
+  try{
+    const c=await adminClient();
+    const tok=(await c.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Tu sesión de creador venció: entra otra vez a /admin.');
+    st('1/3 · Elige «Pantalla completa» y marca «Compartir audio del sistema» (o elige la pestaña de la transmisión con «Compartir audio de la pestaña»).');
+    R.sys=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'include',surfaceSwitching:'include',monitorTypeSurfaces:'include'});
+    if(!R.sys.getAudioTracks().length){R.sys.getTracks().forEach(t=>t.stop());R.sys=null;throw new Error('No llegó el sonido: al compartir, marca «Compartir audio del sistema» (Pantalla completa) o «Compartir audio de la pestaña». Vuelve a tocar «Salir al aire».');}
+    R.sys.getVideoTracks().forEach(t=>t.stop());   // solo se usa el sonido
+    R.sys.getAudioTracks()[0].addEventListener('ended',()=>{if(R.on){stop();st('⏹ Se dejó de compartir el sonido: la radio salió del aire.',true);}});
+    if($('#rdMic').checked){st('2/3 · Permite el micrófono para hablar al aire.');
+      try{R.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+      catch{R.mic=null;st('⚠️ Sin micrófono: la radio sale solo con la música. Revisa el permiso del micrófono si quieres hablar.',true);}}
+    const ac=R.ac=new AudioContext({latencyHint:'playback'});const dest=ac.createMediaStreamDestination();dest.channelCount=2;
+    R.sysG=ac.createGain();R.sysG.gain.value=+$('#rdSysV').value/100;ac.createMediaStreamSource(R.sys).connect(R.sysG).connect(dest);
+    R.micG=ac.createGain();R.micG.gain.value=$('#rdMic').checked?+$('#rdMicV').value/100:0;
+    R.an=ac.createAnalyser();R.an.fftSize=512;
+    if(R.mic){const ms=ac.createMediaStreamSource(R.mic);ms.connect(R.micG);R.micG.connect(dest);R.micG.connect(R.an);}
+    R.sysG.connect(R.an);
+    st('3/3 · Conectando con Cloudflare…');
+    const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
+    const tr=pc.addTransceiver(dest.stream.getAudioTracks()[0],{direction:'sendonly'});
+    await pc.setLocalDescription(await pc.createOffer());
+    const r=await fetch('/api/radio/publicar',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({sdp:pc.localDescription.sdp,mid:tr.mid})});
+    const v=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(v.reason==='noKey'?'📻 La radio todavía no está activada en Cloudflare: falta crear la aplicación Realtime y guardar RT_APP_ID y RT_APP_TOKEN (mira la guía de abajo).':v.error||'No se pudo salir al aire.');
+    await pc.setRemoteDescription({type:'answer',sdp:stereo(v.sdp)});
+    R.sesion=v.sesion;
+    await new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('Cloudflare no respondió. Revisa tu internet y vuelve a intentar.')),15000);
+      const chk=()=>{if(pc.connectionState==='connected'){clearTimeout(t);ok();}else if(pc.connectionState==='failed'){clearTimeout(t);ko(new Error('No se pudo conectar el audio con Cloudflare.'));}};
+      pc.addEventListener('connectionstatechange',chk);chk();});
+    await setRow(c,true).catch(e=>{throw new Error(/radio_|column/i.test(e.message||'')?'Falta preparar Supabase: ejecuta supabase/actualizacion-radio-en-vivo.sql.':(e.message||String(e)));});
+    pc.addEventListener('connectionstatechange',()=>{if(R.on&&pc.connectionState==='failed'){stop();st('⚠️ Se cortó la conexión con Cloudflare: la radio salió del aire. Toca «Salir al aire» para volver.',true);}});
+    R.on=true;R.t0=Date.now();
+    R.hb=setInterval(()=>{setRow(c,true).catch(()=>{});},20000);
+    st('🔴 AL AIRE en la app · los usuarios con sesión te escuchan en «📻 Radio en vivo».');meter();
+    window.CONSOLA?.log?.('📻 Radio en la app: al aire');
+  }catch(e){cleanup();st(e.name==='NotAllowedError'?'Cancelaste el permiso. Toca «Salir al aire» para intentarlo otra vez.':(e.message||String(e)),true);}
+  finally{$('#rdGo').disabled=false;paint();}
+}
+function cleanup(){clearInterval(R.hb);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
+  R.sys?.getTracks().forEach(t=>t.stop());R.mic?.getTracks().forEach(t=>t.stop());try{R.ac?.close();}catch{}
+  Object.assign(R,{on:false,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,an:null});$('#rdLvl').style.width='0%';$('#rdTime').textContent='';}
+async function stop(){const was=R.on;cleanup();paint();if(!was)return;st('⏹ La radio salió del aire. La web vuelve a la programación automática.');
+  try{const c=await adminClient();await setRow(c,false);}catch{}window.CONSOLA?.log?.('📻 Radio en la app: fuera del aire');}
+function meter(){const a=R.an;if(!a)return;const d=new Uint8Array(a.fftSize);
+  const f=()=>{if(!R.an)return;a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('#rdLvl').style.width=Math.min(100,m/1.1)+'%';
+    const s=Math.floor((Date.now()-R.t0)/1000);$('#rdTime').textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;R.raf=requestAnimationFrame(f);};f();}
+$('#rdGo').addEventListener('click',start);$('#rdStop').addEventListener('click',stop);
+addEventListener('pagehide',()=>{if(!R.on)return;const db=window.ALDEA_DB;db?.adminClient?.().then(c=>c.from('transmision').update({radio_sesion:'',radio_hasta:null}).eq('id',1)).catch(()=>{});});
+paint();
+window.RADIO_APP={start,stop,get on(){return R.on;}};
+})();

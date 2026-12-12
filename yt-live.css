@@ -1355,3 +1355,24 @@ body.estudio .yt-vol small{color:#ffffffaa;text-align:left}
 #yt-multi .mm .ms>video.aud{object-fit:contain;padding:22% 30%;background:radial-gradient(circle,#1c2c4d,#000 70%)}
 
 #yt-names,.ys-names{display:none!important}
+/* 📻 Radio en vivo del creador (solo en la web) */
+.yt-radio{position:absolute;inset:0;z-index:41;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#0000 0%,#000a 70%);pointer-events:none}
+.yr-card{display:flex;align-items:center;gap:26px;padding:26px 38px 26px 30px;border-radius:26px;background:#141210e6;border:2px solid #ff7a3d;box-shadow:0 20px 60px #000c,0 0 0 6px #ff7a3d22;position:relative;max-width:82%}
+.yr-tag{position:absolute;top:-18px;left:28px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:9px;background:#d3233a;color:#fff;font:800 22px/1 'DM Sans',sans-serif;letter-spacing:.06em}
+.yr-tag i{width:12px;height:12px;border-radius:50%;background:#fff;animation:yrb 1.2s infinite}
+@keyframes yrb{50%{opacity:.25}}
+.yr-ico{font-size:96px;line-height:1}
+.yr-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.yr-txt small{font:800 22px/1 'DM Sans',sans-serif;letter-spacing:.14em;color:#ff7a3d}
+.yr-txt b{font:800 52px/1.1 'DM Sans',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1100px}
+.yr-txt span{font:600 26px/1.2 'DM Sans',sans-serif;color:#ddd}
+.yr-eq{display:flex;align-items:flex-end;gap:6px;height:80px}
+.yr-eq i{width:12px;border-radius:4px;background:linear-gradient(#ffb36b,#ff7a3d);animation:yre 1s ease-in-out infinite}
+.yr-eq i:nth-child(2){animation-delay:-.3s}.yr-eq i:nth-child(3){animation-delay:-.6s}.yr-eq i:nth-child(4){animation-delay:-.15s}.yr-eq i:nth-child(5){animation-delay:-.45s}
+@keyframes yre{0%,100%{height:18%}50%{height:100%}}
+.yr-msg{margin:0;padding:10px 22px;border-radius:12px;background:#000c;color:#fff;font:700 28px/1.3 'DM Sans',sans-serif}
+.yr-msg:empty{display:none}
+.yr-play{pointer-events:auto;padding:18px 40px;border:0;border-radius:16px;background:#ff7a3d;color:#1a0d06;font:800 34px/1 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 10px 30px #000a}
+.yr-play[hidden]{display:none}
+.vert .yr-card,.yt-stage.vert .yr-card{flex-direction:column;text-align:center;gap:14px}
+body.radio-on .yt-mini,body.radio-on .yt-music,body.radio-on .ys-now{visibility:hidden}

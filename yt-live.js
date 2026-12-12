@@ -30,7 +30,7 @@ const STUDIO=params.get('estudio')==='1'&&!EMBED;if(STUDIO)document.body.classLi
 const REC=params.get('grabar')==='1'?window.ALDEA_GRABAR||null:null;   // 🎬 estudio de grabación (grabador.js)
 const SILENCIO=params.get('silencio')==='1';const TVID=Math.random().toString(36).slice(2,8);   // cada ventana de transmisión se identifica ante la consola
 /* 🎛 Consola del presentador (consola.html): cuando el creador toma el control, él habla y conduce; si la suelta o cierra la consola, vuelve el sistema. */
-let webLive=false;   // 🔴 en la web: se ve el en vivo de YouTube del creador mientras conduce
+let webLive=false,radioLive=false;   // 🔴 en la web: se ve el en vivo de YouTube del creador mientras conduce
 let dj=null;   // 🎧 canción elegida por el locutor desde su laptop ({title}); null = canción de la lista del sistema
 const djMode=()=>CONDUCTOR.on&&CONDUCTOR.dj;   // el locutor pasa la música: nada avanza solo
 const CONDUCTOR={on:false,dj:true,hablar:false,narra:false,last:0,cam:null,rot:null};let hostDuck=1;   // copia muda (p. ej. el vertical para TikTok junto al horizontal, que pone el sonido)   // modo estudio: transmisión limpia + botones al costado (para recortar en TikTok Studio)   // dentro de la web: los botones están fuera
@@ -69,7 +69,7 @@ let musicLevel=(()=>{const q=params.get('musica');if(q!=null&&q!==''&&!isNaN(+q)
   try{const s=localStorage.getItem('aldea-live-musica');if(s!=null&&!isNaN(+s))return Math.max(0,Math.min(1,+s));}catch{}return 1;})();
 let musicBefore=musicLevel||1;
 let fundeK=1,fundeT=0;   // «Fundir y seguir» de la consola
-function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)*mediaDuck));}
+function vol(){const t=dj?{gain:1}:seq[bgI%seq.length]||{gain:1};bg.volume=Math.max(0,Math.min(1,(radioLive?0:1)*base*musicLevel*(t.gain||1)*duck*fade*hostDuck*fundeK*dispDuck*(Date.now()<extDJ?0:1)*(rzMute?0:1)*mediaDuck));}
 let dispDuck=1,extDJ=0,extTitle='',rzMute=0,mediaDuck=1;   // 🎚 Mesa DJ: mientras mezcla, la música propia de la transmisión se calla
 function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
@@ -282,7 +282,7 @@ const speechBusy=()=>sayWait.size>0||sayQ.length>0;
 let corte=null,sayCorte=false;   // tanda en curso (ver «📺 Tandas»): mientras dura, solo habla la tanda
 let sayForce=false;   // 🌦 el clima pedido desde la consola habla aunque el presentador tenga el control
 function say(text,pitch=.95,quiz=false){
-  if(((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive)&&!sayForce)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
+  if(((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive||radioLive)&&!sayForce)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
   if(!soundOn||!narr||!text||(corte&&!sayCorte))return Promise.resolve();
   return new Promise(res=>{
     const it={text,pitch,quiz,res,gen:sayGen,again:0};
@@ -1778,7 +1778,7 @@ function startPrograma(){
   if(!PG){startLista();return;}
   progOn=true;progKey='';
   if(!progWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){progWatch=true;
-    window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
+    window.ALDEA_DB.watchPrograma(row=>{progRow=row;webLiveCheck();radioCheck();progData=PG.normalize(row?.programa||null);if(progOn){progTick();refreshTicker();}}).catch(()=>{progWatch=false;});}
   progTick();
 }
 setInterval(progTick,1000);
@@ -2309,6 +2309,50 @@ function webLiveCheck(){
 }
 setInterval(webLiveCheck,5000);
 
+/* ---------- 📻 Radio en vivo del creador dentro de la web ----------
+   Mientras el creador transmite desde la consola («📻 Radio app»), la fila transmision trae radio_sesion y radio_hasta
+   (se renueva cada 20 s). En la web (embed=1) aparece la tarjeta «Radio en vivo» y, para quien inició sesión, suena su
+   música y su voz por Cloudflare Realtime; lo automático calla. Al terminar (o si vence), vuelve la programación. */
+let RADIO=null;
+function radioCheck(){
+  if(!EMBED)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
+  if(!on){if(RADIO)radioEnd();return;}
+  if(RADIO&&RADIO.sesion===r.radio_sesion){RADIO.el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';return;}
+  if(RADIO)radioEnd();radioStart(r);}
+setInterval(radioCheck,5000);
+function radioUI(t,btn){const e=RADIO?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
+function radioStart(r){
+  const el=document.createElement('div');el.id='yt-radio';el.className='yt-radio';
+  el.innerHTML=`<div class="yr-card"><span class="yr-tag"><i></i>EN VIVO</span><div class="yr-ico" aria-hidden="true">📻</div><div class="yr-txt"><small>CUBAS TV · RADIO EN VIVO</small><b class="yr-song"></b><span>🎙 cubas.ia al micrófono</span></div><div class="yr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p class="yr-msg" role="status"></p><button type="button" class="yr-play" hidden></button>`;
+  el.querySelector('.yr-song').textContent=r.radio_titulo||'CUBAS TV Radio';
+  const au=new Audio();au.autoplay=true;au.playsInline=true;
+  RADIO={sesion:r.radio_sesion,el,au,pc:null,tries:0,timer:0,dead:false};
+  el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
+  stage.append(el);radioLive=true;document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
+  radioJoin();}
+async function radioJoin(){
+  const R=RADIO;if(!R||R.dead)return;clearTimeout(R.timer);try{R.pc?.close();}catch{}
+  radioUI('Conectando con la radio…','');
+  try{
+    const tok=await window.ALDEA_DB?.userToken?.();
+    if(!tok){radioUI('🔐 Inicia sesión con tu correo para escuchar la radio en vivo.','');return;}
+    const api=async(u,b)=>{const x=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(b)});const v=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(v.error||'radio');e.reason=v.reason;e.status=x.status;throw e;}return v;};
+    const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
+    window.__radioPc=pc;window.__radioAu=R.au;pc.ontrack=e=>{R.au.srcObject=e.streams[0]||new MediaStream([e.track]);R.au.play().then(()=>radioUI('',''),()=>radioUI('Toca para escuchar la radio en vivo.','🔊 Escuchar la radio'));};
+    pc.addEventListener('connectionstatechange',()=>{if(RADIO!==R||R.dead)return;if(pc.connectionState==='connected')R.tries=0;
+      if(pc.connectionState==='failed'||pc.connectionState==='disconnected'){radioUI('Se cortó la señal. Reconectando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}});
+    const o=await api('/api/radio/escuchar',{sesion:R.sesion});
+    await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
+    await pc.setLocalDescription(await pc.createAnswer());
+    await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+  }catch(e){if(RADIO!==R)return;
+    if(e.reason==='login'){radioUI('🔐 Inicia sesión con tu correo para escuchar la radio en vivo.','');return;}
+    if(e.reason==='noKey'){radioUI('La radio todavía no está activada.','');return;}
+    radioUI('No se pudo conectar con la radio. Reintentando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
+function radioEnd(){const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
+  radioLive=false;document.body.classList.remove('radio-on');vol();refreshTicker?.(true);}
+
+
 /* ---------- 🎛 Consola del presentador ----------
    La consola (consola.html) se abre en OTRA ventana del mismo navegador y no sale en la transmisión. Se comunica con esta
    ventana por BroadcastChannel. Mientras el presentador tiene el control:
@@ -2425,7 +2469,7 @@ if(!EMBED&&window.BroadcastChannel&&!REC){
     if(d.t==='hola'){CONDUCTOR.last=Date.now();CONDUCTOR.narra=!!d.narra;CONDUCTOR.dj=d.dj!==false;CONDUCTOR.cam=d.cam||null;CONDUCTOR.rot=d.rot||null;
       const dk=Number.isFinite(+d.duck)?Math.max(0,Math.min(1,+d.duck)):.22;CONDUCTOR.duckTo=dk;
       const h=!!(d.control&&d.hablar);if(h!==CONDUCTOR.hablar){CONDUCTOR.hablar=h;if(h&&!CONDUCTOR.narra)hush();}
-      const hd=CONDUCTOR.hablar?dk:1;if(hd!==hostDuck&&!webLive){hostDuck=hd;vol();}
+      const hd=CONDUCTOR.hablar?dk:1;if(hd!==hostDuck&&!webLive&&!radioLive){hostDuck=hd;vol();}
       hostSet(!!d.control);hostCam();if(d.pide)hostState(true);}
     else if(d.t==='cmd'&&typeof d.cmd==='string')onCmd(d);
     else if(d.t==='quien')hostState(true);};

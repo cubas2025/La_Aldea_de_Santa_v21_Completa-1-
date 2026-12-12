@@ -9,6 +9,8 @@
 //   TWILIO_PHONE_NUMBER  Tu número de Twilio en formato E.164, por ejemplo +15551234567
 //   CALL_ACCESS_CODE     Código de 16+ caracteres que se pide en la web antes de llamar
 //   YT_API_KEY           Clave de la «YouTube Data API v3» (Google Cloud) para leer el chat de los quizzes en vivo
+//   RT_APP_ID            📻 Radio en vivo: «App ID» de tu aplicación Cloudflare Realtime SFU
+//   RT_APP_TOKEN         📻 Radio en vivo: «App Token» (API token) de esa misma aplicación
 // Variables opcionales (texto normal):
 //   ALLOWED_ORIGINS      Otros dominios que pueden pedir llamadas (p. ej. tu web de Vercel), separados por comas
 //   PUBLIC_ORIGIN        Dominio público desde donde Twilio descarga los audios (por defecto, este mismo)
@@ -96,6 +98,90 @@ export async function ytChat(env, url) {
   }
 }
 
+/* ---------- 📻 Radio en vivo (Cloudflare Realtime SFU) ----------
+   La consola del creador envía UNA señal de audio (su música + su voz) y Cloudflare la reparte a cada oyente.
+   Nada se guarda: Realtime solo reenvía el audio en el momento.
+   - POST /api/radio/publicar  {sdp, mid}  → solo el creador (Supabase es_admin()). Devuelve {sesion, sdp}.
+   - POST /api/radio/escuchar  {sesion}    → cualquier usuario con sesión iniciada. Devuelve {sesion, sdp (oferta)}.
+   - POST /api/radio/responder {sesion, sdp} → el oyente responde la oferta. */
+const RT_BASE = 'https://rtc.live.cloudflare.com/v1/apps/';
+const rtReady = env => !!(env.RT_APP_ID && env.RT_APP_TOKEN);
+let sbCfg = null;
+async function supabaseCfg(env, url) {
+  if (sbCfg) return sbCfg;
+  if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) return (sbCfg = { url: env.SUPABASE_URL.replace(/\/$/, ''), key: env.SUPABASE_ANON_KEY });
+  const r = await env.ASSETS.fetch(new Request(url.origin + '/supabase-config.js'));
+  const t = await r.text();
+  const u = (t.match(/url:\s*['"]([^'"]+)['"]/) || [])[1], k = (t.match(/anonKey:\s*['"]([^'"]+)['"]/) || [])[1];
+  if (!u || !k) throw new Error('supabase');
+  return (sbCfg = { url: u.replace(/\/$/, ''), key: k });
+}
+const bearer = request => ((request.headers.get('Authorization') || '').match(/^Bearer\s+(\S{20,4096})$/) || [])[1] || '';
+async function sbUser(env, url, token) {
+  if (!token) return null;
+  const c = await supabaseCfg(env, url);
+  const r = await fetch(c.url + '/auth/v1/user', { headers: { apikey: c.key, Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (!r?.ok) return null;
+  const u = await r.json().catch(() => null);
+  return u?.id ? u : null;
+}
+async function sbIsAdmin(env, url, token) {
+  const c = await supabaseCfg(env, url);
+  const r = await fetch(c.url + '/rest/v1/rpc/es_admin', { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }).catch(() => null);
+  return !!r?.ok && (await r.json().catch(() => false)) === true;
+}
+async function rt(env, path, method = 'POST', body) {
+  const r = await fetch(RT_BASE + encodeURIComponent(env.RT_APP_ID) + path, {
+    method, headers: { Authorization: 'Bearer ' + env.RT_APP_TOKEN, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15000)
+  });
+  const v = await r.json().catch(() => ({}));
+  if (!r.ok || v.errorCode) { const e = new Error(v.errorDescription || 'realtime'); e.status = r.status; throw e; }
+  return v;
+}
+async function readJson(request, max) {
+  const t = await request.text();
+  if (t.length > max) return null;
+  try { return JSON.parse(t); } catch { return null; }
+}
+const SID = /^[A-Za-z0-9_-]{8,128}$/;
+export async function radioApi(request, env, url, path) {
+  if (request.method !== 'POST') return [{ error: 'Método no permitido.' }, 405];
+  if (!rtReady(env)) return [{ error: 'La radio aún no está activada: falta crear la aplicación Cloudflare Realtime y guardar RT_APP_ID y RT_APP_TOKEN en el Worker.', reason: 'noKey' }, 503];
+  const token = bearer(request);
+  const user = await sbUser(env, url, token);
+  if (!user) return [{ error: 'Inicia sesión con tu correo para escuchar la radio.', reason: 'login' }, 401];
+  const body = await readJson(request, 40000);
+  if (!body) return [{ error: 'Datos no válidos.' }, 400];
+  try {
+    if (path === '/api/radio/publicar') {
+      if (!await sbIsAdmin(env, url, token)) return [{ error: 'Solo el creador puede transmitir la radio.' }, 403];
+      if (typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || !/^[\w-]{1,16}$/.test(String(body.mid ?? ''))) return [{ error: 'Datos no válidos.' }, 400];
+      const s = await rt(env, '/sessions/new');
+      const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', {
+        sessionDescription: { type: 'offer', sdp: body.sdp }, tracks: [{ location: 'local', mid: String(body.mid), trackName: 'radio' }]
+      });
+      if (t.tracks?.some(x => x.errorCode)) return [{ error: 'Cloudflare no aceptó la señal de la radio.' }, 502];
+      return [{ sesion: s.sessionId, sdp: t.sessionDescription.sdp }, 200];
+    }
+    if (path === '/api/radio/escuchar') {
+      if (!SID.test(String(body.sesion || ''))) return [{ error: 'Datos no válidos.' }, 400];
+      const s = await rt(env, '/sessions/new');
+      const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', { tracks: [{ location: 'remote', sessionId: body.sesion, trackName: 'radio' }] });
+      if (!t.sessionDescription || t.tracks?.some(x => x.errorCode)) return [{ error: 'La radio no está al aire en este momento.', reason: 'off' }, 404];
+      return [{ sesion: s.sessionId, sdp: t.sessionDescription.sdp, tipo: t.sessionDescription.type }, 200];
+    }
+    if (path === '/api/radio/responder') {
+      if (!SID.test(String(body.sesion || '')) || typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0')) return [{ error: 'Datos no válidos.' }, 400];
+      await rt(env, `/sessions/${body.sesion}/renegotiate`, 'PUT', { sessionDescription: { type: 'answer', sdp: body.sdp } });
+      return [{ ok: true }, 200];
+    }
+  } catch (e) {
+    return [{ error: e.status === 401 || e.status === 403 ? 'Cloudflare rechazó la clave de la radio: revisa RT_APP_ID y RT_APP_TOKEN.' : 'No se pudo conectar con la radio. Se reintentará.' }, 502];
+  }
+  return [{ error: 'Ruta no encontrada.' }, 404];
+}
+
 export async function handleApi(request, env, url) {
   const c = cors(request, env, url);
   if (!c.ok) return json({ error: 'Origen no autorizado.' }, 403);
@@ -104,6 +190,7 @@ export async function handleApi(request, env, url) {
   const path = url.pathname.replace(/\/+$/, '');
 
   if (path === '/api/yt-chat' && request.method === 'GET') { const [data, status] = await ytChat(env, url); return reply(data, status); }
+  if (path.startsWith('/api/radio/')) { const [data, status] = await radioApi(request, env, url, path); return reply(data, status); }
 
   if (path === '/api/llamadas/ready' && request.method === 'GET')
     return reply({ enabled: enabled(env), requiresAccessCode: true, sequence: CALL_SEQUENCE.map(s => s.label) });

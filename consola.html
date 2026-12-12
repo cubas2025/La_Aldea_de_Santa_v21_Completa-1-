@@ -530,6 +530,18 @@ body:has(.page.emi.stmax) header{z-index:61}
 @media (max-width:1400px){.cn-tx .tx span{display:none}.cn-tx .tx.play span{display:inline}}
 @media (max-width:900px){.cine .cn2{grid-template-columns:1fr;overflow:auto}.cn-stage{order:-1}.cn-stage .cn-pv{min-height:220px}}
 .tree .dvdt{font:800 10px var(--f);letter-spacing:.06em;padding:1px 6px;border-radius:5px;background:#3a2a12;color:#ffb36b}
+#radioBtn{background:#24201b;border:1px solid #ff7a3d;color:#fff;font-weight:800;white-space:nowrap}
+#radioBtn.live{background:#d3233a;border-color:#ff9aa7;animation:rdp 1.6s ease-in-out infinite}
+@keyframes rdp{50%{box-shadow:0 0 0 4px #d3233a55}}
+.radiop{position:fixed;top:calc(var(--hh,62px) + 6px);right:12px;z-index:80;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - var(--hh,62px) - 20px);overflow:auto;background:#1b1916;border:1px solid #ff7a3d;border-radius:14px;padding:12px;box-shadow:0 18px 40px #000c;display:flex;flex-direction:column;gap:9px}
+.radiop[hidden]{display:none}
+.rd-h{display:flex;align-items:center;gap:8px}.rd-h b{flex:1}.rd-h button{padding:3px 9px}.rd-time{font:13px var(--mono);color:#ff9aa7}
+.rd-st{margin:0;font-size:13px;line-height:1.4;color:#ddd}.rd-st.bad{color:#ffb0a0}
+.rd-lv{height:8px;border-radius:5px;background:#000;overflow:hidden}.rd-lv i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd17a,#ffd23d 70%,#ff4d4d);transition:width .08s}
+.rd-btns{display:flex;gap:8px}.rd-btns button{flex:1;justify-content:center;padding:10px;font-weight:800}
+.rd-row{display:flex;align-items:center;gap:10px}.rd-row>span,.rd-row>label{min-width:128px}.rd-row input[type=range]{flex:1}.rd-row.dim{opacity:.85}
+.rd-help{font-size:12.5px;color:#ccc}.rd-help summary{cursor:pointer;font-weight:700;color:#fff}.rd-help ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+@media (max-width:1450px){#radioBtn span{display:none}}
 </style></head><body>
 <header>
 <div class="logo"><img src="assets/marca/cubastv.svg" alt="CUBAS TV" width="190" height="40"><span>Control de emisión</span></div>
@@ -541,7 +553,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <button type="button" role="tab" id="t-cine" aria-controls="p-cine" aria-selected="false">🎞 Películas</button>
 <button type="button" role="tab" id="t-estudio" aria-controls="p-estudio" aria-selected="false">🎙 Estudio</button>
 </nav>
-<button type="button" id="celBtn" aria-pressed="false" title="Modo celular: «En el aire» y la lista en tamaño de celular, transparentes y movibles">📱 <span>Celular</span></button><button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
+<button type="button" id="celBtn" aria-pressed="false" title="Modo celular: «En el aire» y la lista en tamaño de celular, transparentes y movibles">📱 <span>Celular</span></button><button type="button" id="radioBtn" aria-pressed="false" aria-controls="radioP" title="Transmite tu música y tu voz en vivo dentro de la web, solo para usuarios con sesión">📻 <span>Radio app</span></button><button type="button" id="djOpen" title="Abre la mesa de DJ: dos decks, mezclador, ecualizador y crossfader">🎚 Mesa DJ</button>
 <span class="onair off" id="onair">FUERA DEL AIRE</span>
 <div class="clk"><b id="clk">--:--:--</b><small>Hora de Lima</small></div>
 <button type="button" class="big" id="take">🎛 Tomar el control</button>
@@ -851,7 +863,22 @@ body:has(.page.emi.stmax) header{z-index:61}
 </div>
 </div>
 <footer><span id="estado" class="off">Transmisión: <b>buscando la ventana…</b></span><button type="button" id="ftTv" hidden title="Abre la ventana de transmisión. Tócala una vez para darle sonido.">📺 Abrir ventana de transmisión</button><span class="sp"></span><span id="foot">🎧 Salida: ventana de transmisión · OBS</span></footer>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db2"></script><script defer src="consola.js?v=cs32"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
+<div class="radiop" id="radioP" role="dialog" aria-label="Radio en vivo en la app" hidden>
+<div class="rd-h"><b>📻 Radio en vivo en la app</b><span class="rd-time" id="rdTime"></span><button type="button" id="rdX" aria-label="Cerrar">✕</button></div>
+<p class="rd-st" id="rdSt" role="status">Tu música y tu voz, en vivo dentro de la web. Solo te escuchan los usuarios con sesión. Tus canciones no se suben: solo sale el sonido.</p>
+<div class="rd-lv"><i id="rdLvl"></i></div>
+<div class="rd-btns"><button type="button" class="acc" id="rdGo">🔴 Salir al aire</button><button type="button" id="rdStop" hidden>⏹ Terminar radio</button></div>
+<div class="rd-row" id="rdMicRow"><label class="chk"><input type="checkbox" id="rdMic"> 🎙 Mi micrófono</label><input type="range" id="rdMicV" min="0" max="150" aria-label="Volumen del micrófono en la radio"></div>
+<div class="rd-row"><span>🎵 Música</span><input type="range" id="rdSysV" min="0" max="150" aria-label="Volumen de la música en la radio"></div>
+<details class="rd-help"><summary>¿Cómo funciona? · activar por primera vez</summary>
+<ol>
+<li><b>Al tocar «Salir al aire»</b> el navegador te pide qué compartir: elige <b>Pantalla completa</b> y marca <b>«Compartir audio del sistema»</b>. Así sale todo lo que suena en tu laptop: la consola, la transmisión, el narrador, la Mesa DJ y las cuñas. La imagen no se envía.</li>
+<li><b>Usa audífonos</b>: si la música sale por los parlantes, tu micrófono la vuelve a captar y suena con eco.</li>
+<li>En la web, quienes iniciaron sesión ven <b>«📻 Radio en vivo»</b> en el en vivo. Cuando terminas, vuelve sola la programación automática.</li>
+<li><b>Solo la primera vez:</b> en Supabase ejecuta <code>supabase/actualizacion-radio-en-vivo.sql</code>. En Cloudflare → <i>Realtime</i> → <i>Serverless SFU</i> → <b>Create</b>; copia el <b>App ID</b> y el <b>App Token</b> y guárdalos en tu Worker (<i>la-aldea-magica → Settings → Variables and Secrets</i>, tipo <b>Secret</b>) como <code>RT_APP_ID</code> y <code>RT_APP_TOKEN</code>. Nunca los pegues en un chat.</li>
+</ol></details>
+</div>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db3"></script><script defer src="consola.js?v=cs32"></script><script defer src="radio-consola.js?v=rd1"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
