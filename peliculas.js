@@ -118,7 +118,9 @@ function stop(back){if(!onAir)return;const x=lib(Q[cur]);onAir=false;pausa=false
 function fin(){const n=cur+1;if(O.next&&n<Q.length){play(n);return;}stop(O.back);}
 $('#cnPlay').addEventListener('click',()=>{if(onAir){pausa=!pausa;ctl({play:!pausa});air();return;}play(sel>=0?sel:0);});
 $('#cnStop').addEventListener('click',()=>stop(O.back));
-$('#cnNext').addEventListener('click',()=>{if(onAir&&cur+1<Q.length)play(cur+1);else if(!onAir&&Q.length)play(sel>=0?sel:0);});
+const step=d=>{if(!Q.length)return;if(onAir){const n=cur+d;if(n>=0&&n<Q.length)play(n);else if(d<0)ctl({restart:true,play:true});return;}
+  sel=Math.max(0,Math.min(Q.length-1,(sel<0?0:sel+d)));list();preview(lib(Q[sel]));};
+$('#cnNext').addEventListener('click',()=>step(1));$('#cnPrev').addEventListener('click',()=>step(-1));
 $('#cnRe').addEventListener('click',()=>{if(onAir)ctl({restart:true,play:true});});
 $('#cnBack').addEventListener('click',()=>{if(onAir)ctl({seek:Math.max(0,st.cur-30)});});
 $('#cnFwd').addEventListener('click',()=>{if(onAir)ctl({seek:st.cur+30});});
