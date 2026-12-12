@@ -261,7 +261,19 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
   }).catch(()=>{});
 }
 
-async function userToken(){try{const sb=await client();return (await sb.auth.getSession()).data.session?.access_token||'';}catch{return '';}}
+/* Token de la cuenta con la que se inició sesión en la web (aldea-cuenta.js la guarda con la clave «aldea-cuenta»).
+   Si no hay, sirve la sesión del creador (/admin). Lo usa la radio en vivo para comprobar que quien escucha tiene cuenta. */
+let userPromise=null;
+async function userToken(){
+  try{
+    await client();
+    const has=k=>{try{return !!localStorage.getItem(k);}catch{return false;}};
+    if(has('aldea-cuenta')){
+      if(!userPromise)userPromise=Promise.resolve(window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:'aldea-cuenta',autoRefreshToken:false,detectSessionInUrl:false}}));
+      const t=(await (await userPromise).auth.getSession()).data.session?.access_token;if(t)return t;}
+    if(has('aldea-admin')){const t=(await (await adminClient()).auth.getSession()).data.session?.access_token;if(t)return t;}
+  }catch{}
+  return '';}
 window.ALDEA_DB={userToken,configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
