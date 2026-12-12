@@ -35,7 +35,11 @@ async function setRow(c,on){const v=on?{radio_sesion:R.sesion,radio_titulo:info(
 const stereo=sdp=>sdp.replace(/a=fmtp:(\d+) (.*)\r\n/g,(m,pt,p)=>/opus/i.test((sdp.match(new RegExp('a=rtpmap:'+pt+' ([^/]+)'))||[])[1]||'')?`a=fmtp:${pt} ${p.replace(/;?(stereo|sprop-stereo|maxaveragebitrate)=[^;]*/g,'')};stereo=1;sprop-stereo=1;maxaveragebitrate=128000\r\n`:m);
 
 async function start(){
-  if(R.on)return;$('#rdGo').disabled=true;
+  if(R.on)return;
+  const miss=['#rdProg','#rdHost'].filter(q=>!$(q).value.trim());
+  document.querySelectorAll('#rdProg,#rdHost').forEach(x=>x.classList.toggle('need',miss.includes('#'+x.id)));
+  if(miss.length){st('✍️ Escribe el nombre del programa y tu nombre o apelativo antes de salir al aire.',true);$(miss[0]).focus();return;}
+  $('#rdGo').disabled=true;
   try{
     const c=await adminClient();
     const tok=(await c.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Tu sesión de creador venció: entra otra vez a /admin.');
@@ -95,14 +99,14 @@ async function start(){
 function cleanup(){clearInterval(R.hb);cancelAnimationFrame(R.raf);try{R.pc?.close();}catch{}
   R.sys?.getTracks().forEach(t=>t.stop());R.vid?.stop();R.mic?.getTracks().forEach(t=>t.stop());try{R.ac?.close();}catch{}
   Object.assign(R,{on:false,vid:null,pc:null,ac:null,mic:null,sys:null,micG:null,sysG:null,an:null});$('#rdLvl').style.width='0%';$('#rdTime').textContent='';}
-async function stop(){const was=R.on;cleanup();paint();if(!was)return;st('⏹ Saliste del aire en la app. La web vuelve a la programación automática.');
+async function stop(){const was=R.on;cleanup();paint();if(!was)return;$('#rdProg').value='';$('#rdHost').value='';st('⏹ Saliste del aire en la app. La web vuelve a la programación automática.');
   try{const c=await adminClient();await setRow(c,false);}catch{}window.CONSOLA?.log?.('📻 Radio en la app: fuera del aire');}
 function meter(){const a=R.an;if(!a)return;const d=new Uint8Array(a.fftSize);
   const f=()=>{if(!R.an)return;a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('#rdLvl').style.width=Math.min(100,m/1.1)+'%';
     const s=Math.floor((Date.now()-R.t0)/1000);$('#rdTime').textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;R.raf=requestAnimationFrame(f);};f();}
-$('#rdProg').value=LS('prog')||'';$('#rdHost').value=LS('host')||'';
+$('#rdProg').value='';$('#rdHost').value='';
 let upT=0;const upNow=()=>{if(upT||!R.on)return;upT=setTimeout(()=>{upT=0;if(R.on)adminClient().then(c=>setRow(c,true)).catch(()=>{});},700);};
-$('#rdProg').addEventListener('input',e=>{LS('prog',e.target.value);upNow();});$('#rdHost').addEventListener('input',e=>{LS('host',e.target.value);upNow();});
+$('#rdProg').addEventListener('input',e=>{e.target.classList.remove('need');upNow();});$('#rdHost').addEventListener('input',e=>{e.target.classList.remove('need');upNow();});
 $('#rdMic').addEventListener('change',upNow);
 const songEl=document.getElementById('song');let lastSong=title();if(songEl)new MutationObserver(()=>{const t=title();if(t!==lastSong){lastSong=t;upNow();}}).observe(songEl,{childList:true,characterData:true,subtree:true});   // cambia la canción → la web lo ve al instante
 $('#rdGo').addEventListener('click',start);$('#rdStop').addEventListener('click',stop);
