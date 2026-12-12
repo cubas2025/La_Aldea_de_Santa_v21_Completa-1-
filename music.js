@@ -179,13 +179,51 @@ function applyMode(){
   const meta=document.querySelector('meta[name=theme-color]');meta.content=bgm==='obs'?'#ff00ff':getComputedStyle(body).getPropertyValue('--bg').trim()||'#15120f';
   $('#bgHint').textContent={nada:'',camara:'Ves lo que capta la cámara de tu celular o computadora detrás de las canciones.',video:'Elige un video de tu dispositivo; se repite sin sonido detrás de las canciones.',imagen:'Elige una foto de tu dispositivo como fondo.',obs:'Fondo magenta: en OBS agrega el filtro «Clave de color» → Personalizado → #FF00FF y queda transparente.'}[bgm];
 }
+/* 📷 Cámara: prueba varias formas y, si falla, explica la causa exacta y cómo arreglarla */
+const UA=navigator.userAgent;
+const IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INAPP=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Bytedance|Line\/|Snapchat|Twitter|; wv\)|GSA\//i.test(UA);
+async function openCam(){
+  if(!window.isSecureContext)return{ok:false,why:'https'};
+  if(!navigator.mediaDevices?.getUserMedia)return{ok:false,why:INAPP?'inapp':'nosoporta'};
+  const tries=[{video:{facingMode:{ideal:facing}},audio:false},{video:true,audio:false}];
+  let last=null;
+  for(const c of tries){try{return{ok:true,s:await navigator.mediaDevices.getUserMedia(c)};}catch(e){last=e;if(e?.name==='NotAllowedError'||e?.name==='SecurityError')break;}}
+  const n=last?.name||'';
+  let denied=false;try{denied=(await navigator.permissions?.query({name:'camera'}))?.state==='denied';}catch{}
+  if(INAPP)return{ok:false,why:'inapp'};
+  if(n==='NotAllowedError'||n==='SecurityError'||denied)return{ok:false,why:'permiso'};
+  if(n==='NotFoundError'||n==='OverconstrainedError'||n==='DevicesNotFoundError')return{ok:false,why:'nohay'};
+  if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return{ok:false,why:'ocupada'};
+  return{ok:false,why:'otro',det:n};
+}
+function camHelp(why){
+  const box=$('#camHelp');if(!why){box.hidden=true;box.innerHTML='';return;}
+  const site=location.host;
+  const pasos={
+    permiso:IOS
+      ?`<b>La cámara está bloqueada para esta página.</b><ol><li>Abre <b>Ajustes</b> del iPhone → <b>Safari</b> → <b>Cámara</b> y elige <b>«Preguntar»</b> o <b>«Permitir»</b>.</li><li>O en Safari toca <b>«aA»</b> (a la izquierda de la dirección) → <b>Configuración del sitio web</b> → <b>Cámara: Permitir</b>.</li><li>Vuelve aquí y toca <b>📷 Probar otra vez</b>.</li></ol>`
+      :`<b>La cámara está bloqueada para esta página.</b><ol><li>Toca el ícono <b>🔒</b> o <b>⚙</b> a la izquierda de la dirección (${site}).</li><li>Entra a <b>Permisos</b> → <b>Cámara</b> → <b>Permitir</b>.</li><li>Si no aparece: <b>⋮ → Configuración → Configuración de sitios → Cámara</b>, busca ${site} y quítale el bloqueo.</li><li>Revisa también que Chrome tenga permiso de cámara en <b>Ajustes del teléfono → Aplicaciones → Chrome → Permisos</b>.</li><li>Vuelve aquí y toca <b>📷 Probar otra vez</b>.</li></ol>`,
+    inapp:`<b>Abriste Music dentro de otra app</b> (WhatsApp, Facebook, Instagram o TikTok), y esas apps no dejan usar la cámara.<ol><li>Toca <b>⋮</b> o <b>···</b> arriba a la derecha.</li><li>Elige <b>«Abrir en Chrome»</b>${IOS?' o <b>«Abrir en Safari»</b>':''}.</li><li>Allí toca 🎨 → <b>✨ Modo transparente</b> y acepta el permiso.</li></ol>`,
+    ocupada:`<b>Otra app está usando la cámara</b> (videollamada, cámara, TikTok, OBS…). Ciérrala y toca <b>📷 Probar otra vez</b>.`,
+    nohay:`<b>No se encontró una cámara</b> en este dispositivo. Usa <b>🎞 Video</b> o <b>🖼 Foto</b> como fondo.`,
+    https:`La cámara solo funciona en la dirección segura: <b>https://${site}</b>.`,
+    nosoporta:`Este navegador no permite la cámara. Abre Music en <b>Chrome</b>${IOS?' o <b>Safari</b>':''} actualizado.`,
+    otro:`No se pudo abrir la cámara. Cierra otras apps que la usen y toca <b>📷 Probar otra vez</b>.`};
+  box.innerHTML=`<p>📷 ${pasos[why]||pasos.otro}</p><div class="row2"><button type="button" class="btn" data-cam="retry">📷 Probar otra vez</button><button type="button" class="btn" data-cam="video">🎞 Usar un video</button><button type="button" class="btn" data-cam="foto">🖼 Usar una foto</button></div>`;
+  box.hidden=false;
+  if(sheet.hidden)openSheet();
+  requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  if(false)toast(why==='permiso'?'📷 La cámara está bloqueada: mira los pasos en 🎨':why==='inapp'?'📷 Abre Music en Chrome para usar la cámara':'📷 No se pudo abrir la cámara: mira los pasos en 🎨',4500);
+}
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;}
 async function setBg(m,pick=true){
   const v=$('#bgVid');
   if(m!=='camara')stopCam();
   if(m==='camara'){
-    try{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});v.srcObject=stream;v.play().catch(()=>{});}
-    catch{toast('No se pudo abrir la cámara. Revisa el permiso del navegador.');m='nada';}
+    stopCam();const r=await openCam();
+    if(r.ok){stream=r.s;v.srcObject=stream;v.play().catch(()=>{});camHelp('');}
+    else{camHelp(r.why);m='nada';}
   }else if(m==='video'||m==='imagen'){
     if(pick){const f=$('#bgFile');f.accept=m==='video'?'video/*':'image/*';f.dataset.m=m;f.click();return;}
   }else{v.srcObject=null;}
@@ -196,10 +234,12 @@ $('#bgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
   if(m==='video'){v.srcObject=null;v.src=bgUrl;v.play().catch(()=>{});}else{$('#bgImg').src=bgUrl;}
   bgm=m;applyMode();});
 $('#bgSeg').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(b)setBg(b.dataset.bg);});
+$('#camHelp').addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;const a=b.dataset.cam;
+  if(a==='retry'){th='transparente';LS('th',th);setBg('camara');}else{camHelp('');setBg(a==='video'?'video':'imagen');}});
 $('#camFlip').addEventListener('click',()=>{facing=facing==='user'?'environment':'user';LS('facing',facing);setBg('camara');});
 $('#thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;th=b.dataset.th;LS('th',th);applyMode();});
 $('#alpha').addEventListener('input',e=>{alpha=+e.target.value;LS('alpha',alpha);applyMode();});
-$('#quickT').addEventListener('click',async()=>{th='transparente';LS('th',th);if(alpha<45){alpha=60;LS('alpha',alpha);}await setBg('camara');closeSheet();if(bgm==='camara')toast('✨ Modo transparente con la cámara. Cámbialo cuando quieras en 🎨');});
+$('#quickT').addEventListener('click',async()=>{th='transparente';LS('th',th);if(alpha<45){alpha=60;LS('alpha',alpha);}await setBg('camara');if(bgm!=='camara')return;closeSheet();toast('✨ Modo transparente con la cámara. Cámbialo cuando quieras en 🎨');});
 const sheet=$('#sheet'),back=$('#sheetBack');
 function openSheet(){sheet.hidden=back.hidden=false;$('#modeBtn').setAttribute('aria-expanded','true');sheet.querySelector('.quick').focus();}
 function closeSheet(){if(sheet.hidden)return;sheet.hidden=back.hidden=true;$('#modeBtn').setAttribute('aria-expanded','false');$('#modeBtn').focus();}

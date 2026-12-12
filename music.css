@@ -136,3 +136,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media (max-height:640px){.now{padding:10px 12px 8px;gap:4px 12px}.art{width:58px}.ctl .lg{width:60px;height:60px;font-size:24px}.ctl .md{width:46px;height:46px}.app{gap:8px}}
 @media (max-height:480px) and (orientation:landscape){.app{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.top{grid-column:1/-1}.now{align-content:start}}
 @media (min-width:900px){.app{padding-top:22px;padding-bottom:22px}}
+
+/* Ayuda cuando la cámara no abre */
+.camhelp{margin-top:10px;padding:12px 14px;border-radius:14px;background:#3a1d14;border:1px solid #ff7a3d88;font-size:14px;line-height:1.5;color:#fff}
+.camhelp p{margin:0}.camhelp ol{margin:6px 0 0;padding-left:20px}.camhelp li+li{margin-top:4px}
+.camhelp .row2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.camhelp .btn{min-height:40px;font-size:14px;flex:1 1 auto}
+body .sheet,body .sheet button{text-shadow:none}

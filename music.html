@@ -13,7 +13,7 @@
 <link rel="manifest" href="music.webmanifest">
 <link rel="icon" href="assets/marca/cubastv-icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/marca/music-192.png">
-<link rel="stylesheet" href="music.css?v=m1">
+<link rel="stylesheet" href="music.css?v=m3">
 </head>
 <body class="th-oscuro">
 <div id="bgLayer" aria-hidden="true"><video id="bgVid" muted playsinline loop></video><img id="bgImg" alt=""></div>
@@ -67,6 +67,7 @@
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
   <div class="sheet-h"><h2 id="sheetT">🎨 Modo de la pantalla</h2><button type="button" class="ic" id="sheetX" aria-label="Cerrar">✕</button></div>
   <button type="button" class="quick" id="quickT">✨ Modo transparente en 1 toque <small>Transparente con la cámara de fondo</small></button>
+  <div class="camhelp" id="camHelp" role="alert" hidden></div>
   <h3><b>1</b> Estilo</h3>
   <div class="grid" id="thGrid"></div>
   <h3><b>2</b> Fondo detrás</h3>
@@ -88,6 +89,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="au" preload="metadata"></audio>
 <script src="live-data.js" defer></script>
-<script src="music.js?v=m1" defer></script>
+<script src="music.js?v=m3" defer></script>
 </body>
 </html>
