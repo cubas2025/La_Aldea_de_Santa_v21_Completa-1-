@@ -2353,10 +2353,12 @@ async function radioJoin(){
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
     await pc.setLocalDescription(await pc.createAnswer());
     await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+    setTimeout(()=>{if(RADIO!==R||R.dead||R.pc!==pc)return;if(pc.connectionState!=='connected'){radioUI(`La señal no llega (conexión: ${pc.connectionState}). Reintentando…`,'');R.timer=setTimeout(radioJoin,2000);}
+      else if(!R.au.srcObject||R.au.paused)radioUI('Conectado. Toca para escuchar.',R.video?'🔊 Ver con sonido':'▶ Escuchar la radio');},12000);
   }catch(e){if(RADIO!==R)return;
     if(e.reason==='login'){radioUI('🔐 Inicia sesión con tu correo para escuchar la radio en vivo.','');return;}
     if(e.reason==='noKey'){radioUI('La radio todavía no está activada.','');return;}
-    radioUI('No se pudo conectar con la radio. Reintentando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
+    radioUI(`No se pudo conectar con la radio (${e.reason==='off'?'la consola no está enviando señal':e.message&&e.message!=='radio'?e.message:'sin respuesta'}). Reintentando…`,'');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
 function radioEnd(){const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
   radioLive=false;document.body.classList.remove('radio-on');vol();refreshTicker?.(true);}
 
