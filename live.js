@@ -359,7 +359,7 @@ function rdInfo(r){const t=r?.radio_titulo||'';let o=null;if(t.startsWith('{'))t
 function rdPaint(r){const e=RD?.el;if(!e)return;const i=rdInfo(r);e.querySelector('.yr-song').textContent=i.c;e.querySelector('.yr-prog').textContent=i.p+' · EN VIVO';
   e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;const vt=e.querySelector('.yr-vtag span');if(vt)vt.textContent='EN VIVO · '+i.p;}
 function rdUI(t,btn){const e=RD?.el;if(!e)return;e.querySelector('.yr-msg').textContent=t||'';const b=e.querySelector('.yr-play');b.hidden=!btn;if(btn)b.textContent=btn;}
-function rdCheck(){
+function rdCheck(){if(RD)rdEnd();return;   // la radio solo suena en el en vivo de la Programación (no en Nombres guardados ni Retransmisiones)
   const r=agRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now())&&pageOn&&fmt==='v'&&!vShow;
   if(!on){if(RD)rdEnd();return;}
   if(RD&&RD.sesion===r.radio_sesion&&RD.video===!!r.radio_video){rdPaint(r);return;}

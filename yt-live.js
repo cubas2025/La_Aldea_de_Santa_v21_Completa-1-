@@ -2334,7 +2334,8 @@ function radioPaint(r){const e=RADIO?.el;if(!e)return;const i=radioInfo(r);
   e.querySelector('.yr-host').textContent=i.m?`🎙 ${i.l} al micrófono`:`🎶 Solo música · presenta ${i.l}`;
   const vt=e.querySelector('.yr-vtag');if(vt)vt.lastChild.textContent='EN VIVO · '+i.p;}
 function radioCheck(){
-  if(!VIEWER)return;const r=progRow,on=!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
+  // La radio solo entra en el en vivo de la Programación; en Quiz, Cuentos u otro modo elegido a mano no aparece.
+  if(!VIEWER)return;const r=progRow,on=progOn&&!!(r?.radio_sesion&&r?.radio_hasta&&Date.parse(r.radio_hasta)>Date.now());
   if(!on){if(RADIO)radioEnd();return;}
   if(RADIO&&RADIO.sesion===r.radio_sesion&&RADIO.video===!!r.radio_video){radioPaint(r);return;}
   if(RADIO)radioEnd();radioStart(r);}
@@ -2349,7 +2350,7 @@ function radioStart(r){
   RADIO={sesion:r.radio_sesion,video,el,au,pc:null,tries:0,timer:0,dead:false};
   el.querySelector('.yr-play').addEventListener('click',()=>{if(RADIO?.pc&&RADIO.au.srcObject)RADIO.au.play().then(()=>radioUI('',''),()=>{});else radioJoin();});
   radioPaint(r);stage.append(el);radioLive=true;
-  if(progOn)progTick();else{progRouting=true;try{route('musica');}finally{progRouting=false;}}   // el programa que sonaba queda en pausa
+  progTick();   // el programa que tocaba queda en pausa mientras suena la radio
 document.body.classList.add('radio-on');hush();vol();refreshTicker?.(true);
   radioJoin();}
 async function radioJoin(){
@@ -2372,7 +2373,7 @@ async function radioJoin(){
     radioUI(`No se pudo conectar con la radio (${e.reason==='off'?'la consola no está enviando señal':e.message&&e.message!=='radio'?e.message:'sin respuesta'}). Reintentando…`,'');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}}
 function radioEnd(){const R=RADIO;if(!R)return;R.dead=true;clearTimeout(R.timer);try{R.pc?.close();}catch{}R.au.pause();R.au.srcObject=null;R.el.remove();RADIO=null;
   radioLive=false;document.body.classList.remove('radio-on');vol();
-  if(progOn){progKey='';progTick();}else route('programa');   // vuelve el modo automático (la programación)
+  if(progOn){progKey='';progTick();}   // vuelve la programación automática
   refreshTicker?.(true);}
 
 

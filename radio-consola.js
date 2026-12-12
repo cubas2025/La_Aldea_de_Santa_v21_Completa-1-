@@ -40,6 +40,8 @@ async function start(){
   document.querySelectorAll('#rdProg,#rdHost').forEach(x=>x.classList.toggle('need',miss.includes('#'+x.id)));
   if(miss.length){st('✍️ Escribe el nombre del programa y tu nombre o apelativo antes de salir al aire.',true);$(miss[0]).focus();return;}
   $('#rdGo').disabled=true;
+  // 🔊 El mezclador se crea YA, con el clic: si se crea después de la ventana de compartir, Chrome lo deja en pausa y envía silencio.
+  try{R.ac=new AudioContext({latencyHint:'playback'});R.ac.resume().catch(()=>{});}catch{R.ac=null;}
   try{
     const c=await adminClient();
     const tok=(await c.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Tu sesión de creador venció: entra otra vez a /admin.');
@@ -67,7 +69,7 @@ async function start(){
     if($('#rdMic').checked){st('2/3 · Permite el micrófono para hablar al aire.');
       try{R.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
       catch{R.mic=null;st('⚠️ Sin micrófono: la radio sale solo con la música. Revisa el permiso del micrófono si quieres hablar.',true);}}
-    const ac=R.ac=new AudioContext({latencyHint:'playback'});const dest=ac.createMediaStreamDestination();dest.channelCount=2;
+    const ac=R.ac||(R.ac=new AudioContext({latencyHint:'playback'}));try{await ac.resume();}catch{}const dest=ac.createMediaStreamDestination();dest.channelCount=2;
     R.sysG=ac.createGain();R.sysG.gain.value=+$('#rdSysV').value/100;ac.createMediaStreamSource(R.sys).connect(R.sysG).connect(dest);
     R.micG=ac.createGain();R.micG.gain.value=$('#rdMic').checked?+$('#rdMicV').value/100:0;
     R.an=ac.createAnalyser();R.an.fftSize=512;
@@ -75,7 +77,10 @@ async function start(){
     R.sysG.connect(R.an);
     st('3/3 · Conectando con Cloudflare…');
     const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
-    const tr=pc.addTransceiver(dest.stream.getAudioTracks()[0],{direction:'sendonly'});
+    // Si el mezclador no arrancó, se envía el sonido compartido directo (sin control de volumen), nunca silencio.
+    const outTrack=ac.state==='running'?dest.stream.getAudioTracks()[0]:R.sys.getAudioTracks()[0];
+    if(ac.state!=='running')st('⚠️ El mezclador de la consola no arrancó: sale el sonido compartido directo (sin tu micrófono).',true);
+    const tr=pc.addTransceiver(outTrack,{direction:'sendonly'});
     const tv=R.vid?pc.addTransceiver(R.vid,{direction:'sendonly',sendEncodings:[{maxBitrate:2200000,maxFramerate:30}]}):null;
     await pc.setLocalDescription(await pc.createOffer());
     const tracks=[{mid:tr.mid,name:'radio'}];if(tv)tracks.push({mid:tv.mid,name:'video'});
@@ -103,6 +108,9 @@ async function stop(){const was=R.on;cleanup();paint();if(!was)return;$('#rdProg
   try{const c=await adminClient();await setRow(c,false);}catch{}window.CONSOLA?.log?.('📻 Radio en la app: fuera del aire');}
 function meter(){const a=R.an;if(!a)return;const d=new Uint8Array(a.fftSize);
   const f=()=>{if(!R.an)return;a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('#rdLvl').style.width=Math.min(100,m/1.1)+'%';
+    // 🔇 Aviso si no entra sonido: así sabes que el público oiría silencio
+    if(m>2){R.lastSnd=Date.now();if(R.silWarn){R.silWarn=false;st('🔊 Sonido llegando: el público te escucha.');}}
+    else if(Date.now()-(R.lastSnd||R.t0)>8000&&!R.silWarn){R.silWarn=true;st('🔇 No entra sonido a la radio: el público oye silencio. Revisa que suene una canción y que al compartir marcaste «Compartir audio del sistema» o «…de la pestaña» (la pestaña donde suena la música). Si la música suena en la ventana de transmisión, comparte esa ventana o «Pantalla completa», no la consola.',true);}
     const s=Math.floor((Date.now()-R.t0)/1000);$('#rdTime').textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;R.raf=requestAnimationFrame(f);};f();}
 $('#rdProg').value='';$('#rdHost').value='';
 let upT=0;const upNow=()=>{if(upT||!R.on)return;upT=setTimeout(()=>{upT=0;if(R.on)adminClient().then(c=>setRow(c,true)).catch(()=>{});},700);};
