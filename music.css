@@ -226,3 +226,15 @@ body.recmode .lyr-txt .ln{font-size:clamp(15px,4.4vw,22px);color:#ffd2bb;font-st
 @keyframes cd{from{transform:scale(1.6);opacity:0}25%{opacity:1}to{transform:scale(1);opacity:.85}}
 body.recmode .face.l-pip .face-ctl{display:none}
 .recbar[hidden],.countdown[hidden],.rectitle[hidden],.recbadge[hidden],.face[hidden],.lyr[hidden],.toast[hidden]{display:none!important}
+
+/* 🔔 Radio en vivo */
+.rbell{position:relative}.rbell[aria-pressed="true"]{background:#ff7a3d;border-color:#ff7a3d;color:#fff}
+.rbell em{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #0008;animation:rdot 1.2s infinite}
+@keyframes rdot{50%{opacity:.35}}
+body.radio-mode .prog,body.radio-mode .ctl,body.radio-mode .lib,body.radio-mode #recBtn,body.radio-mode #lyrBtn{display:none!important}
+.rpanel{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 4px;text-align:center}
+.rpanel[hidden]{display:none}
+.rpanel p{margin:0;font-size:14px;opacity:.9}
+.rplay{width:72px;height:72px;border-radius:50%;border:0;background:#ff7a3d;color:#fff;font-size:30px;box-shadow:0 8px 24px #ff7a3d55}
+.rplay:disabled{opacity:.45}
+.rback{border:1px solid var(--line);background:var(--btn);color:var(--btnTx);border-radius:999px;padding:8px 14px;font-weight:700}

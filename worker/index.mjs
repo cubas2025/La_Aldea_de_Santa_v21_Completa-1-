@@ -147,7 +147,18 @@ async function readJson(request, max) {
   try { return JSON.parse(t); } catch { return null; }
 }
 const SID = /^[A-Za-z0-9_-]{8,128}$/;
+/* GET /api/radio/estado → ¿está la radio al aire? (lo usa CUBASTV Music, que no carga la base de datos de la aldea) */
+async function radioEstado(env, url) {
+  const c = await supabaseCfg(env, url);
+  const r = await fetch(c.url + '/rest/v1/transmision?id=eq.1&select=radio_sesion,radio_titulo,radio_hasta', { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const row = r?.ok ? ((await r.json().catch(() => []))[0] || null) : null;
+  const on = !!(row?.radio_sesion && row?.radio_hasta && Date.parse(row.radio_hasta) > Date.now());
+  if (!on) return [{ on: false }, 200];
+  let info = {}; try { info = JSON.parse(row.radio_titulo || '{}') || {}; } catch { info = { c: String(row.radio_titulo || '') }; }
+  return [{ on: true, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
+}
 export async function radioApi(request, env, url, path) {
+  if (path === '/api/radio/estado' && request.method === 'GET') { try { return await radioEstado(env, url); } catch { return [{ on: false }, 200]; } }
   if (request.method !== 'POST') return [{ error: 'Método no permitido.' }, 405];
   if (!rtReady(env)) return [{ error: 'La radio aún no está activada: falta crear la aplicación Cloudflare Realtime y guardar RT_APP_ID y RT_APP_TOKEN en el Worker.', reason: 'noKey' }, 503];
   const token = bearer(request);
