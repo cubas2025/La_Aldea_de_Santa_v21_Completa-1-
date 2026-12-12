@@ -2374,9 +2374,10 @@ async function radioJoin(){
   try{
     const api=async(u,b)=>{const x=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const v=await x.json().catch(()=>({}));if(!x.ok){const e=new Error(v.error||'radio');e.reason=v.reason;e.status=x.status;throw e;}return v;};
     const pc=R.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
-    window.__radioPc=pc;window.__radioAu=R.au;pc.ontrack=e=>{const ms=R.au.srcObject instanceof MediaStream?R.au.srcObject:new MediaStream();if(!ms.getTracks().includes(e.track))ms.addTrack(e.track);if(R.au.srcObject!==ms)R.au.srcObject=ms;R.au.play().then(()=>radioUI('',''),()=>radioUI(R.video?'Toca para ver y escuchar el en vivo.':'Toca para escuchar la radio en vivo.',R.video?'🔊 Ver con sonido':'🔊 Escuchar la radio'));};
-    pc.addEventListener('connectionstatechange',()=>{if(RADIO!==R||R.dead)return;if(pc.connectionState==='connected')R.tries=0;
-      if(pc.connectionState==='failed'||pc.connectionState==='disconnected'){radioUI('Se cortó la señal. Reconectando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}});
+    window.__radioPc=pc;window.__radioAu=R.au;pc.ontrack=e=>{try{const r=e.receiver;if('jitterBufferTarget' in r)r.jitterBufferTarget=R.video?1200:2000;else r.playoutDelayHint=R.video?1.2:2;}catch{}const ms=R.au.srcObject instanceof MediaStream?R.au.srcObject:new MediaStream();if(!ms.getTracks().includes(e.track))ms.addTrack(e.track);if(R.au.srcObject!==ms)R.au.srcObject=ms;R.au.play().then(()=>radioUI('',''),()=>radioUI(R.video?'Toca para ver y escuchar el en vivo.':'Toca para escuchar la radio en vivo.',R.video?'🔊 Ver con sonido':'🔊 Escuchar la radio'));};
+    pc.addEventListener('connectionstatechange',()=>{if(RADIO!==R||R.dead)return;if(R.pc!==pc)return;clearTimeout(R.timer);if(pc.connectionState==='connected'){R.tries=0;if(!R.au.paused)radioUI('','');}
+      else if(pc.connectionState==='disconnected'){radioUI('Señal débil: esperando que vuelva…','');R.timer=setTimeout(radioJoin,8000);}
+      else if(pc.connectionState==='failed'){radioUI('Se cortó la señal. Reconectando…','');R.timer=setTimeout(radioJoin,Math.min(20000,3000*(++R.tries)));}});
     const o=await api('/api/radio/escuchar',{sesion:R.sesion,video:R.video});
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
     await pc.setLocalDescription(await pc.createAnswer());

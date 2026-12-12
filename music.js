@@ -116,9 +116,10 @@ function showNow(){const it=listOf(playList)[cur];
 function ms(){if(!('mediaSession' in navigator))return;const it=listOf(playList)[cur];if(!it)return;
   try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'CUBASTV Music',album:it.sub,artwork:[{src:'assets/marca/music-192.png',sizes:'192x192',type:'image/png'},{src:'assets/marca/music-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.playbackState=au.paused?'paused':'playing';}catch{}}
-if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f);}catch{}};
+function msBotones(){if(!('mediaSession' in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f);}catch{}};
   h('play',()=>au.play().catch(()=>{}));h('pause',()=>au.pause());h('previoustrack',prev);h('nexttrack',next);
   h('seekto',e=>{if(e.seekTime!=null)au.currentTime=e.seekTime;});h('seekbackward',()=>au.currentTime=Math.max(0,au.currentTime-10));h('seekforward',()=>au.currentTime=Math.min(au.duration||0,au.currentTime+10));}
+msBotones();window.MUSIC_MS=()=>{msBotones();ms();};   // al apagar la radio, los botones vuelven a tu música
 
 $('#playBtn').addEventListener('click',toggle);
 $('#nextBtn').addEventListener('click',next);
