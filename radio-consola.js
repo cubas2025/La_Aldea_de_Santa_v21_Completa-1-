@@ -115,7 +115,7 @@ async function start(){
     }
     R.sys.getAudioTracks()[0].addEventListener('ended',()=>{if(R.on){stop();st('⏹ Se dejó de compartir el sonido: la radio salió del aire.',true);}});
     if($('#rdMic').checked){st('2/3 · Permite el micrófono para hablar al aire.');
-      try{R.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+      try{const mid=document.getElementById('mic')?.value;R.mic=await navigator.mediaDevices.getUserMedia({audio:{deviceId:mid?{ideal:mid}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
       catch{R.mic=null;st('⚠️ Sin micrófono: la radio sale solo con la música. Revisa el permiso del micrófono si quieres hablar.',true);}}
     const ac=R.ac||(R.ac=new AudioContext({latencyHint:'playback'}));try{await ac.resume();}catch{}const dest=ac.createMediaStreamDestination();dest.channelCount=2;
     R.sysG=ac.createGain();R.sysG.gain.value=+$('#rdSysV').value/100;ac.createMediaStreamSource(R.sys).connect(R.sysG).connect(dest);

@@ -102,27 +102,43 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('input,sele
 addEventListener('keyup',e=>{if(e.code==='Space')S.manual=false;});
 $('#auto').checked=S.autoOn;
 $('#auto').addEventListener('change',e=>{S.autoOn=e.target.checked;try{localStorage.setItem('aldea-consola-vozDet',S.autoOn?'1':'0');}catch{}if(S.autoOn)micOn();else micOff();});
-function micOff(){try{micS?.getTracks().forEach(t=>t.stop());}catch{}micS=null;clearInterval(meterT);}
+function micOff(){micN++;micClose();micSay(MIC_OFF);}
 $('#narra').addEventListener('change',e=>{S.narra=e.target.checked;hola();});
 /* Detección de voz con el micrófono (no se transmite: solo mide el nivel) */
-let micS=null,meterT=0;
+let micS=null,micAc=null,meterT=0,micN=0;
+const MIC_OFF='🎙 Micrófono apagado: marca «Detectar mi voz» para que la consola te escuche.';
+const MIC_ERR={NotAllowedError:'Está bloqueado para esta página. Toca el 🔒 junto a la dirección → Micrófono → Permitir, y vuelve a marcar «Detectar mi voz».',NotFoundError:'No hay ningún micrófono conectado.',NotReadableError:'Otro programa lo está usando (TikTok LIVE Studio, OBS, una llamada…). Ciérralo y vuelve a marcar «Detectar mi voz».'};
+function micSay(t){const e=$('#lvlTxt');if(e.title===t)return;e.textContent=e.title=t;$('#micMsg').textContent=t;if(t.startsWith('⚠️'))aviso(t);}
+function micClose(){clearInterval(meterT);try{micS?.getTracks().forEach(t=>t.stop());}catch{}micS=null;try{micAc?.close();}catch{}micAc=null;window.__micp=0;$('#lvl').style.width='0%';leds('#vuMic',0);}
+/* El navegador deja el medidor dormido si la página se abrió sin tocar nada: despierta con el primer clic o tecla */
+const micWake=()=>{if(micAc?.state==='suspended')micAc.resume().catch(()=>{});};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,micWake,true));
 async function micOn(){
-  try{micS?.getTracks().forEach(t=>t.stop());const id=$('#mic').value;
-    micS=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:true,noiseSuppression:true}});
-    const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(micS).connect(an);const buf=new Float32Array(an.fftSize);
-    clearInterval(meterT);meterT=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const r=Math.sqrt(s/buf.length),pct=Math.min(100,r*400);
-      window.__micp=pct;$('#lvl').style.width=pct+'%';leds('#vuMic',Math.min(100,pct*1.6));const thr=+$('#sens').value;if(pct>thr*2.2)S.autoT=performance.now();$('#lvlTxt').textContent=pct>thr*2.2?'hablando':'';},60);
+  const yo=++micN;micClose();micSay('🎙 Abriendo el micrófono…');
+  try{const id=$('#mic').value||LS('micId')||'',pedir=d=>navigator.mediaDevices.getUserMedia({audio:{deviceId:d?{exact:d}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    let s;try{s=await pedir(id);}catch(e){if(!id||e.name==='NotAllowedError')throw e;s=await pedir('');}   // el elegido ya no está conectado: usa el predeterminado
+    if(yo!==micN){s.getTracks().forEach(t=>t.stop());return;}
+    micS=s;const tr=s.getAudioTracks()[0];tr.addEventListener('ended',()=>{if(yo===micN){micClose();micSay('⚠️ El micrófono se desconectó. Conéctalo y vuelve a marcar «Detectar mi voz».');}});
+    const ac=micAc=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(s).connect(an);micWake();const buf=new Float32Array(an.fftSize);
+    let ruido=2,ult=performance.now();
+    meterT=setInterval(()=>{const now=performance.now();
+      if(ac.state!=='running'){ult=now;micSay('👆 Haz clic en cualquier parte de la consola para activar el micrófono.');return;}
+      an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;const pct=Math.min(100,Math.sqrt(q/buf.length)*400);
+      window.__micp=pct;$('#lvl').style.width=pct+'%';leds('#vuMic',Math.min(100,pct*1.6));
+      ruido+=(pct-ruido)*(pct<ruido?.2:.004);   // ruido de fondo: baja rápido y sube despacio, para no confundirlo con tu voz
+      const voz=pct>Math.max(+$('#sens').value*.8,ruido*2);if(voz)S.autoT=now;if(pct>.2)ult=now;
+      micSay(now-ult>4000?'⚠️ El micrófono está abierto, pero no llega sonido. Elige otro en «Tu micrófono», quita el silencio o sube su volumen en Windows.':voz?'🟢 Te escucho: hablando':'🎙 Micrófono encendido. Habla para probar.');},60);
     await devs();
-  }catch(e){$('#lvlTxt').textContent='Sin micrófono: '+e.message;}
+  }catch(e){if(yo===micN){micClose();micSay('⚠️ Sin micrófono. '+(MIC_ERR[e.name]||e.message));}}
 }
-$('#mic').addEventListener('change',micOn);
+$('#mic').addEventListener('change',()=>{LS('micId',$('#mic').value);micOn();});
 /* Cámaras */
 async function devs(){
   const ds=await navigator.mediaDevices.enumerateDevices();
   const cams=ds.filter(d=>d.kind==='videoinput'),mics=ds.filter(d=>d.kind==='audioinput');
-  const fill=(sel,list,v,def)=>{sel.innerHTML=(def?`<option value="">${def}</option>`:'')+list.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||`Cámara ${i+1}`)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v;};
+  const fill=(sel,list,v,def,nom='Cámara')=>{sel.innerHTML=(def?`<option value="">${def}</option>`:'')+list.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||`${nom} ${i+1}`)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v;};
   fill($('#cam1'),cams,S.d1,'Predeterminada');fill($('#cam2'),cams,S.d2,'Predeterminada');
-  const mv=$('#mic').value;fill($('#mic'),mics,mv,'Predeterminado');
+  const mv=$('#mic').value||LS('micId')||'';fill($('#mic'),mics,mv,'Predeterminado','Micrófono');
   const outs=ds.filter(d=>d.kind==='audiooutput'&&d.deviceId!=='default'),po=$('#preOut'),pv=po.value||LS('preOut')||'';po.innerHTML='<option value="">Salida predeterminada</option>'+outs.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Salida '+(i+1))}</option>`).join('');if([...po.options].some(o=>o.value===pv))po.value=pv;
 }
 let camAsked=false;
@@ -302,7 +318,7 @@ async function wxFind(){const q=$('#wxQ').value.trim();const ol=$('#wxRes');if(q
   catch{ol.innerHTML='<li>No se pudo buscar. Revisa tu internet.</li>';}}
 $('#wxFind').addEventListener('click',wxFind);$('#wxQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wxFind();}});
 let wxAutoT=0;setInterval(()=>{if(!$('#wxAuto').checked||!S.control){wxAutoT=Date.now();return;}if(Date.now()-wxAutoT>=(+$('#wxMin').value||15)*60e3){wxAutoT=Date.now();wxGo(true);}},5000);
-paint();devs().catch(()=>{});if(S.autoOn)micOn();   // 🎙 la detección de voz solo se activa si marcas la casilla (se recuerda en este dispositivo)
+paint();devs().catch(()=>{});if(S.autoOn)micOn();else micSay(MIC_OFF);if(LS('sens'))$('#sens').value=LS('sens');$('#sens').addEventListener('input',e=>LS('sens',e.target.value));   // 🎙 la detección de voz solo se activa si marcas la casilla (se recuerda en este dispositivo)
 /* 🔈 Sin ventana de transmisión, la consola suena sola (como Winamp): OBS la capta con «Audio del escritorio».
    En cuanto abres la ventana de transmisión, lo que pongas suena allí y se ve en pantalla. */
 function tvOk(){return Date.now()-seen<6000;}

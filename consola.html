@@ -395,7 +395,7 @@ table.q td .tt{display:inline-block;max-width:calc(100% - 74px);vertical-align:m
 .emi .mxbox .mxb{gap:8px}.emi .mxbox .obsmx{width:auto;flex:1 1 200px;min-width:0}
 .emi .mxbox .amx-b{min-width:0;width:96px;flex:none;gap:6px}
 .emi .mxbox .amx-b>button{padding:7px 6px;font-size:12px;white-space:normal;line-height:1.15}
-.emi .mxbox .amx-b .chk{font-size:11px}.emi .mxbox .amx-b .amx-st{display:none}
+.emi .mxbox .amx-b .chk{font-size:11px}.emi .mxbox .amx-b .amx-st:empty{display:none}
 @media (max-width:1480px){.page.emi{--c1:minmax(300px,.95fr);--c3:minmax(240px,.85fr)}.emi .mid>.side{grid-column:3}}
 /* 🎨 Marca CUBAS TV: grafito, blanco y naranja del logo */
 :root{--acc:#ff7a3d;--acc2:#ffa577;--brand:#ff7a3d}
@@ -853,7 +853,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <section class="card"><h2>🎙 Tu micrófono</h2>
 <label>Micrófono <select id="mic"><option value="">Predeterminado</option></select></label>
 <label>Sensibilidad para detectar tu voz <input type="range" id="sens" min="1" max="30" value="10" style="width:100%"></label>
-<p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
+<p class="fine" id="micMsg" role="status"></p><p class="fine">Si la música baja sin que hables, sube la sensibilidad; si no baja cuando hablas, bájala.</p></section>
 <section class="card"><h2>🏷 Rótulo</h2>
 <label class="chk"><input type="checkbox" id="rlogo" checked> Usar el logo de CUBAS TV en el rótulo</label>
 <input type="text" id="n1" maxlength="40" placeholder="Tu nombre (opcional), ej. Rolando" aria-label="Nombre del rótulo">
@@ -891,7 +891,7 @@ body:has(.page.emi.stmax) header{z-index:61}
 <li><b>Solo la primera vez:</b> en Supabase ejecuta <code>supabase/actualizacion-radio-en-vivo.sql</code>. En Cloudflare → <i>Realtime</i> → <i>Serverless SFU</i> → <b>Create</b>; copia el <b>App ID</b> y el <b>App Token</b> y guárdalos en tu Worker (<i>la-aldea-magica → Settings → Variables and Secrets</i>, tipo <b>Secret</b>) como <code>RT_APP_ID</code> y <code>RT_APP_TOKEN</code>. Nunca los pegues en un chat.</li>
 </ol></details>
 </div>
-<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db6"></script><script defer src="consola.js?v=cs33"></script><script defer src="radio-consola.js?v=rd10"></script><script defer src="radio-inbox.js?v=2"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
+<script defer src="live-data.js?v=lm1"></script><script defer src="programacion.js?v=pg8"></script><script defer src="supabase-config.js"></script><script defer src="aldea-db.js?v=db6"></script><script defer src="consola.js?v=cs34"></script><script defer src="radio-consola.js?v=rd11"></script><script defer src="radio-inbox.js?v=2"></script><script defer src="realizacion.js?v=rz3"></script><script defer src="peliculas.js?v=pe4"></script>
 <div id="stDock" class="stdock" hidden><span class="dot"></span><b>EN EL AIRE</b><span id="stDockT">—</span><button type="button" id="stDockOpen">▴ Abrir estudio</button></div>
 <div id="stBack" class="stback" hidden></div>
 <video id="stBg" class="stbg" muted loop playsinline autoplay hidden aria-hidden="true"></video>
