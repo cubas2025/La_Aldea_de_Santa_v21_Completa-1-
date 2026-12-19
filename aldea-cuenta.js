@@ -79,7 +79,7 @@ async function refresh(){
   const who=(u.email||'').toLowerCase()||(u.phone?'+'+String(u.phone).replace(/\D/g,''):'');
   if(error||!data){setState({email:who,creado:u.created_at,admin:false,vence:null,offset:0});return;}
   let loc=!!data.admin;if(!loc){try{const r=await sb.rpc('es_locutor');loc=r.data===true;}catch{}}   // 🎙 locutor: Pase Mágico de regalo
-  setState({locutor:loc,email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  setState({locutor:loc,email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,regalo:!!data.regalo,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
 }
 /* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
 async function useDownload(tipo,reto=false){
@@ -130,6 +130,7 @@ function destelloHtml(){
 }
 function statusHtml(){
   if(isAdmin())return `<p class="ac-status ac-ok">👑 <strong>Creador</strong>: acceso total, sin vencimiento.</p>`;
+  if(st.regalo&&hasPass())return `<p class="ac-status ac-ok">🎁 <strong>Pase Mágico de regalo · de por vida</strong>: acceso total, sin vencimiento.</p>`;
   if(hasPass())return `<p class="ac-status ac-ok">✨ <strong>Pase Mágico activo</strong> hasta el ${esc(dateFmt(st.vence))}.</p>`;
   const free=`${packColorear()?'<p class="ac-status ac-ok">🖍️ <strong>Pack de los 30 libros para colorear</strong>: descárgalos cuando quieras.</p>':''}<p class="fine">Gratis con tu cuenta: libro para colorear ${packColorear()?'✓ incluido en tu pack':freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
   if(destelloActive())return destelloHtml()+free;
@@ -241,6 +242,8 @@ function applyLock(){
 }
 /* Ningún video o audio suena detrás del candado. */
 document.addEventListener('play',e=>{const s=e.target.closest?.('main > section.ac-locked');if(s)e.target.pause();},true);
+/* Un código canjeado en este dispositivo abre las páginas al momento (sin esperar 30 s). */
+window.addEventListener('aldea:access',()=>{headerButton();applyLock();});
 window.addEventListener('aldea:navigate',e=>{currentPage=e.detail?.page||'inicio';applyLock();if(st.email&&!hasPass()&&!FREE.has(currentPage))refresh().catch(()=>{});});
 
 /* ---------- La lista de los buenos: 1 video con nombre y 1 con foto sin pase ----------
