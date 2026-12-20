@@ -2184,6 +2184,7 @@ function setMusicLevel(v,show){
   vol();syncVolUI();if(show)volPill();
   if(EMBED&&parent!==window)parent.postMessage({yt:'musicvol',v:Math.round(musicLevel*100)},'*');
 }
+window.ALDEA_MUSICVOL={get:()=>musicLevel,set:v=>setMusicLevel(v,true)};   // el Estudio de grabación usa esta perilla
 function syncVolUI(){const r=$('#yt-mvol'),o=$('#yt-mvol-out'),m=$('#yt-mmute'),p=Math.round(musicLevel*100);
   if(r&&+r.value!==p)r.value=p;if(o)o.textContent=p+' %';if(m){m.textContent=p?'🔇 Silenciar música':'🔊 Volver a poner';m.setAttribute('aria-pressed',String(!p));}
   if(r)r.style.setProperty('--p',p+'%');}

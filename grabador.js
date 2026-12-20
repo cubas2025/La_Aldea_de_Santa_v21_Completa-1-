@@ -45,6 +45,9 @@ const css=document.createElement('style');css.textContent=`
 body.rec-on .rec-panel{display:none}body.rec-on{cursor:none}body.rec-studio #yt-tap{display:none}`;
 document.head.append(css);
 
+const volRow=()=>{const p=Math.round((window.ALDEA_MUSICVOL?.get?.()??.5)*100);
+  return `<label for="rec-mvol">🎵 Volumen de la música: <output id="rec-mvol-out">${p} %</output></label><input id="rec-mvol" type="range" min="0" max="100" step="5" value="${p}" style="padding:0;accent-color:#ff7a3d">
+<p class="fine">La voz del narrador siempre va por encima. Si la música tapa la voz, bájala; si casi no se oye, súbela. También con las teclas ↑ y ↓. No silencies la laptop mientras grabas.</p>`;};
 function render(){
   const P=PROGS.find(p=>p[0]===REC.modo)||PROGS[0],I=REC.info||{},dur=REC.durMs?.()||0;
   const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
@@ -56,7 +59,7 @@ function render(){
   box.innerHTML=`<h2>🎬 Estudio de grabación</h2><p class="fine">${V?'▯ Vertical 9:16 · TikTok, Shorts y Reels':'▭ Horizontal 16:9 · YouTube y Facebook'} · sale limpio, con el nombre del programa y tu marca.</p>
 <h3>1 · ¿Qué vas a grabar?</h3>
 <label for="rec-prog">Programa</label>${sel('rec-prog',PROGS.map(p=>[p[0],p[1]]),P[0])}${pick}
-<div class="row"><button type="button" id="rec-prep">✔ Preparar</button><button type="button" id="rec-fmt">${V?'▭ Cambiar a horizontal':'▯ Cambiar a vertical'}</button></div>
+${volRow()}<div class="row"><button type="button" id="rec-prep">✔ Preparar</button><button type="button" id="rec-fmt">${V?'▭ Cambiar a horizontal':'▯ Cambiar a vertical'}</button></div>
 ${ready&&dur?`<p class="fine">Duración del video: <strong>${mmss(dur)}</strong>. Ahora mismo ves una vista previa; al grabar empieza desde el inicio.</p>`:''}
 ${!ready?'<p class="fine">Elige y toca «Preparar».</p>':canRec?`
 <h3>2 · Pasos para grabar (Chrome o Edge en computadora)</h3>
@@ -74,6 +77,7 @@ ${!ready?'<p class="fine">Elige y toca «Preparar».</p>':canRec?`
 <p class="fine">Haz primero una prueba de 1 minuto: en algunos teléfonos el grabador no capta la voz del narrador. Para videos largos, mejor usa la computadora.</p>`}
 <p class="fine">Al terminar, súbelo en YouTube Studio («Crear» → «Subir videos»), en Facebook o en TikTok. Revisa que la música sea tuya o con licencia.</p>`;
   const $=s=>box.querySelector(s);
+  $('#rec-mvol')?.addEventListener('input',e=>{const v=+e.target.value;window.ALDEA_MUSICVOL?.set(v/100);const o=$('#rec-mvol-out');if(o)o.textContent=v+' %';});
   $('#rec-prog').addEventListener('change',e=>{REC.modo=e.target.value;REC.cuento='';REC.ep=0;REC.min=0;render();});
   $('#rec-prep').addEventListener('click',()=>{
     const q=new URLSearchParams({grabar:'1',obs:'1',borde:'0',modo:REC.modo});
