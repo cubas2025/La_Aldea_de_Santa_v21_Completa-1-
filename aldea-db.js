@@ -6,7 +6,7 @@
    La librería de Supabase solo se descarga si hay URL y clave en supabase-config.js. */
 const cfg=window.ALDEA_SUPABASE||{};
 const configured=/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(cfg.url||'')&&String(cfg.anonKey||'').length>20;
-const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const LIB='/vendor/supabase-js-2.45.4.js';
 let clientPromise=null;
 function client(){
   if(!configured)return Promise.reject(new Error('Supabase aún no está conectado.'));

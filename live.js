@@ -386,7 +386,7 @@ async function rdJoin(){
     const o=await api('/api/radio/escuchar',{sesion:R.sesion,video:R.video});
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
     await pc.setLocalDescription(await pc.createAnswer());
-    await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+    await api('/api/radio/responder',{sesion:o.sesion,firma:o.firma,sdp:pc.localDescription.sdp});
   }catch(e){if(RD!==R)return;
     if(e.reason==='noKey'){rdUI('La radio todavía no está activada.','');return;}
     rdUI('No se pudo conectar con la radio. Reintentando…','');R.timer=setTimeout(rdJoin,Math.min(20000,3000*(++R.tries)));}}

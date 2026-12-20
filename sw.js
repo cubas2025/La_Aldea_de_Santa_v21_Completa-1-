@@ -1,6 +1,6 @@
 /* CUBAS TV · La aldea mágica instalada como app.
    Siempre pide la versión nueva a internet (así llegan solas las mejoras). Sin conexión muestra la última portada guardada. */
-const C='cubastv-app-v2';
+const C='cubastv-app-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','tv','assets/marca/app-192.png','assets/marca/cubastv.svg']).catch(()=>{})).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('cubastv-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

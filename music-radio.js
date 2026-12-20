@@ -51,7 +51,7 @@ async function relevo(ses){if(R.rel)relFin();const el=nuevoEl(),pc=new RTCPeerCo
           if(k<1)return;clearInterval(L.t);const v0=R.el,p0=R.pc;R.rel=null;clearTimeout(R.timer);R.el=el;R.pc=pc;R.sesion=ses;R.tries=0;oirEl(el);try{p0.close();}catch{}v0.pause();v0.srcObject=null;vol();play.textContent='⏸';say('🔊 Escuchando la radio en vivo.',true);bloqueo();},50);},2200),duro);};
     pc.addEventListener('connectionstatechange',()=>{if(R.pc===pc)estado(pc);else if(pc.connectionState==='failed')duro();});
     const o=await api('api/radio/escuchar',{sesion:ses,video:false});await pc.setRemoteDescription({type:'offer',sdp:o.sdp});await pc.setLocalDescription(await pc.createAnswer());
-    await api('api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});}catch{clearTimeout(lim);duro();}}
+    await api('api/radio/responder',{sesion:o.sesion,firma:o.firma,sdp:pc.localDescription.sdp});}catch{clearTimeout(lim);duro();}}
 function estado(pc){clearTimeout(R.timer);if(pc.connectionState==='connected'){R.tries=0;if(R.el.srcObject&&!R.el.paused)say('🔊 Escuchando la radio en vivo.',true);}
   else if(pc.connectionState==='disconnected'){say('Señal débil: esperando que vuelva…',true);R.timer=setTimeout(join,8000);}   // casi siempre vuelve sola en unos segundos
   else if(pc.connectionState==='failed'){say('Se cortó la señal. Reconectando…',false);R.timer=setTimeout(join,Math.min(20000,1500*(++R.tries)));}}
@@ -63,7 +63,7 @@ async function join(){const ses=R.sesion;clearTimeout(R.timer);try{R.pc?.close()
     pc.addEventListener('connectionstatechange',()=>{if(R.pc===pc)estado(pc);});
     const o=await api('api/radio/escuchar',{sesion:ses,video:false});if(R.sesion!==ses)return;
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});await pc.setLocalDescription(await pc.createAnswer());
-    await api('api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+    await api('api/radio/responder',{sesion:o.sesion,firma:o.firma,sdp:pc.localDescription.sdp});
   }catch(e){if(R.sesion!==ses||!R.on)return;
     if(e.reason==='noKey'){say('La radio todavía no está activada.',false);return;}
     say('No se pudo conectar con la radio. Reintentando…',false);R.timer=setTimeout(join,Math.min(20000,3000*(++R.tries)));}}

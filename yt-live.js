@@ -2411,7 +2411,7 @@ async function radioJoin(){
     const o=await api('/api/radio/escuchar',{sesion:R.sesion,video:R.video});
     await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
     await pc.setLocalDescription(await pc.createAnswer());
-    await api('/api/radio/responder',{sesion:o.sesion,sdp:pc.localDescription.sdp});
+    await api('/api/radio/responder',{sesion:o.sesion,firma:o.firma,sdp:pc.localDescription.sdp});
     setTimeout(()=>{if(RADIO!==R||R.dead||R.pc!==pc)return;if(pc.connectionState!=='connected'){radioUI(`La señal no llega (conexión: ${pc.connectionState}). Reintentando…`,'');R.timer=setTimeout(radioJoin,2000);}
       else if(!R.au.srcObject||R.au.paused)radioUI('Conectado. Toca para escuchar.',R.video?'🔊 Ver con sonido':'▶ Escuchar la radio');},12000);
   }catch(e){if(RADIO!==R)return;
