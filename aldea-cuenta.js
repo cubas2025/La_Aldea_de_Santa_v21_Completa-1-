@@ -65,7 +65,7 @@ function client(){
   if(!configured)return Promise.reject(new Error('El inicio de sesión aún no está conectado.'));
   if(!sbPromise)sbPromise=(window.ALDEA_DB?.client?window.ALDEA_DB.client():Promise.resolve()).then(()=>{
     const sb=window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:STORAGE_KEY,autoRefreshToken:true,detectSessionInUrl:true}});
-    sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')setTimeout(refresh,0);});
+    sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')setTimeout(refresh,0);if(event==='SIGNED_IN')try{navigator.storage?.persist?.();}catch{}});   // que el navegador no borre la sesión
     return sb;
   }).catch(err=>{sbPromise=null;throw err;});
   return sbPromise;
