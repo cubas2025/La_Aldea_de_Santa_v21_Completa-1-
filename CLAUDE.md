@@ -127,7 +127,8 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
   3. Ábrelo en `fe?cap=tXcYY`. Las imágenes del creador van en `fe/img/tXcYY/NN.jpg` (16:9). Si falta una, el en vivo usa un fondo de color según el tono.
   4. Envía los archivos al creador y **espera su aprobación antes del capítulo siguiente**.
 - **Estado:** el capítulo 1, «Antes de todo» (Génesis 1:1–2:3), está hecho y **en revisión**: el botón «✝️ La Fe» y la página solo los ve el creador.
-  Sigue el capítulo 2, «El jardín», cuando el creador lo apruebe.
+  El capítulo 2, «El jardín» (Génesis 2:4–3:24), está hecho y en revisión. Sigue el capítulo 3, «Al este del Edén» (Caín y Abel), cuando el creador lo apruebe.
+  Al agregar un capítulo, súmalo a `CAPS` en `fe.js` (selector de capítulos).
 - **Fuentes del creador:** `material/` (no se publica) tiene, entre otros, la Biblia Reina-Valera, la Biblia de Jerusalén, Salmos, Jaser, Enoc y los evangelios apócrifos.
   Los apócrifos y los libros esotéricos van solo de madrugada (1 a 3 am).
 
