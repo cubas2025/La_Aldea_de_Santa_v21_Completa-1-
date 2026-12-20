@@ -121,6 +121,127 @@ const PARRILLA_BASE={
     '12-25':[b('00:00','regalos','🎁 ¡Feliz Navidad! Santa sigue entregando regalos'),b('06:30','nochebuena','🎁 ¡Feliz Navidad!'),b('12:00','cuentos','Cuentos de Navidad'),b('18:00','mundo','Cuentos del mundo'),b('22:00','musica','Música para dormir')]
   }
 };
+/* ================= ÉPOCAS: Navidad / CUBAS TV todo el año =================
+   Del 15 de noviembre al 25 de diciembre el canal es «La aldea mágica» (Santa, Lista de los buenos, Laponia…):
+   usa la parrilla de arriba (o la guardada en /admin). El resto del año es «CUBAS TV todo el año»: sin nada de Santa,
+   con PARRILLA_ANUAL y sus temporadas. Cambia sola por fecha (hora de Perú); en /admin se puede forzar una época,
+   y ?epoca=anual o ?epoca=navidad en la dirección sirve para ver cómo se verá. */
+const NAVIDAD={desde:'11-15',hasta:'12-25'};
+/* Programas que solo existen en Navidad y a qué se cambian el resto del año */
+const SOLO_NAVIDAD={lista:'mundo',portal:'mundo',duende:'musica',nochebuena:'musica',regalos:'musica',reyes:'musica',tarjetas:'musica',fotos:'musica',cuentos:'mundo'};
+/* Nombres y frases para todo público (el resto del año) */
+const ANUAL_TXT={
+  musica:{e:'🎵',t:'Música · Paisajes',d:'Música instrumental con paisajes de todo el mundo.'},
+  ninos:{d:'Preguntas fáciles de primaria para jugar en familia.'},
+  mundo:{t:'Cuentos del mundo',d:'Cuentos clásicos, fábulas y leyendas narrados con voz e imágenes.'},
+  colores:{d:'Pintamos, dibujamos y jugamos en vivo. Cuando no estamos al aire: libros para colorear.'},
+  biblioteca:{t:'La Biblioteca de CUBAS TV'}
+};
+const fe=(h,modo,titulo)=>({h,modo,titulo});
+const PARRILLA_ANUAL={
+  semana:[
+    fe('00:00','musica','Música · Paisajes'),
+    fe('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
+    fe('03:00','musica','Música · Paisajes'),
+    fe('06:00','musica','☀️ Buenos días, CUBAS TV'),
+    fe('09:00','ninos','🧒 Quiz Niños'),
+    fe('11:00','colores','🎨 Taller en vivo'),
+    fe('13:00','biblia','📖 Quiz Bíblico'),
+    fe('14:00','quiz','🎯 Academia de genios'),
+    fe('16:00','mundo','🌍 Cuentos del mundo'),
+    fe('17:30','biblioteca','📚 Repetición: La Biblioteca'),
+    fe('18:00','musica','🎵 Música en vivo'),
+    fe('19:00','mundo','📖 La hora del cuento'),
+    fe('20:00','musica','📺 Ya viene: La Biblioteca'),
+    fe('20:15','biblioteca','📚 La Biblioteca: estreno'),
+    fe('20:45','musica','📺 Ya vienen los Cuentos de terror'),
+    fe('21:00','terror','🕯️ Cuentos de terror'),
+    fe('22:00','musica','Música para dormir')
+  ],
+  sabado:[
+    fe('00:00','musica','Música · Paisajes'),
+    fe('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
+    fe('03:00','musica','Música · Paisajes'),
+    fe('07:00','musica','☀️ Buenos días, CUBAS TV'),
+    fe('09:00','ninos','🧒 Sábado de juegos'),
+    fe('11:00','colores','🎨 Taller en vivo'),
+    fe('12:00','mundo','🌍 Cuentos del mundo'),
+    fe('14:00','quiz','🎯 Gran quiz del sábado'),
+    fe('17:00','biblia','📖 Quiz Bíblico'),
+    fe('18:00','musica','🎵 Música en vivo'),
+    fe('19:00','mundo','📖 La hora del cuento'),
+    fe('20:00','musica','📺 Ya viene: La Biblioteca'),
+    fe('20:15','biblioteca','📚 La Biblioteca: estreno'),
+    fe('20:45','musica','📺 Ya vienen los Cuentos de terror'),
+    fe('21:00','terror','🕯️ Cuentos de terror'),
+    fe('22:00','musica','Música para dormir')
+  ],
+  domingo:[
+    fe('00:00','musica','Música · Paisajes'),
+    fe('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
+    fe('03:00','musica','Música · Paisajes'),
+    fe('07:00','musica','☀️ Buenos días, CUBAS TV'),
+    fe('09:00','biblia','📖 Domingo bíblico'),
+    fe('11:00','ninos','🧒 Quiz Niños'),
+    fe('12:00','mundo','🌍 Cuentos del mundo'),
+    fe('14:00','colores','🎨 Taller en vivo'),
+    fe('15:00','quiz','🎯 Academia de genios'),
+    fe('17:30','biblioteca','📚 Repetición: La Biblioteca'),
+    fe('18:00','musica','🎵 Música en familia'),
+    fe('19:00','mundo','📖 La hora del cuento'),
+    fe('20:00','musica','📺 Ya viene: La Biblioteca'),
+    fe('20:15','biblioteca','📚 La Biblioteca: ponte al día'),
+    fe('20:45','musica','📺 Ya vienen los Cuentos de terror'),
+    fe('21:00','terror','🕯️ Maratón de terror'),
+    fe('22:00','musica','Música para dormir')
+  ],
+  /* Temporadas del año (hora de Perú). 'estelar' cambia solo de 18:00 a 22:00; el resto del día sigue igual.
+     Las fechas que cambian cada año (Semana Santa, Día de la Madre, Día del Padre, Día del Niño) están puestas para 2027.
+     El contenido de cada una va en assets/temporadas/<id>/ (ver TEMPORADAS.md). */
+  temporadas:[
+    {id:'ano-nuevo',nombre:'Año nuevo, vida nueva',desde:'12-26',hasta:'01-06',tipo:'estelar',bloques:[
+      fe('18:00','musica','🎆 Música para empezar el año'),fe('19:00','mundo','🌅 Cuentos de nuevos comienzos'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'amor-amistad',nombre:'Mes del amor y la amistad',desde:'02-01',hasta:'02-14',tipo:'estelar',bloques:[
+      fe('18:00','musica','💕 Música y dedicatorias'),fe('19:00','mundo','🤝 Cuentos de amistad'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'verano',nombre:'Verano en CUBAS TV',desde:'01-07',hasta:'02-28',tipo:'estelar',bloques:[
+      fe('18:00','musica','☀️ Música de verano'),fe('19:00','mundo','🏝️ Cuentos de aventuras'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'clases',nombre:'Regreso a clases',desde:'03-01',hasta:'03-20',tipo:'estelar',bloques:[
+      fe('18:00','ninos','🎒 Repaso en familia'),fe('19:00','mundo','📖 Cuentos para aprender'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'semana-santa',nombre:'Semana Santa',desde:'03-21',hasta:'03-28',tipo:'estelar',bloques:[
+      fe('18:00','biblia','✝️ Quiz de Semana Santa'),fe('19:00','musica','🙏 Música de reflexión'),fe('20:15','biblioteca','📚 La Biblioteca'),fe('21:00','musica','✝️ Noche de reflexión')]},
+    {id:'dia-del-nino',nombre:'Día del Niño',desde:'04-04',hasta:'04-11',tipo:'estelar',bloques:[
+      fe('18:00','ninos','🎈 Gran quiz del Día del Niño'),fe('19:00','mundo','🧸 Cuentos favoritos de los niños'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','musica','🌙 Música para dormir')]},
+    {id:'dia-de-la-madre',nombre:'Día de la Madre',desde:'05-01',hasta:'05-09',tipo:'estelar',bloques:[
+      fe('18:00','musica','💐 Canciones y dedicatorias para mamá'),fe('19:00','mundo','💖 Cuentos de mamá'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'dia-del-padre',nombre:'Día del Padre',desde:'06-14',hasta:'06-20',tipo:'estelar',bloques:[
+      fe('18:00','musica','👔 Música y dedicatorias para papá'),fe('19:00','mundo','🦸 Cuentos de papá'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'fiestas-patrias',nombre:'Fiestas Patrias',desde:'07-20',hasta:'07-29',tipo:'estelar',bloques:[
+      fe('18:00','musica','🇵🇪 Música del Perú'),fe('19:00','mundo','🏔️ Leyendas del Perú'),fe('20:00','quiz','🇵🇪 Quiz del Perú'),fe('21:00','terror','🕯️ Leyendas de miedo del Perú')]},
+    {id:'vacaciones',nombre:'Vacaciones de medio año',desde:'07-30',hasta:'08-15',tipo:'estelar',bloques:[
+      fe('18:00','ninos','🎮 Quiz de vacaciones'),fe('19:00','mundo','🗺️ Cuentos de aventuras'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'primavera',nombre:'Primavera y juventud',desde:'09-16',hasta:'09-30',tipo:'estelar',bloques:[
+      fe('18:00','musica','🌸 Música de primavera'),fe('19:00','mundo','🌼 Cuentos de primavera'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'mes-morado',nombre:'Mes morado',desde:'10-01',hasta:'10-27',tipo:'estelar',bloques:[
+      fe('18:00','biblia','💜 Quiz Bíblico del mes morado'),fe('19:00','musica','🙏 Música de fe'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    {id:'misterio',nombre:'Noches de misterio',desde:'10-28',hasta:'10-31',tipo:'estelar',bloques:[
+      fe('18:00','musica','🎻 Música criolla y de misterio'),fe('19:00','mundo','🕯️ Leyendas de la tradición peruana'),fe('20:00','terror','🕯️ Maratón de terror'),fe('22:00','medianoche','🌒 Relatos de misterio')]}
+  ],
+  fechas:{
+    '12-31':[fe('00:00','musica','Música · Paisajes'),fe('09:00','ninos','🧒 Quiz Niños'),fe('14:00','quiz','🎯 Quiz del año'),fe('18:00','musica','🎆 Despedimos el año'),fe('23:00','musica','🎆 ¡Cuenta regresiva a Año Nuevo!')],
+    '01-01':[fe('00:00','musica','🎆 ¡Feliz Año Nuevo!'),fe('10:00','mundo','🌅 Cuentos de nuevos comienzos'),fe('14:00','quiz','🎯 Primer quiz del año'),fe('18:00','musica','🎵 Música en familia'),fe('20:15','biblioteca','📚 La Biblioteca'),fe('21:00','terror','🕯️ Cuentos de terror')]
+  }
+};
+let forcedEpoca='';try{const q=new URLSearchParams(location.search).get('epoca');if(q==='anual'||q==='navidad')forcedEpoca=q;}catch{}
+/* ¿Qué época es en ese instante? p.epoca ('navidad' | 'anual' | '' automática) lo guarda /admin */
+function epoca(p,ms=Date.now()){
+  if(forcedEpoca)return forcedEpoca;
+  const f=p&&(p.epoca==='navidad'||p.epoca==='anual')?p.epoca:'';if(f)return f;
+  const L=lima(ms),k=`${p2(L.mo)}-${p2(L.d)}`;return inSeason(NAVIDAD,k)?'navidad':'anual';
+}
+/* Nombre, emoji y frase de un programa según la época */
+const modoInfo=(m,ep)=>ep==='anual'?{...MODOS[m],...(ANUAL_TXT[m]||{})}:MODOS[m];
+const remap=(x,ep)=>ep==='anual'&&SOLO_NAVIDAD[x.modo]?{...x,modo:SOLO_NAVIDAD[x.modo]}:x;
+let ANUAL_N=null;
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const OFF=-5*3600000;   // Perú: UTC−5 todo el año
 const p2=n=>String(n).padStart(2,'0');
@@ -133,12 +254,12 @@ function clean(list){return (Array.isArray(list)?list:[]).map(x=>({h:String(x?.h
   .filter(x=>toMin(x.h)>=0&&MODOS[x.modo]).sort((a,c)=>toMin(a.h)-toMin(c.h));}
 function normalize(p){
   const src=p&&typeof p==='object'&&Array.isArray(p.semana)&&p.semana.length?p:PARRILLA_BASE;
-  const out={v:1,semana:clean(src.semana),sabado:clean(src.sabado),domingo:clean(src.domingo),temporadas:[],fechas:{}};
+  const out={v:1,epoca:src.epoca==='navidad'||src.epoca==='anual'?src.epoca:'',semana:clean(src.semana),sabado:clean(src.sabado),domingo:clean(src.domingo),temporadas:[],fechas:{}};
   if(!out.semana.length)out.semana=clean(PARRILLA_BASE.semana);
   /* Una parrilla guardada antes de que existieran las temporadas (sin la clave) recibe las sugeridas */
   const temps=Array.isArray(src.temporadas)?src.temporadas:PARRILLA_BASE.temporadas;
   for(const t of temps){const bl=clean(t?.bloques),d=String(t?.desde||''),h=String(t?.hasta||'');
-    if(validMD(d)&&validMD(h)&&bl.length)out.temporadas.push({nombre:String(t.nombre||'Temporada especial').slice(0,60),desde:d,hasta:h,tipo:t.tipo==='estelar'?'estelar':'dia',bloques:bl});}
+    if(validMD(d)&&validMD(h)&&bl.length)out.temporadas.push({id:String(t.id||'').slice(0,40),nombre:String(t.nombre||'Temporada especial').slice(0,60),desde:d,hasta:h,tipo:t.tipo==='estelar'?'estelar':'dia',bloques:bl});}
   for(const [k,v] of Object.entries(src.fechas||{}))if(validMD(k)){const c=clean(v);if(c.length)out.fechas[k]=c;}
   return out;
 }
@@ -158,12 +279,15 @@ function mergeEstelar(base,t){
   return out.sort((a,c)=>toMin(a.h)-toMin(c.h));
 }
 /* Bloques del día de Perú que contiene «ms». Orden: fecha especial › temporada › día de la semana. */
-function dayList(p,ms){const L=lima(ms),k=`${p2(L.mo)}-${p2(L.d)}`;
+function dayList(p,ms){const ep=epoca(p,ms);
+  if(ep==='anual'){if(!ANUAL_N)ANUAL_N=normalize({...PARRILLA_ANUAL,semana:PARRILLA_ANUAL.semana});return dayList0(ANUAL_N,ms).map(x=>remap(x,ep));}
+  return dayList0(p,ms);}
+function dayList0(p,ms){const L=lima(ms),k=`${p2(L.mo)}-${p2(L.d)}`;
   if(p.fechas[k])return p.fechas[k];
   const base=L.dow===6&&p.sabado.length?p.sabado:L.dow===0&&p.domingo.length?p.domingo:p.semana;
   const t=seasonOf(p,ms);if(!t)return base;
   return t.tipo==='estelar'?mergeEstelar(base,t):t.bloques.map(x=>({...x,temp:t.nombre}));}
-const deco=(x,startMs,endMs)=>({...x,e:MODOS[x.modo].e,nombre:MODOS[x.modo].t,d:MODOS[x.modo].d||'',titulo:x.titulo||MODOS[x.modo].t,temp:x.temp||'',start:startMs,end:endMs});
+const deco=(x,startMs,endMs,p)=>{const M=modoInfo(x.modo,epoca(p,startMs+1000));return {...x,e:M.e,nombre:M.t,d:M.d||'',titulo:x.titulo||M.t,temp:x.temp||'',start:startMs,end:endMs};};
 /* Qué toca ahora y qué sigue (con hora de inicio y fin en ms) */
 function resolve(prog,ms=Date.now()){
   const p=prog&&prog.__ok?prog:normalize(prog);
@@ -182,17 +306,18 @@ function resolve(prog,ms=Date.now()){
   const end=nxt?nxt.st:curStart+86400000;
   const later=[];let last=cur;
   for(const u of upcoming){if(u.x.modo===last.modo&&u.x.titulo===last.titulo)continue;later.push(u);last=u.x;if(later.length>=4)break;}
-  const out=later.map((u,j)=>deco(u.x,u.st,later[j+1]?.st||u.st+3600000));
-  return {now:deco(cur,curStart,end),next:out[0]||null,later:out};
+  const out=later.map((u,j)=>deco(u.x,u.st,later[j+1]?.st||u.st+3600000,p));
+  return {now:deco(cur,curStart,end,p),next:out[0]||null,later:out,epoca:epoca(p,ms)};
 }
 /* «Transmitir ahora» desde el panel: activo si tiene modo y no ha vencido */
 function override(row,ms=Date.now()){
-  const m=String(row?.forzado_modo||''),h=row?.forzado_hasta?Date.parse(row.forzado_hasta):0;
+  let m=String(row?.forzado_modo||'');const h=row?.forzado_hasta?Date.parse(row.forzado_hasta):0;
   if(!MODOS[m]||!(h>ms))return null;
-  return {modo:m,arg:String(row.forzado_arg||''),titulo:String(row.forzado_titulo||'')||MODOS[m].t,e:MODOS[m].e,nombre:MODOS[m].t,d:MODOS[m].d||'',end:h};
+  const ep=epoca(row?.programa,ms);if(ep==='anual'&&SOLO_NAVIDAD[m])m=SOLO_NAVIDAD[m];const M=modoInfo(m,ep);
+  return {modo:m,arg:String(row.forzado_arg||''),titulo:String(row.forzado_titulo||'')||M.t,e:M.e,nombre:M.t,d:M.d||'',end:h};
 }
 const hhmm=ms=>{const L=lima(ms);return `${p2(Math.floor(L.min/60))}:${p2(L.min%60)}`;};
 /* 6:00 pm (formato que entiende todo el público) */
 const ampm=ms=>{const L=lima(ms),h=Math.floor(L.min/60),m=L.min%60;return `${h%12||12}:${p2(m)} ${h<12?'am':'pm'}`;};
-window.ALDEA_PROGRAMA={MODOS,PARRILLA_BASE,DIAS,lima,limaAt,toMin,validMD,inSeason,seasonOf:(p,ms=Date.now())=>seasonOf(p&&p.__ok?p:normalize(p),ms),normalize:p=>({...normalize(p),__ok:true}),resolve,override,hhmm,ampm,dayList:(p,ms)=>dayList(p&&p.__ok?p:normalize(p),ms)};
+window.ALDEA_PROGRAMA={epoca:(p,ms=Date.now())=>epoca(p,ms),esNavidad:(p,ms=Date.now())=>epoca(p,ms)==='navidad',modo:(m,ms=Date.now(),p)=>modoInfo(m,epoca(p,ms)),NAVIDAD,SOLO_NAVIDAD,PARRILLA_ANUAL,MODOS,PARRILLA_BASE,DIAS,lima,limaAt,toMin,validMD,inSeason,seasonOf:(p,ms=Date.now())=>seasonOf(p&&p.__ok?p:normalize(p),ms),normalize:p=>({...normalize(p),__ok:true}),resolve,override,hhmm,ampm,dayList:(p,ms)=>dayList(p&&p.__ok?p:normalize(p),ms)};
 })();

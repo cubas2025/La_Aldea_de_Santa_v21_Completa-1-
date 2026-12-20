@@ -561,6 +561,13 @@ const lugares = [
   ['Panamá', 'Ciudad de Panamá y Colón'], ['República Dominicana', 'Santo Domingo y Santiago'], ['Puerto Rico', 'San Juan y Ponce'],
   ['Cuba', 'La Habana y Santiago de Cuba'], ['España', 'Madrid, Barcelona y Sevilla'], ['Estados Unidos', 'Miami, Los Ángeles y Nueva York'],
 ];
+/* Fuera de Navidad (CUBAS TV todo el año) Sabelín no nombra a Santa ni la Navidad: se usan solo las frases neutras. */
+const NAVRX = /santa|navid|nochebuena|duende|estelvia|polo norte|\brenos?\b|trineo|jo, jo|regalo|árbol/i;
+const anual = () => { try { let f = ''; try { f = localStorage.getItem('cubastv-epoca') || ''; } catch {} return window.ALDEA_PROGRAMA?.epoca({ epoca: f }) === 'anual'; } catch { return false; } };
+const ALT = { nombres: ['Escribe tu nombre y tu ciudad en el chat: ¡te saludamos en vivo!'], regalos: ['Genios de CUBAS TV: compartan el en vivo con sus amigos y familiares, y juntos seamos más.'],
+  apertura: ['¡Muy buenas, mis queridos Genios de CUBAS TV! Aquí Sabelín, desde la Academia de genios. ¡Qué alegría verlos llegar!'] };
+const marcaT = t => typeof t === 'string' ? t.replace(/[Ll]a aldea mágica/g, 'CUBAS TV').replace(/Genios de la Aldea/g, 'Genios de CUBAS TV').replace(/Academia Mágica de Santa/g, 'Academia CUBAS TV').replace(/Academia Mágica/g, 'Academia CUBAS TV') : t;
+const poolOf = tipo => { if (!anual()) return pools[tipo]; const f = pools[tipo].filter(t => !NAVRX.test(t)).map(marcaT); return f.length ? f : (ALT[tipo] || ALT.regalos); };
 const rng = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -574,6 +581,7 @@ function horaEnVivo() {
   const y = d.getFullYear() + (d.getMonth() === 11 && d.getDate() > 25 ? 1 : 0);
   const dias = Math.floor((new Date(y, 11, 25) - d) / 86400000);   // igual que el contador de la pantalla
   const falta = xmas ? '¡y hoy es Navidad! ¡Feliz Navidad a todos!' : dias === 0 ? '¡y mañana es Navidad!' : dias === 1 ? 'y falta 1 día para Navidad' : `y faltan ${dias} días para Navidad`;
+  if (anual()) return `¡Hora de CUBAS TV! Hoy es ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}, ${hora}.`;
   return `¡Hora de la aldea! Hoy es ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}, ${hora}, ${falta}`;
 }
 /* Arma la animación de una partida: [{t, tipo, texto (o función)}]; dura 3 minutos.
@@ -584,7 +592,7 @@ const dur = txt => { const w = String(txt).split(/\s+/).filter(Boolean).length, 
   return Math.round((w * 0.43 + sig * 0.12 + 2.2) * 1000); };
 function build(round, num, conHora) {
   const r = rng(round * 2654435761 >>> 0), plan = [], used = new Set();
-  const take = tipo => { let t, k = 0; do { t = pick(r, pools[tipo]); } while (used.has(t) && k++ < 12); used.add(t); return t; };
+  const take = tipo => { let t, k = 0; do { t = pick(r, poolOf(tipo)); } while (used.has(t) && k++ < 12); used.add(t); return t; };
   const usados = new Set(), libre = () => { let x, k = 0; do { x = pick(r, lugares); } while (usados.has(x) && k++ < 30); usados.add(x); return x; };
   const saludo = () => { const a = libre(), b = libre();
     return take('saludo').replace('{p1}', a[0]).replace('{c1}', a[1]).replace('{p2}', b[0]).replace('{c2}', b[1]); };
@@ -631,7 +639,7 @@ const total = Object.values(pools).reduce((a, p) => a + p.length, 0);
 const CORTA_TIPOS = ['apertura', 'bienvenida', 'puntaje', 'saludo', 'compartir', 'curioso', 'corazones', 'nombres', 'regalos', 'metas', 'animo'];
 function corta(round, num) {
   const r = rng((round * 2654435761 ^ 0x5bd1e995) >>> 0), plan = [], used = new Set();
-  const take = tipo => { let t, k = 0; do { t = pick(r, pools[tipo]); } while (used.has(t) && k++ < 12); used.add(t); return t; };
+  const take = tipo => { let t, k = 0; do { t = pick(r, poolOf(tipo)); } while (used.has(t) && k++ < 12); used.add(t); return t; };
   const lugar = () => pick(r, lugares);
   const texto = tipo => tipo === 'saludo' ? (() => { const a = lugar(), b = lugar(); return take('saludo').replace('{p1}', a[0]).replace('{c1}', a[1]).replace('{p2}', b[0]).replace('{c2}', b[1]); })() : take(tipo);
   const t1 = CORTA_TIPOS[Math.floor(r() * CORTA_TIPOS.length)]; let t2; do { t2 = CORTA_TIPOS[Math.floor(r() * CORTA_TIPOS.length)]; } while (t2 === t1);
@@ -640,5 +648,8 @@ function corta(round, num) {
   const fin = take('final').replace('{n}', num ?? ''); plan.push({ t, tipo: 'final', texto: fin }); t += dur(fin) + 800;
   return { plan, total: t };
 }
-window.SANTA_QUIZ_HOST = { duracion: DURACION, dur, build, corta, tipos: TIPOS, horaEnVivo, cintillo, frases: total };
+const TIPOS_A = { ...TIPOS, apertura: '🎓 Sabelín te saluda', hora: '🕒 Hora de CUBAS TV', nombres: '📝 Saludos en vivo', regalos: '🤝 Genios de CUBAS TV: compartan el en vivo y juntos seamos más.',
+  corazones: '✨ Si te gusta CUBAS TV, compártelo con tus amigos y familiares.' };
+window.SANTA_QUIZ_HOST = { duracion: DURACION, dur, build, corta, get tipos() { return anual() ? TIPOS_A : TIPOS; }, horaEnVivo,
+  get cintillo() { return anual() ? cintillo.filter(t => !NAVRX.test(t)).map(marcaT) : cintillo; }, frases: total };
 })();

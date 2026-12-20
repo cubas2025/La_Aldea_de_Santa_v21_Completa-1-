@@ -766,7 +766,7 @@ function renderAgenda(){
   if(!agWatch&&window.ALDEA_DB?.configured&&window.ALDEA_DB.watchPrograma){agWatch=true;
     window.ALDEA_DB.watchPrograma(row=>{agRow=row;agData=PGM.normalize(row?.programa||null);renderAgenda();rdCheck();}).catch(()=>{agWatch=false;});}
   const now=Date.now(),p=agData||PGM.normalize(null),ov=PGM.override(agRow,now),list=PGM.dayList(p,now);
-  const rows=list.map((x,i)=>{const st=PGM.limaAt(now,PGM.toMin(x.h)),en=list[i+1]?PGM.limaAt(now,PGM.toMin(list[i+1].h)):PGM.limaAt(now,0,1),M=PGM.MODOS[x.modo];
+  const rows=list.map((x,i)=>{const st=PGM.limaAt(now,PGM.toMin(x.h)),en=list[i+1]?PGM.limaAt(now,PGM.toMin(list[i+1].h)):PGM.limaAt(now,0,1),M=PGM.modo?PGM.modo(x.modo,st+1000,p):PGM.MODOS[x.modo];
     return {st,en,e:M.e,t:x.titulo||M.t,d:M.d,on:!ov&&st<=now&&now<en,past:en<=now};});
   box.innerHTML=`<div class="live-ag-head"><h3>📺 Hoy en el canal</h3><span>Hora de Perú · ahora son las ${esc(PGM.ampm(now))}</span></div>`+
     (ov?`<p class="live-ag-ov">🔴 Especial en vivo: <b>${esc(ov.e)} ${esc(ov.titulo)}</b> hasta las ${esc(PGM.ampm(ov.end))}. Después vuelve la programación.</p>`:'')+

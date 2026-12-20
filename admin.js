@@ -346,8 +346,10 @@ async function loadProg(){
   if(error){st.textContent='Falta un paso: ejecuta supabase/actualizacion-programacion.sql en el SQL Editor de Supabase. Mientras tanto ves la parrilla sugerida.';pgRow=null;}
   else{pgRow=data||null;st.textContent=data?.programa?'':'Todavía no guardaste una parrilla: estás viendo la sugerida. Ajústala y toca «Guardar parrilla».';}
   if(!pgDirty)pgData=pgCopy(PG.normalize(pgRow?.programa||null));delete pgData.__ok;
+  if($('#ad-pg-epoca'))$('#ad-pg-epoca').value=pgData.epoca||'';
   pgRenderDays();pgRender();pgNow();clearInterval(pgClockT);pgClockT=setInterval(pgNow,1000);
 }
+$('#ad-pg-epoca')?.addEventListener('change',e=>{pgData.epoca=e.target.value;pgDirty=true;$('#ad-pg-status').textContent='Época cambiada: toca «💾 Guardar parrilla» para aplicarla en todas las pantallas.';});
 function pgNow(){
   if(!PG||$('[data-pane="programa"]').hidden){clearInterval(pgClockT);return;}
   const now=Date.now(),L=PG.lima(now);

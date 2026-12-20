@@ -131,6 +131,12 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
 - **Fuentes del creador:** `material/` (no se publica) tiene, entre otros, la Biblia Reina-Valera, la Biblia de Jerusalén, Salmos, Jaser, Enoc y los evangelios apócrifos.
   Los apócrifos y los libros esotéricos van solo de madrugada (1 a 3 am).
 
+## 7b. Épocas del canal (Navidad / todo el año)
+- `programacion.js` decide la época por fecha: **Navidad del 15-11 al 25-12**, el resto del año **CUBAS TV** sin Santa (`PARRILLA_ANUAL`, temporadas especiales con `id`).
+- Se puede forzar desde /admin (Programación → Época) o con `?epoca=anual|navidad`.
+- En «todo el año», `yt-live.js` (`ANUAL`) quita Santa, la Lista de los buenos, el portal, los cuentos y quiz navideños, cambia la marca a CUBAS TV y usa `temporadas-data.js` (música, fondos y portadas sin Navidad).
+- La lista de temporadas y dónde subir su contenido está en `TEMPORADAS.md` (carpetas `assets/temporadas/<id>/`).
+
 ## 8. Pendientes conocidos
 - El creador debe activar la verificación en dos pasos en Cloudflare, Supabase, GitHub y Twilio. Gmail ya la tiene.
 - Hay ideas ofrecidas que el creador todavía no aceptó:
