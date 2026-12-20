@@ -97,6 +97,7 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
 /* Lista según lo que suena en pantalla: «Música · Laponia» usa su carpeta propia (live-data.js → laponiaMusica)
    y cada cuento con canción propia (cuentos-extras.js) suena con ella mientras se cuenta; al terminar vuelve la lista general. */
 const EXTRAS=window.ALDEA_CUENTO_EXTRAS||{},LAPM=(all.laponiaMusica||[]).filter(t=>t.src);
+const MISM=(all.misterioMusica||[]).filter(t=>t.src);   // Terror: su música de misterio
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
 function useSeq(name,list){
   if(name===seqName||djMode()||dj)return;
@@ -116,6 +117,7 @@ setInterval(()=>{
   let name='general',list=null;
   try{
     if((mode==='musica'||mode==='biblioteca'||mode==='medianoche')&&LAPM.length){name='laponia';list=LAPM;}
+    else if(mode==='terror'&&MISM.length){name='misterio';list=MISM;}
     else{const t=storyTitleNow(),x=extrasOf(t);
       if(x?.cancion?.length){name='c:'+t;list=x.cancion.map((c,i)=>({...c,title:`Canción de «${t}»${x.cancion.length>1?` · ${i+1}`:''}`}));}}
   }catch{}
