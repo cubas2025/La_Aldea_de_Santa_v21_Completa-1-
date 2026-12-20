@@ -1,0 +1,10 @@
+IMÁGENES DE «EL PODER DE LA FE» (La Gran Historia)
+
+Cada capítulo tiene su carpeta: fe/img/t1c01/ es la Temporada 1, Capítulo 1.
+Cada línea «Imagen:» del guion tiene un número (en el en vivo, toca 🖼 para verlo).
+Guarda la imagen con ese número, en JPG horizontal 16:9 (1920×1080, menos de 500 KB):
+
+  fe/img/t1c01/01.jpg  → Imagen 1
+  fe/img/t1c01/02.jpg  → Imagen 2   … hasta la 39
+
+Si falta una imagen, el en vivo usa un fondo de color según la escena.
