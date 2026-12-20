@@ -137,7 +137,7 @@ function fxTags(text,extra){
   if(!extra?.length)for(const r of FXR){const m=r.re.exec(String(text||''));if(m)add(r.fx,m[0]);}
   return {amb:amb[0]||null,shot:shot.slice(0,2)};
 }
-function fxLevel(){return (fxNight()?.5:mode==='biblioteca'?.4:.3)*musicLevel*(soundOn?1:0);}
+function fxLevel(){return (fxNight()?.35:mode==='biblioteca'?.28:.2)*musicLevel*(soundOn?1:0);}   // bajito: el efecto acompaña, nunca tapa la voz
 function fxAmbSet(tag,word){
   if(tag===fxAmbTag)return;fxAmbTag=tag;
   const old=fxAmb[fxA];fxA=1-fxA;const nu=fxAmb[fxA];
@@ -150,7 +150,7 @@ function fxAmbSet(tag,word){
 function fxScene(text,extra){
   const {amb,shot}=fxTags(text,extra);
   fxAmbSet(amb?amb[0]:'',amb?.[1]);
-  shot.forEach(([t,w],i)=>setTimeout(()=>{if(!soundOn)return;const a=new Audio(fxPick(t,w));a.volume=Math.max(0,Math.min(1,FXD.cat[t].vol*fxLevel()*1.4));a.play().catch(()=>{});},1500+i*4000));
+  shot.forEach(([t,w],i)=>setTimeout(()=>{if(!soundOn)return;const a=new Audio(fxPick(t,w));a.volume=Math.max(0,Math.min(1,FXD.cat[t].vol*fxLevel()*.8));a.play().catch(()=>{});},1500+i*4000));
 }
 function fxStop(){fxAmbSet('');}
 setInterval(()=>{const a=fxAmb[fxA];if(fxAmbTag&&!fxFade)a.volume=Math.max(0,Math.min(1,(+a.dataset.vol||0)*fxLevel()));},1000);
@@ -1019,14 +1019,20 @@ function audioStory(a){
     const nx=imgs[i+1];if(nx){const pre=new Image();pre.src=nx[1];}};
   const setTalk=on=>{if(!AV||on===talking)return;talking=on;const vids=[...root.querySelectorAll('.ys-av-talk')];
     if(on){const v=vids[talkN++%vids.length];for(const x of vids)x.classList.toggle('on',x===v);v.play().catch(()=>{});}else for(const x of vids){x.classList.remove('on');setTimeout(()=>{if(!x.classList.contains('on'))x.pause();},400);}};
+  /* Efectos de radionovela: cada oración de la grabación elige su sonido (el ambiente sigue hasta que otra escena lo cambie). */
+  const sents=[];{let cur=null;for(const w of words){if(!cur){cur={a:w[0],t:[]};sents.push(cur);}cur.t.push(w[2]);if(/[.!?…»]$/.test(w[2]))cur=null;}}
+  let sentI=-1,lastShot=-99;
+  const fxAt=t=>{let k=-1;for(let i=0;i<sents.length;i++)if(t>=sents[i].a)k=i;if(k===sentI||k<0)return;sentI=k;
+    const {amb,shot}=fxTags(sents[k].t.join(' '));if(amb)fxAmbSet(amb[0],amb[1]);
+    if(shot[0]&&t-lastShot>8){lastShot=t;const [tg,w]=shot[0],x=new Audio(fxPick(tg,w));x.volume=Math.max(0,Math.min(1,FXD.cat[tg].vol*fxLevel()*.8));if(soundOn)x.play().catch(()=>{});}};
   if(imgs.length)setImg(0);
-  showAudio=new Audio(a.src);showAudio.volume=1;showAudio.play().catch(()=>{});
+  fxStop();showAudio=new Audio(a.src);showAudio.volume=1;showAudio.play().catch(()=>{});
   showAudio.addEventListener('timeupdate',e=>{if(e.target!==showAudio)return;const t=showAudio.currentTime;   // un audio anterior ya detenido no hace nada
     if(showAudio.duration)prog.style.width=(t/showAudio.duration*100)+'%';
     if(imgs.length){let k=0;for(let i=0;i<imgs.length;i++)if(t>=imgs[i][0])k=i;setImg(k);}
-    setTalk(speech.some(x=>t>=x[0]-.1&&t<=x[1]+.15));
+    setTalk(speech.some(x=>t>=x[0]-.1&&t<=x[1]+.15));fxAt(t);
     const l=lines.find(x=>t>=x.a-.25&&t<=x.b+.7);if(l)page.innerHTML=l.ws.map(w=>`<span class="${t>=w.a?(t<w.b+.05?'on now':'on'):''}">${esc(w.w)}</span>`).join(' ');});
-  showAudio.addEventListener('ended',()=>{setTalk(false);nextStory();});base=.1;vol();
+  showAudio.addEventListener('ended',()=>{setTalk(false);fxStop();nextStory();});base=.1;vol();
 }
 /* ---------- Cuentos creados por los niños en la web («📡 Transmitir mi cuento en el en vivo») ----------
    En el en vivo de cuentos se abre un portal: «¡Atención, mis Genios de la Aldea! Se ha creado un nuevo cuento de Navidad»,
