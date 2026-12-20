@@ -127,9 +127,17 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
   3. Ábrelo en `fe?cap=tXcYY`. Las imágenes del creador van en `fe/img/tXcYY/NN.jpg` (16:9). Si falta una, el en vivo usa un fondo de color según el tono.
   4. Envía los archivos al creador y **espera su aprobación antes del capítulo siguiente**.
 - **Estado:** el capítulo 1, «Antes de todo» (Génesis 1:1–2:3), está hecho y **en revisión**: el botón «✝️ La Fe» y la página solo los ve el creador.
-  Sigue el capítulo 2, «El jardín», cuando el creador lo apruebe.
+  El capítulo 2, «El jardín» (Génesis 2:4–3:24), fue aprobado. El capítulo 3, «Al este del Edén» (Génesis 4), está hecho y en revisión.
+  Sigue el capítulo 4, «El hombre que no murió» (Génesis 5, Enoc), cuando el creador lo apruebe.
+  Al agregar un capítulo, súmalo a `CAPS` en `fe.js` (selector de capítulos).
 - **Fuentes del creador:** `material/` (no se publica) tiene, entre otros, la Biblia Reina-Valera, la Biblia de Jerusalén, Salmos, Jaser, Enoc y los evangelios apócrifos.
   Los apócrifos y los libros esotéricos van solo de madrugada (1 a 3 am).
+
+## 7b. Épocas del canal (Navidad / todo el año)
+- `programacion.js` decide la época por fecha: **Navidad del 15-11 al 25-12**, el resto del año **CUBAS TV** sin Santa (`PARRILLA_ANUAL`, temporadas especiales con `id`; Reyes Magos del 26-12 al 06-01).
+- Se puede forzar desde /admin (Programación → Época) o con `?epoca=anual|navidad`.
+- En «todo el año», `yt-live.js` (`ANUAL`) quita Santa, la Lista de los buenos, el portal, los cuentos y quiz navideños, cambia la marca a CUBAS TV y usa `temporadas-data.js` (música, fondos y portadas sin Navidad).
+- La lista de temporadas y dónde subir su contenido está en `TEMPORADAS.md` (carpetas `assets/temporadas/<id>/`).
 
 ## 8. Pendientes conocidos
 - El creador debe activar la verificación en dos pasos en Cloudflare, Supabase, GitHub y Twilio. Gmail ya la tiene.

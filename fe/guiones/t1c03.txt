@@ -1,0 +1,343 @@
+@serie: La Gran Historia
+@temporada: 1
+@temporada_titulo: El principio
+@capitulo: 3
+@titulo: Al este del Edén
+@pasaje: Génesis 4:1–26
+@siguiente: El hombre que no murió
+@titulos_posibles: La marca de Caín: ¿qué era de verdad? | ¿Soy yo acaso guarda de mi hermano? El primer crimen de la historia | Caín y Abel como nunca te lo contaron
+@miniatura: Una frente en sombra, de perfil, con una señal de luz dorada que brilla sobre la piel. Detrás, un campo al atardecer. Texto grande: «¿QUÉ ERA LA MARCA?». Abajo, más pequeño: «Génesis 4». Sin sangre ni violencia visible.
+@antes: Formato: una sola voz, cálida y pausada, como alguien que cuenta una historia a un amigo de noche. | Las recreaciones se anuncian como recreaciones: «imagina…», «así pudo haber sido…». | Duración estimada: entre treinta y treinta y dos minutos. | Citas bíblicas: Reina-Valera 1960, cortas y leídas con calma. | Libros que no son parte de la Biblia (Jaser, Enoc, Jubileos) se presentan siempre como tales. | La muerte de Abel se sugiere, nunca se muestra: sombras, una herramienta que cae, la tierra. Apto para toda la familia. | Si las imágenes se hacen con IA, marca el video como contenido sintético o alterado en YouTube. | Pantalla final: avance del capítulo 4, «El hombre que no murió».
+
+## 0:00 | Una señal en la frente
+@img: Un hombre de perfil, en sombra, que camina solo por un desierto al atardecer. Sobre su frente, o sobre su piel, brilla una pequeña señal de luz.
+@tono: desierto
+Hay un hombre en la Biblia que lleva una señal. Una marca que Dios mismo le puso.
+
+Es el primer asesino de la historia. Mató a su hermano. Y cuando Dios lo castiga, en lugar de borrarlo de la tierra… le pone una señal.
+
+«Y Jehová puso señal en Caín, para que no lo matase cualquiera que le hallara.» Génesis cuatro, quince.
+
+@img: Un pergamino antiguo con letras hebreas. Una sola palabra se ilumina: «ot», señal.
+@tono: pergamino
+Durante siglos, la gente ha imaginado de todo. Que era una mancha en la piel. Que era un cuerno. Que era una letra escrita en la frente. Hubo incluso quienes usaron esta historia para justificar el odio contra otros pueblos, y eso fue un error terrible que la Biblia no dice en ninguna parte.
+
+Entonces, ¿qué era esa marca? ¿Una maldición? ¿Un castigo para que todos lo señalaran con el dedo? ¿O era otra cosa… algo que casi nadie se detiene a ver?
+
+Te lo voy a responder al final. Y cuando lo entiendas, vas a leer esta historia de otra manera.
+
+Quédate conmigo.
+
+@img: Título en letras doradas sobre fondo negro: «LA GRAN HISTORIA · Temporada 1: El principio · Capítulo 3: Al este del Edén».
+@tono: titulo
+Bienvenido a El Poder de la Fe. Este es el capítulo tres de La Gran Historia: la Biblia contada de principio a fin, desde el Génesis hasta el Apocalipsis.
+
+En el capítulo anterior, Adán y Eva salieron del jardín. Dios les hizo una pregunta, «¿Dónde estás?», y antes de que se fueran los vistió con sus propias manos. Detrás de ellos quedó un camino guardado por querubines.
+
+Hoy estamos del otro lado. Al este del Edén. Donde la tierra da espinos y la vida cuesta sudor. Y donde nacen los dos primeros hermanos de la historia.
+
+## 0:00 | Un nombre y un soplo
+@img: Una mujer joven, de espaldas, sostiene a un recién nacido envuelto en piel de oveja. Al fondo, un campo pedregoso y una choza sencilla.
+@tono: sol
+«Conoció Adán a su mujer Eva, la cual concibió y dio a luz a Caín, y dijo: Por voluntad de Jehová he adquirido varón.» Génesis cuatro, uno.
+
+Imagina ese momento. Es el primer parto de la historia. La primera vez que una mujer da a luz. Eva no tenía a nadie que le explicara lo que iba a pasar, ni una madre que la acompañara. Y cuando ve a su hijo, lo primero que hace es nombrar a Dios.
+
+El nombre de Caín suena en hebreo como qanah, que significa «adquirir», «obtener». Eva dice: lo obtuve. Lo recibí de Dios. Algunos piensan que Eva creyó que este niño era el que iba a cumplir la promesa del jardín, el descendiente que aplastaría la cabeza de la serpiente. Si fue así… se equivocó de una manera muy dolorosa.
+
+@img: Un soplo de vapor que sale de una boca en una mañana fría y se deshace en el aire.
+@tono: noche
+Después nace el segundo hijo. Abel. Y su nombre es todavía más extraño. En hebreo, Abel se dice hebel. Y hebel significa vapor, soplo, aliento que se va. Es la misma palabra que repite una y otra vez el libro del Eclesiastés: «vanidad de vanidades, todo es vanidad». Todo es hebel. Todo es un soplo.
+
+¿Quién le pone a su hijo un nombre así? La Biblia no explica por qué. Pero el Libro de Jaser, una obra hebrea antigua que no forma parte de la Biblia, dice que Eva lo llamó Abel porque pensó: «En vanidad vinimos a la tierra, y en vanidad seremos quitados de ella».
+
+Repito: no es Biblia. Pero es una tradición estremecedora. Porque Abel va a ser eso. Un soplo. Una vida que pasa tan rápido que casi no deja rastro… salvo su sangre.
+
+## 0:00 | El labrador y el pastor
+@img: Dos jóvenes trabajan bajo el mismo cielo. Uno ara la tierra con una herramienta de madera y piedra. El otro, a lo lejos, guía un rebaño de ovejas por una colina.
+@tono: sol
+«Y Abel fue pastor de ovejas, y Caín fue labrador de la tierra.» Génesis cuatro, dos.
+
+Dos hermanos, dos oficios. Y esos dos oficios no son un detalle cualquiera. Son las dos grandes formas de vida que aparecen al inicio de la civilización humana.
+
+Los arqueólogos llaman a ese momento la revolución neolítica. Hace unos diez mil años, en la región que llamamos la Media Luna Fértil, que va desde Israel y Siria hasta Irak, los seres humanos aprendieron a sembrar trigo y cebada y a domesticar ovejas y cabras. Allí aparecen algunas de las aldeas agrícolas más antiguas del mundo, como Jericó.
+
+Jericó es un lugar impresionante. La arqueóloga británica Kathleen Kenyon excavó allí en los años cincuenta y encontró, bajo capas y capas de ciudades, una torre de piedra de más de ocho metros de alto construida hace unos diez mil años. Una de las construcciones más antiguas que se conocen. Y alrededor, los restos de campos de trigo y de cebada.
+
+Imagina el cambio que eso significó. Antes, la gente vivía de lo que encontraba: cazaba, recolectaba, se movía. Ahora, por primera vez, alguien podía decir: «este campo es mío». Y con esa frase nació la riqueza… y nacieron también los celos.
+
+@img: Una tablilla sumeria de arcilla con escritura cuneiforme, junto a una espiga de trigo y un mechón de lana.
+@tono: pergamino
+Y desde muy temprano, el agricultor y el pastor tuvieron roces. El agricultor quiere su campo cerrado y protegido. El pastor necesita que su rebaño se mueva y coma. Las ovejas entran donde no deben.
+
+Los sumerios, el pueblo más antiguo con escritura, dejaron un poema que se llama la disputa entre Dumuzi y Enkimdu. Dumuzi es pastor. Enkimdu es agricultor. Los dos compiten por casarse con una diosa, y cada uno presume de lo que produce: uno, leche y lana; el otro, grano y cerveza. Al final, la diosa elige al pastor.
+
+En ese poema la disputa termina en paz. En la Biblia, no.
+
+@img: Un manuscrito del Libro de Jaser abierto sobre una mesa, junto a una lámpara de aceite.
+@tono: pergamino
+Y aquí el Libro de Jaser, que, recuerda, no es Biblia, cuenta una versión muy concreta. Dice que un día el rebaño de Abel pasó por la tierra que Caín acababa de arar. Y que Caín le reclamó: «¿Qué hay entre tú y yo, que traes tus rebaños a comer en mi tierra?». Y que Abel le respondió: «¿Y qué hay entre tú y yo, para que comas la carne de mi rebaño y te vistas con su lana?».
+
+Una pelea entre hermanos por un pedazo de tierra. Una de las más viejas del mundo… y una de las que más se repite todavía hoy.
+
+## 0:00 | Dos ofrendas
+@img: Dos altares de piedra sencillos, uno junto al otro, en lo alto de una colina. Sobre uno hay frutos de la tierra. Sobre el otro, un cordero.
+@tono: antorchas
+Pero la Biblia no empieza la tragedia con la tierra. La empieza con un altar.
+
+«Y aconteció andando el tiempo, que Caín trajo del fruto de la tierra una ofrenda a Jehová. Y Abel trajo también de los primogénitos de sus ovejas, de lo más gordo de ellas.» Génesis cuatro, tres y cuatro.
+
+Es la primera vez en la Biblia que alguien le trae algo a Dios. Nadie se lo había mandado. Les nació del corazón. Y eso ya es hermoso.
+
+@img: Una columna de humo que sube recta hacia el cielo desde uno de los altares. Del otro, el humo se arrastra por el suelo.
+@tono: antorchas
+«Y miró Jehová con agrado a Abel y a su ofrenda; pero no miró con agrado a Caín y a la ofrenda suya.» Génesis cuatro, cuatro y cinco.
+
+¿Por qué? Es la pregunta que todos se hacen. ¿Por qué una ofrenda sí y la otra no? ¿Acaso Dios prefería la carne a los frutos? No. Más adelante, en la ley de Moisés, Dios va a pedir ofrendas de granos y de frutos, y las va a recibir con agrado.
+
+En el libro de Levítico hay un capítulo entero, el segundo, dedicado a las ofrendas de harina, de aceite y de espigas tostadas. Y la fiesta de las primicias celebraba justamente los primeros frutos de la cosecha. Así que el problema de Caín no era que fuera agricultor. Dios ama al que siembra tanto como al que pastorea.
+
+Fíjate en el orden de las palabras: «miró con agrado a Abel y a su ofrenda». Primero a Abel. Después a la ofrenda. Dios no miraba primero lo que traían. Miraba primero al que lo traía.
+
+@img: Unas manos que escogen con cuidado el mejor cordero del rebaño. Otras manos que recogen, sin mirar, lo primero que encuentran en el suelo.
+@tono: sol
+Y hay un detalle en el texto. De Abel dice que trajo «de los primogénitos… de lo más gordo». Lo primero y lo mejor. De Caín dice solo que trajo «del fruto de la tierra». No dice que fuera lo primero, ni lo mejor.
+
+La carta a los Hebreos, en el Nuevo Testamento, lo explica así: «Por la fe Abel ofreció a Dios más excelente sacrificio que Caín.» Hebreos once, cuatro. La diferencia no estaba en el altar. Estaba en el corazón.
+
+El Libro de Jaser, que no es Biblia, añade que bajó fuego del cielo y consumió la ofrenda de Abel, y que Caín había traído «del fruto inferior de la tierra». Es una tradición. Pero dice lo mismo que el texto bíblico deja ver: uno dio lo mejor; el otro, lo que le sobraba.
+
+## 0:00 | El pecado a la puerta
+@img: Un hombre sentado en el suelo, con la cabeza baja y los puños cerrados. Su sombra se alarga detrás de él, más grande que él.
+@tono: noche
+«Y se ensañó Caín en gran manera, y decayó su semblante.» Génesis cuatro, cinco.
+
+Se le cayó la cara. Esa expresión la usamos todavía. Caín no se pone triste. Se pone furioso. Y el enojo se le ve en el rostro.
+
+Y entonces pasa algo que casi nadie recuerda de esta historia: Dios le habla. Antes del crimen. Dios no espera a que Caín haga el mal para aparecer. Se acerca antes.
+
+«Entonces Jehová dijo a Caín: ¿Por qué te has ensañado, y por qué ha decaído tu semblante? Si bien hicieres, ¿no serás enaltecido? y si no hicieres bien, el pecado está a la puerta; con todo esto, a ti será su deseo, y tú te enseñorearás de él.» Génesis cuatro, seis y siete.
+
+@img: La puerta de una casa de adobe en la noche. Junto a la entrada, agazapado en la oscuridad, se adivinan los ojos de una fiera.
+@tono: oscuro
+Fíjate en esto: es la primera vez que aparece en la Biblia la palabra «pecado». No aparece en el jardín. Aparece aquí, entre dos hermanos.
+
+Y Dios lo describe como un animal. La palabra hebrea que se traduce «está a la puerta» es robets: echado, agazapado, como un león que espera para saltar. En el mundo antiguo de Mesopotamia se hablaba de un demonio llamado rabisu, «el que acecha», que se escondía en la entrada de las casas. El Génesis usa una imagen que todos entendían: el pecado es una fiera que te espera en la puerta.
+
+Pero escucha la última parte: «tú te enseñorearás de él». Tú puedes dominarlo. No estás obligado a abrirle.
+
+@img: Una persona de pie frente a una puerta entreabierta, con la mano en el picaporte, dudando. Una luz cálida viene desde atrás.
+@tono: sol
+Y aquí hay un mensaje para tu vida. Dios le habló a Caín cuando todavía estaba a tiempo. Le preguntó: ¿por qué estás así? Le dio la oportunidad de hablar, de llorar, de soltar el enojo.
+
+Tal vez hoy tú también estás enojado con alguien. Con un hermano, con un compañero, con alguien a quien le fue mejor que a ti. Esa rabia está a la puerta. Y Dios te dice lo mismo que a Caín: todavía puedes dominarla. Todavía no has abierto.
+
+Caín no respondió. Y ese silencio fue el principio de todo lo que vino después.
+
+## 0:00 | En el campo
+@img: Un campo abierto al atardecer. Dos siluetas caminan juntas, alejándose del poblado. El cielo se tiñe de rojo.
+@tono: desierto
+«Y dijo Caín a su hermano Abel: Salgamos al campo. Y aconteció que estando ellos en el campo, Caín se levantó contra su hermano Abel, y lo mató.» Génesis cuatro, ocho.
+
+Hay un detalle curioso en este versículo. En el texto hebreo que conservamos dice: «Y dijo Caín a su hermano Abel…», y después no dice qué le dijo. Hay un silencio. Como si las palabras se hubieran perdido. Las traducciones antiguas, como la griega y la siria, completan la frase: «Salgamos al campo». Y así la lee nuestra Reina-Valera.
+
+Pero ese silencio del hebreo es inquietante. Es como si el texto mismo no pudiera repetir lo que Caín estaba tramando.
+
+@img: Una herramienta de labranza cae sobre la tierra recién arada. Solo se ve la herramienta y el polvo que se levanta. Nada más.
+@tono: oscuro
+La Biblia no describe el golpe. Solo dice: «se levantó contra su hermano… y lo mató». Cuatro palabras.
+
+El primer ser humano nacido de una madre se convierte en el primer asesino. Y el segundo, en la primera víctima. La primera muerte de la historia no es por vejez, ni por enfermedad. Es un hermano que mata a su hermano.
+
+Y piensa en Adán y Eva. Dios les había dicho en el jardín: «el día que de él comieres, ciertamente morirás». Ellos nunca habían visto la muerte. No sabían cómo era. La primera vez que la vieron no fue en un animal, ni en ellos mismos. Fue en el cuerpo de su propio hijo. Así de amargo fue el fruto que comieron.
+
+El Libro de Jaser, que no forma parte de la Biblia, dice que Caín lo hirió con la parte de hierro de su arado. Y dice algo más, que no está en el Génesis: que después Caín lloró. Que se arrepintió, y que cavó un hoyo en el campo y enterró a su hermano.
+
+## 0:00 | ¿Dónde está tu hermano?
+@img: El mismo campo, ahora vacío, de noche. Solo se ve la tierra removida y el viento que mueve la hierba.
+@tono: noche
+«Y Jehová dijo a Caín: ¿Dónde está Abel tu hermano? Y él respondió: No sé. ¿Soy yo acaso guarda de mi hermano?» Génesis cuatro, nueve.
+
+¿Te suena esta escena? En el capítulo anterior, Dios le preguntó a Adán: «¿Dónde estás?». Ahora le pregunta a Caín: «¿Dónde está tu hermano?». La primera pregunta era sobre uno mismo. La segunda es sobre el otro.
+
+Y Adán, al menos, respondió con la verdad a medias: «tuve miedo, y me escondí». Caín miente: «No sé».
+
+@img: Unas manos que riegan un jardín… y la imagen se transforma en unas manos que se lavan, nerviosas, en un arroyo de noche.
+@tono: noche
+Y después lanza una pregunta que se ha repetido durante miles de años: «¿Soy yo acaso guarda de mi hermano?».
+
+¿Recuerdas la palabra que vimos en el capítulo anterior? Dios puso a Adán en el jardín para «labrarlo y guardarlo». Guardar, en hebreo, es shamar. Y aquí Caín usa la misma palabra: shomer, guardián. «¿Acaso soy yo el guardián de mi hermano?».
+
+La respuesta que la Biblia entera va a dar es: sí. Sí lo eres. Así como Adán debía guardar el jardín, cada ser humano debe guardar a su hermano.
+
+@img: Gotas oscuras que caen sobre la tierra y se convierten en ondas de sonido que suben hacia el cielo.
+@tono: oscuro
+«Y él le dijo: ¿Qué has hecho? La voz de la sangre de tu hermano clama a mí desde la tierra.» Génesis cuatro, diez.
+
+La sangre tiene voz. Y la tierra no la calla.
+
+Y aquí el hebreo guarda otro detalle. No dice exactamente «la sangre de tu hermano». Dice «las sangres», en plural. Los antiguos sabios judíos, en un libro de leyes llamado la Misná, se preguntaron por qué. Y respondieron: porque Caín no mató solo a Abel. Mató también a todos los hijos que Abel nunca tuvo, y a los hijos de esos hijos. De ahí sacaron una enseñanza famosa: quien destruye una sola vida, es como si destruyera un mundo entero. Y quien salva una sola vida, es como si salvara un mundo entero.
+
+@img: Un valle profundo entre montañas, de noche. Desde una cueva sube una voz que se convierte en un hilo de luz hacia las estrellas.
+@tono: oscuro
+El Libro de Enoc, que ya conoces y que no forma parte de la Biblia, tiene una escena impresionante sobre esto. Enoc dice que un ángel lo llevó a ver los lugares donde esperan las almas de los muertos. Y allí escuchó una voz que subía hasta el cielo y se quejaba. Preguntó de quién era. Y el ángel le respondió: «Este es el espíritu que salió de Abel, a quien su hermano Caín mató». Capítulo veintidós.
+
+La sangre que clama, convertida en una voz que nunca se cansa de pedir justicia.
+
+@img: El interior de una sinagoga antigua, con rollos de las Escrituras guardados en nichos de piedra. Uno de ellos se abre en la primera página, otro en la última.
+@tono: pergamino
+Y hay algo que Jesús dijo que muy pocos notan. En Jerusalén, poco antes de su muerte, habló de toda la sangre inocente derramada en la historia, y dijo: «desde la sangre de Abel el justo hasta la sangre de Zacarías». Mateo veintitrés, treinta y cinco.
+
+¿Por qué Abel y Zacarías? Porque en el orden de la Biblia hebrea, la que leían los judíos de su tiempo, el primer libro es el Génesis, donde muere Abel, y el último es el segundo libro de las Crónicas, donde muere apedreado el profeta Zacarías en el patio del templo. Es como si Jesús dijera: «desde la primera página hasta la última». Abel es el primer mártir de toda la Biblia.
+
+Y fíjate en cómo lo llama Jesús: «Abel el justo». El hombre cuya vida fue un soplo, un hebel… Jesús lo recuerda por su nombre, miles de años después. Ninguna vida que se entrega a Dios es vanidad.
+
+## 0:00 | Errante y extranjero
+@img: Un hombre solo que camina hacia el oriente por un desierto sin caminos. El viento le borra las huellas detrás de él.
+@tono: desierto
+Dios pronuncia la sentencia. La tierra que bebió la sangre de Abel ya no le dará fruto a Caín. Y será «errante y extranjero» en la tierra.
+
+Caín, el labrador, el hombre que amaba su campo, el que quizá mató por un pedazo de tierra… ahora no tendrá tierra. Tendrá que vagar.
+
+Y Caín responde con una frase llena de angustia: «Grande es mi castigo para ser soportado.» Génesis cuatro, trece. Y añade: «cualquiera que me hallare, me matará».
+
+@img: Un mapa antiguo sin nombres. Una sola palabra escrita en el centro, al este: «Nod».
+@tono: pergamino
+«Salió, pues, Caín de delante de Jehová, y habitó en tierra de Nod, al oriente de Edén.» Génesis cuatro, dieciséis.
+
+¿Dónde queda Nod? Nadie lo sabe. Y probablemente no es un lugar en el mapa. Nod viene de la palabra hebrea nad, que significa «errante», «el que va de un lado a otro». Caín se fue a vivir a «la tierra del vagar». A la tierra de los que no tienen hogar.
+
+Fíjate en la dirección: al oriente. Adán y Eva salieron del Edén hacia el oriente. Ahora Caín se va todavía más al oriente. En el Génesis, ir hacia el este es alejarse de Dios. Cada vez más lejos del jardín.
+
+## 0:00 | La ciudad de Caín
+@img: Recreación: una pequeña ciudad de adobe en medio de una llanura, con murallas bajas y humo que sale de los hornos. Gente que trabaja, niños que corren.
+@tono: sol
+Y aquí la historia da un giro inesperado. Caín, el errante, construye una ciudad. «Y edificó una ciudad, y llamó el nombre de la ciudad del nombre de su hijo, Enoc.» Génesis cuatro, diecisiete.
+
+El hombre que fue condenado a vagar se rodea de muros. Como si dijera: si Dios no me protege, me protejo yo. La primera ciudad de la Biblia nace del miedo.
+
+@img: Una pregunta escrita con tiza en una pizarra antigua: «¿Y con quién se casó Caín?».
+@tono: pergamino
+Y aquí todos se hacen la misma pregunta: si en el mundo solo estaban Adán, Eva y sus hijos… ¿con quién se casó Caín? ¿Quién vivía en esa ciudad?
+
+La Biblia no lo dice directamente. Pero en el capítulo cinco del Génesis aparece una frase que lo explica: Adán «engendró hijos e hijas». Génesis cinco, cuatro. Tuvo muchos más hijos de los que se nombran. La Biblia solo cuenta los nombres que importan para la historia que quiere contar.
+
+Los libros antiguos intentaron completar el dato. El Libro de los Jubileos, que no forma parte de la Biblia, dice que Caín se casó con su hermana, y le da un nombre: Awan. En aquel principio de todo, la humanidad entera era una sola familia. Siglos más tarde, la ley de Moisés prohibiría esos matrimonios. Pero al inicio no había otra forma de que la humanidad creciera.
+
+@img: Las ruinas de una ciudad de ladrillos de barro en el sur de Irak, bajo un sol abrasador. Un templo escalonado se levanta en el centro.
+@tono: desierto
+Y sobre las primeras ciudades, los arqueólogos tienen mucho que decir. En el sur de Irak, en la tierra de Sumer, aparecieron algunas de las ciudades más antiguas del mundo: Eridu, Uruk, Ur. Uruk llegó a tener decenas de miles de habitantes hace más de cinco mil años. Allí se inventó la escritura.
+
+Y hay un dato curioso. En una lista muy antigua de los reyes sumerios, la primera ciudad que se nombra es Eridu. La lista dice que «la realeza descendió del cielo» y que se estableció primero allí. La Biblia, en cambio, cuenta que la primera ciudad la fundó un hombre que huía de Dios.
+
+@img: Un taller antiguo: un herrero golpea metal al rojo vivo; a su lado, otro hombre toca un arpa de madera; afuera, tiendas de pastores bajo las estrellas.
+@tono: antorchas
+Y entre los descendientes de Caín nacen grandes inventos. Jabal, padre de los que viven en tiendas y crían ganado. Jubal, «padre de todos los que tocan arpa y flauta». Génesis cuatro, veintiuno. El primer músico de la Biblia. Y Tubal-caín, el que trabajaba el bronce y el hierro.
+
+@img: Una lira antigua de madera, decorada con una cabeza de toro de oro y lapislázuli, iluminada en la vitrina de un museo.
+@tono: antorchas
+Y la arqueología confirma que la música es antiquísima. En la década de mil novecientos veinte, el arqueólogo británico Leonard Woolley excavó las tumbas reales de la ciudad de Ur, en el sur de Irak. Allí encontró liras de madera adornadas con cabezas de toro de oro y piedras azules, de hace unos cuatro mil quinientos años. Algunas se pueden ver hoy en el Museo Británico y en el museo de la Universidad de Pensilvania.
+
+Y en cuevas de Alemania se han encontrado flautas talladas en hueso de ave que tienen decenas de miles de años. Desde que el ser humano existe, ha querido hacer música. Jubal, «el padre de los que tocan arpa y flauta», representa a todos ellos.
+
+Piénsalo: la música, la metalurgia, la vida nómada… todo eso aparece en la familia de Caín. La Biblia no dice que esas cosas sean malas. La música es un regalo. Las herramientas son un regalo. Pero el corazón que las usa puede elegir.
+
+@img: Un hombre mayor, de barba larga, de pie frente a dos mujeres, recitando con el puño en alto. Detrás, el fuego de una fragua.
+@tono: oscuro
+Porque en esa misma familia nace Lamec. Y Lamec recita el segundo poema de la Biblia. El primero era el canto de amor de Adán: «hueso de mis huesos». El segundo es un canto de venganza.
+
+Lamec les dice a sus esposas que mató a un hombre por una herida. Y presume: «Si siete veces será vengado Caín, Lamec en verdad setenta veces siete lo será.» Génesis cuatro, veinticuatro.
+
+En solo siete generaciones, la humanidad pasó de cantar al amor a cantar a la venganza.
+
+@img: Un camino polvoriento en Galilea. Un maestro conversa con un pescador que tiene la frente arrugada, como quien hace una pregunta difícil.
+@tono: sol
+Y ahora escucha lo que pasa muchos siglos después. Pedro, el pescador, se acerca a Jesús y le pregunta: Señor, ¿cuántas veces tengo que perdonar a mi hermano? ¿Hasta siete?
+
+Y Jesús le responde: «No te digo hasta siete, sino aun hasta setenta veces siete.» Mateo dieciocho, veintidós.
+
+¿Te das cuenta? Es el mismo número de Lamec. Jesús toma la canción de venganza de Lamec… y la da vuelta. Setenta veces siete, pero no para vengarse. Para perdonar.
+
+@img: Un manuscrito del Libro de Jaser abierto, y junto a él, un arco con una flecha apoyado en la pared.
+@tono: pergamino
+¿Y qué pasó con Caín? La Biblia no cuenta su muerte. Pero los libros antiguos sí intentaron contarla. El Libro de Jaser, que no es Biblia, dice que Lamec, ya viejo y casi ciego, salió al campo con su hijo Tubal-caín. A lo lejos vieron algo moverse y creyeron que era un animal. Lamec disparó una flecha… y cuando se acercaron, vieron que era Caín, su antepasado.
+
+Otro libro antiguo, el Libro de los Jubileos, que tampoco forma parte de la Biblia, dice algo distinto: que a Caín se le cayó encima su propia casa. Dos tradiciones diferentes. Lo que ninguna de las dos olvidó es que la violencia de Caín volvió sobre él.
+
+## 0:00 | Otro hijo
+@img: Una mujer mayor, Eva, sostiene en brazos a un recién nacido. Su rostro, en sombra, muestra cansancio y esperanza a la vez. La luz de la mañana entra por la puerta.
+@tono: luz
+Pero la historia no termina en la ciudad de Caín. Termina en una casa sencilla, con una madre que vuelve a tener un hijo.
+
+«Y conoció de nuevo Adán a su mujer, la cual dio a luz un hijo, y llamó su nombre Set: Porque Dios, dijo, me ha sustituido otra simiente en lugar de Abel, a quien mató Caín.» Génesis cuatro, veinticinco.
+
+Set significa «puesto», «concedido». Dios le concedió otro hijo. La promesa del jardín, la del descendiente que vencería a la serpiente, no murió con Abel. Siguió por Set.
+
+Piensa en Eva en ese momento. Había perdido a sus dos hijos el mismo día: uno, muerto en el campo; el otro, desterrado para siempre. Es la primera madre que llora a un hijo en toda la historia. Y aun así, cuando nace Set, vuelve a nombrar a Dios. No se volvió amarga. Siguió esperando.
+
+Y Set, a su vez, tuvo un hijo, y le puso por nombre Enós. En hebreo, enosh significa «hombre», pero con un matiz especial: el hombre frágil, el mortal, el que se quiebra. Es la palabra que usa el salmo ocho cuando pregunta: «¿Qué es el hombre, para que tengas de él memoria?».
+
+Fíjate en el contraste. Lamec, en la familia de Caín, se jactaba de su fuerza: «setenta veces siete seré vengado». En la familia de Set, en cambio, al hijo lo llaman «frágil». Y precisamente en los días de ese hombre frágil, la gente empieza a orar.
+
+Así funciona la fe en toda la Biblia: no empieza cuando el ser humano se siente fuerte. Empieza cuando reconoce que es frágil.
+
+@img: Una familia reunida alrededor de un pequeño altar de piedra, al atardecer. Levantan las manos hacia el cielo.
+@tono: sol
+Y el capítulo termina con una frase sencilla y luminosa: «Entonces los hombres comenzaron a invocar el nombre de Jehová.» Génesis cuatro, veintiséis.
+
+Mientras la familia de Caín construía ciudades y cantaba a la venganza, la familia de Set empezó a orar. Dos caminos. Uno levanta muros. El otro levanta las manos.
+
+Y esos dos caminos van a seguir avanzando, uno al lado del otro, durante toda esta temporada.
+
+## 0:00 | La señal
+@img: De nuevo el hombre solo en el desierto, de perfil. La señal de luz en su piel brilla con más fuerza.
+@tono: desierto
+Y ahora volvamos a la pregunta del principio. ¿Qué era la marca de Caín?
+
+Los antiguos rabinos, en un libro llamado Génesis Rabá, recogieron muchas opiniones: que le salió un cuerno, que tuvo lepra, que Dios le dio un perro que caminaba a su lado. Nadie lo sabe con seguridad, porque la Biblia no describe cómo era.
+
+Pero la Biblia sí dice para qué era. Y eso es lo importante.
+
+@img: Un pergamino donde se ilumina, palabra por palabra, la frase: «para que no lo matase cualquiera que le hallara».
+@tono: pergamino
+Lee otra vez: «Y Jehová puso señal en Caín, para que no lo matase cualquiera que le hallara.» Génesis cuatro, quince.
+
+Para que no lo mataran. La marca no era para que todos lo despreciaran. Era para que nadie le hiciera daño. Era una protección.
+
+Caín le dijo a Dios: «cualquiera que me hallare, me matará». Y Dios le respondió poniéndole una señal que decía, en otras palabras: «Este hombre es mío. No lo toquen».
+
+Al primer asesino de la historia, Dios no lo abandonó. Lo castigó, sí. Pero no lo soltó de su mano.
+
+@img: Una carta antigua escrita en griego sobre papiro, con la palabra «Caín» resaltada en una de sus líneas.
+@tono: pergamino
+Eso no quiere decir que lo que hizo Caín no importe. El Nuevo Testamento lo recuerda como una advertencia. El apóstol Juan escribe: «No como Caín, que era del maligno y mató a su hermano.» Primera de Juan tres, doce. Y explica por qué lo mató: porque sus obras eran malas, y las de su hermano, justas. La envidia no soporta ver el bien en otro.
+
+Y Judas, en su carta, habla de los que «han seguido el camino de Caín». Judas once. El camino de Caín es ese: compararse, envidiar, odiar, y al final destruir. Es un camino que empieza con un rostro que se cae… y termina en un campo con la tierra removida.
+
+@img: Una cruz de madera recortada contra un cielo de tormenta que se abre. Desde lo alto cae una luz sobre la tierra.
+@tono: luz
+Y la historia de la sangre de Abel tampoco termina aquí. La carta a los Hebreos, hablando de Jesús, dice que nos hemos acercado «a la sangre rociada que habla mejor que la de Abel». Hebreos doce, veinticuatro.
+
+La sangre de Abel clamaba desde la tierra pidiendo justicia. La sangre de Jesús también habla. Pero dice otra cosa. Dice perdón.
+
+La sangre de Abel decía: «mira lo que me hicieron». La de Jesús dice: «Padre, perdónalos».
+
+@img: Dos hermanos adultos, separados por una distancia, que caminan el uno hacia el otro en un camino de tierra al amanecer. Uno extiende la mano.
+@tono: sol
+Así que si hoy hay alguien de tu propia familia con quien no te hablas… si hay un hermano, una hermana, un padre, un hijo, de quien te separó el orgullo, la envidia o una herida… recuerda las dos preguntas de estos capítulos.
+
+La primera: «¿Dónde estás?». La segunda: «¿Dónde está tu hermano?».
+
+Dios todavía las hace. Y tú todavía puedes responder.
+
+Esto es El Poder de la Fe.
+
+@img: Un cielo estrellado. Un hombre anciano camina solo por un sendero hacia el horizonte… y en un instante, ya no está. Solo queda el camino y la luz.
+@tono: luz
+En el próximo capítulo vamos a leer la lista de nombres más larga y más misteriosa del Génesis. Hombres que vivieron novecientos años. Y en medio de esa lista, un hombre que caminó con Dios… y un día desapareció. La Biblia no dice que murió. Dice que «le llevó Dios».
+
+¿Quién era Enoc? ¿Y por qué hay un libro entero con su nombre que no está en la Biblia, pero que el Nuevo Testamento cita? Te lo cuento en el capítulo cuatro: El hombre que no murió. No te lo pierdas.
+
+@fuentes_biblia: Génesis 4:1–26 · Génesis 2:15; 3:9 · Eclesiastés 1:2 · Levítico 2 · Mateo 18:21–22 · Hebreos 11:4; 12:24 · 1 Juan 3:11–12 · Judas 11 · Citas de la Reina-Valera 1960; notas de la Biblia de Jerusalén.
+@fuentes_antiguas: La disputa entre Dumuzi y Enkimdu, poema sumerio · Misná, tratado Sanedrín 4:5 («las sangres de tu hermano») · Génesis Rabá 22 (tradiciones rabínicas sobre la señal de Caín) · Libro de Enoc 22:5–7 (texto antiguo, no forma parte de la Biblia) · Libro de Jaser, capítulos 1 y 2 (obra hebrea tardía, no forma parte de la Biblia) · Libro de los Jubileos 4:31 (texto antiguo, no forma parte de la Biblia) · Traducciones griega (Septuaginta) y siria (Peshitta) de Génesis 4:8.
+@fuentes_modernas: Kathleen Kenyon, excavaciones de Jericó (1952–1958) · Samuel Noah Kramer, «La historia empieza en Sumer» (1956) · Gordon J. Wenham, «Genesis 1–15», Word Biblical Commentary (1987) · Bruce K. Waltke, «Genesis: A Commentary» (2001).

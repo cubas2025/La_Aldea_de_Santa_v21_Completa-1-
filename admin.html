@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
 <script defer src="name-audio-data.js"></script>
-<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js?v=re1"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="libros-promo.js"></script><script defer src="programacion.js?v=pg8"></script><script defer src="admin.js?v=tv2"></script>
+<script defer src="supabase-config.js"></script><script defer src="list-speech.js"></script><script defer src="fotos-data.js"></script><script defer src="paises.js"></script><script defer src="chroma-templates.js?v=re1"></script><script defer src="nombres-frases.js"></script><script defer src="saved-live-panel.js"></script><script defer src="libros-promo.js"></script><script defer src="programacion.js?v=pg11"></script><script defer src="admin.js?v=tv3"></script>
 <link rel="stylesheet" href="saved-live-panel.css">
 </head>
 <body class="admin-body">
@@ -70,6 +70,7 @@
           <p class="fine" id="ad-pg-t-help"></p>
         </div>
         <div class="admin-table-wrap"><table class="ad-pg-table"><thead><tr><th>Empieza</th><th>Programa</th><th>Título en pantalla</th><th></th></tr></thead><tbody id="ad-pg-rows"></tbody></table></div>
+        <p class="ad-pg-epoca"><label for="ad-pg-epoca"><b>Época del canal:</b></label> <select id="ad-pg-epoca"><option value="">Automática: 🎄 Navidad del 15 de nov. al 25 de dic. · 📺 CUBAS TV el resto del año</option><option value="navidad">🎄 Forzar Navidad (La aldea mágica, con Santa)</option><option value="anual">📺 Forzar CUBAS TV todo el año (sin Santa)</option></select><br><small class="fine">La parrilla que editas aquí es la de <b>Navidad</b>. La de todo el año y sus temporadas (Año nuevo, Semana Santa, Fiestas Patrias…) cambian solas por fecha. Para ver cómo se verá: agrega <code>?epoca=anual</code> a la dirección del en vivo.</small></p>
         <div class="ad-pg-actions"><button type="button" class="button outline small" id="ad-pg-add">＋ Agregar horario</button><button type="button" class="button" id="ad-pg-save">💾 Guardar parrilla</button><button type="button" class="button outline small" id="ad-pg-reset">Restaurar la parrilla sugerida</button></div>
         <p id="ad-pg-status" class="fine" role="status"></p>
         <p class="fine">Si al guardar sale un error, ejecuta una vez <code>supabase/actualizacion-programacion.sql</code> en el SQL Editor de Supabase.</p>

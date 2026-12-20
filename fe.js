@@ -5,7 +5,9 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
-const CID=(Q.get('cap')||'t1c01').replace(/[^a-z0-9]/gi,'');
+/* Capítulos listos (el último es el que se abre por defecto) */
+const CAPS=[['t1c01','1 · Antes de todo'],['t1c02','2 · El jardín'],['t1c03','3 · Al este del Edén']];
+const CID=(Q.get('cap')||CAPS[CAPS.length-1][0]).replace(/[^a-z0-9]/gi,'');
 if(Q.get('v')==='1')document.body.classList.add('vert');
 if(Q.has('obs'))document.body.classList.add('obs');
 const ANDROID=/Android/i.test(navigator.userAgent);
@@ -158,8 +160,9 @@ async function gate(){
   box(`<h2>${esc(D.serie)} · Temporada ${esc(D.temporada)}</h2><h1>Capítulo ${esc(D.capitulo)}: ${esc(D.titulo)}</h1>
     <p>${esc(D.pasaje)} · unos ${Math.round(total/60)} minutos</p>
     <div class="row"><button id="gStart">▶ Ver desde el inicio</button><button class="alt" id="gLive">📡 Entrar como en vivo (donde va ahora)</button></div>
+    <div class="row"><label style="font-size:.9em">Capítulo: <select id="gCap">${CAPS.map(([id,t])=>`<option value="${id}"${id===CID?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
     <small>👑 Solo tú puedes verlo mientras está en revisión. Toca 🖼 para ver la descripción de cada imagen.</small>`);
-  $('gStart').onclick=()=>begin(false);$('gLive').onclick=()=>begin(true);
+  $('gCap').onchange=e=>{const u=new URL(location.href);u.searchParams.set('cap',e.target.value);location.href=u.href;};$('gStart').onclick=()=>begin(false);$('gLive').onclick=()=>begin(true);
 }
 gate();
 })();

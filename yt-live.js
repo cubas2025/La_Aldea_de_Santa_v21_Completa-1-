@@ -14,6 +14,21 @@ const {STR,countdown,channelAt,p2,esc,fmtN}=kit;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const params=new URLSearchParams(location.search);
 const stage=$('#yt-stage'),video=$('#yt-video'),bgVideo=$('#yt-bg');
+/* 📺 Época: del 26 de diciembre al 14 de noviembre el canal es «CUBAS TV todo el año» (sin Santa ni Navidad).
+   Se decide al abrir la página (programacion.js). Si la época cambia (a medianoche, o desde /admin), la página se recarga sola. */
+const ANUAL=(()=>{let f='';try{f=localStorage.getItem('cubastv-epoca')||'';}catch{}try{return window.ALDEA_PROGRAMA?.epoca({epoca:f})==='anual';}catch{return false;}})();
+const AN=window.CUBASTV_ANUAL||{};
+if(ANUAL)document.body.classList.add('anual');
+if(ANUAL){const br=document.querySelector('.yt-brand');if(br)br.innerHTML='<img src="assets/marca/cubastv.svg" alt="CUBAS TV" style="height:1.25em;vertical-align:middle">';}
+const NAVRX=/santa|navid|nochebuena|duende|estelvia|polo norte|\brenos?\b|trineo|jo, jo|reyes? mag|bel[eé]n|villancico|pesebre|olentzero|befana|cascanueces|pap[aá] noel|muérdago|abeto|niño jes/i;
+const sinNav=x=>!ANUAL||!NAVRX.test(typeof x==='string'?x:JSON.stringify(x));
+const marca=t=>ANUAL&&typeof t==='string'?t.replace(/[Ll]a aldea mágica/g,'CUBAS TV').replace(/Genios de la Aldea/g,'Genios de CUBAS TV').replace(/[Ff]amilia de la aldea/g,'familia de CUBAS TV').replace(/Academia Mágica de Santa/g,'Academia CUBAS TV').replace(/Academia Mágica/g,'Academia CUBAS TV'):t;
+/* Fuera de Navidad, todo texto que aparezca en pantalla pasa por la marca CUBAS TV */
+if(ANUAL){const fix=root=>{if(!root||!root.nodeType)return;if(root.nodeType===3){const v=marca(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return;}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=marca(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}};
+  const go=()=>{const st=document.querySelector('.yt-stage')||document.body;fix(st);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode||st);else m.addedNodes.forEach(x=>x.nodeType===3?fix(x.parentNode):x.nodeType===1&&fix(x));}}).observe(st,{subtree:true,childList:true,characterData:true});};
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();}
+const slugT=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ñ/g,'n').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
+const PORT=new Set(AN.portadas||[]);
 const V=document.body.dataset.formato==='vertical',W=V?1080:1920,H=V?1920:1080;
 stage.classList.toggle('vertical',V);
 if(params.get('borde')!=='0'){const fr=document.createElement('div');fr.className='aldea-border';fr.setAttribute('aria-hidden','true');stage.append(fr);}   // borde decorativo para el recorte de TikTok Studio
@@ -50,8 +65,8 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe($('#yt-controls'));
 /* ---------- Música: la destacada primero y luego la lista en orden; la destacada suena 1 de cada 6 ---------- */
 /* Orden fijo: siempre empieza «Christmas & New Year 2026» (la destacada, más larga), luego las canciones de la lista
    una tras otra en el orden de live-data.js, y la destacada vuelve cada 5 canciones. Igual en vertical y horizontal. */
-const general=(all.musica||[]).filter(t=>t.src);
-const featured=cfg.musicaDestacada?.src?cfg.musicaDestacada:null;
+const general=((ANUAL&&AN.musica?.length)?AN.musica:(all.musica||[])).filter(t=>t.src);
+const featured=!ANUAL&&cfg.musicaDestacada?.src?cfg.musicaDestacada:null;
 let seq=general.slice(),seqName='general',genI=0;
 const bg=new Audio();bg.preload='auto';
 let bgI=0,bgLoaded=-1,base=.5,duck=1,fade=1,duckTimer=0,wanted=false,lastT=-1,stuck=0,featuredOk=false;
@@ -97,7 +112,7 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
 },1000);
 /* Lista según lo que suena en pantalla: «Música · Laponia» usa su carpeta propia (live-data.js → laponiaMusica)
    y cada cuento con canción propia (cuentos-extras.js) suena con ella mientras se cuenta; al terminar vuelve la lista general. */
-const EXTRAS=window.ALDEA_CUENTO_EXTRAS||{},LAPM=(all.laponiaMusica||[]).filter(t=>t.src);
+const EXTRAS=ANUAL?{}:window.ALDEA_CUENTO_EXTRAS||{},LAPM=((ANUAL&&AN.musica?.length)?AN.musica:(all.laponiaMusica||[])).filter(t=>t.src);
 const MISM=(all.misterioMusica||[]).filter(t=>t.src);
 const LAPI=LAPM.filter(t=>!t.voz);   // Laponia sin canciones con voz   // Terror: su música de misterio
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
@@ -177,9 +192,9 @@ const mix=(list,seed,rounds=6)=>{if(list.length<3)return list;let x=seed>>>0;con
   for(let k=0;k<rounds;k++){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
     if(out.length&&out.at(-1).src===a[0].src)a.push(a.shift());out.push(...a);}
   return out;};
-const LAP=mix(mk(all.laponia),20261128),NB=mix(mk(all.nochebuena?.videos),20261224);
+const LAP=mix(mk(ANUAL?(all.laponia||[]).filter(v=>!/laponia-(1[6-9]|20)-/.test(v.src)):all.laponia),20261128),NB=mix(mk(all.nochebuena?.videos),20261224);
 let mode='lista',current=-1;
-const titleOf=it=>it['title_'+lang]||it.title;
+const titleOf=it=>{const t=it['title_'+lang]||it.title||'';return ANUAL&&/santa|pap[aá]i? noel|reno|navid|elfo|duende/i.test(t)?'':t;};
 /* Dos videos: mientras uno se ve, el siguiente ya se carga, y el cambio cae justo al empezar cada nombre. */
 const video2=$('#yt-video2');let act=video,idle=video2;
 function showVid(el){video.classList.toggle('off',el!==video);video2.classList.toggle('off',el!==video2);}
@@ -193,7 +208,7 @@ function softSync(el,target,dur){
 }
 function syncLista(){
   if(paseOn&&PASE_VIDS.length)return;   // durante el pase a Santa mandan los videos del pase (paseVideo)
-  const list=mode==='musica'?LAP:mode==='nochebuena'?NB:items;   // en el quiz, Santa sigue de fondo
+  const list=mode==='musica'||(ANUAL&&mode!=='nochebuena')?LAP:mode==='nochebuena'?NB:items;   // en el quiz, Santa sigue de fondo
   if(!['lista','quiz','musica','nochebuena'].includes(mode)||!list.length)return;
   const pos=channelAt(list);
   if(pos.index!==current){
@@ -252,7 +267,7 @@ function captions(){
 (function capLoop(){captions();requestAnimationFrame(capLoop);})();
 
 /* ---------- Quiz, cuentos y solo música ---------- */
-const QUIZ=window.SANTA_QUIZ||[],STORIES=window.SANTA_STORIES||[],CARDS=window.SANTA_CHRISTMAS_CARDS||[];
+const QUIZ=(window.SANTA_QUIZ||[]).filter(sinNav),STORIES=window.SANTA_STORIES||[],CARDS=window.SANTA_CHRISTMAS_CARDS||[];
 const AUDIO_STORIES=(all.cuentosAudio||[]).filter(c=>c.src);
 const show=$('#yt-show');let showTimer=0,showAudio=null,actx=null;
 const SCENES={village:'aldea-luces.webp',cabin:'cabana-cuentos.webp',reindeer:'renos-establo.webp',correo:'santa-correo.webp',mirador:'santa-mirador.webp',bosque:'santa-bosque.webp'};
@@ -297,6 +312,7 @@ const speechBusy=()=>sayWait.size>0||sayQ.length>0;
 let corte=null,sayCorte=false;   // tanda en curso (ver «📺 Tandas»): mientras dura, solo habla la tanda
 let sayForce=false;   // 🌦 el clima pedido desde la consola habla aunque el presentador tenga el control
 function say(text,pitch=.95,quiz=false){
+  text=marca(text);
   if(((CONDUCTOR.on&&!CONDUCTOR.narra)||webLive||radioLive)&&!sayForce)return Promise.resolve();   // 🎛 el presentador tiene el control: habla él
   if(!soundOn||!narr||!text||(corte&&!sayCorte))return Promise.resolve();
   return new Promise(res=>{
@@ -396,7 +412,7 @@ function speakRecorded(text,rv,id,item,res){
   a.onplaying=()=>{if(kw&&!T)T=setInterval(()=>{const d=a.duration||rv.dur/1000;if(d)kw.paint(Math.floor(a.currentTime/d*kw.n));},90);};
   a.play().catch(fin);
 }
-function speakNow(text,pitch,item){text=habla(text);
+function speakNow(text,pitch,item){text=habla(marca(text));
   const rv=VOZ.get(vozKey(text));if(rv&&soundOn)return new Promise(res=>speakRecorded(text,rv,++sayId,item,res));
   return new Promise(res=>{
   const est=speakMs(text),id=++sayId;duckFor(Math.min(20,est/1000+.5));
@@ -449,7 +465,7 @@ const ANS=q=>Math.max(7000,vozMs(`¡La respuesta correcta es la A: ${q.answer}! 
 /* Entre partidas: animación corta de Sabelín (3 frases al azar). Cada 3 partidas, el «pase a Santa»; cada 5, el especial
    de 3 minutos; cada 10, el «Portal del mundo» antes de lo que toque. Si coinciden pase y especial, va el pase.
    Todo se calcula de antemano: cada bloque dura lo justo y el en vivo de Santa empieza siempre a su hora. */
-const PASE_CADA=3,PASE=285000,MUNDO_CADA=10,MUNDO=90000,SEG_CADA=5;
+const PASE_CADA=ANUAL?1e9:3,PASE=285000,MUNDO_CADA=ANUAL?1e9:10,MUNDO=90000,SEG_CADA=5;
 const CORTA=r=>HOSTS?.corta?HOSTS.corta(r,0).total:HOST;
 const SCHED=(()=>{const rounds=[];let t=0;const n=Math.floor(QUIZ.length/PER);
   for(let r=0;r<n;r++){const st=t,pase=r%PASE_CADA===PASE_CADA-1,world=r%MUNDO_CADA===MUNDO_CADA-1,seg=!pase&&r%SEG_CADA===SEG_CADA-1;
@@ -507,7 +523,7 @@ function renderBand(){
 /* Especial de la Academia Mágica (cada 5 partidas, en lugar de la animación de 3 minutos):
    biografías, culturas del mundo, obras literarias y cuentos cortos (segmentos-data.js).
    Orden al azar pero igual en todas las pantallas; no se repite ninguno hasta pasar por todos. */
-const SEGS=window.SANTA_SEGMENTS||[];
+const SEGS=(window.SANTA_SEGMENTS||[]).filter(sinNav);
 const SEG_T={bio:'📜 Biografía',cultura:'🌍 Culturas del mundo',obra:'📚 Obra literaria',cuento:'📖 Cuento corto'};
 const segOrder=(()=>{const r=rng(20261130),a=SEGS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
 function segIntro(s){return s.tipo==='bio'?`¡Llegó el especial de la Academia Mágica! Cada cinco partidas, Sabelín les cuenta algo distinto. Hoy conoceremos la vida de ${s.titulo}.`
@@ -837,8 +853,8 @@ function bibliaTick(){
    de Navidad página por página, luego el análisis (personajes, lugar, mensaje y valores) y un quiz de 10 preguntas del cuento.
    Va con el reloj, como el Quiz Bíblico: todas las pantallas ven lo mismo al mismo tiempo. La cinta muestra el ranking semanal
    del Quiz Niños (las partidas que los niños juegan en la web). */
-const NIN=window.ALDEA_QUIZ_NINOS||[],NMAT=window.ALDEA_MATERIAS_NINOS||{},NCU=window.ALDEA_CUENTOS_NAVIDAD||[],NIN_INTRO=16000;
-const NIN_BG=['assets/aldea-hero.webp','assets/aldea-luces.webp','assets/santa-bosque.webp','assets/cabana-cuentos.webp','assets/renos-establo.webp','assets/santa-mirador.webp','assets/santa-correo.webp',...Array.from({length:10},(_,i)=>`assets/navidad/diseno-${String(i+1).padStart(2,'0')}.webp`)];
+const NIN=(window.ALDEA_QUIZ_NINOS||[]).filter(sinNav),NMAT=window.ALDEA_MATERIAS_NINOS||{},NCU=ANUAL?[]:window.ALDEA_CUENTOS_NAVIDAD||[],NIN_INTRO=16000;
+const NIN_BG=ANUAL&&AN.fondos?.length?AN.fondos:['assets/aldea-hero.webp','assets/aldea-luces.webp','assets/santa-bosque.webp','assets/cabana-cuentos.webp','assets/renos-establo.webp','assets/santa-mirador.webp','assets/santa-correo.webp',...Array.from({length:10},(_,i)=>`assets/navidad/diseno-${String(i+1).padStart(2,'0')}.webp`)];
 const NIN_ICO={mat:'➕',cyt:'🔬',arte:'🎨',rel:'🙏',com:'📚',ing:'🔠',ps:'🌎',rm:'🧮',rv:'🔤'};
 const ninOrder=(()=>{const r=rng(20261206),a=NIN.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   for(let i=1;i<a.length;i++)if(NIN[a[i]].category===NIN[a[i-1]].category){const j=a.findIndex((x,k)=>k>i&&NIN[x].category!==NIN[a[i-1]].category);if(j>0)[a[i],a[j]]=[a[j],a[i]];}   // nunca dos seguidas de la misma materia
@@ -1058,9 +1074,9 @@ function audioStory(a){
    Entre turno y turno se cuentan los cuentos clásicos (cuentos-mundo-data.js), también por reloj.
    Solo llegan nombre, lugar, edad, cuento y elección (nunca fotos). */
 /* Imágenes de los cuentos: un número N es assets/navidad/diseno-NN.webp; si falta, se elige una por página. */
-const cimg=(c,i)=>{if(typeof c.img==='string'&&i===0)return c.img;const l=Array.isArray(c.img)?c.img:[];let x=l[Math.min(i,l.length-1)];if(x===undefined)x=1+((c.titulo.length*7+i*5)%25);return 'assets/'+(typeof x==='number'?`navidad/diseno-${String(x).padStart(2,'0')}.webp`:x);};
+const cimg=(c,i)=>{if(ANUAL&&PORT.has(slugT(c.titulo)))return `assets/portadas-cuentos/${slugT(c.titulo)}.jpg`;if(typeof c.img==='string'&&i===0)return c.img;const l=Array.isArray(c.img)?c.img:[];let x=l[Math.min(i,l.length-1)];if(x===undefined)x=1+((c.titulo.length*7+i*5)%25);return 'assets/'+(typeof x==='number'?`navidad/diseno-${String(x).padStart(2,'0')}.webp`:x);};
 // Primero los 12 cuentos del Quiz Niños y luego los de Cuentos del mundo (sin repetir títulos)
-const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titulo,autor,img,paginas})=>({titulo,autor,img,paginas})),...(window.CUENTOS_MUNDO||[])]){const k=String(c.titulo).toLowerCase();if(!c.paginas?.length||seen.has(k))continue;seen.add(k);out.push(c);}return out;})(),MINE=Number(params.get('mio'))||0;
+const CMUNDO=(()=>{const seen=new Set(),out=[];for(const c of [...NCU.map(({titulo,autor,img,paginas})=>({titulo,autor,img,paginas})),...(window.CUENTOS_MUNDO||[])]){const k=String(c.titulo).toLowerCase();if(!c.paginas?.length||seen.has(k))continue;if(ANUAL&&(!sinNav(c.titulo+' '+c.autor+' '+c.paginas.join(' '))||!PORT.has(slugT(c.titulo))))continue;seen.add(k);out.push(c);}return out;})(),MINE=Number(params.get('mio'))||0;
 let kidRows=[],kidTotal=0,mOff=0,mPollT=0,mWatch=false,mKey='',mBusy=false;
 const mNow=()=>Date.now()+mOff;
 const KID_INTRO=20000,KID_END=13000;
@@ -2110,11 +2126,11 @@ function renderMode(key){
 function texts(){
   const T=STR[lang],x=X[lang];
   document.documentElement.lang=lang==='pt'?'pt-BR':lang;
-  $('#yt-live').textContent=T.live;$('#yt-tag').textContent=T.live;$('#yt-from').textContent=x.from;
+  $('#yt-live').textContent=T.live;$('#yt-tag').textContent=T.live;$('#yt-from').textContent=ANUAL?'CUBAS TV · EN VIVO':x.from;
   $('#yt-lh').textContent=x.h;$('#yt-lm').textContent=x.m;$('#yt-ls').textContent=x.s;
   $('#yt-hora-label').textContent=x.hora;$('#yt-recent-label').textContent=x.recent;
   $('#yt-kicker').textContent=T.kickerLista;$('#yt-ep-kicker').textContent=x.ep;$('#yt-start').textContent=x.start;
-  if(mode==='lista'&&items.length)$('#yt-title').textContent=titleOf(channelAt(items).item);
+  if(mode==='lista'&&items.length&&!ANUAL)$('#yt-title').textContent=titleOf(channelAt(items).item);
   if(isEp())$('#yt-ep-title').textContent=ep['titulo_'+lang]||ep.titulo||'';
   if(bgLoaded>=0)$('#yt-music').textContent=`${x.playing} ${seq[bgI].title}`;
   refreshTicker(true);tick();
@@ -2123,6 +2139,7 @@ function texts(){
 const POLO={es:'Polo Norte',en:'North Pole',pt:'Polo Norte'};
 const poloFmt=(()=>{try{return new Intl.DateTimeFormat('es',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});}catch{return null;}})();
 function tick(){
+  if(ANUAL){tickAnual();return;}
   const T=STR[lang],d=countdown(),now=new Date(),polo=poloFmt?poloFmt.format(now):'';
   $('#yt-faltan').textContent=d.xmas?'':T.faltan;
   $('#yt-days').textContent=d.xmas?T.xmas:T.days(d.days);
@@ -2137,19 +2154,50 @@ function tick(){
   big.querySelector('.yt-big-time').textContent=`${p2(d.h)}:${p2(d.m)}:${p2(d.s)}`;big.querySelector('em').textContent=`🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
   $('#yt-mini').textContent=`🎄 ${d.xmas?T.xmas:T.days(d.days)} · ${p2(d.h)}:${p2(d.m)}:${p2(d.s)}   🕒 ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
 }
+const limaFmt=(()=>{try{return new Intl.DateTimeFormat('es',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});}catch{return null;}})();
+function tickAnual(){
+  const T=STR[lang],now=new Date(),hms=`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`,lima=limaFmt?limaFmt.format(now):hms;
+  $('#yt-faltan').textContent='';$('#yt-days').textContent='CUBAS TV';
+  $('#yt-h').textContent=p2(now.getHours());$('#yt-m').textContent=p2(now.getMinutes());$('#yt-s').textContent=p2(now.getSeconds());
+  $('#yt-clock').textContent=hms;
+  const date=now.toLocaleDateString(T.loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#yt-date').textContent=date.charAt(0).toLocaleUpperCase(T.loc)+date.slice(1);
+  const pl=$('#yt-polo');if(pl)pl.textContent=`🇵🇪 Lima ${lima}`;
+  const rd=$('#yt-read');if(rd)rd.textContent='📺 CUBAS TV · en vivo todos los días';
+  let big=$('#yt-big');if(!big){big=document.createElement('div');big.id='yt-big';big.className='yt-big';big.innerHTML='<span class="yt-big-ico">📺</span><b></b><i></i><span class="yt-big-time"></span><em></em>';stage.append(big);}
+  big.querySelector('.yt-big-ico').textContent='📺';big.querySelector('b').textContent=lima.slice(0,5);big.querySelector('i').textContent='Hora de Perú';
+  big.querySelector('.yt-big-time').textContent='';big.querySelector('em').textContent=`🕒 ${hms}`;
+  $('#yt-mini').textContent=`📺 CUBAS TV · 🇵🇪 ${lima}   🕒 ${hms}`;
+}
+setInterval(()=>{try{const P=window.ALDEA_PROGRAMA;if(!P||!progData)return;try{localStorage.setItem('cubastv-epoca',progData.epoca||'');}catch{}
+  const e=P.epoca(progData);if((e==='anual')!==ANUAL){const k='cubastv-recarga',t=+sessionStorage.getItem(k)||0;if(Date.now()-t>120000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch{}},60000);
 const move=$('#yt-move');let pending=null;
 /* 📺 Cinta única: si desde el panel llegan nombres o frases (últimas 6 horas), salen aquí con publicidad del canal entre ellos;
    si no llega nada, la cinta lleva la programación y la publicidad de CUBAS TV. */
 const TK_SEP='<i class="tk-sep">✦</i>';
 const CANAL_PROMO=['📺 Estás viendo CUBAS TV · La aldea mágica, en vivo todos los días','🔔 Suscríbete y activa la campanita para no perderte ningún en vivo',
   '🤝 Comparte La aldea mágica con tus amigos y familiares: juntos seamos más','📜 Escribe tu nombre en la web y Santa lo lee en vivo','🎁 Pide tu video personalizado de Santa en la web de La aldea mágica'];
+const CANAL_PROMO_ANUAL=['📺 Estás viendo CUBAS TV, en vivo todos los días','🔔 Suscríbete y activa la campanita para no perderte ningún en vivo',
+  '🤝 Comparte CUBAS TV con tus amigos y familiares: juntos seamos más','✝️ El Poder de la Fe: la Biblia de Génesis a Apocalipsis, muy pronto en CUBAS TV',
+  '🎵 Escucha CUBASTV Music y la radio en vivo desde la web','💬 Escríbenos en el chat: te saludamos en vivo'];
+const ANUAL_TK={
+  quiz:['🎯 Academia de genios en vivo: cultura general para toda la familia','✍️ Escribe A, B o C en el chat','🏆 Al final de cada partida, escribe cuántas acertaste de 10'],
+  ninos:['🧒 Quiz Niños en vivo: preguntas fáciles de primaria · ¡gratis!','✍️ Escribe A, B o C en el chat','📚 Aprender en familia es el mejor plan'],
+  biblia:['📖 Quiz Bíblico en vivo: preguntas de la Biblia con su cita','✍️ Escribe A, B o C en el chat','🤝 Comparte el en vivo con tu familia y tu iglesia'],
+  mundo:['🌍 Cuentos del mundo: cuentos clásicos, fábulas y leyendas narrados','💬 Cuéntanos en el chat qué cuento quieres escuchar','📖 Cada cuento termina con su mensaje'],
+  musica:['🎵 Música · Paisajes: música instrumental con paisajes de todo el mundo','💬 Pide tu canción o tu saludo en el chat','📻 La radio de CUBAS TV también suena en la web'],
+  reyes:['👑 Los Reyes Magos de Oriente: Melchor, Gaspar y Baltasar en vivo hasta el 6 de enero','✍️ Escribe tu nombre en el chat y los Reyes lo leen','⭐ Siguiendo la estrella, de Oriente a Belén','🤝 Comparte CUBAS TV con tus amigos y familiares: juntos seamos más'],
+  colores:['🎨 Taller en vivo: pintamos, dibujamos y jugamos','🖍️ Descarga los libros para colorear en la web']
+};
 let tkSaved=false;
 const svRecent=()=>savedRows.filter(r=>!r.creado||Date.now()-Date.parse(r.creado)<6*3600e3);
 const svHtml=r=>r.tipo==='gracias'?`<span class="tk-thanks">💝 ${esc(r.texto)}</span>`:r.tipo==='frase'?`<span class="tk-phrase">💬 ${esc(r.texto)}</span>`
   :`<span class="tk-name">✨ ${esc(r.texto)}${r.lugar?` <small>📍 ${esc(r.lugar)}</small>`:''}</span>`;
-function tickerText(){const nw=tkNames.filter(r=>Date.now()-r.t<15*60e3);const sv=paseOn?[]:[...nw,...svRecent()];let k0=Math.floor(Date.now()/60000);const promo=()=>`<span class="tk-promo">${esc(CANAL_PROMO[k0++%CANAL_PROMO.length])}</span>`;
+function tickerText(){const nw=tkNames.filter(r=>Date.now()-r.t<15*60e3);const sv=paseOn?[]:[...nw,...svRecent()];let k0=Math.floor(Date.now()/60000);const CP=ANUAL?CANAL_PROMO_ANUAL:CANAL_PROMO;const promo=()=>`<span class="tk-promo">${esc(CP[k0++%CP.length])}</span>`;
   tkSaved=sv.length>0;
   if(tkSaved){const out=[];sv.slice(0,24).forEach((r,i)=>{out.push(svHtml(r));if(i%3===2)out.push(promo());});out.push(promo());return out.join(TK_SEP)+TK_SEP;}
+  if(ANUAL){const pg=progTicker(),t=SERIES[mode]?serTicker():(ANUAL_TK[mode]||ANUAL_TK.musica).join('     ✦     ');
+    return [pg,t].filter(Boolean).map(x=>esc(marca(x)).split('     ✦     ').join(TK_SEP)).join(TK_SEP)+TK_SEP+promo()+TK_SEP+promo()+TK_SEP;}
   const k=kidTicker(),t=tickerBase(),pg=progTicker(),rc=Date.now()<Date.UTC(2026,11,24,9,30,0)?'🛷 24 DE DICIEMBRE, 4:30 AM (hora de Perú): INICIO DE TRANSMISIÓN EN VIVO · Seguimiento en tiempo real del recorrido de Santa, país por país':'';
   return [pg,rc,...k,t].filter(Boolean).map(x=>esc(x).split('     ✦     ').join(TK_SEP)).join(TK_SEP)+TK_SEP+promo()+TK_SEP+promo()+TK_SEP;}
 function tickerBase(){if(SERIES[mode])return serTicker();if(mode==='mundo')return ['🌍 Cuentos del mundo: cuentos clásicos de Navidad y los cuentos que crean los niños','📡 Crea tu cuento con tu nombre en la web y toca «Transmitir mi cuento en el en vivo»','⏳ Tu cuento entra en la fila y sale en todas las pantallas a la vez','🤝 ¡Comparte La aldea mágica con tus amigos y familiares y juntos seamos más!'].join('     ✦     ');
@@ -2262,14 +2310,14 @@ setInterval(()=>{
 },500);
 /* Marca arriba a la izquierda: se despliega un rato y se esconde para no tapar el paisaje; alterna con CUBAS TV. */
 (()=>{const b=document.querySelector('.yt-brand');if(!b)return;
-  const marcas=[['','La aldea mágica',11000],['tv','<img src="assets/marca/cubastv.svg" alt="CUBAS TV">',9000]];let k=0;
+  const marcas=ANUAL?[['tv','<img src="assets/marca/cubastv.svg" alt="CUBAS TV">',11000]]:[['','La aldea mágica',11000],['tv','<img src="assets/marca/cubastv.svg" alt="CUBAS TV">',9000]];let k=0;
   const paso=()=>{const [cls,html,ms]=marcas[k++%marcas.length];b.className='yt-brand'+(cls?' '+cls:'');b.innerHTML=html;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
     setTimeout(()=>{b.classList.remove('on');setTimeout(paso,22000);},ms);};
   paso();
   window.__marcaTV=()=>{b.className='yt-brand tv';b.innerHTML='<img src="assets/marca/cubastv.svg" alt="CUBAS TV">';requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));setTimeout(()=>{if(b.classList.contains('tv'))b.classList.remove('on');},7000);};})();
 /* ⚡ Disparo rápido de la consola: cortina, campanas, identificación CUBAS TV y cierre (la música baja mientras suenan) */
-const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.mp3',voz:'Estás viendo CUBAS TV. La aldea mágica.'},cierre:{f:'cierre.mp3',voz:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!'},
+const DISPAROS={cortina:{f:'cortina.mp3'},campanas:{f:'campanas.mp3'},id:{f:'id.mp3',voz:ANUAL?'Estás viendo CUBAS TV.':'Estás viendo CUBAS TV. La aldea mágica.'},cierre:{f:'cierre.mp3',voz:'Gracias por acompañarnos en CUBAS TV. ¡Nos vemos en la próxima emisión!'},
   aplausos:{f:'aplausos.mp3'},transicion:{f:'transicion.mp3'},separador:{f:'separador.mp3'},aviso:{f:'aviso.mp3'},
   hora:{f:'hora.mp3',voz:()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
     const H=+p.find(x=>x.type==='hour').value%24,M=+p.find(x=>x.type==='minute').value,d=hDicha(H,M,true);return `En CUBAS TV ${d.art==="la"?"es":"son"} ${d.art} ${d.txt}, hora de Perú.`;}}};
@@ -2649,7 +2697,7 @@ function startFx(){
   const mote=(y)=>({x:R()*Wd,y:y??Ht+20,r:1.5+R()*3.5,vy:.35+R()*.8,ph:R()*6.3,a:0,life:0,max:400+R()*500,hue:R()<.7?'255,214,92':'255,240,200'});
   let flakes=[],motes=[],sparks=[],kind='',t=0;
   function setKind(k){if(k===kind)return;kind=k;
-    const nf=k==='story'?110:k==='quiz'?35:60,nm=k==='quiz'?45:k==='story'?14:20;
+    const nf=ANUAL?0:k==='story'?110:k==='quiz'?35:60,nm=k==='quiz'?45:k==='story'?14:20;
     flakes=Array.from({length:nf},()=>flake(R()*Ht));motes=Array.from({length:nm},()=>mote(R()*Ht));sparks=[];}
   function star(x,y,s,a){g.globalAlpha=a;g.beginPath();for(let i=0;i<8;i++){const rr=i%2?s*.28:s,an=i*Math.PI/4-Math.PI/2;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}g.closePath();g.fill();}
   function frame(){
