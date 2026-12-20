@@ -111,7 +111,7 @@ function useSeq(name,list){
 }
 function storyTitleNow(){
   if(mode==='mundo'){const P=mundoPos(mNow());return P.cl&&P.part!=='corte'?CMUNDO[P.cl.i].titulo:'';}
-  if(mode==='ninos'&&NCU.length){const P=ninPos(Date.now());return /^(cintro|page|ana|cqi|cq)$/.test(P.type)?NCU[P.c].titulo:'';}
+  if(mode==='ninos'&&NCU.length){const P=ninPos(qNow());return /^(cintro|page|ana|cqi|cq)$/.test(P.type)?NCU[P.c].titulo:'';}
   return '';
 }
 setInterval(()=>{
@@ -430,6 +430,8 @@ window.speechSynthesis?.getVoices?.();
 /* Partidas: 60 s de presentador y luego 10 preguntas. Cada pregunta dura lo que necesita:
    lectura (según sus palabras) + 8 s para responder + respuesta y explicación (según sus palabras).
    El calendario es igual en todas las pantallas: todos ven la misma pregunta en el mismo segundo. */
+/* Reloj de los quiz: igual a la hora real, salvo en el Estudio de grabación, que lo corre para empezar justo en una partida. */
+let QOFF=0;const qNow=()=>Date.now()+QOFF;
 const HOSTS=window.SANTA_QUIZ_HOST||null,PER=10,HOST=HOSTS?.duracion||60000,THINK=8000;
 const wc=x=>String(x||'').split(/\s+/).filter(Boolean).length;
 const READ=q=>Math.max(5,(wc(q.question)+wc([q.answer,...q.wrong].join(' '))+6)*.42+2.5)*1000;
@@ -457,7 +459,7 @@ function quizPos(now){
   return {host:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
 }
 let quizIdx=-1,quizQ=null,quizOpts=[],hostKey='',hostSaid=-1,adminPlan=null;
-function partidaDelDia(now,round){const d=new Date(now),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return round-quizPos(m).round+1;}
+function partidaDelDia(now,round){if(REC?.partida&&REC.base!=null)return (REC.partida-1)*REC.np+round-REC.base+1;const d=new Date(now),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return round-quizPos(m).round+1;}
 let champs=[],champSeen=new Set(),champPending=[],scoreWatch=false;
 let champT=null;
 function scoreRow(r,old){if(!r||champSeen.has(r.id))return;champSeen.add(r.id);champs.unshift(r);champs.length=Math.min(champs.length,8);if(old)return;
@@ -671,11 +673,11 @@ function worldTick(P,num){
   if(pos>=MUNDO-MUNDO_OUT&&pos<MUNDO-2000)once('out',()=>say('¿Qué hora es en tu país? Escríbelo en el chat. ¡Y ahora, atención, que Santa Claus tiene un anuncio especial!'));
 }
 /* Mientras el pase muestra a los Niños Buenos, el reloj del quiz sigue mandando (para volver a tiempo). */
-setInterval(()=>{if(!paseOn)return;const now=Date.now(),P=pasePos(now);if(P.host&&P.pase)paseTick(P,partidaDelDia(now,P.round));else{paseOn=false;const tag=$('#ys-pase-tag');if(tag)tag.hidden=true;route('quiz',undefined,true);}},250);
+setInterval(()=>{if(!paseOn)return;const now=qNow(),P=pasePos(now);if(P.host&&P.pase)paseTick(P,partidaDelDia(now,P.round));else{paseOn=false;const tag=$('#ys-pase-tag');if(tag)tag.hidden=true;route('quiz',undefined,true);}},250);
 function quizTick(){
   if(!QUIZ.length||!SCHED.rounds.length)return;
   startElfWatch();startScoreWatch();renderBand();
-  const now=Date.now(),L=Y[lang];let P=pasePos(now);const num=partidaDelDia(now,P.round);
+  const now=qNow(),L=Y[lang];let P=pasePos(now);const num=partidaDelDia(now,P.round);
   if(P.host&&P.pase){paseTick(P,num);return;}   // cada 3 partidas: pase a Santa con los Niños Buenos (el portal va dentro)
   if(P.host&&P.world){if(P.pos<MUNDO){worldTick(P,num);return;}worldClose();P={...P,pos:P.pos-MUNDO,h:P.h-MUNDO};}   // cada 10: Portal del mundo
   if(P.host&&HOSTS&&SEGS.length&&P.seg){segTick(P,num);return;}   // cada 5 partidas: especial de 3 minutos
@@ -745,7 +747,7 @@ function bibPos(now){
   let qn=r.qs.findIndex(x=>p>=x.s&&p<x.s+x.d);if(qn<0)qn=PER-1;const x=r.qs[qn];
   return {intro:false,round,qn,t:p-x.s,show:x.show,k:lo*PER+qn};
 }
-const bibNum=(now,round)=>{const d=new Date(now);return round-bibPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).round+1;};
+const bibNum=(now,round)=>{if(REC?.partida&&REC.base!=null)return (REC.partida-1)*REC.np+round-REC.base+1;const d=new Date(now);return round-bibPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).round+1;};
 const BIB_FRASES=['¡Bienvenidos al Quiz Bíblico! Preguntas de la Biblia hebrea, de Génesis a Malaquías.',
   'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
   'Al final de la partida, escribe en los comentarios cuántas acertaste de diez.',
@@ -798,7 +800,7 @@ function bibliaTick(){
   if(!BIB.length)return;
   if(!show.querySelector('.ys-biblia')){bibIdx=-1;bibKey='';
     show.innerHTML=`<div class="ys-biblia"><div class="ys-bib-bgs"></div><div class="ys-bib-veil"></div><div class="ys-bib-brand"><span aria-hidden="true">📖</span><b>QUIZ BÍBLICO</b><small>Biblia hebrea · de Génesis a Malaquías</small></div><div class="ys-bib-box"></div></div>`;}
-  const now=Date.now(),P=bibPos(now),num=bibNum(now,P.round),L=Y[lang],box=show.querySelector('.ys-bib-box');
+  const now=qNow(),P=bibPos(now),num=bibNum(now,P.round),L=Y[lang],box=show.querySelector('.ys-bib-box');
   if(P.intro){
     const key='i'+P.round;
     if(bibKey!==key){bibKey=key;bibIdx=-1;bibSaid=-1;bibBg(P.round%40+1);
@@ -870,7 +872,7 @@ function ninPos(now){
   while(lo<hi){const m=(lo+hi+1)>>1;if(S[m].s<=p)lo=m;else hi=m-1;}
   const x=S[lo];return {...x,i:lo,cyc,t:p-x.s,key:cyc+':'+lo,gr:cyc*NSCHED.rounds+x.round};
 }
-const ninNum=(now,gr)=>{const d=new Date(now);return gr-ninPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).gr+1;};
+const ninNum=(now,gr)=>{if(REC?.partida&&REC.base!=null)return (REC.partida-1)*REC.np+gr-REC.base+1;const d=new Date(now);return gr-ninPos(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()).gr+1;};
 const NIN_FRASES=['¡Bienvenidos al Quiz Niños! Preguntas fáciles de primaria para jugar en familia.',
   'Escribe A, B o C en el chat antes de que termine el tiempo. ¡Cuenta tus aciertos!',
   'Hay preguntas de matemática, ciencia, arte, religión, comunicación, inglés, personal social y razonamiento.',
@@ -905,7 +907,7 @@ function ninosTick(){
   if(!show.querySelector('.ys-ninos')){ninKey='';
     show.innerHTML=`<div class="ys-biblia ys-ninos"><div class="ys-bib-bgs"></div><div class="ys-bib-veil"></div><div class="ys-bib-brand"><span aria-hidden="true">🧒</span><b>QUIZ NIÑOS</b><small>Primaria · 9 materias · ¡Gratis para todos!</small></div><div class="ys-bib-box"></div></div>`;}
   ninRankLoad();
-  const now=Date.now(),P=ninPos(now),num=ninNum(now,P.gr),L=Y[lang],box=show.querySelector('.ys-bib-box'),cu=NCU[P.c];
+  const now=qNow(),P=ninPos(now),num=ninNum(now,P.gr),L=Y[lang],box=show.querySelector('.ys-bib-box'),cu=NCU[P.c];
   const fresh=ninKey!==P.key;if(fresh){ninKey=P.key;ninSaid=-1;}
   if(P.type==='intro'){
     if(fresh){ninBg(NIN_BG[P.gr%NIN_BG.length]);
@@ -2579,12 +2581,27 @@ setInterval(tick,1000);setInterval(syncLista,250);
 setInterval(()=>refreshTicker(),60000);
 texts();
 /* 🎬 Estudio de grabación: listas para elegir, duración y «empezar desde el inicio». */
+/* Partidas para grabar (videos de 8 a 12 min): bloques de N partidas seguidas sin pase a Santa, Portal ni cuento en medio.
+   Cada bloque da {n: número de video, a: inicio dentro del ciclo, d: duración}. */
+function recPartidas(modo,N){
+  const out=[];N=Math.max(1,Math.min(4,N||2));
+  if(modo==='quiz'){const R=SCHED.rounds;for(let r=0;r+N<=R.length&&out.length<300;r++){if(r%PASE_CADA!==0)continue;let ok=true;
+      for(let k=r;k<r+N;k++){const x=R[k];if(x.pase||x.world||x.seg)ok=false;}if(!ok)continue;const end=r+N<R.length?R[r+N].s:SCHED.total;out.push({a:R[r].s,d:end-R[r].s});}}
+  else if(modo==='biblia'){const R=BSCHED.rounds;for(let r=0;r+N<=R.length&&out.length<300;r+=N){const end=r+N<R.length?R[r+N].s:BSCHED.total;out.push({a:R[r].s,d:end-R[r].s});}}
+  else if(modo==='ninos'){const S=NSCHED.seg;for(let r=0;r+N<=NSCHED.rounds&&out.length<300;r+=3){if(N>3)break;
+      const first=S.find(x=>x.round===r&&x.type==='intro'),qs=S.filter(x=>x.type==='q'&&x.round>=r&&x.round<r+N),last=qs[qs.length-1];
+      if(first&&last)out.push({a:first.s,d:last.s+last.d-first.s});}}
+  return out.map((x,i)=>({...x,n:i+1}));
+}
+const QTOTAL=m=>m==='quiz'?SCHED.total:m==='biblia'?BSCHED.total:NSCHED.total;
 function recCuento(){const k=kwNorm(REC.cuento);return CL_TL.find(c=>kwNorm(CMUNDO[c.i].titulo)===k)||null;}
 if(REC){
   REC.t0=mNow();
-  REC.durMs=()=>{if(REC.cuento)return recCuento()?.dur||0;if(REC.ep&&SERIES[REC.modo])return serItem(REC.modo,REC.ep-1,'estreno')?.dur||0;return REC.min*60000;};
-  REC.restart=()=>{REC.t0=mNow();sched=null;mKey='';serPK='';serKey='';hush();$('#yt-tap')?.remove();enableSound();route(REC.modo);};
+  REC.durMs=()=>{if(REC.partida){const b=recPartidas(REC.modo,REC.np)[REC.partida-1];return b?b.d:0;}if(REC.cuento)return recCuento()?.dur||0;if(REC.ep&&SERIES[REC.modo])return serItem(REC.modo,REC.ep-1,'estreno')?.dur||0;return REC.min*60000;};
+  const recSync=()=>{if(!REC.partida)return;const b=recPartidas(REC.modo,REC.np)[REC.partida-1];if(b){const T=QTOTAL(REC.modo),c=Math.floor(Date.now()/T);QOFF=c*T+b.a-Date.now()+50;const n=qNow();REC.base=REC.modo==='quiz'?quizPos(n).round:REC.modo==='biblia'?bibPos(n).round:ninPos(n).gr;}};recSync();   // la vista previa ya muestra esa partida
+  REC.restart=()=>{REC.t0=mNow();recSync();sched=null;mKey='';serPK='';serKey='';hush();$('#yt-tap')?.remove();enableSound();route(REC.modo);};
   REC.init({cuentos:CL_TL.map(c=>({t:CMUNDO[c.i].titulo,d:c.dur})).sort((a,b)=>a.t.localeCompare(b.t,'es')),
+    partidas:Object.fromEntries(['quiz','biblia','ninos'].map(m=>[m,recPartidas(m,REC.np)])),
     eps:Object.fromEntries(Object.keys(SERIES).map(k=>[k,serEps(k).map((x,i)=>({n:i+1,t:`${x.o.titulo} · Ep. ${x.i+1}: ${x.ep.t}`,d:serItem(k,i,'estreno')?.dur||0}))]))});
 }
 /* Guiones para el Estudio de voz: todo lo que dice el narrador en Cuentos del mundo y en las series, en orden. */
