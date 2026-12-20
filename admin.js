@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const cfg=window.ALDEA_SUPABASE||{};
 const configured=/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(cfg.url||'')&&String(cfg.anonKey||'').length>20;
-const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const LIB='/vendor/supabase-js-2.45.4.js';
 const TYPES={1:'Combo 1 · video corto + 30 libros',2:'Paquete 2 · video 3 min',3:'Paquete 2 + 30 libros',4:'Paquete 3 · video 5 min',5:'Paquete 3 + 30 libros'};
 const ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PAGE=50;

@@ -20,7 +20,7 @@ import { CALL_SEQUENCE } from '../call-sequence.mjs';
 import { RadioFlujo as Flujo } from './flujo.mjs';
 
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
-  status, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', ...extra }
+  status, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra }
 });
 const xmlEscape = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
 const fromNumber = env => env.TWILIO_PHONE_NUMBER || env.TWILIO_FROM_NUMBER || '';
@@ -155,6 +155,20 @@ async function readJson(request, max) {
   try { return JSON.parse(t); } catch { return null; }
 }
 const SID = /^[A-Za-z0-9_-]{8,128}$/;
+/* 🔒 Firma de cada oyente: solo quien abrió la conexión con /escuchar puede completarla con /responder
+   (así nadie puede tocar la sesión del locutor, cuyo número es público). */
+async function firmaOyente(env, sesion) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('oyente|' + (env.RT_APP_TOKEN || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(String(sesion)));
+  return [...new Uint8Array(s)].slice(0, 24).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/* Sesión de la radio que está al aire ahora ('' si no hay). */
+async function sesionAlAire(env, url) {
+  const c = await supabaseCfg(env, url);
+  const r = await fetch(c.url + '/rest/v1/transmision?id=eq.1&select=radio_sesion,radio_hasta', { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key }, signal: AbortSignal.timeout(8000) });
+  const row = r.ok ? (await r.json())[0] : null;
+  return row?.radio_hasta && Date.parse(row.radio_hasta) > Date.now() ? String(row.radio_sesion || '') : '';
+}
 /* GET /api/radio/estado → ¿está la radio al aire? (lo usa CUBASTV Music, que no carga la base de datos de la aldea) */
 async function radioEstado(env, url) {
   const c = await supabaseCfg(env, url);
@@ -171,12 +185,7 @@ export class RadioFlujo extends Flujo {
   constructor(state, env) {
     super(state, env, {
       esLocutor: async (e, url, token) => !!await sbUser(e, url, token) && await sbIsLocutor(e, url, token),
-      sesionAlAire: async (e, url) => {
-        const c = await supabaseCfg(e, url);
-        const r = await fetch(c.url + '/rest/v1/transmision?id=eq.1&select=radio_sesion,radio_hasta', { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key }, signal: AbortSignal.timeout(8000) });
-        const row = r.ok ? (await r.json())[0] : null;
-        return row?.radio_hasta && Date.parse(row.radio_hasta) > Date.now() ? row.radio_sesion : '';
-      }
+      sesionAlAire: (e, url) => sesionAlAire(e, url)
     });
   }
 }
@@ -232,14 +241,17 @@ export async function radioApi(request, env, url, path) {
     }
     if (path === '/api/radio/escuchar') {
       if (!SID.test(String(body.sesion || ''))) return [{ error: 'Datos no válidos.' }, 400];
+      // 🔒 Solo se puede escuchar la radio que está al aire ahora mismo.
+      if (String(body.sesion) !== await sesionAlAire(env, url)) return [{ error: 'La radio no está al aire en este momento.', reason: 'off' }, 404];
       const s = await rt(env, '/sessions/new');
       const names = body.video === true ? ['radio', 'video'] : ['radio'];
       const t = await rt(env, `/sessions/${s.sessionId}/tracks/new`, 'POST', { tracks: names.map(n => ({ location: 'remote', sessionId: body.sesion, trackName: n })) });
       if (!t.sessionDescription || t.tracks?.some(x => x.errorCode)) return [{ error: 'La radio no está al aire en este momento.', reason: 'off' }, 404];
-      return [{ sesion: s.sessionId, sdp: t.sessionDescription.sdp, tipo: t.sessionDescription.type }, 200];
+      return [{ sesion: s.sessionId, firma: await firmaOyente(env, s.sessionId), sdp: t.sessionDescription.sdp, tipo: t.sessionDescription.type }, 200];
     }
     if (path === '/api/radio/responder') {
-      if (!SID.test(String(body.sesion || '')) || typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0')) return [{ error: 'Datos no válidos.' }, 400];
+      if (!SID.test(String(body.sesion || '')) || typeof body.sdp !== 'string' || !body.sdp.startsWith('v=0') || body.sdp.length > 20000) return [{ error: 'Datos no válidos.' }, 400];
+      if (!await sameSecret(String(body.firma || ''), await firmaOyente(env, body.sesion))) return [{ error: 'Conexión no autorizada. Recarga la página.' }, 403];
       await rt(env, `/sessions/${body.sesion}/renegotiate`, 'PUT', { sessionDescription: { type: 'answer', sdp: body.sdp } });
       return [{ ok: true }, 200];
     }

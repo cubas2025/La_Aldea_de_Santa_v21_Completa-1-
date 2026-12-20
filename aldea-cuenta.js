@@ -65,7 +65,7 @@ function client(){
   if(!configured)return Promise.reject(new Error('El inicio de sesión aún no está conectado.'));
   if(!sbPromise)sbPromise=(window.ALDEA_DB?.client?window.ALDEA_DB.client():Promise.resolve()).then(()=>{
     const sb=window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:STORAGE_KEY,autoRefreshToken:true,detectSessionInUrl:true}});
-    sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')setTimeout(refresh,0);});
+    sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED')setTimeout(refresh,0);if(event==='SIGNED_IN')try{navigator.storage?.persist?.();}catch{}});   // que el navegador no borre la sesión
     return sb;
   }).catch(err=>{sbPromise=null;throw err;});
   return sbPromise;
@@ -79,7 +79,7 @@ async function refresh(){
   const who=(u.email||'').toLowerCase()||(u.phone?'+'+String(u.phone).replace(/\D/g,''):'');
   if(error||!data){setState({email:who,creado:u.created_at,admin:false,vence:null,offset:0});return;}
   let loc=!!data.admin;if(!loc){try{const r=await sb.rpc('es_locutor');loc=r.data===true;}catch{}}   // 🎙 locutor: Pase Mágico de regalo
-  setState({locutor:loc,email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
+  setState({locutor:loc,email:data.email||who,creado:data.creado||u.created_at,admin:!!data.admin,regalo:!!data.regalo,vence:data.vence||null,destello:data.destello||null,gratis:data.gratis||{},pack:!!data.pack_colorear,bloqueado:!!data.bloqueado,offset:data.ahora?Date.parse(data.ahora)-Date.now():0});
 }
 /* Gasta una descarga en el servidor. tipo: video | colorear | cuento. reto: ganó el quiz (solo videos). */
 async function useDownload(tipo,reto=false){
@@ -130,6 +130,7 @@ function destelloHtml(){
 }
 function statusHtml(){
   if(isAdmin())return `<p class="ac-status ac-ok">👑 <strong>Creador</strong>: acceso total, sin vencimiento.</p>`;
+  if(st.regalo&&hasPass())return `<p class="ac-status ac-ok">🎁 <strong>Pase Mágico de regalo · de por vida</strong>: acceso total, sin vencimiento.</p>`;
   if(hasPass())return `<p class="ac-status ac-ok">✨ <strong>Pase Mágico activo</strong> hasta el ${esc(dateFmt(st.vence))}.</p>`;
   const free=`${packColorear()?'<p class="ac-status ac-ok">🖍️ <strong>Pack de los 30 libros para colorear</strong>: descárgalos cuando quieras.</p>':''}<p class="fine">Gratis con tu cuenta: libro para colorear ${packColorear()?'✓ incluido en tu pack':freeCredits('colorear')?'✓ disponible':'(ya usado)'} · cuento ${freeCredits('cuento')?'✓ disponible':'(ya usado)'}.</p>`;
   if(destelloActive())return destelloHtml()+free;
@@ -158,7 +159,7 @@ function sendFormHtml(){
 }
 function panelHtml(){
   if(!configured)return '<p class="fine">El inicio de sesión con correo se activará pronto.</p>';
-  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}${st.locutor?'<p class="ac-status ac-ok">🎙 <strong>Locutor de CUBAS TV</strong>: puedes transmitir la radio desde la consola.</p><p><a class="button gold small" href="consola.html" target="_blank" rel="noopener">🎙 Abrir la consola de locutor</a></p>':''}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
+  if(st.email)return `<p class="ac-who">Entraste como <strong>${esc(st.email)}</strong></p>${statusHtml()}${st.locutor?'<p class="ac-status ac-ok">🎙 <strong>Locutor de CUBAS TV</strong>: puedes transmitir la radio desde la consola.</p><p class="ac-loc-links"><a class="button gold small" href="locutor.html">📱 Transmitir desde el celular</a> <a class="button outline small" href="consola.html" target="_blank" rel="noopener">💻 Consola (laptop)</a></p>':''}<div class="ac-actions">${hasPass()?'':'<button type="button" class="button gold" data-pagar="destello" data-ac-close>Pagar un pase</button>'}<button type="button" class="button outline small" data-ac-refresh>¿Ya pagaste? Actualizar</button><button type="button" class="button outline small" data-ac-logout>Salir</button></div><p class="fine" data-ac-msg role="status"></p>`;
   if(codeSent){
     const phone=isPhone(pendingEmail);
     const help=phone?'<p class="fine">El SMS puede tardar hasta un minuto.</p>':'<p class="fine">Revisa también la carpeta de spam o promociones. ¿Te llegó un botón «Confirmar» en vez de números? Ábrelo <strong>en este mismo celular o computadora</strong> y entrarás igual.</p>';
@@ -241,6 +242,8 @@ function applyLock(){
 }
 /* Ningún video o audio suena detrás del candado. */
 document.addEventListener('play',e=>{const s=e.target.closest?.('main > section.ac-locked');if(s)e.target.pause();},true);
+/* Un código canjeado en este dispositivo abre las páginas al momento (sin esperar 30 s). */
+window.addEventListener('aldea:access',()=>{headerButton();applyLock();});
 window.addEventListener('aldea:navigate',e=>{currentPage=e.detail?.page||'inicio';applyLock();if(st.email&&!hasPass()&&!FREE.has(currentPage))refresh().catch(()=>{});});
 
 /* ---------- La lista de los buenos: 1 video con nombre y 1 con foto sin pase ----------

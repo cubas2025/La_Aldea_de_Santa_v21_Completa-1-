@@ -6,7 +6,7 @@
    La librería de Supabase solo se descarga si hay URL y clave en supabase-config.js. */
 const cfg=window.ALDEA_SUPABASE||{};
 const configured=/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(cfg.url||'')&&String(cfg.anonKey||'').length>20;
-const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const LIB='/vendor/supabase-js-2.45.4.js';
 let clientPromise=null;
 function client(){
   if(!configured)return Promise.reject(new Error('Supabase aún no está conectado.'));
@@ -264,6 +264,14 @@ if(configured&&Array.isArray(window.SANTA_NAME_AUDIO)){
 /* Token de la cuenta con la que se inició sesión en la web (aldea-cuenta.js la guarda con la clave «aldea-cuenta»).
    Si no hay, sirve la sesión del creador (/admin). Lo usa la radio en vivo para comprobar que quien escucha tiene cuenta. */
 let userPromise=null;
+/* Un solo cliente por página para la sesión de la cuenta: si hubiera dos sobre la misma clave, los dos renovarían la sesión
+   con el mismo permiso, Supabase lo tomaría como robado y cerraría la sesión (y pediría correo y código otra vez).
+   Si la página tiene aldea-cuenta.js se usa el suyo; si no (consola, locutor, Music), uno que también la mantiene viva. */
+function cuentaClient(){
+  if(window.ALDEA_CUENTA?.sb)return window.ALDEA_CUENTA.sb().catch(()=>null).then(c=>c||soloCuenta());
+  return Promise.resolve(soloCuenta());}
+let soloC=null;
+function soloCuenta(){return soloC||(soloC=window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:'aldea-cuenta',autoRefreshToken:true,detectSessionInUrl:false}}));}
 /* 🎙 Locutor: el creador (sesión de /admin) o quien activó con su correo uno de los 10 Pases Mágicos de regalo
    (sesión de la web en este navegador). Devuelve el cliente con el que la consola transmite y lee los mensajes. */
 let locMemo=null;
@@ -273,7 +281,7 @@ async function locutorClient(){
   await client();
   let raw=null;try{raw=localStorage.getItem('aldea-cuenta');}catch{}
   if(!raw)throw new Error('Entra primero a la web con tu correo (botón «Entrar») en este navegador y vuelve a abrir la consola.');
-  if(!userPromise)userPromise=Promise.resolve(window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:'aldea-cuenta',autoRefreshToken:false,detectSessionInUrl:false}}));
+  if(!userPromise)userPromise=cuentaClient();
   const c=await userPromise;const s=(await c.auth.getSession()).data.session;
   if(!s)throw new Error('Tu sesión venció: entra otra vez a la web con tu correo y vuelve a abrir la consola.');
   const {data,error}=await c.rpc('es_locutor');
@@ -286,7 +294,7 @@ async function userToken(){
     await client();
     const has=k=>{try{return !!localStorage.getItem(k);}catch{return false;}};
     if(has('aldea-cuenta')){
-      if(!userPromise)userPromise=Promise.resolve(window.supabase.createClient(cfg.url.replace(/\/$/,''),cfg.anonKey,{auth:{persistSession:true,storageKey:'aldea-cuenta',autoRefreshToken:false,detectSessionInUrl:false}}));
+      if(!userPromise)userPromise=cuentaClient();
       const t=(await (await userPromise).auth.getSession()).data.session?.access_token;if(t)return t;}
     if(has('aldea-admin')){const t=(await (await adminClient()).auth.getSession()).data.session?.access_token;if(t)return t;}
   }catch{}

@@ -68,7 +68,15 @@ window.ALDEA_LIVE = {
     { src: 'assets/en-vivo/musica/north-workshop.mp3', title: 'North Workshop', gain: 0.8 },
     { src: 'assets/en-vivo/musica/the-winding-motif.mp3', title: 'The Winding Motif', gain: 1.0 },
     { src: 'assets/en-vivo/musica/village-christmas-lights-2.mp3', title: 'Village Christmas Lights · II', gain: 0.83 },
-    { src: 'assets/en-vivo/musica/musica-navidad.mp3', title: 'Música de Navidad', gain: 0.93 }
+    { src: 'assets/en-vivo/musica/musica-navidad.mp3', title: 'Música de Navidad', gain: 0.93 },
+    /* Tu música (creada por ti): Navidad y divertida. Los coros (con voz) suenan solo en Música · Laponia. */
+    { src: 'assets/en-vivo/musica/navidad/merry-highland-christmas.mp3', title: 'Merry Highland Christmas', gain: 0.76 },
+    { src: 'assets/en-vivo/musica/divertida/bombinsound-happy-funny-adventure-version-6-happy-place-631756.mp3', title: 'Happy Place · Aventura VI', gain: 0.62 },
+    { src: 'assets/en-vivo/musica/divertida/bombinsound-happy-funny-adventure-version-7-happy-place-631755.mp3', title: 'Happy Place · Aventura VII', gain: 0.61 },
+    { src: 'assets/en-vivo/musica/divertida/maksymmalko-funny-cartoon-music-532611.mp3', title: 'Funny Cartoon Music', gain: 0.97 },
+    { src: 'assets/en-vivo/musica/divertida/mfcc-funny-comedy-sneaky-music-620907.mp3', title: 'Comedy Sneaky', gain: 0.51 },
+    { src: 'assets/en-vivo/musica/divertida/mfcc-funny-funny-music-572631.mp3', title: 'Funny Funny Music', gain: 0.74 },
+    { src: 'assets/en-vivo/musica/divertida/ribhavagrawal-funny-african-tabla-230535.mp3', title: 'Funny African Tabla', gain: 0.78 }
   ],
   /* Cuentos en audio para transmitir (se eligen en «Contar cuento», en vertical y horizontal).
      Para agregar uno: guarda el audio en assets/cuentos-audio/ y añade una línea:
@@ -93,6 +101,16 @@ window.ALDEA_LIVE = {
   ],
   /* Música · Laponia: paisajes de Laponia para transmitir solo música (src horizontal, srcV vertical). Salen en orden aleatorio (igual para todos). */
   /* Música propia de «🎵 Música · Laponia» (solo suena en ese programa, en orden barajado igual para todos). */
+  /* Música de los programas de Terror (9 pm): misterio suave, creada por ti. */
+  misterioMusica: [
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-logo-version-creepy-and-simple-621413.mp3', title: 'Creepy & Simple · Logo', gain: 0.44 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-version-6-creepy-and-simple-621415.mp3', title: 'Creepy & Simple · VI', gain: 0.5 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-version-7-creepy-and-simple-621414.mp3', title: 'Creepy & Simple · VII', gain: 0.47 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-logo-version-cute-horror-619368.mp3', title: 'Cute Horror · Logo', gain: 0.39 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-4-cute-horror-619371.mp3', title: 'Cute Horror · IV', gain: 0.43 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-5-cute-horror-619370.mp3', title: 'Cute Horror · V', gain: 0.44 },
+    { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-6-cute-horror-619369.mp3', title: 'Cute Horror · VI', gain: 0.41 }
+  ],
   laponiaMusica: [
     { src: 'assets/en-vivo/laponia-musica/a-christmas-epiphany.mp3', title: "A Christmas Epiphany", gain: 0.6 },
     { src: 'assets/en-vivo/laponia-musica/a-fairy-tale-christmas-waltz.mp3', title: "A Fairy-Tale Christmas Waltz", gain: 0.62 },
@@ -129,6 +147,21 @@ window.ALDEA_LIVE = {
     { src: 'assets/en-vivo/laponia-musica/melodia-de-laponia-v.mp3', title: "Melodía de Laponia V", gain: 0.65 },
     { src: 'assets/en-vivo/laponia-musica/melodia-de-laponia-vi.mp3', title: "Melodía de Laponia VI", gain: 0.6 },
     { src: 'assets/en-vivo/laponia-musica/melodia-de-laponia-vii.mp3', title: "Melodía de Laponia VII", gain: 0.69 },
+    /* Tu música (creada por ti): coros navideños y Navidad */
+    { src: 'assets/en-vivo/musica/coros/adeste-fideles.mp3', title: 'Adeste Fideles', gain: 0.84, voz: true },
+    { src: 'assets/en-vivo/musica/coros/beside-the-fire.mp3', title: 'Beside the Fire', gain: 0.87, voz: true },
+    { src: 'assets/en-vivo/musica/coros/child-of-peace-1.mp3', title: 'Child of Peace · II', gain: 0.79, voz: true },
+    { src: 'assets/en-vivo/musica/coros/child-of-peace.mp3', title: 'Child of Peace', gain: 0.81, voz: true },
+    { src: 'assets/en-vivo/musica/coros/gloria-in-excelsis-deo.mp3', title: 'Gloria in Excelsis Deo', gain: 0.8, voz: true },
+    { src: 'assets/en-vivo/musica/coros/gloria-to-the-world.mp3', title: 'Gloria to the World', gain: 0.76, voz: true },
+    { src: 'assets/en-vivo/musica/coros/glory-to-jesus-born-this.mp3', title: 'Glory to Jesus, Born This', gain: 0.83, voz: true },
+    { src: 'assets/en-vivo/musica/coros/glory-to-the-newborn-king-1.mp3', title: 'Glory to the Newborn King · II', gain: 0.75, voz: true },
+    { src: 'assets/en-vivo/musica/coros/glory-to-the-newborn-king.mp3', title: 'Glory to the Newborn King', gain: 0.73, voz: true },
+    { src: 'assets/en-vivo/musica/coros/glory-to-the-newborn.mp3', title: 'Glory to the newborn', gain: 0.74, voz: true },
+    { src: 'assets/en-vivo/musica/coros/glory.mp3', title: 'Glory', gain: 0.81, voz: true },
+    { src: 'assets/en-vivo/musica/coros/held-in-light.mp3', title: 'Held in Light', gain: 0.76, voz: true },
+    { src: 'assets/en-vivo/musica/coros/warmth-in-the-snow.mp3', title: 'Warmth in the Snow', gain: 0.76, voz: true },
+    { src: 'assets/en-vivo/musica/navidad/merry-highland-christmas.mp3', title: 'Merry Highland Christmas', gain: 0.76 }
   ],
   laponia: [
     { src: 'assets/en-vivo/laponia/laponia-01-h.mp4', srcV: 'assets/en-vivo/laponia/laponia-01-v.mp4', duration: 26.9 },
