@@ -38,3 +38,8 @@ fotos para cuentos
 videos/efectos de audio
 # Originales ordenados (videos, musica, efectos, voces, libros, imagenes): no se publican en la web
 material
+
+# Instrucciones para Claude (no se publican)
+CLAUDE.md
+# Fuentes de los guiones de El Poder de la Fe (la web usa fe/*.json)
+fe/guiones
