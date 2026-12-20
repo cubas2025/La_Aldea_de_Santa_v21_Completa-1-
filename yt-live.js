@@ -24,7 +24,7 @@ const NAVRX=/santa|navid|nochebuena|duende|estelvia|polo norte|\brenos?\b|trineo
 const sinNav=x=>!ANUAL||!NAVRX.test(typeof x==='string'?x:JSON.stringify(x));
 const marca=t=>ANUAL&&typeof t==='string'?t.replace(/[Ll]a aldea mágica/g,'CUBAS TV').replace(/Genios de la Aldea/g,'Genios de CUBAS TV').replace(/[Ff]amilia de la aldea/g,'familia de CUBAS TV').replace(/Academia Mágica de Santa/g,'Academia CUBAS TV').replace(/Academia Mágica/g,'Academia CUBAS TV'):t;
 /* Fuera de Navidad, todo texto que aparezca en pantalla pasa por la marca CUBAS TV */
-if(ANUAL){const fix=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=marca(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}};
+if(ANUAL){const fix=root=>{if(!root||!root.nodeType)return;if(root.nodeType===3){const v=marca(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return;}const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=marca(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}};
   const go=()=>{const st=document.querySelector('.yt-stage')||document.body;fix(st);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target.parentNode||st);else m.addedNodes.forEach(x=>x.nodeType===3?fix(x.parentNode):x.nodeType===1&&fix(x));}}).observe(st,{subtree:true,childList:true,characterData:true});};
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();}
 const slugT=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ñ/g,'n').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
@@ -2186,6 +2186,7 @@ const ANUAL_TK={
   biblia:['📖 Quiz Bíblico en vivo: preguntas de la Biblia con su cita','✍️ Escribe A, B o C en el chat','🤝 Comparte el en vivo con tu familia y tu iglesia'],
   mundo:['🌍 Cuentos del mundo: cuentos clásicos, fábulas y leyendas narrados','💬 Cuéntanos en el chat qué cuento quieres escuchar','📖 Cada cuento termina con su mensaje'],
   musica:['🎵 Música · Paisajes: música instrumental con paisajes de todo el mundo','💬 Pide tu canción o tu saludo en el chat','📻 La radio de CUBAS TV también suena en la web'],
+  reyes:['👑 Los Reyes Magos de Oriente: Melchor, Gaspar y Baltasar en vivo hasta el 6 de enero','✍️ Escribe tu nombre en el chat y los Reyes lo leen','⭐ Siguiendo la estrella, de Oriente a Belén','🤝 Comparte CUBAS TV con tus amigos y familiares: juntos seamos más'],
   colores:['🎨 Taller en vivo: pintamos, dibujamos y jugamos','🖍️ Descarga los libros para colorear en la web']
 };
 let tkSaved=false;

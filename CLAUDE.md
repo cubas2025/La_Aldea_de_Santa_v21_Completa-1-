@@ -132,7 +132,7 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
   Los apócrifos y los libros esotéricos van solo de madrugada (1 a 3 am).
 
 ## 7b. Épocas del canal (Navidad / todo el año)
-- `programacion.js` decide la época por fecha: **Navidad del 15-11 al 25-12**, el resto del año **CUBAS TV** sin Santa (`PARRILLA_ANUAL`, temporadas especiales con `id`).
+- `programacion.js` decide la época por fecha: **Navidad del 15-11 al 25-12**, el resto del año **CUBAS TV** sin Santa (`PARRILLA_ANUAL`, temporadas especiales con `id`; Reyes Magos del 26-12 al 06-01).
 - Se puede forzar desde /admin (Programación → Época) o con `?epoca=anual|navidad`.
 - En «todo el año», `yt-live.js` (`ANUAL`) quita Santa, la Lista de los buenos, el portal, los cuentos y quiz navideños, cambia la marca a CUBAS TV y usa `temporadas-data.js` (música, fondos y portadas sin Navidad).
 - La lista de temporadas y dónde subir su contenido está en `TEMPORADAS.md` (carpetas `assets/temporadas/<id>/`).

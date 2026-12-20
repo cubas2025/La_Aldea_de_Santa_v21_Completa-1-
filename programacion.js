@@ -128,7 +128,7 @@ const PARRILLA_BASE={
    y ?epoca=anual o ?epoca=navidad en la dirección sirve para ver cómo se verá. */
 const NAVIDAD={desde:'11-15',hasta:'12-25'};
 /* Programas que solo existen en Navidad y a qué se cambian el resto del año */
-const SOLO_NAVIDAD={lista:'mundo',portal:'mundo',duende:'musica',nochebuena:'musica',regalos:'musica',reyes:'musica',tarjetas:'musica',fotos:'musica',cuentos:'mundo'};
+const SOLO_NAVIDAD={lista:'mundo',portal:'mundo',duende:'musica',nochebuena:'musica',regalos:'musica',tarjetas:'musica',fotos:'musica',cuentos:'mundo'};
 /* Nombres y frases para todo público (el resto del año) */
 const ANUAL_TXT={
   musica:{e:'🎵',t:'Música · Paisajes',d:'Música instrumental con paisajes de todo el mundo.'},
@@ -199,8 +199,23 @@ const PARRILLA_ANUAL={
      Las fechas que cambian cada año (Semana Santa, Día de la Madre, Día del Padre, Día del Niño) están puestas para 2027.
      El contenido de cada una va en assets/temporadas/<id>/ (ver TEMPORADAS.md). */
   temporadas:[
-    {id:'ano-nuevo',nombre:'Año nuevo, vida nueva',desde:'12-26',hasta:'01-06',tipo:'estelar',bloques:[
-      fe('18:00','musica','🎆 Música para empezar el año'),fe('19:00','mundo','🌅 Cuentos de nuevos comienzos'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
+    /* 👑 Reyes Magos: del 26 de diciembre al 6 de enero (sin Santa). El 31 y el 1 mandan las fechas de Año Nuevo. */
+    {id:'reyes',nombre:'Los Reyes Magos de Oriente',desde:'12-26',hasta:'01-06',tipo:'dia',bloques:[
+      fe('00:00','musica','🌟 Noche de Reyes'),
+      fe('01:00','medianoche','🌒 Relatos de misterio: abre tu mente'),
+      fe('03:00','musica','🌟 Noche de Reyes'),
+      fe('07:00','musica','☀️ Buenos días con los Reyes'),
+      fe('09:00','ninos','🧒 Quiz Niños'),
+      fe('11:00','reyes','👑 Los Reyes leen la lista'),
+      fe('13:00','biblia','📖 Quiz Bíblico'),
+      fe('14:00','quiz','🎯 Academia de genios'),
+      fe('16:00','reyes','👑 Regalos de los Reyes'),
+      fe('18:00','reyes','⭐ Horario estelar: Regalos de los Reyes'),
+      fe('19:00','mundo','📖 La hora del cuento'),
+      fe('20:00','musica','📺 Ya viene: La Biblioteca'),
+      fe('20:15','biblioteca','📚 La Biblioteca: estreno'),
+      fe('21:00','terror','🕯️ Cuentos de terror'),
+      fe('22:00','musica','🌟 Música para dormir')]},
     {id:'amor-amistad',nombre:'Mes del amor y la amistad',desde:'02-01',hasta:'02-14',tipo:'estelar',bloques:[
       fe('18:00','musica','💕 Música y dedicatorias'),fe('19:00','mundo','🤝 Cuentos de amistad'),fe('20:15','biblioteca','📚 La Biblioteca: estreno'),fe('21:00','terror','🕯️ Cuentos de terror')]},
     {id:'verano',nombre:'Verano en CUBAS TV',desde:'01-07',hasta:'02-28',tipo:'estelar',bloques:[
