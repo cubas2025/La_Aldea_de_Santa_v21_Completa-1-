@@ -6,7 +6,7 @@
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
 /* Capítulos listos (el último es el que se abre por defecto) */
-const CAPS=[['t1c01','1 · Antes de todo'],['t1c02','2 · El jardín']];
+const CAPS=[['t1c01','1 · Antes de todo'],['t1c02','2 · El jardín'],['t1c03','3 · Al este del Edén']];
 const CID=(Q.get('cap')||CAPS[CAPS.length-1][0]).replace(/[^a-z0-9]/gi,'');
 if(Q.get('v')==='1')document.body.classList.add('vert');
 if(Q.has('obs'))document.body.classList.add('obs');
