@@ -80,7 +80,8 @@ bg.addEventListener('playing',()=>{bgVivo=true;$('#yt-tap')?.remove();});bg.addE
 setInterval(()=>{const n=performance.now(),dt=(n-extRel)/1000;extRel=n;const on=extNow(),m=on?0:1;
   if(extK!==m){extK=on?Math.max(0,extK-dt):Math.min(1,extK+dt/2);vol();}
   if(on&&extK===0&&bgVivo&&!bg.paused)bg.pause();else if(!on&&wanted&&bg.paused&&!bg.ended&&extK<1)bg.play().catch(()=>{});},60);
-function load(i){if(!seq.length)return;djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+let recSongAt=0;   // 🎬 cuándo empezó la última canción (el estudio corta la música al final de una canción)
+function load(i){if(!seq.length)return;recSongAt=Date.now();djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
 bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){featuredOk=false;const next=general.indexOf(seq[bgI+1]);buildSeq();load(Math.max(0,next));}else load(bgI+1);bg.play().catch(()=>{});});
@@ -1090,7 +1091,7 @@ let sched=null;
 const MUNDO_TANDA=30000,MUNDO_TANDA_CADA=3,HALF=30*60000;
 const MIN_CL=CL_TL.reduce((m,c)=>Math.min(m,c.dur),Infinity)+MUNDO_TANDA;   // si tras este cuento ya no cabe ni el más corto, se elige el que mejor llene
 function buildSched(now){
-  if(REC?.cuento){const c=recCuento();if(c)return {key:'rec',segs:[{cl:c,t0:REC.t0,dur:c.dur}],until:Infinity};}   // 🎬 grabar un solo cuento, desde el inicio
+  if(REC?.cuento){const L=recCuentos();if(L.length){let t=REC.t0;return {key:'rec',segs:L.map(c=>{const g={cl:c,t0:t,dur:c.dur};t+=c.dur;return g;}),until:Infinity};}}   // 🎬 grabar un solo cuento, desde el inicio
   const A=anchorOf(now),key=A+'|'+kidRows.map(r=>r.id+':'+r.av).join(',');
   if(sched&&sched.key===key&&now<sched.until)return sched;
   const kids=kidRows.filter(r=>r.av>=A).sort((a,b)=>a.av-b.av||a.id-b.id);
@@ -1974,7 +1975,7 @@ function serItem(prog,idx,kind){
   return {x,kind,num,de,segs,dur:segs.reduce((a,b)=>a+b.d,0),key:`${prog}:${idx}:${kind}`};
 }
 function serPlan(prog,S0,E,titulo){
-  if(REC?.ep){const it=serItem(prog,REC.ep-1,'estreno');return it?[{...it,t0:S0,d:it.dur}]:[];}   // 🎬 grabar un episodio, sin tandas
+  if(REC?.ep){const out=[];let t=S0;for(let j=0;j<Math.max(1,REC.nc||1);j++){const it=serItem(prog,REC.ep-1+j,'estreno');if(!it)break;out.push({...it,t0:t,d:it.dur});t+=it.dur;}return out;}   // 🎬 grabar un episodio, sin tandas
   const S=SERIES[prog],{n,dow}=serNight(prog,S0),k=S.k,rng_=(a,kind)=>[...Array(k)].map((_,j)=>[a*k+j,kind]);
   let order;
   if(/repetici/i.test(titulo||''))order=rng_(Math.max(0,n-1),'rep');
@@ -2593,15 +2594,25 @@ function recPartidas(modo,N){
       if(first&&last)out.push({a:first.s,d:last.s+last.d-first.s});}}
   return out.map((x,i)=>({...x,n:i+1}));
 }
+/* Shorts: 1 o 2 preguntas (lectura + tiempo para pensar + respuesta), desde la pregunta número REC.preg. */
+function recQs(modo){if(modo==='quiz')return SCHED.rounds.flatMap(r=>r.qs);if(modo==='biblia')return BSCHED.rounds.flatMap(r=>r.qs);
+  return NSCHED.seg.filter(x=>x.type==='q').map(x=>({s:x.s,d:x.d}));}
+function recPreg(){const Q=recQs(REC.modo),i=(REC.preg-1)*REC.nq;const a=Q[i],b=Q[Math.min(Q.length-1,i+REC.nq-1)];return a&&b?{a:a.s,d:b.s+b.d-a.s}:null;}
 const QTOTAL=m=>m==='quiz'?SCHED.total:m==='biblia'?BSCHED.total:NSCHED.total;
 function recCuento(){const k=kwNorm(REC.cuento);return CL_TL.find(c=>kwNorm(CMUNDO[c.i].titulo)===k)||null;}
+/* Colección: el cuento elegido y los que le siguen en la lista (orden alfabético, como en el estudio). */
+const recCLsorted=()=>CL_TL.slice().sort((a,b)=>CMUNDO[a.i].titulo.localeCompare(CMUNDO[b.i].titulo,'es'));
+function recCuentos(){const L=recCLsorted(),k=kwNorm(REC.cuento),i=L.findIndex(c=>kwNorm(CMUNDO[c.i].titulo)===k);if(i<0)return [];
+  const n=Math.max(1,REC.nc||1);return [...Array(Math.min(n,L.length))].map((_,j)=>L[(i+j)%L.length]);}
 if(REC){
   REC.t0=mNow();
-  REC.durMs=()=>{if(REC.partida){const b=recPartidas(REC.modo,REC.np)[REC.partida-1];return b?b.d:0;}if(REC.cuento)return recCuento()?.dur||0;if(REC.ep&&SERIES[REC.modo])return serItem(REC.modo,REC.ep-1,'estreno')?.dur||0;return REC.min*60000;};
-  const recSync=()=>{if(!REC.partida)return;const b=recPartidas(REC.modo,REC.np)[REC.partida-1];if(b){const T=QTOTAL(REC.modo),c=Math.floor(Date.now()/T);QOFF=c*T+b.a-Date.now()+50;const n=qNow();REC.base=REC.modo==='quiz'?quizPos(n).round:REC.modo==='biblia'?bibPos(n).round:ninPos(n).gr;}};recSync();   // la vista previa ya muestra esa partida
-  REC.restart=()=>{REC.t0=mNow();recSync();sched=null;mKey='';serPK='';serKey='';hush();$('#yt-tap')?.remove();enableSound();route(REC.modo);};
+  REC.durMs=()=>{if(REC.partida){const b=recPartidas(REC.modo,REC.np)[REC.partida-1];return b?b.d:0;}if(REC.preg){const P=recPreg();return P?P.d:0;}if(REC.cuento)return recCuentos().reduce((a,c)=>a+c.dur,0);if(REC.ep&&SERIES[REC.modo]){let d=0;for(let j=0;j<Math.max(1,REC.nc||1);j++)d+=serItem(REC.modo,REC.ep-1+j,'estreno')?.dur||0;return d;}return REC.min*60000;};
+  const recSync=()=>{if(!REC.partida&&!REC.preg)return;const b=REC.preg?recPreg():recPartidas(REC.modo,REC.np)[REC.partida-1];if(b){const T=QTOTAL(REC.modo),c=Math.floor(Date.now()/T);QOFF=c*T+b.a-Date.now()+50;const n=qNow();REC.base=REC.modo==='quiz'?quizPos(n).round:REC.modo==='biblia'?bibPos(n).round:ninPos(n).gr;}};recSync();   // la vista previa ya muestra esa partida
+  if(REC.modo==='musica'&&REC.min){const T=REC.min*60000;REC.endWhen=el=>el>=T*1.5||(el>=T*.85&&Date.now()-recSongAt<3000&&el>20000);}   // ~30 min: corta cuando empieza una canción nueva
+  REC.restart=()=>{REC.t0=mNow();recSync();if(REC.modo==='musica')setTimeout(()=>{load(bgI+1);vol();bg.play().catch(()=>{});},400);sched=null;mKey='';serPK='';serKey='';hush();$('#yt-tap')?.remove();enableSound();route(REC.modo);};
   REC.init({cuentos:CL_TL.map(c=>({t:CMUNDO[c.i].titulo,d:c.dur})).sort((a,b)=>a.t.localeCompare(b.t,'es')),
     partidas:Object.fromEntries(['quiz','biblia','ninos'].map(m=>[m,recPartidas(m,REC.np)])),
+    preguntas:Object.fromEntries(['quiz','biblia','ninos'].map(m=>[m,recQs(m).length])),
     eps:Object.fromEntries(Object.keys(SERIES).map(k=>[k,serEps(k).map((x,i)=>({n:i+1,t:`${x.o.titulo} · Ep. ${x.i+1}: ${x.ep.t}`,d:serItem(k,i,'estreno')?.dur||0}))]))});
 }
 /* Guiones para el Estudio de voz: todo lo que dice el narrador en Cuentos del mundo y en las series, en orden. */

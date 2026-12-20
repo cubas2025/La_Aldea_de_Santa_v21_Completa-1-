@@ -14,12 +14,12 @@ const params=new URLSearchParams(location.search);
 if(params.get('grabar')!=='1')return;
 const V=document.body.dataset.formato==='vertical';
 const REC=window.ALDEA_GRABAR={
-  modo:params.get('modo')||'musica',cuento:params.get('cuento')||'',ep:+params.get('ep')||0,partida:+params.get('partida')||0,np:Math.max(1,Math.min(3,+params.get('np')||2)),min:params.get('min')?Math.max(1,Math.min(240,+params.get('min')||1)):0,
+  modo:params.get('modo')||'musica',cuento:params.get('cuento')||'',ep:+params.get('ep')||0,partida:+params.get('partida')||0,preg:+params.get('preg')||0,nq:Math.max(1,Math.min(2,+params.get('nq')||1)),nc:Math.max(1,Math.min(8,+params.get('nc')||1)),np:Math.max(1,Math.min(3,+params.get('np')||2)),min:params.get('min')?Math.max(1,Math.min(240,+params.get('min')||1)):0,
   t0:0,info:null,restart:null,durMs:null,init(info){this.info=info;render();}
 };
 document.body.classList.add('rec-studio');
 const PROGS=[
-  ['musica','🎵 Música de Laponia','min',60],['programa','📺 Programación del canal (lo que sale en vivo)','min',60],
+  ['musica','🎵 Música de Laponia','min',30],['programa','📺 Programación del canal (lo que sale en vivo)','min',60],
   ['mundo','🌍 Un cuento (Cuentos del mundo)','cuento'],['ninos','🧒 Quiz Niños · por partidas','partida'],['biblia','📖 Quiz Bíblico · por partidas','partida'],['quiz','🎯 Quiz de genios · por partidas','partida'],
   ['biblioteca','📚 La Biblioteca · un episodio','ep'],['terror','🕯️ Cuentos de terror · un episodio','ep'],['medianoche','🌒 Relatos de misterio · un episodio','ep']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -52,19 +52,21 @@ function render(){
   const P=PROGS.find(p=>p[0]===REC.modo)||PROGS[0],I=REC.info||{},dur=REC.durMs?.()||0;
   const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
   let pick='';
-  if(P[2]==='min')pick=`<label for="rec-min">Duración (minutos)</label><input id="rec-min" type="number" min="1" max="240" value="${REC.min||P[3]}">`;
-  if(P[2]==='partida'){const L=(I.partidas?.[P[0]]||[]);
-    pick=`<label for="rec-np">Partidas por video</label>${sel('rec-np',[[1,'1 partida (unos 5 min · ideal para Shorts largos)'],[2,'2 partidas (unos 10 min · recomendado)'],[3,'3 partidas (unos 15 min)']],REC.np)}
+  if(P[2]==='min')pick=`<label for="rec-min">Duración ${P[0]==='musica'?'aproximada ':''}(minutos)</label><input id="rec-min" type="number" min="1" max="240" value="${REC.min||P[3]}">${P[0]==='musica'?'<p class="fine">La música termina al final de una canción, cerca de ese tiempo (por ejemplo 27:40 o 31:15): nunca corta una canción a la mitad.</p>':''}`;
+  if(P[2]==='partida'){const L=(I.partidas?.[P[0]]||[]),short=!!REC.preg,nQ=I.preguntas?.[P[0]]||0;
+    pick=`<label for="rec-fq">Formato</label>${sel('rec-fq',[['largo','🎬 Video largo · partidas completas'],['short','📱 Short · 1 o 2 preguntas']],short?'short':'largo')}`+(short?`<label for="rec-nq">Preguntas por Short</label>${sel('rec-nq',[[1,'1 pregunta (unos 30 s)'],[2,'2 preguntas (unos 60 s)']],REC.nq)}
+<label for="rec-preg">Short número (1 a ${Math.floor(nQ/REC.nq)})</label><input id="rec-preg" type="number" min="1" max="${Math.floor(nQ/REC.nq)}" value="${REC.preg}">
+<p class="fine">Cada número trae preguntas distintas. Graba en vertical para TikTok, Shorts y Reels.</p>`:`<label for="rec-np">Partidas por video</label>${sel('rec-np',[[1,'1 partida (unos 5 min · ideal para Shorts largos)'],[2,'2 partidas (unos 10 min · recomendado)'],[3,'3 partidas (unos 15 min)']],REC.np)}
 <label for="rec-partida">Video de la serie</label>${sel('rec-partida',L.map(b=>[b.n,`Video #${b.n} · ${mmss(b.d)}`]),REC.partida||1)}
-<p class="fine">Cada video trae preguntas distintas: graba el #1, luego el #2, el #3… y súbelos como serie («Quiz #1», «Quiz #2»…).</p>`;}
-  if(P[2]==='cuento')pick=`<label for="rec-cuento">Cuento</label>${sel('rec-cuento',(I.cuentos||[]).map(c=>[c.t,`${c.t} · ${mmss(c.d)}`]),REC.cuento||(I.cuentos?.[0]?.t??''))}`;
-  if(P[2]==='ep')pick=`<label for="rec-ep">Episodio</label>${sel('rec-ep',(I.eps?.[P[0]]||[]).map(e=>[e.n,`${e.t} · ${mmss(e.d)}`]),REC.ep||1)}`;
-  const ready=P[2]==='partida'?!!REC.partida:P[2]==='min'?!!REC.min:P[2]==='cuento'?!!REC.cuento:!!REC.ep;
+<p class="fine">Cada video trae preguntas distintas: graba el #1, luego el #2, el #3… y súbelos como serie («Quiz #1», «Quiz #2»…).</p>`);}
+  if(P[2]==='cuento')pick=`<label for="rec-nc">Cuentos en el video</label>${sel('rec-nc',[[1,'1 cuento'],[2,'Colección de 2'],[3,'Colección de 3'],[4,'Colección de 4'],[5,'Colección de 5']],REC.nc)}<label for="rec-cuento">${REC.nc>1?'Empieza con el cuento':'Cuento'}</label>${sel('rec-cuento',(I.cuentos||[]).map(c=>[c.t,`${c.t} · ${mmss(c.d)}`]),REC.cuento||(I.cuentos?.[0]?.t??''))}`;
+  if(P[2]==='ep')pick=`<label for="rec-nc">Episodios en el video</label>${sel('rec-nc',[[1,'1 episodio'],[2,'Colección de 2'],[3,'Colección de 3'],[4,'Colección de 4'],[5,'Colección de 5']],REC.nc)}<label for="rec-ep">${REC.nc>1?'Empieza con el episodio':'Episodio'}</label>${sel('rec-ep',(I.eps?.[P[0]]||[]).map(e=>[e.n,`${e.t} · ${mmss(e.d)}`]),REC.ep||1)}`;
+  const ready=P[2]==='partida'?!!(REC.partida||REC.preg):P[2]==='min'?!!REC.min:P[2]==='cuento'?!!REC.cuento:!!REC.ep;
   box.innerHTML=`<h2>🎬 Estudio de grabación</h2><p class="fine">${V?'▯ Vertical 9:16 · TikTok, Shorts y Reels':'▭ Horizontal 16:9 · YouTube y Facebook'} · sale limpio, con el nombre del programa y tu marca.</p>
 <h3>1 · ¿Qué vas a grabar?</h3>
 <label for="rec-prog">Programa</label>${sel('rec-prog',PROGS.map(p=>[p[0],p[1]]),P[0])}${pick}
 ${volRow()}<div class="row"><button type="button" id="rec-prep">✔ Preparar</button><button type="button" id="rec-fmt">${V?'▭ Cambiar a horizontal':'▯ Cambiar a vertical'}</button></div>
-${ready&&dur?`<p class="fine">Duración del video: <strong>${mmss(dur)}</strong>. Ahora mismo ves una vista previa; al grabar empieza desde el inicio.</p>`:''}
+${ready&&dur?`<p class="fine">Duración del video: <strong>${REC.modo==='musica'?'cerca de '+mmss(dur)+' (termina al final de una canción)':mmss(dur)}</strong>. Ahora mismo ves una vista previa; al grabar empieza desde el inicio.</p>`:''}
 ${!ready?'<p class="fine">Elige y toca «Preparar».</p>':canRec?`
 <h3>2 · Pasos para grabar (Chrome o Edge en computadora)</h3>
 <button type="button" id="rec-save" ${canSave?'':'hidden'}>① Elegir dónde guardar el video</button>
@@ -83,13 +85,15 @@ ${!ready?'<p class="fine">Elige y toca «Preparar».</p>':canRec?`
   const $=s=>box.querySelector(s);
   $('#rec-mvol')?.addEventListener('input',e=>{const v=+e.target.value;window.ALDEA_MUSICVOL?.set(v/100);const o=$('#rec-mvol-out');if(o)o.textContent=v+' %';});
   $('#rec-prog').addEventListener('change',e=>{REC.modo=e.target.value;REC.cuento='';REC.ep=0;REC.min=0;REC.partida=0;render();});
+  $('#rec-fq')?.addEventListener('change',e=>{const q=new URLSearchParams(location.search);q.set('modo',REC.modo);q.delete('partida');q.delete('preg');if(e.target.value==='short'){q.set('preg','1');q.set('nq','1');}location.search='?'+q;});
   $('#rec-np')?.addEventListener('change',e=>{const q=new URLSearchParams(location.search);q.set('np',e.target.value);q.delete('partida');q.set('modo',REC.modo);location.search='?'+q;});
   $('#rec-prep').addEventListener('click',()=>{
     const q=new URLSearchParams({grabar:'1',obs:'1',borde:'0',modo:REC.modo});
     const Pn=PROGS.find(p=>p[0]===REC.modo);
     if(Pn[2]==='min')q.set('min',String(Math.max(1,Math.min(240,+$('#rec-min').value||Pn[3]))));
     if(Pn[2]==='cuento')q.set('cuento',$('#rec-cuento').value);
-    if(Pn[2]==='partida'){q.set('np',$('#rec-np').value);q.set('partida',$('#rec-partida').value);}
+    if(Pn[2]==='partida'){if($('#rec-preg')){q.set('nq',$('#rec-nq').value);q.set('preg',String(Math.max(1,+$('#rec-preg').value||1)));}else{q.set('np',$('#rec-np').value);q.set('partida',$('#rec-partida').value);}}
+    if(Pn[2]==='cuento'||Pn[2]==='ep')q.set('nc',$('#rec-nc').value);
     if(Pn[2]==='ep')q.set('ep',$('#rec-ep').value);
     location.search='?'+q;
   });
@@ -100,7 +104,7 @@ ${!ready?'<p class="fine">Elige y toca «Preparar».</p>':canRec?`
 }
 const msg=(t,err)=>{const m=box.querySelector('#rec-msg');if(m){m.textContent=t;m.classList.toggle('err',!!err);}};
 const fileName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),P=PROGS.find(x=>x[0]===REC.modo);
-  const what=(REC.cuento||(REC.ep?`${REC.modo}-episodio-${REC.ep}`:REC.partida?`quiz-${REC.modo}-video-${REC.partida}`:REC.modo)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+  const what=(REC.cuento||(REC.ep?`${REC.modo}-episodio-${REC.ep}`:REC.partida?`quiz-${REC.modo}-video-${REC.partida}`:REC.preg?`short-${REC.modo}-${REC.preg}`:REC.modo)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
   return `la-aldea-${what||P?.[0]||'video'}-${V?'vertical':'horizontal'}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;};
 function paint(){const $=s=>box.querySelector(s);
   $('#rec-save')?.classList.toggle('ok',!!st.writer);$('#rec-tab')?.classList.toggle('ok',!!st.tab);$('#rec-sys')?.classList.toggle('ok',!!st.sys);
@@ -141,7 +145,7 @@ async function go(){
   const dur=REC.durMs?.()||REC.min*60000||3600000;
   st.t0=performance.now();st.end=st.t0+dur+2000;
   rec.start(2000);
-  st.timer=setInterval(()=>{const t=performance.now()-st.t0;document.title=`● Grabando ${mmss(t)} / ${mmss(dur)}`;if(performance.now()>=st.end)stop();},500);
+  st.timer=setInterval(()=>{const t=performance.now()-st.t0;document.title=`● Grabando ${mmss(t)} / ${mmss(dur)}`;if(REC.endWhen?REC.endWhen(t):performance.now()>=st.end)stop();},500);
 }
 function stop(){if(!st.rec||st.rec.state==='inactive')return;clearInterval(st.timer);try{st.rec.stop();}catch{}}
 async function finish(){
