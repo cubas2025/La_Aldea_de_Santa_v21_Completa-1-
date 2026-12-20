@@ -435,8 +435,14 @@ window.speechSynthesis?.getVoices?.();
 let QOFF=0;const qNow=()=>Date.now()+QOFF;
 const HOSTS=window.SANTA_QUIZ_HOST||null,PER=10,HOST=HOSTS?.duracion||60000,THINK=8000;
 const wc=x=>String(x||'').split(/\s+/).filter(Boolean).length;
-const READ=q=>Math.max(5,(wc(q.question)+wc([q.answer,...q.wrong].join(' '))+6)*.42+2.5)*1000;
-const ANS=q=>Math.max(7,(wc(q.answer)+wc(q.explanation)+7)*.42+4)*1000;
+/* ⏱ Tiempo para leer cada pregunta y su respuesta COMPLETAS con la voz real (≈0,55 s por palabra y una pausa por cada
+   punto o coma). Los números se dicen con varias palabras («1945» → «mil novecientos cuarenta y cinco») y las citas
+   bíblicas aún más («Juan 3:16» → «Juan capítulo tres, versículo dieciséis»): se cuentan así para que la voz no se corte. */
+const vozW=t=>{let w=0;for(const x of String(t||'').split(/\s+/)){if(!x)continue;if(/\d+:\d+/.test(x)){w+=5;continue;}const d=x.replace(/\D/g,'').length;w+=d>=4?4:d>=2?2:1;}return w;};
+const vozP=t=>(String(t||'').match(/[.,!?;:¡¿]/g)||[]).length;
+const vozMs=t=>(vozW(t)*.55+vozP(t)*.3)*1000;
+const READ=q=>{const o=[q.answer,...q.wrong],t=`Pregunta 10. ${q.question} ${o.map(x=>`A: ${x}.`).join(' ')}`;return Math.max(5000,vozMs(t)+2500);};
+const ANS=q=>Math.max(7000,vozMs(`¡La respuesta correcta es la A: ${q.answer}! ${q.explanation||''}`)+3500);
 /* Antes de cada partida hay animación de Sabelín. Cada 5 partidas, ese tiempo es el «pase a Santa» (lee 20 nombres en
    Niños Buenos); cada 10, el pase empieza con el «Portal del mundo» (hora y temperatura de los países y días para Navidad).
    Cada 8 partidas (si no toca pase) hay especial: biografías, culturas, obras y cuentos. */
