@@ -289,6 +289,14 @@ async function locutorClient(){
   if(data!==true)throw new Error('Tu cuenta no tiene un Pase Mágico de locutor. Pídele al creador que te envíe uno.');
   locMemo={c,t:Date.now(),who:s.user?.email||'locutor'};return c;}
 async function locutorName(){try{await locutorClient();return locMemo?.who||'';}catch{return '';}}
+/* ¿Quien abre esta página es el creador? Vale la sesión de /admin o la de su cuenta en la web; lo confirma el servidor (es_admin). */
+async function creadorVerified(){
+  if(await adminVerified().catch(()=>false))return true;
+  try{await client();if(!localStorage.getItem('aldea-cuenta'))return false;
+    if(!userPromise)userPromise=cuentaClient();const sb=await userPromise;
+    const {data:{session}}=await sb.auth.getSession();if(!session)return false;
+    const {data}=await sb.rpc('es_admin');return data===true;}catch{return false;}
+}
 async function userToken(){
   try{
     await client();
@@ -299,7 +307,7 @@ async function userToken(){
     if(has('aldea-admin')){const t=(await (await adminClient()).auth.getSession()).data.session?.access_token;if(t)return t;}
   }catch{}
   return '';}
-window.ALDEA_DB={locutorClient,locutorName,userToken,configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
+window.ALDEA_DB={creadorVerified,locutorClient,locutorName,userToken,configured,extraNames,client,saveLetter,countVideo,registerName,redeemCode,syncCodes,verifyCode,validateCodes,adminVerified,watchCounters,liveNames,liveStatus,watchPrograma,watchOnAir,watchElf,watchFotos,watchPortal,watchCuentos,sendCuento,mundo,watchMundo,countCuento,fotosHoy,watchScores,watchMessages,watchStrip,adminClient,staticCodes:cfg.codigosEstaticos!==false};
 
 /* Cada video generado (lista de los buenos, escenas, tarjeta de Navidad, editor) suma 1. */
 const share=window.SANTA_VIDEO_SHARE;

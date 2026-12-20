@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Poder de la Fe · En vivo · CUBAS TV</title>
+<meta name="theme-color" content="#15120f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/marca/cubastv-icono.svg">
+<link rel="stylesheet" href="fe.css?v=1">
+<script src="abrir-directo.js?v=1"></script>
+</head>
+<body>
+<div id="stage" class="stage">
+  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
+  <canvas id="dust"></canvas>
+  <div class="vign"></div>
+  <header class="top">
+    <div class="brand"><img src="assets/marca/cubastv.svg" alt="CUBAS TV"><span class="live">● EN VIVO</span></div>
+    <div class="show"><b>El Poder de la Fe</b><small id="serie"></small></div>
+  </header>
+  <div class="lower" id="lower"><small id="lowK"></small><b id="lowT"></b></div>
+  <div class="note" id="note" hidden></div>
+  <div class="sub" id="sub"></div>
+  <div class="card" id="card" hidden></div>
+</div>
+
+<div class="ctl" id="ctl" hidden>
+  <button id="bPrev" title="Parte anterior">⏮</button>
+  <button id="bPlay" title="Pausa / seguir">⏸</button>
+  <button id="bNext" title="Parte siguiente">⏭</button>
+  <select id="parts" title="Ir a una parte"></select>
+  <span class="time" id="time">0:00</span>
+  <label title="Volumen de la música">🎵<input id="vol" type="range" min="0" max="100" value="45"></label>
+  <button id="bNote" title="Mostrar la descripción de cada imagen (solo tú la ves)">🖼</button>
+  <button id="bVoice" title="Cambiar la voz del narrador">🗣</button>
+  <a id="dGuion" download title="Descargar el guion completo (Word)">⬇ Guion</a>
+  <a id="dVoz" download title="Descargar la narración para voz (Word)">⬇ Narración</a>
+  <a id="dTxt" download title="Descargar la narración en texto plano">⬇ .txt</a>
+  <button id="bFull" title="Pantalla completa">⛶</button>
+</div>
+
+<div class="gate" id="gate"><div class="gbox" id="gbox"><p>Verificando acceso…</p></div></div>
+
+<script defer src="supabase-config.js"></script>
+<script defer src="aldea-db.js?v=db9"></script>
+<script defer src="efectos.js?v=fx2"></script>
+<script defer src="efectos-web.js?v=1"></script>
+<script defer src="fe.js?v=1"></script>
+</body>
+</html>
