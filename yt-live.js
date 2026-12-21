@@ -192,7 +192,7 @@ const mix=(list,seed,rounds=6)=>{if(list.length<3)return list;let x=seed>>>0;con
   for(let k=0;k<rounds;k++){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
     if(out.length&&out.at(-1).src===a[0].src)a.push(a.shift());out.push(...a);}
   return out;};
-const LAP=mix(mk(ANUAL?(all.laponia||[]).filter(v=>!/laponia-(1[6-9]|20)-/.test(v.src)):all.laponia),20261128),NB=mix(mk(all.nochebuena?.videos),20261224);
+const LAP=mix(mk(ANUAL?(AN.videos||[]).concat((all.laponia||[]).filter(v=>!/laponia-(1[6-9]|20)-/.test(v.src))):all.laponia),20261128),NB=mix(mk(all.nochebuena?.videos),20261224);
 let mode='lista',current=-1;
 const titleOf=it=>{const t=it['title_'+lang]||it.title||'';return ANUAL&&/santa|pap[aá]i? noel|reno|navid|elfo|duende/i.test(t)?'':t;};
 /* Dos videos: mientras uno se ve, el siguiente ya se carga, y el cambio cae justo al empezar cada nombre. */
