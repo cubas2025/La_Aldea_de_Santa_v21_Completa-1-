@@ -6,8 +6,9 @@
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
 /* Capítulos listos (el último es el que se abre por defecto) */
-const CAPS=[['t1c01','1 · Antes de todo'],['t1c02','2 · El jardín'],['t1c03','3 · Al este del Edén']];
-const CID=(Q.get('cap')||CAPS[CAPS.length-1][0]).replace(/[^a-z0-9]/gi,'');
+const CAPS=[['t1c01','1 · Antes de todo'],['t1c02','2 · El jardín'],['t1c03','3 · Al este del Edén'],['mb01','⭐ Misterios de la Biblia · La estrella de Belén']];
+const CAP_DEF='t1c03';
+const CID=(Q.get('cap')||CAP_DEF).replace(/[^a-z0-9]/gi,'');
 if(Q.get('v')==='1')document.body.classList.add('vert');
 if(Q.has('obs'))document.body.classList.add('obs');
 const ANDROID=/Android/i.test(navigator.userAgent);
@@ -78,14 +79,20 @@ $('vol').oninput=()=>{if(mus)mus.volume=mvol();localStorage.setItem('fe-vol',$('
 if(localStorage.getItem('fe-vol'))$('vol').value=localStorage.getItem('fe-vol');
 
 /* ---------- escena ---------- */
-let bgOn='bgA',lastN=0,lowT=0;
-function scene(f){
-  if(f.n===lastN)return;lastN=f.n;
-  const next=bgOn==='bgA'?'bgB':'bgA',el=$(next),src=`fe/img/${CID}/${String(f.n).padStart(2,'0')}.jpg`;
+let bgOn='bgA',lastN=0,lowT=0,imgT=0,LISTA=null;
+fetch(`fe/img/${CID}/lista.json`).then(r=>r.ok?r.json():null).then(j=>{LISTA=j;}).catch(()=>{});
+function bgShow(src,tono){
+  const next=bgOn==='bgA'?'bgB':'bgA',el=$(next);
   const swap=()=>{$(bgOn).classList.remove('on');el.classList.add('on');bgOn=next;};
-  el.className='bg t-'+(f.tono||'oscuro');el.style.backgroundImage='';
+  el.className='bg t-'+(tono||'oscuro');el.style.backgroundImage='';
   const im=new Image();im.onload=()=>{el.style.backgroundImage=`url("${src}")`;};im.src=src;
   requestAnimationFrame(swap);
+}
+function scene(f){
+  if(f.n===lastN)return;lastN=f.n;
+  const NN=String(f.n).padStart(2,'0'),list=(LISTA&&LISTA[f.n])||[NN+'.jpg'];
+  clearInterval(imgT);let k=0;bgShow(`fe/img/${CID}/${list[0]}`,f.tono);
+  if(list.length>1)imgT=setInterval(()=>{k=(k+1)%list.length;bgShow(`fe/img/${CID}/${list[k]}`,f.tono);},8000);
   dustMode(f.tono);
   $('note').innerHTML=f.img?`🖼 <b>Imagen ${f.n}:</b> ${esc(f.img)}`:'';$('note').hidden=!showNote||!f.img;
   const card=$('card');

@@ -6,6 +6,7 @@
 @pasaje: Génesis 1:1 – 2:3
 @siguiente: El jardín
 @titulos_posibles: La luz que llegó antes que el sol | ¿Qué había antes del principio? El misterio del Génesis 1 | Babilonia contó otra creación: por qué la Biblia la contradice
+@descripcion: ¿De dónde salió la luz del primer día, si el sol aparece en el cuarto? Recorremos Génesis 1:1 – 2:3 palabra por palabra, lo comparamos con el relato babilónico de la creación y descubrimos un secreto que une la primera página de la Biblia con la última.
 @miniatura: Un universo negro y, en el centro, un estallido de luz blanca y dorada que no sale de ningún sol. Texto grande: «¿LUZ SIN SOL?». Abajo, más pequeño: «Génesis 1». Sin rostros; solo la luz y la oscuridad.
 @antes: Formato: una sola voz, cálida y pausada, como alguien que cuenta una historia a un amigo de noche. | Las recreaciones se anuncian como recreaciones: «imagina…», «así pudo haber sido…». | Duración estimada: entre treinta y treinta y dos minutos. | Citas bíblicas: Reina-Valera 1960, cortas y leídas con calma. | Libros que no son parte de la Biblia (Enoc) se presentan siempre como tales. | Si las imágenes se hacen con IA, marca el video como contenido sintético o alterado en YouTube. | Pantalla final: avance del capítulo 2, «El jardín».
 

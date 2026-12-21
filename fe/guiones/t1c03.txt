@@ -6,6 +6,7 @@
 @pasaje: Génesis 4:1–26
 @siguiente: El hombre que no murió
 @titulos_posibles: La marca de Caín: ¿qué era de verdad? | ¿Soy yo acaso guarda de mi hermano? El primer crimen de la historia | Caín y Abel como nunca te lo contaron
+@descripcion: Dios puso una señal en Caín, el primer asesino de la historia. ¿Qué era esa marca? Recorremos Génesis 4: las dos ofrendas, el pecado que acecha a la puerta, la voz de la sangre de Abel, la ciudad de Caín y la promesa que siguió por Set.
 @miniatura: Una frente en sombra, de perfil, con una señal de luz dorada que brilla sobre la piel. Detrás, un campo al atardecer. Texto grande: «¿QUÉ ERA LA MARCA?». Abajo, más pequeño: «Génesis 4». Sin sangre ni violencia visible.
 @antes: Formato: una sola voz, cálida y pausada, como alguien que cuenta una historia a un amigo de noche. | Las recreaciones se anuncian como recreaciones: «imagina…», «así pudo haber sido…». | Duración estimada: entre treinta y treinta y dos minutos. | Citas bíblicas: Reina-Valera 1960, cortas y leídas con calma. | Libros que no son parte de la Biblia (Jaser, Enoc, Jubileos) se presentan siempre como tales. | La muerte de Abel se sugiere, nunca se muestra: sombras, una herramienta que cae, la tierra. Apto para toda la familia. | Si las imágenes se hacen con IA, marca el video como contenido sintético o alterado en YouTube. | Pantalla final: avance del capítulo 4, «El hombre que no murió».
 

@@ -3,6 +3,19 @@
    de «musica» con la dirección del archivo nuevo. */
 window.CUBASTV_ANUAL={
 "musica": [
+{"src": "assets/en-vivo/musica/cubas/brown-noise-with-glass-chimes.mp3", "title": "Brown Noise with Glass Chimes", "gain": 0.94},
+{"src": "assets/en-vivo/musica/cubas/eternal-light.mp3", "title": "Eternal Light", "gain": 0.88},
+{"src": "assets/en-vivo/musica/cubas/golden-winter-sunrise.mp3", "title": "Golden Winter Sunrise", "gain": 0.89},
+{"src": "assets/en-vivo/musica/cubas/held-in-the-mist.mp3", "title": "Held in the Mist", "gain": 1.0},
+{"src": "assets/en-vivo/musica/cubas/highland-dawn.mp3", "title": "Highland Dawn", "gain": 0.81},
+{"src": "assets/en-vivo/musica/cubas/highland-jig-reel.mp3", "title": "Highland Jig Reel", "gain": 0.84},
+{"src": "assets/en-vivo/musica/cubas/merry-reel-of-the-highlands.mp3", "title": "Merry Reel of the Highlands", "gain": 0.91},
+{"src": "assets/en-vivo/musica/cubas/settle-in.mp3", "title": "Settle In", "gain": 0.92},
+{"src": "assets/en-vivo/musica/cubas/starry-night-stillness.mp3", "title": "Starry Night Stillness", "gain": 0.98},
+{"src": "assets/en-vivo/musica/cubas/the-whistle-of-the-new-year.mp3", "title": "The Whistle of the New Year", "gain": 0.89},
+{"src": "assets/en-vivo/musica/cubas/twilight-arpeggio.mp3", "title": "Twilight Arpeggio", "gain": 1.0},
+{"src": "assets/en-vivo/musica/cubas/untitled.mp3", "title": "Melodía CUBAS TV", "gain": 0.87},
+{"src": "assets/en-vivo/musica/cubas/weightless-drift.mp3", "title": "Weightless Drift", "gain": 1.0},
 {
 "src": "assets/en-vivo/musica/heavenly-winter-wonder.mp3",
 "title": "Heavenly Winter Wonder",
