@@ -81,10 +81,11 @@ if(localStorage.getItem('fe-vol'))$('vol').value=localStorage.getItem('fe-vol');
 /* ---------- escena ---------- */
 let bgOn='bgA',lastN=0,lowT=0,imgT=0,LISTA=null;
 fetch(`fe/img/${CID}/lista.json`).then(r=>r.ok?r.json():null).then(j=>{LISTA=j;}).catch(()=>{});
+let ESC=null;fetch(`fe/img/${CID}/escenas.json`).then(r=>r.ok?r.json():null).then(j=>{ESC=j;if(j)document.body.classList.add('cine');}).catch(()=>{});
 function bgShow(src,tono){
   const next=bgOn==='bgA'?'bgB':'bgA',el=$(next);
   const swap=()=>{$(bgOn).classList.remove('on');el.classList.add('on');bgOn=next;};
-  el.className='bg t-'+(tono||'oscuro');el.style.backgroundImage='';
+  el.className='bg t-'+(tono||'oscuro');el.style.backgroundImage='';window.FE_CINE?.kb(el);
   const im=new Image();im.onload=()=>{el.style.backgroundImage=`url("${src}")`;};im.src=src;
   requestAnimationFrame(swap);
 }
@@ -98,7 +99,8 @@ function scene(f){
   const card=$('card');
   if(f.tono==='titulo'){card.innerHTML=`<div class="k">El Poder de la Fe presenta</div><div class="s">${esc(D.serie)} · Temporada ${esc(D.temporada)}: ${esc(D.temporada_titulo)}</div><div class="t">Capítulo ${esc(D.capitulo)}<br>${esc(D.titulo)}</div><div class="p">${esc(D.pasaje)}</div>`;card.hidden=false;}
   else card.hidden=true;
-  const text=D.secciones[f.si].bloques[f.bi].p.join(' ');window.ALDEA_FX_WEB?.play(text);
+  const text=D.secciones[f.si].bloques[f.bi].p.join(' ');
+  if(ESC&&window.FE_CINE)FE_CINE.scene(ESC[f.n]||{});else window.ALDEA_FX_WEB?.play(text);
 }
 function lower(f){
   const s=D.secciones[f.si];$('lowK').textContent=`Parte ${f.si} · ${s.ts}`;$('lowT').textContent=s.titulo;
@@ -115,7 +117,7 @@ async function run(from){
     await wait((f.last?GAPB:GAP)*1000,my);
   }
   if(my!==gen)return;
-  window.ALDEA_FX_WEB?.stop();$('sub').innerHTML='';
+  window.ALDEA_FX_WEB?.stop();window.FE_CINE?.stop();$('sub').innerHTML='';window.FE_CINE?.ended();
   $('card').innerHTML=`<div class="k">Próximo capítulo</div><div class="t">${esc(D.siguiente||'')}</div><div class="p">${esc(D.serie)} · El Poder de la Fe · CUBAS TV</div>`;$('card').hidden=false;
   await wait(20000,my);if(my===gen&&live)joinLive();
 }
@@ -126,7 +128,8 @@ function goSection(si){const i=flat.findIndex(f=>f.si===si);if(i>=0){live=false;
 $('bPrev').onclick=()=>goSection(Math.max(0,flat[idx].si-(flat[idx].secFirst?1:0)));
 $('bNext').onclick=()=>goSection(Math.min(D.secciones.length-1,flat[idx].si+1));
 $('parts').onchange=e=>goSection(+e.target.value);
-$('bPlay').onclick=()=>{paused=!paused;if(paused){speechSynthesis.pause();mus?.pause();}else{speechSynthesis.resume();mus?.play().catch(()=>{});}
+window.FE_CTL={restart:()=>{live=false;run(0);},stop:()=>{gen++;speechSynthesis.cancel();}};
+$('bPlay').onclick=()=>{paused=!paused;if(paused){speechSynthesis.pause();mus?.pause();}else{speechSynthesis.resume();mus?.play().catch(()=>{});}window.FE_CINE?.pause(paused);
   $('bPlay').textContent=paused?'▶':'⏸';};
 $('bNote').onclick=()=>{showNote=!showNote;$('bNote').classList.toggle('on',showNote);$('note').hidden=!showNote||!$('note').innerHTML;};
 $('bVoice').onclick=()=>{const vs=voices();if(!vs.length)return;const i=(vs.indexOf(voice)+1)%vs.length;voice=vs[i];localStorage.setItem('fe-voz',voice.name);

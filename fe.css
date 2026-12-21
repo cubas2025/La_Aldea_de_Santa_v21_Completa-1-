@@ -72,3 +72,19 @@ body.obs .ctl{display:none!important}
 .gbox button.alt{background:#2a211a;border:1px solid #4a3828}
 .gbox small{display:block;margin-top:12px;opacity:.6}
 .gbox a{color:#ffcf7a}
+/* modo película (capítulos con escenas.json: fe-cine.js) */
+#fx,#map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map{opacity:0;transition:opacity 1.4s ease}#map.on{opacity:1}
+body.cine #dust{display:none}
+body.cine .bg.on{animation:kbv 15s ease-in-out forwards}
+@keyframes kbv{from{transform:var(--a,scale(1.02))}to{transform:var(--b,scale(1.12))}}
+body.cine .bars::before,body.cine .bars::after{content:"";position:absolute;left:0;right:0;height:5.2cqw;background:#000;pointer-events:none;z-index:0}
+body.cine .bars::before{top:0}body.cine .bars::after{bottom:0}
+body.cine .bars{position:absolute;inset:0;pointer-events:none}
+body.cine .top{padding-top:1cqw}
+body.cine .sub{bottom:1.2cqw}
+body.cine .lower{bottom:12cqw;border-left-color:#d79a2b}
+body.cine .lower b{color:#ffd98a}
+body.vert.cine .bars{display:none}
+body.vert.cine .sub{bottom:14cqw}
+.ctl #bRec.on{background:#e0262d;border-color:#e0262d}

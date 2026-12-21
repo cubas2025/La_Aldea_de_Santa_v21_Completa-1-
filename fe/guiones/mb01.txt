@@ -7,7 +7,7 @@
 @siguiente: Los gigantes de Canaán
 @titulos_posibles: ¿Qué fue realmente la estrella de Belén? Lo que dice la Biblia y la ciencia no explica | La estrella que se detuvo: el misterio de los magos de oriente | Los magos de oriente: quiénes eran y por qué siguieron la estrella
 @descripcion: Hace unos dos mil años, unos sabios del oriente vieron algo en el cielo que los hizo viajar durante meses hasta Jerusalén. ¿Quiénes eran? ¿Por qué siguieron la estrella? ¿Qué dicen la Biblia, la historia y la astronomía? Y sobre todo, ¿a quién anunciaba esa luz? Algunas escenas son recreaciones basadas en Mateo 2.
-@suscribete: Suscríbete a El Poder de la Fe: cada sábado abrimos un nuevo misterio de la Biblia.
+@suscribete: Suscríbete a El Poder de la Fe: cada semana abrimos un nuevo misterio de la Biblia.
 @miniatura: Cielo nocturno azul oscuro sobre las colinas de Belén, una sola luz dorada muy brillante y tres siluetas en camellos vistas de espaldas. Texto grande de dos palabras: «¿QUÉ FUE?». Mucho contraste entre azul y dorado. Sin flechas rojas ni frases de presión.
 @antes: Formato: una sola voz narra la historia como una película. Las escenas con los magos son recreaciones; el narrador lo dice al principio y también va en la descripción. | Duración: unos 30 minutos a ritmo tranquilo. | Citas bíblicas: Reina-Valera 1960. | Personajes de las escenas: un astrónomo anciano de Babilonia, su discípulo joven y sus compañeros de viaje. Sin nombre; misma cara y misma ropa en todas las imágenes. | Imágenes con IA: si son realistas, al subir el video marca la opción de contenido alterado o sintético.
 
@@ -95,7 +95,7 @@ Esa espera llegó muy lejos. Dos historiadores romanos que no eran cristianos, T
 @tono: pergamino
 Entonces, ¿por qué siguieron la estrella? Porque tenían dos cosas a la vez: unas palabras antiguas y una señal nueva. Juan Crisóstomo, un predicador cristiano del siglo IV, lo explicó así: Dios llamó a los magos por medio de lo que ellos conocían. No les envió un profeta a la puerta. Les habló en el cielo, que era el idioma que sabían leer.
 
-Si te gustan estas historias, suscríbete al canal para acompañarnos en toda la serie. Cada sábado abrimos un nuevo misterio de la Biblia.
+Si te gustan estas historias, suscríbete al canal para acompañarnos en toda la serie. Cada semana abrimos un nuevo misterio de la Biblia.
 
 @img: El anciano baja con decisión las escaleras del templo.
 @tono: desierto
@@ -295,7 +295,7 @@ Y hay un último detalle. Mateo dice que los magos regresaron «por otro camino�
 
 @img: Título del próximo episodio, «Los gigantes de Canaán», con siluetas enormes en el horizonte.
 @tono: titulo
-El próximo sábado, en Misterios de la Biblia, vamos a abrir un misterio muy distinto: los gigantes de Canaán. Los espías que envió Moisés dijeron que, a su lado, se sentían como langostas. ¿Quiénes eran los hijos de Anac? Te espero el sábado. Y si quieres seguir ahora mismo, aquí tienes la historia del día en que el sol se detuvo, otro de los grandes misterios de las Escrituras.
+La próxima semana, en Misterios de la Biblia, vamos a abrir un misterio muy distinto: los gigantes de Canaán. Los espías que envió Moisés dijeron que, a su lado, se sentían como langostas. ¿Quiénes eran los hijos de Anac? Te espero la próxima semana. Y si quieres seguir ahora mismo, aquí tienes la historia del día en que el sol se detuvo, otro de los grandes misterios de las Escrituras.
 
 Dios te bendiga, y nos vemos en el próximo misterio.
 
