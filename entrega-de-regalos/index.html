@@ -175,14 +175,14 @@ body.nieve #side,body.nieve #third,body.nieve #att{opacity:0}
 #nvC span{font-weight:600;font-size:clamp(14px,1.05vw,20px)}
 /* ✨ La pista iluminada: de 4:25 a 4:28 am y al regreso de Santa */
 #pista{position:fixed;left:0;top:0;width:100%;height:calc(100% - 52px);z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;background:#0a1a36 center/cover no-repeat}
-#ptV{position:absolute;left:50%;top:0;height:100%;width:calc((100vh - 52px)*.84);transform:translateX(-50%);object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .6s;-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+#ptV{position:absolute;left:50%;top:0;height:100%;width:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .6s}
 #ptV.in{opacity:1}
 body.pista #pista,body.pista #nvC{visibility:visible}
 body.pista #santa,body.pista #fx{visibility:hidden}
 body.pista #side,body.pista #third,body.pista #att,body.pista #cabL{opacity:0}
 body.pista #nvC{top:auto;bottom:90px}
 #nvC.txt b{font-size:clamp(34px,3.6vw,70px)}
-@media(max-aspect-ratio:1/1){#ptV{width:100%;-webkit-mask-image:none;mask-image:none}body.pista #nvC{bottom:16%}#nvC.txt b{font-size:8.4vw!important}}
+@media(max-aspect-ratio:1/1){body.pista #nvC{bottom:16%}#nvC.txt b{font-size:8.4vw!important}}
 #nvC.ya b{color:var(--gold);animation:nvp 1s ease-out infinite}
 @keyframes nvp{from{transform:scale(1.18)}to{transform:scale(1)}}
 @media(max-aspect-ratio:1/1){#nvC{top:17%}#nvC b{font-size:15vw}#nvC small{font-size:max(17px,2.9vw)}#nvC span{font-size:max(14px,2.3vw)}}
@@ -759,7 +759,7 @@ function start(D){
   document.addEventListener('visibilitychange',ptSon);
   function pista(s,t){
     const falta=T0-t,fin=T0+D.end-t,des=t-W[W.length-2].t,libre=st.mode==='libre',lento=st.mode!=='ensayo'||st.spd<=2,vuelta=s.ph==='gap'&&s.b.pole;
-    if(!pv.src&&!libre&&(falta>0&&falta<900||Math.abs(des)<900||fin>-60&&fin<900)){pv.src='trineo/pista.mp4';pv.load();$('pista').style.backgroundImage='url(trineo/pista-lados.jpg)'}
+    const pf=innerHeight>innerWidth?'trineo/pista.mp4':'trineo/pista-h.mp4';if(pv.dataset.f!==pf&&!libre&&(falta>0&&falta<900||Math.abs(des)<900||fin>-60&&fin<900)){pv.dataset.f=pf;pv.src=pf;pv.load();$('pista').style.backgroundImage='url(trineo/pista-lados.jpg)'}
     const q=libre||pv.error?0:s.ph==='wait'&&falta<=PT&&falta>NV?1:lento&&vuelta&&!cabOn&&des>13&&des<26?2:lento&&(vuelta&&fin<=20||s.ph==='home'&&fin>-60)?3:0;
     if(q!==ptOn){ptOn=q;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');document.body.classList.toggle('pista',!!q);$('nvC').classList.toggle('txt',q>1);if(q)pv.play().catch(()=>{});else{pv.pause();pv.classList.remove('in')}ptSon();
       if(q===1){setT('nvM','La pista está lista');setT('nvD','Santa despega a las 4:30 am, hora de Perú')}
