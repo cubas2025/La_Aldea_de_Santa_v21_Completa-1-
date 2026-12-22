@@ -160,6 +160,7 @@ body.cabina #cabL{visibility:visible}
 #cabL span{font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-aspect-ratio:1/1){#cabL{top:150px;left:22px;transform:none;max-width:calc(100vw - 370px)}}
 @media(max-width:700px){#cabL{top:auto;bottom:calc(52px + 58vw);max-width:calc(100vw - 44px)}}
+#side{transition:opacity .4s}body.cine #side{opacity:0}
 #flash{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fffdf2 0,#ffe39a 35%,rgba(255,190,80,.75) 70%,rgba(255,170,60,.5) 100%)}
 #flash.on{animation:flash .9s ease-in-out both}
 @keyframes flash{0%{opacity:0}40%,50%{opacity:1}100%{opacity:0}}
@@ -608,9 +609,9 @@ function start(D){
      Desde 1 min, antes de subir al trineo se ve a Santa cruzar el cielo desde afuera (15 s).
      En los de más de 3 min se repite: afuera 15 s, trineo 90 s, afuera 15 s y globo 45 s. Va con el reloj: todas las pantallas ven lo mismo.
      Si el video o WebGL fallan, no se activa y el viaje se ve como siempre. */
-  const CAB={min:30,ini:5,fin:6,on:90,off:45,af:15,minAf:60};
+  const CAB={min:30,ini:5,fin:6,on:90,off:45,af:15,minAf:60,cs:40,cr:4,cd:8.8};   // toma de cine (cd s): a los 40 s de la salida, para que el canal ya haya cargado, y a los 4 s del regreso
   let cabOn='',cabWant='',cabP=0,cabPm=null,cabT0=0,cabGL=null,cabTex=false,cabCt=-1,sonar=/[?&]obs=1/.test(location.search);
-  const mkV=()=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';return v},cv=mkV(),ca=mkV();   // cv: desde el trineo ('t') · ca: Santa visto desde afuera ('a')
+  const mkV=()=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';return v},cv=mkV(),ca=mkV(),cc=mkV();cc.loop=false;   // cv: desde el trineo ('t') · ca: Santa visto desde afuera ('a')
   const galope=new Audio();galope.loop=true;galope.preload='none';galope.src='trineo/galope.mp3';galope.volume=.12;
   setTimeout(()=>{cv.src='trineo/renos.mp4';ca.src='trineo/vuelo.mp4'},2500);
   function cabIni(){const c=$('cabC'),gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
@@ -628,10 +629,12 @@ function start(D){
   function cabToca(s,t){
     if(!st.cab||!cabGL||cv.readyState<2||cv.error||st.mode==='libre'||s.ph!=='gap'||document.hidden)return '';
     const spd=st.mode==='ensayo'?st.spd:1,len=s.len/spd,el=(t-s.a.t)/spd;
-    if(len<CAB.min||el<CAB.ini||el>len-CAB.fin)return '';
-    const af=len>=CAB.minAf&&ca.readyState>=2&&!ca.error,A=CAB.af,q=el-CAB.ini;
+    const polo=s.a.pole||s.b.pole,c0=s.a.pole?CAB.cs:CAB.cr;if(polo&&len>=CAB.minAf&&el>=c0&&el<c0+CAB.cd&&cc.readyState>=2&&!cc.error)return 'c';
+    const ini=polo?c0+CAB.cd+20:CAB.ini;
+    if(len<CAB.min||el<ini||el>len-CAB.fin)return '';
+    const af=len>=CAB.minAf&&ca.readyState>=2&&!ca.error,A=CAB.af,q=el-ini;
     if(len<=180){if(af&&q<A){cabP=q/A;return 'a'}return 't'}
-    const c=A+CAB.on+A+CAB.off,n=Math.floor(q/c),u=q-n*c,queda=len-CAB.fin-CAB.ini-n*c;
+    const c=A+CAB.on+A+CAB.off,n=Math.floor(q/c),u=q-n*c,queda=len-CAB.fin-ini-n*c;
     if(queda<A+15||u>=c-CAB.off)return '';
     if(u<A){cabP=u/A;return af?'a':'t'}
     if(u<A+CAB.on)return 't';
@@ -639,10 +642,12 @@ function start(D){
     cabP=(u-A-CAB.on)/A;return af?'a':''}
   function cabSon(){if(cabOn&&sonar&&!document.hidden)galope.play().catch(()=>{});else galope.pause()}
   addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&'regalosSonido' in e.data){sonar=!!e.data.regalosSonido;cabSon()}});
-  function cabSet(v){cabOn=v;cabTex=false;cabCt=-1;document.body.classList.toggle('cabina',!!v);setT('cabS',v==='a'?'Santa cruza el cielo':'Desde el trineo de Santa');g.atmosphereColor(v?'#8fb8ff':'#ffd98a').atmosphereAltitude(v?.07:.2);if(v!=='t')cv.pause();if(v!=='a')ca.pause();cabSon()}
+  function cabSet(v){cabOn=v;cabTex=false;cabCt=-1;document.body.classList.toggle('cabina',!!v);document.body.classList.toggle('cine',v==='c');setT('cabS',v==='a'?'Santa cruza el cielo':'Desde el trineo de Santa');g.atmosphereColor(v?'#8fb8ff':'#ffd98a').atmosphereAltitude(v?.07:.2);if(v!=='t')cv.pause();if(v!=='a')ca.pause();if(v!=='c')cc.pause();cabSon()}
   function cabina(s,t,now){
+    /* la toma de cine se descarga solo cerca de la salida o del regreso */
+    if(!cc.src&&(Math.abs(t-T0)<900||Math.abs(t-W[W.length-2].t)<900))cc.src='trineo/cine.mp4';
     const w=cabToca(s,t);
-    if(w!==cabWant){cabWant=w;cabT0=now;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(w)(w==='a'?ca:cv).play().catch(()=>{})}
+    if(w!==cabWant){cabWant=w;cabT0=now;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(w==='c')try{cc.currentTime=0}catch(e){}if(w)(w==='c'?cc:w==='a'?ca:cv).play().catch(()=>{})}
     if(cabWant!==cabOn&&(now-cabT0>380||s.ph!=='gap'))cabSet(cabWant);
     if(!cabOn||s.ph!=='gap')return;
     /* cámara: sobre el lugar por donde pasa, mirando al horizonte hacia el siguiente país */
@@ -650,19 +655,21 @@ function start(D){
     const e2=Math.min(1,s.e+.004),e1=e2-.004,p=pt(ll(slerp(s.a.v,s.b.v,e1)),.1),q=pt(ll(slerp(s.a.v,s.b.v,e2)),.1),up=p.clone().normalize();
     const ad=q.sub(p);ad.addScaledVector(up,-ad.dot(up)).normalize();
     /* desde afuera: la cámara mira de lado; hacia el oeste Santa cruza a la izquierda y hacia el este el video se voltea */
-    const fuera=cabOn==='a',la=ll(s.a.v),lb=ll(s.b.v),este=((lb.lng-la.lng+540)%360+360)%360-180>0;
+    const cine=cabOn==='c',fuera=cine||cabOn==='a',la=ll(s.a.v),lb=ll(s.b.v),este=((lb.lng-la.lng+540)%360+360)%360-180>0&&!cine;
     if(fuera)ad.cross(up).multiplyScalar(este?-1:1).normalize();
     const vert=innerHeight>innerWidth,baja=Math.acos(1/1.1)+Math.atan((fuera?(vert?-.12:.05):vert?.02:.56)*Math.tan(cam3.fov*R/2))+Math.sin(now/2300)*.006;
     cam3.position.copy(p);cam3.up.copy(up).applyAxisAngle(ad,Math.sin(now/3100)*.022);
     cam3.lookAt(p.clone().addScaledVector(ad,10*Math.cos(baja)).addScaledVector(up,-10*Math.sin(baja)));cam3.up.set(0,1,0);
     /* el trineo */
-    const vd=fuera?ca:cv,c=$('cabC'),wd=fuera?innerWidth*(vert?1.35:.74):vert?innerWidth/.62:innerWidth,x=vert?innerWidth/2-wd*.457:0;
+    const vd=cine?cc:fuera?ca:cv,c=$('cabC'),wd=cine?innerWidth*(vert?1.7:1.004):fuera?innerWidth*(vert?1.35:.74):vert?innerWidth/.62:innerWidth,x=vert?innerWidth/2-wd*.457:0;
     c.style.width=wd+'px';c.style.opacity=cabTex?1:0;
-    if(fuera){const u=Math.min(1,cabP)*2-1,cx=innerWidth/2-(este?-1:1)*(u*.22+u*u*u*.78)*(innerWidth+wd)/2,al=innerHeight*(vert?.5:.47)-52-wd*9/32;
+    if(cine){const u=Math.min(1,cc.currentTime/8.5),x0=vert?innerWidth/2-wd*(.62+.08*u):-wd*.002;c.style.transform='translate('+x0.toFixed(1)+'px,'+(vert?-(innerHeight*.5-52-wd*9/32):26).toFixed(1)+'px)'}
+    else if(fuera){const u=Math.min(1,cabP)*2-1,cx=innerWidth/2-(este?-1:1)*(u*.22+u*u*u*.78)*(innerWidth+wd)/2,al=innerHeight*(vert?.5:.47)-52-wd*9/32;
       c.style.transform='translate('+(cx-wd/2).toFixed(1)+'px,'+(-al+Math.sin(now/900)*7).toFixed(1)+'px) scaleX('+(este?-1:1)+')'}
     else c.style.transform='translate('+x.toFixed(1)+'px,'+(6+Math.sin(now/900)*5).toFixed(1)+'px) scale(1.012)';
-    if(vd.readyState>=2){if(vd.paused)vd.play().catch(()=>{});if(vd.currentTime!==cabCt)try{cabCt=vd.currentTime;cabGL.uniform1f(cabPm,fuera?1:0);cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,vd);cabTex=true}catch(e){}}
+    if(vd.readyState>=2){if(vd.paused&&!vd.ended)vd.play().catch(()=>{});if(vd.currentTime!==cabCt)try{cabCt=vd.currentTime;cabGL.uniform1f(cabPm,fuera?1:0);cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,vd);cabTex=true}catch(e){}}
     if(cabTex)cabGL.drawArrays(cabGL.TRIANGLE_STRIP,0,4);   // el lienzo se borra solo en cada cuadro
+    if(cine){const sale=!!s.a.pole;setT('cabS',sale?'Polo Norte':'Misión cumplida');setT('cabT',sale?'¡Santa ha despegado!':'Santa vuelve al Polo Norte');setT('cabR',sale?'Primera parada: '+C[s.b.c][0]:'Regalos entregados en 195 países');$('cabF').hidden=true;$('cabF').dataset.s='-';return}
     const r=Math.max(0,Math.floor(s.remain)),h=Math.floor(r/3600),m=Math.floor(r%3600/60);
     setT('cabT','Santa vuela hacia '+(s.b.c>=0?C[s.b.c][0]:'el Polo Norte'));setT('cabR','Llega en '+(h?h+' h ':'')+(h||m?m+' min ':'')+String(r%60).padStart(2,'0')+' s');
     const fl=$('cabF'),src=s.b.c>=0?flag(s.b.c):'';if(fl.dataset.s!==src){fl.dataset.s=src;fl.hidden=!src;if(src)fl.src=src}
