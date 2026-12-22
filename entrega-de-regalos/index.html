@@ -344,8 +344,21 @@ function start(D){
   for(let i=1;i<W.length-1;){let j=i;const v=[0,0,0];while(j<W.length-1&&W[j].c===W[i].c){v[0]+=W[j].v[0];v[1]+=W[j].v[1];v[2]+=W[j].v[2];CH[j]=FR.length;j++}
     const n=Math.hypot(...v)||1,cv=[v[0]/n,v[1]/n,v[2]/n];let rs=[];for(let q=i;q<j;q++)rs.push(ang(cv,W[q].v));rs.sort((x,y)=>x-y);
     const r85=rs[Math.min(rs.length-1,Math.floor(rs.length*0.85))],r=Math.min(0.55,Math.max(...rs.filter(x=>x<=r85*1.8+0.02))+0.004),c=ll(cv),alt=Math.sin(r)/0.36+Math.cos(r)-1;FR.push({lat:c.lat,lng:c.lng,alt:Math.min(1.4,Math.max(0.035,alt)),c:W[i].c,i0:i,i1:j,idx:FR.length});i=j}
+  FR.forEach(f=>{f.lat0=f.lat;f.lng0=f.lng;f.alt0=f.alt});
+  /* Ningún lugar fuera de cámara: si el encuadre del contorno no contiene a las ciudades se vuelve al de las ciudades,
+     y las islas o regiones muy alejadas del resto del país (Madeira, Miri, Svalbard…) tienen su propio acercamiento. */
+  const SUB=new Array(W.length);
+  function revisa(){SUB.fill(undefined);
+    const lejos=(f,k)=>ang(vec(f.lat,f.lng),W[k].v)>Math.max(.03,Math.atan(f.alt*.52));
+    for(const f of FR){let n=0;for(let k=f.i0;k<f.i1;k++)if(lejos(f,k))n++;
+      if(n>(f.i1-f.i0)*.3){f.lat=f.lat0;f.lng=f.lng0;f.alt=f.alt0}
+      for(let k=f.i0;k<f.i1;){if(!lejos(f,k)){k++;continue}
+        let j=k+1;while(j<f.i1&&lejos(f,j)&&ang(W[k].v,W[j].v)<.12)j++;
+        const v=[0,0,0];for(let q=k;q<j;q++)for(let i=0;i<3;i++)v[i]+=W[q].v[i];const n1=Math.hypot(...v),cv=v.map(x=>x/n1),c=ll(cv);let r=.012;for(let q=k;q<j;q++)r=Math.max(r,ang(cv,W[q].v)+.006);
+        const sf={lat:c.lat,lng:c.lng,alt:Math.min(1.4,Math.max(.09,Math.sin(r)/.36+Math.cos(r)-1)),c:f.c,idx:f.idx};for(let q=k;q<j;q++)SUB[q]=sf;k=j}}}
+  revisa();
   const POLEF={lat:84,lng:-157,alt:1.5,c:-1};
-  const frameOf=k=>CH[k]>=0?FR[CH[k]]:POLEF;
+  const frameOf=k=>CH[k]>=0?SUB[k]||FR[CH[k]]:POLEF;
   const firstOf=new Map();P.forEach((p,i)=>{if(!firstOf.has(p[1]))firstOf.set(p[1],i)});
   const FIRSTS=Float64Array.from([...firstOf.values()].sort((a,b)=>a-b));
   const GT=Float64Array.from(G,g=>T0+g[0]);
@@ -396,6 +409,26 @@ function start(D){
     const u=(t-t0)/fly,e=ease(u),p=ll(slerp(a.v,b.v,e));
     return{ph:'fly',k,u,e,dist,pos:{lat:p.lat,lng:p.lng},alt:0.03+Math.min(0.08,dist/40000)*Math.sin(Math.PI*u),a,b};
   }
+  /* Corre el mapa (sin girar el globo) para que Santa nunca quede detrás de los paneles ni fuera de la pantalla */
+  let mvX=0,mvY=0,mvT=-1e9,mvR=[],mvLado={};
+  function despeja(sc,dt,now,free){
+    const w=innerWidth,h=innerHeight,cam3=g.camera();let tx=0,ty=0;
+    if(sc&&!free&&!cabOn){
+      if(now-mvT>400){mvT=now;mvR=['side','third'].map(id=>{const e=$(id),b=e.getBoundingClientRect();return b.width&&b.height?{id,l:b.left-12,r:b.right+12,t:b.top-12,b:b.bottom+12}:null}).filter(Boolean)}
+      const an=inner.firstElementChild?inner.firstElementChild.offsetWidth||st.size:st.size,hw=an*.47,up=an*.42,dn=an*.2+34;
+      let x=sc.x+mvX,y=sc.y+mvY;const x0=x,y0=y;
+      const dentro=()=>{x=Math.max(hw+8,Math.min(w-hw-8,x));y=Math.max(up+8,Math.min(h-52-dn-8,y))};dentro();
+      for(const q of mvR){
+        if(x+hw<=q.l||x-hw>=q.r||y+dn<=q.t||y-up>=q.b){delete mvLado[q.id];continue}
+        const der=q.id==='side',ch=der?q.l-hw:q.r+hw,cv2=der?q.b+up:q.t-dn,okH=der?ch-hw>=0:ch+hw<=w,cH=okH?Math.abs(ch-x):1e9,cV=Math.abs(cv2-y);
+        const lado=mvLado[q.id]=mvLado[q.id]==='h'?(cH<cV+90?'h':'v'):mvLado[q.id]==='v'?(cV<cH+90?'v':'h'):cH<cV?'h':'v';
+        if(lado==='h')x=ch;else y=cv2}
+      tx=x0-x;ty=y0-y;
+      tx=Math.max(-w*.5,Math.min(w*.5,tx));ty=Math.max(-h*.45,Math.min(h*.45,ty))}
+    const k=cabOn?1:1-Math.exp(-dt*2.6);mvX+=(tx-mvX)*k;mvY+=(ty-mvY)*k;
+    if(Math.abs(mvX)+Math.abs(mvY)<.4&&!tx&&!ty){mvX=mvY=0;if(cam3.view&&cam3.view.enabled)cam3.clearViewOffset()}
+    else cam3.setViewOffset(w,h,mvX,mvY,w,h);
+  }
   function tick(now){
     const dt=Math.min(0.1,(now-lastNow)/1000);lastNow=now;
     if(st.mode==='ensayo'&&!paused){sim+=dt*st.spd;if(sim>T0+D.end+60)sim=T0-120}
@@ -426,6 +459,7 @@ function start(D){
     // Santa en pantalla (su altura se ajusta al acercamiento para no salirse del cuadro)
     s.alt*=Math.min(1,Math.max(0.08,cam.alt/0.45));
     const sc=g.getScreenCoords(s.pos.lat,s.pos.lng,s.alt);
+    despeja(sc,dt,now,free);
     if(sc)santaEl.style.transform=`translate(${sc.x}px,${sc.y}px)`;
     if(s.ph==='fly'||s.ph==='gap'){const ah=ll(slerp(s.a.v,s.b.v,Math.min(1,s.e+0.02))),s2=g.getScreenCoords(ah.lat,ah.lng,s.alt);if(sc&&s2&&Math.abs(s2.x-sc.x)>0.5)facing=s2.x>sc.x?-1:1}
     santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
@@ -551,7 +585,7 @@ function start(D){
       if(Math.random()<.8)parts.push({x:c.x+(Math.random()-.5)*R*2,y:c.y-st.size*0.12+(Math.random()-.5)*R*.6,vx:(Math.random()-.5)*40,vy:-20-Math.random()*40,l:0,L:.8+Math.random(),r:1+Math.random()*2.5,h:Math.random()<.5?275:45,star:Math.random()<.3})}
     fc.globalCompositeOperation='source-over';
   }
-  let SHAPES=null;fetch('paises.json').then(r=>r.ok?r.json():null).then(j=>{SHAPES=j;fitShapes();setCountry(curCountry)}).catch(()=>{});
+  let SHAPES=null;fetch('paises.json').then(r=>r.ok?r.json():null).then(j=>{SHAPES=j;fitShapes();revisa();setCountry(curCountry)}).catch(()=>{});
   // encuadre con el mapa completo del país (la parte donde está Santa), aunque allí aún no sea medianoche
   function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
   function fitShapes(){
