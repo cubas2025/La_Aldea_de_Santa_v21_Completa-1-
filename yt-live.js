@@ -1651,7 +1651,7 @@ function startShow(kind,arg){
   if(kind==='ninos'){base=.35;vol();ninRankT=0;refreshTicker(true);ninosTick();}
   if(kind==='musica'){current=-1;act=video;idle=video2;video.dataset.src='';base=.85;vol();syncLista();laponiaTick();}
   if(kind==='reyes'){base=.45;vol();refreshTicker(true);reyesShow?.start();}
-  if(kind==='regalos'){video.pause();video2.pause();base=.6;vol();const f=document.createElement('iframe');f.className='ys-regalos';f.title='Entrega de regalos';f.allow='autoplay';f.src='entrega-de-regalos/index.html?envivo=1';show.appendChild(f);}   // 🎁 globo 3D (entrega-de-regalos/)
+  if(kind==='regalos'){video.pause();video2.pause();base=.6;vol();const f=document.createElement('iframe');f.className='ys-regalos';f.title='Entrega de regalos';f.allow='autoplay';f.onload=regalosSon;f.src='entrega-de-regalos/index.html?envivo=1';show.appendChild(f);}   // 🎁 globo 3D (entrega-de-regalos/)
   if(kind==='mundo'){base=.3;vol();mKey='';startKidWatch();mundoPoll();refreshTicker(true);}
   if(SERIES[kind]){stage.classList.add('show-mundo','show-serie');video.pause();video2.pause();base=SERIES[kind].base;vol();serPK='';serKey='';serManual=Date.now();refreshTicker(true);serialTick();}
   if(kind==='cuento'||kind==='cuentos'){mode='cuento';storyAll=kind==='cuentos';storyQueue=storyAll?storyAllQueue():[arg??'0'];nextStory();}
@@ -2217,9 +2217,11 @@ function refreshTicker(force){const t=tickerText(),sv=tkSaved;if(force||!move.ch
 const controls=$('#yt-controls');let hideT=0;
 function showControls(){controls.classList.remove('hide');clearTimeout(hideT);if(soundOn)hideT=setTimeout(()=>controls.classList.add('hide'),3000);}
 addEventListener('mousemove',showControls);addEventListener('touchstart',showControls,{passive:true});
+/* 🎁 El globo no tiene música, pero sí el galope de los renos (bajito): sigue el botón de sonido del en vivo. */
+function regalosSon(){$('.ys-regalos')?.contentWindow?.postMessage({regalosSonido:soundOn},location.origin);}
 function enableSound(){
   if(SILENCIO)return;
-  soundOn=true;
+  soundOn=true;regalosSon();
   musicPlay().then(()=>{$('#yt-start').hidden=true;$('#yt-note').textContent='';showControls();tell('sound-on');}).catch(e=>{if(e?.name==='AbortError'){$('#yt-start').hidden=true;return;}   // solo cambió de canción: no está bloqueado
     $('#yt-start').hidden=false;$('#yt-note').textContent=X[lang].blocked;tell('sound-blocked');tapToStart();});
   if(mode==='lista'||mode==='nochebuena')namer?.setSound(true);
@@ -2233,7 +2235,7 @@ function tapToStart(){
   const b=document.createElement('button');b.id='yt-tap';b.type='button';b.className='yt-tap';b.textContent=X[lang].start;
   b.addEventListener('click',()=>{b.remove();enableSound();});document.body.append(b);
 }
-function mute(){hush();soundOn=false;wanted=false;bg.pause();namer?.setSound(false);video.muted=true;tell('sound-off');}
+function mute(){hush();soundOn=false;wanted=false;bg.pause();namer?.setSound(false);video.muted=true;regalosSon();tell('sound-off');}
 /* Perilla de la música: en la barra de controles (al costado en modo estudio) y, si no se ve (OBS), con el teclado. */
 function setMusicLevel(v,show){
   musicLevel=Math.max(0,Math.min(1,Math.round(v*100)/100));if(musicLevel>0)musicBefore=musicLevel;

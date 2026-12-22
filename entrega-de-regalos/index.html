@@ -144,6 +144,29 @@ body.idle #tog{opacity:0}
 #trip .cap span{font-size:15px;color:var(--gold);font-weight:700}
 </style>
 <div id="trip" aria-hidden="true"><video id="tripV" muted playsinline></video><div class="cap"><b id="tripT"></b><span id="tripR"></span></div></div>
+<style>
+/* 🦌 Vista desde el trineo (vuelos largos): trineo/renos.mp4 trae el color arriba y el recorte abajo; se juntan en el lienzo */
+#cab{position:fixed;inset:0 0 52px;z-index:6;pointer-events:none;overflow:hidden;visibility:hidden}
+#cab canvas{position:absolute;bottom:0;left:0;height:auto;will-change:transform}
+body.cabina #cab{visibility:visible}
+body.cabina #santa,body.cabina #fx{visibility:hidden}
+#third{transition:opacity .5s}
+body.cabina #third,body.cabina #att{opacity:0}
+#cabL{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;background:rgba(6,12,36,.72);border:1px solid var(--line);border-top:3px solid var(--gold);padding:8px 22px 10px;border-radius:14px;text-shadow:0 2px 6px #000;visibility:hidden}
+body.cabina #cabL{visibility:visible}
+#cabL img{height:34px;border-radius:4px;box-shadow:0 0 0 2px #ffffff33;flex:none}
+#cabL small{display:block;color:var(--gold);font-weight:700;font-size:14px}
+#cabL b{display:block;font:600 clamp(20px,1.7vw,32px)/1.1 var(--fd)}
+#cabL span{font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-aspect-ratio:1/1){#cabL{top:150px;left:22px;transform:none;max-width:calc(100vw - 370px)}}
+@media(max-width:700px){#cabL{top:auto;bottom:calc(52px + 58vw);max-width:calc(100vw - 44px)}}
+#flash{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fffdf2 0,#ffe39a 35%,rgba(255,190,80,.75) 70%,rgba(255,170,60,.5) 100%)}
+#flash.on{animation:flash .9s ease-in-out both}
+@keyframes flash{0%{opacity:0}40%,50%{opacity:1}100%{opacity:0}}
+</style>
+<div id="cab" aria-hidden="true"><canvas id="cabC" width="1280" height="720"></canvas></div>
+<div id="cabL" class="ui"><img id="cabF" alt="" hidden><div><small>Desde el trineo de Santa</small><b id="cabT"></b><span id="cabR"></span></div></div>
+<div id="flash"></div>
 <div id="att"></div>
 <div id="ticker" class="ui"><div class="tk"><div id="track"></div></div><div class="tkl"><i></i>EN VIVO<span id="tkTime"></span></div></div>
 
@@ -206,6 +229,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
     <label class="chk"><input type="checkbox" id="lights"> Puntos de luz extra en ciudades</label>
     <label class="chk"><input type="checkbox" id="dots"> Luces de regalos entregados</label>
     <label class="chk"><input type="checkbox" id="bann"> Aviso de medianoche en el rótulo</label>
+    <label class="chk"><input type="checkbox" id="cabK"> Vista desde el trineo en los vuelos largos</label>
   </div>
 
   <div class="grp"><span class="lbl">Tu video de Santa</span>
@@ -290,8 +314,10 @@ function lima(sec,withSec){const d=new Date(sec*1000-5*3600e3);let h=d.getUTCHou
   return d.getUTCDate()+' '+MES[d.getUTCMonth()]+', '+h+':'+String(d.getUTCMinutes()).padStart(2,'0')+(withSec?':'+String(d.getUTCSeconds()).padStart(2,'0'):'')+' '+ap}
 const offTxt=o=>{const s=o<0?'−':'+',a=Math.abs(o),h=Math.floor(a),m=Math.round((a-h)*60);return 'UTC'+s+h+(m?':'+String(m).padStart(2,'0'):'')};
 
-let st={luces:false,trips:true,sound:false,mode:'vivo',zoom:1,map:'noche',names:true,dots:true,bann:true,key:true,tol:45,flipFix:false,size:190,spd:60};
+let st={cab:true,luces:false,trips:true,sound:false,mode:'vivo',zoom:1,map:'noche',names:true,dots:true,bann:true,key:true,tol:45,flipFix:false,size:190,spd:60};
 try{Object.assign(st,JSON.parse(localStorage.getItem('viajeSanta2')||'{}'))}catch(e){}
+/* En el en vivo, desde el 24 manda siempre la hora real, aunque este navegador se haya quedado en «Ensayo» o «Libre» */
+if(/[?&]envivo=1/.test(location.search)&&window.ALDEA_REGALOS_FECHA&&ALDEA_REGALOS_FECHA.abierto())st.mode='vivo';
 if(st.map==='nasa')st.map='noche';if(st.map==='sat')st.map='dia';
 const save=()=>{try{localStorage.setItem('viajeSanta2',JSON.stringify(st))}catch(e){}};
 
@@ -401,11 +427,11 @@ function start(D){
     santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
     if(s.ph==='gap'&&!wasGap){wasGap=true;portalAt=now;if(labCur)labCur.el.classList.add('out')}else if(s.ph!=='gap')wasGap=false;
     if(cropMat&&cropMat.opacity<1){cropMat.opacity=Math.min(1,cropMat.opacity+dt*1.4)}
-    trip(s,now);
+    cabina(s,t,now);trip(s,now);
     fxTick(dt,sc,s,facing<0);labTick(now);
     // estela
     if(now-lastTrail>120){lastTrail=now;const lp=trail[trail.length-1];if(lp&&ang(vec(lp[0],lp[1]),vec(s.pos.lat,s.pos.lng))*6371>(s.ph==='gap'?3000:800))trail=[];trail.push([s.pos.lat,s.pos.lng,s.alt]);if(trail.length>(st.mode==='ensayo'&&st.spd>10?8:30))trail.shift();
-      g.pathsData(free||s.ph==='hover'&&trail.length<2?[]:[{p:trail.length>1?trail:[trail[0],trail[0]]}])}
+      g.pathsData(free||cabOn||s.ph==='hover'&&trail.length<2?[]:[{p:trail.length>1?trail:[trail[0],trail[0]]}])}
     // entregas
     const delivered=Math.max(0,Math.min(N,s.k+(s.ph==='home'?0:0)-(s.ph==='wait'?0:0)));
     const dk=s.ph==='wait'?0:(s.ph==='home'?N:s.k);
@@ -578,6 +604,57 @@ function start(D){
     if(!want&&tripOn){tripOn=false;$('trip').classList.remove('on');setTimeout(()=>{if(!tripOn)tv.pause()},1300)}
     if(tripOn){setT('tripT','Santa vuela hacia '+C[s.b.c][0]);const r=Math.max(0,s.remain);setT('tripR','Llega en '+(r>=3600?Math.floor(r/3600)+' h ':'')+Math.floor(r%3600/60)+' min '+String(Math.floor(r%60)).padStart(2,'0')+' s')}
   }
+  /* 🦌 Vista desde el trineo: en los vuelos de 30 s o más se ve el viaje con los ojos de Santa y la Tierra real delante.
+     En los vuelos de más de 3 min alterna 90 s en el trineo y 45 s en el globo. Va con el reloj: todas las pantallas ven lo mismo.
+     Si el video o WebGL fallan, no se activa y el viaje se ve como siempre. */
+  const CAB={min:30,ini:5,fin:6,on:90,off:45};
+  let cabOn=false,cabWant=false,cabT0=0,cabGL=null,cabTex=false,cabCt=-1,sonar=/[?&]obs=1/.test(location.search);
+  const cv=document.createElement('video');cv.muted=true;cv.loop=true;cv.playsInline=true;cv.preload='auto';
+  const galope=new Audio();galope.loop=true;galope.preload='none';galope.src='trineo/galope.mp3';galope.volume=.12;
+  setTimeout(()=>{cv.src='trineo/renos.mp4'},2500);
+  function cabIni(){const c=$('cabC'),gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();
+    gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){float y=clamp(v.y,.003,.997);vec3 c=texture2D(t,vec2(v.x,.5+y*.5)).rgb;float a=smoothstep(.04,.96,texture2D(t,vec2(v.x,y*.5)).r);gl_FragColor=vec4(c*a,a);}'));
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    return gl}
+  try{cabGL=cabIni()}catch(e){}
+  $('cabC').addEventListener('webglcontextlost',()=>{cabGL=null});
+  function cabToca(s,t){
+    if(!st.cab||!cabGL||cv.readyState<2||cv.error||st.mode==='libre'||s.ph!=='gap'||document.hidden)return false;
+    const spd=st.mode==='ensayo'?st.spd:1,len=s.len/spd,el=(t-s.a.t)/spd;
+    if(len<CAB.min||el<CAB.ini||el>len-CAB.fin)return false;
+    if(len<=180)return true;
+    const c=CAB.on+CAB.off,n=Math.floor((el-CAB.ini)/c),a=CAB.ini+n*c,b=Math.min(a+CAB.on,len-CAB.fin);
+    return el<b&&b-a>=15}
+  function cabSon(){if(cabOn&&sonar&&!document.hidden)galope.play().catch(()=>{});else galope.pause()}
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&'regalosSonido' in e.data){sonar=!!e.data.regalosSonido;cabSon()}});
+  function cabSet(v){cabOn=v;document.body.classList.toggle('cabina',v);g.atmosphereColor(v?'#8fb8ff':'#ffd98a').atmosphereAltitude(v?.07:.2);if(!v)cv.pause();cabSon()}
+  function cabina(s,t,now){
+    const w=cabToca(s,t);
+    if(w!==cabWant){cabWant=w;cabT0=now;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(w)cv.play().catch(()=>{})}
+    if(cabWant!==cabOn&&(now-cabT0>380||s.ph!=='gap'))cabSet(cabWant);
+    if(!cabOn||s.ph!=='gap')return;
+    /* cámara: sobre el lugar por donde pasa, mirando al horizonte hacia el siguiente país */
+    const cam3=g.camera(),V=cam3.position.constructor,pt=(q,h)=>{const c=g.getCoords(q.lat,q.lng,h);return new V(c.x,c.y,c.z)};
+    const e2=Math.min(1,s.e+.004),e1=e2-.004,p=pt(ll(slerp(s.a.v,s.b.v,e1)),.1),q=pt(ll(slerp(s.a.v,s.b.v,e2)),.1),up=p.clone().normalize();
+    const ad=q.sub(p);ad.addScaledVector(up,-ad.dot(up)).normalize();
+    const vert=innerHeight>innerWidth,baja=Math.acos(1/1.1)+Math.atan((vert?.02:.56)*Math.tan(cam3.fov*R/2))+Math.sin(now/2300)*.006;
+    cam3.position.copy(p);cam3.up.copy(up).applyAxisAngle(ad,Math.sin(now/3100)*.022);
+    cam3.lookAt(p.clone().addScaledVector(ad,10*Math.cos(baja)).addScaledVector(up,-10*Math.sin(baja)));cam3.up.set(0,1,0);
+    /* el trineo */
+    const c=$('cabC'),wd=vert?innerWidth/.62:innerWidth,x=vert?innerWidth/2-wd*.457:0;
+    c.style.width=wd+'px';c.style.transform='translate('+x.toFixed(1)+'px,'+(6+Math.sin(now/900)*5).toFixed(1)+'px) scale(1.012)';
+    if(cv.readyState>=2){if(cv.paused)cv.play().catch(()=>{});if(cv.currentTime!==cabCt)try{cabCt=cv.currentTime;cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,cv);cabTex=true}catch(e){}}
+    if(cabTex)cabGL.drawArrays(cabGL.TRIANGLE_STRIP,0,4);   // el lienzo se borra solo en cada cuadro
+    const r=Math.max(0,Math.floor(s.remain)),h=Math.floor(r/3600),m=Math.floor(r%3600/60);
+    setT('cabT','Santa vuela hacia '+(s.b.c>=0?C[s.b.c][0]:'el Polo Norte'));setT('cabR','Llega en '+(h?h+' h ':'')+(h||m?m+' min ':'')+String(r%60).padStart(2,'0')+' s');
+    const fl=$('cabF'),src=s.b.c>=0?flag(s.b.c):'';if(fl.dataset.s!==src){fl.dataset.s=src;fl.hidden=!src;if(src)fl.src=src}
+  }
   function vidCount(){setT('vidN',VIDS.length?VIDS.length+' video'+(VIDS.length>1?'s':'')+' listo'+(VIDS.length>1?'s':''):'Aún no hay videos')}
   const now0=()=>performance.now();let portals=[];
   const recent=[];
@@ -650,7 +727,7 @@ function start(D){
   const bindRange=(id,k,f)=>{const i=$(id);i.value=st[k];i.addEventListener('input',()=>{st[k]=+i.value;save();f&&f()})};
   const bindChk=(id,k,f)=>{const i=$(id);i.checked=st[k];i.addEventListener('change',()=>{st[k]=i.checked;save();f&&f()})};
   bindRange('zoom','zoom');bindRange('tol','tol');bindRange('size','size',()=>sync());
-  bindChk('names','names',()=>lastK=-2);bindChk('trips','trips');bindChk('sound','sound',()=>{tv.muted=!st.sound});
+  bindChk('names','names',()=>lastK=-2);bindChk('cabK','cab');bindChk('trips','trips');bindChk('sound','sound',()=>{tv.muted=!st.sound});
   $('vpick').onclick=()=>$('vfile').click();$('vfile').addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length){VIDS=fs.map(f=>URL.createObjectURL(f));vidI=0;vidCount()}});bindChk('dots','dots',()=>{dotsK=-2});bindChk('lights','luces',()=>{dotsK=-2});bindChk('bann','bann');bindChk('key','key');bindChk('flipFix','flipFix');
   function sync(){document.querySelectorAll('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map)});santaEl.style.setProperty('--sz',st.size+'px')}
   el.addEventListener('wheel',e=>{if(st.mode==='libre')return;e.preventDefault();st.zoom=Math.min(2.2,Math.max(0.4,st.zoom*(e.deltaY>0?1.08:0.93)));$('zoom').value=st.zoom;save()},{passive:false});
