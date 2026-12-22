@@ -115,9 +115,9 @@ const PARRILLA_BASE={
   temporadas:[],   // ninguna activa: ver TEMPORADAS_EN_PAUSA arriba
   /* Fechas especiales (mes-día): reemplazan el día completo y van por encima de las temporadas */
   fechas:{
-    /* 🎁 Entrega de regalos (entrega-de-regalos/ruta.json, hora de Perú): despega el 24 a las 4:30 am, primera entrega 5:00 am
+    /* 🎁 Entrega de regalos (entrega-de-regalos/ruta.json, hora de Perú): a las 4:25 am sale por la nieve con cuenta regresiva y despega el 24 a las 4:30 am, primera entrega 5:00 am
        (Kiribati), última medianoche Hawái el 25 a las 5:00–5:30 am y vuelve al Polo Norte a las 6:30 am. */
-    '12-24':[b('00:00','nochebuena','🎄 Nochebuena: Santa se prepara'),b('04:30','regalos','🎁 Entrega de regalos: Santa recorre el mundo')],
+    '12-24':[b('00:00','nochebuena','🎄 Nochebuena: Santa se prepara'),b('04:25','regalos','🎁 Entrega de regalos: Santa recorre el mundo')],
     '12-25':[b('00:00','regalos','🎁 ¡Feliz Navidad! Santa sigue entregando regalos'),b('06:30','nochebuena','🎁 ¡Feliz Navidad!'),b('12:00','cuentos','Cuentos de Navidad'),b('18:00','mundo','Cuentos del mundo'),b('22:00','musica','Música para dormir')]
   }
 };

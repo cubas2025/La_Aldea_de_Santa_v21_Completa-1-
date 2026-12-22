@@ -164,9 +164,23 @@ body.cabina #cabL{visibility:visible}
 #flash{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fffdf2 0,#ffe39a 35%,rgba(255,190,80,.75) 70%,rgba(255,170,60,.5) 100%)}
 #flash.on{animation:flash .9s ease-in-out both}
 @keyframes flash{0%{opacity:0}40%,50%{opacity:1}100%{opacity:0}}
+/* ❄️ Antes del despegue (4:25 a 4:30 am): Santa sale por la nieve con la cuenta regresiva */
+#nvB{position:fixed;left:0;top:0;width:100%;height:calc(100% - 52px);z-index:6;pointer-events:none;visibility:hidden}
+body.nieve #nvB,body.nieve #cab,body.nieve #nvC{visibility:visible}
+body.nieve #santa,body.nieve #fx{visibility:hidden}
+body.nieve #side,body.nieve #third,body.nieve #att{opacity:0}
+#nvC{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;visibility:hidden;text-shadow:0 3px 14px #000c,0 0 4px #0009;white-space:nowrap}
+#nvC small{display:block;color:var(--gold);font-weight:700;font-size:clamp(16px,1.3vw,25px)}
+#nvC b{display:block;font:700 clamp(54px,6vw,116px)/1.05 var(--fd);font-variant-numeric:tabular-nums lining-nums}
+#nvC span{font-weight:600;font-size:clamp(14px,1.05vw,20px)}
+#nvC.ya b{color:var(--gold);animation:nvp 1s ease-out infinite}
+@keyframes nvp{from{transform:scale(1.18)}to{transform:scale(1)}}
+@media(max-aspect-ratio:1/1){#nvC{top:17%}#nvC b{font-size:15vw}#nvC small{font-size:max(17px,2.9vw)}#nvC span{font-size:max(14px,2.3vw)}}
 </style>
-<div id="cab" aria-hidden="true"><canvas id="cabC" width="1280" height="720"></canvas></div>
+<canvas id="nvB" aria-hidden="true"></canvas>
+<div id="cab" aria-hidden="true"><canvas id="cabC" width="1280" height="720"></canvas><canvas id="nvP" width="1280" height="720" hidden></canvas></div>
 <div id="cabL" class="ui"><img id="cabF" alt="" hidden><div><small id="cabS">Desde el trineo de Santa</small><b id="cabT"></b><span id="cabR"></span></div></div>
+<div id="nvC"><small>Santa se prepara para despegar</small><b id="nvT"></b><span id="nvD"></span></div>
 <div id="flash"></div>
 <div id="att"></div>
 <div id="ticker" class="ui"><div class="tk"><div id="track"></div></div><div class="tkl"><i></i>EN VIVO<span id="tkTime"></span></div></div>
@@ -269,12 +283,20 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 @media(max-aspect-ratio:1/1){#santa .in>canvas.real{width:calc(var(--sz,190px)*1.55)}}
 @media(max-width:700px){#santa .in>canvas.real{width:calc(var(--sz,190px)*1.3)}}
 #santa.flip .in>*{transform:scaleX(-1)}
+/* 🎅 Dentro de un país, Santa visto desde el aire: gira hacia la próxima ciudad */
+#santa .in{transition:opacity .45s}#santa.aire .in{opacity:0}
+#aireB{--aw:calc(var(--sz,190px)*2.7);position:absolute;left:0;top:0;opacity:0;transition:opacity .45s;filter:drop-shadow(0 24px 8px rgba(0,0,12,.55))}
+#santa.aire #aireB{opacity:1}
+#aireB canvas{position:absolute;display:block;width:var(--aw);height:auto;left:calc(var(--aw)*-.5);top:calc(var(--aw)*-.156)}
+@media(max-aspect-ratio:1/1){#aireB{--aw:calc(var(--sz,190px)*2.4)}}
+@media(max-width:700px){#aireB{--aw:calc(var(--sz,190px)*1.8)}}
 .spark{animation:tw 1.2s ease-in-out infinite alternate}
 .spark:nth-child(2n){animation-delay:.4s}.spark:nth-child(3n){animation-delay:.8s}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
 .lab{width:10px;height:10px;pointer-events:none;position:relative}
 .lab .d{position:absolute;inset:0;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #ffcf6b;animation:dot .7s cubic-bezier(.2,1.5,.4,1) both}
 .lab b{position:absolute;top:14px;left:50%;white-space:nowrap;font:700 20px var(--fd);color:#fff;text-shadow:0 2px 8px #000,0 0 3px #000;animation:nm .9s ease-out both}
+.lab.aire b{top:42px}.lab.aire.lado b{animation:none;transform:none;left:54px;top:var(--ly,-26px)}
 .lab{transition:opacity .9s ease}.lab.out{opacity:0}
 @keyframes dot{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes nm{from{opacity:0;transform:translate(-50%,8px);filter:blur(4px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
@@ -415,7 +437,7 @@ function start(D){
     const w=innerWidth,h=innerHeight,cam3=g.camera();let tx=0,ty=0;
     if(sc&&!free&&!cabOn){
       if(now-mvT>400){mvT=now;mvR=['side','third'].map(id=>{const e=$(id),b=e.getBoundingClientRect();return b.width&&b.height?{id,l:b.left-12,r:b.right+12,t:b.top-12,b:b.bottom+12}:null}).filter(Boolean)}
-      const an=inner.firstElementChild?inner.firstElementChild.offsetWidth||st.size:st.size,hw=an*.47,up=an*.42,dn=an*.2+34;
+      const an=inner.firstElementChild?inner.firstElementChild.offsetWidth||st.size:st.size,aw=aireOn?aire.offsetWidth:0,ac=Math.abs(Math.cos(aireR)),as=Math.abs(Math.sin(aireR)),hw=aw?aw*(.1+.37*ac):an*.47,up=aw?aw*(.1+.38*as):an*.42,dn=aw?up+24:an*.2+34;
       let x=sc.x+mvX,y=sc.y+mvY;const x0=x,y0=y;
       const dentro=()=>{x=Math.max(hw+8,Math.min(w-hw-8,x));y=Math.max(up+8,Math.min(h-52-dn-8,y))};dentro();
       for(const q of mvR){
@@ -465,7 +487,7 @@ function start(D){
     santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
     if(s.ph==='gap'&&!wasGap){wasGap=true;portalAt=now;if(labCur)labCur.el.classList.add('out')}else if(s.ph!=='gap')wasGap=false;
     if(cropMat&&cropMat.opacity<1){cropMat.opacity=Math.min(1,cropMat.opacity+dt*1.4)}
-    cabina(s,t,now);miniTick();trip(s,now);
+    cabina(s,t,now);nieve(s,t,now,dt);aireTick(s,sc,dt);miniTick();trip(s,now);
     fxTick(dt,sc,s,facing<0);labTick(now);
     // estela
     if(now-lastTrail>120){lastTrail=now;const lp=trail[trail.length-1];if(lp&&ang(vec(lp[0],lp[1]),vec(s.pos.lat,s.pos.lng))*6371>(s.ph==='gap'?3000:800))trail=[];trail.push([s.pos.lat,s.pos.lng,s.alt]);if(trail.length>(st.mode==='ensayo'&&st.spd>10?8:30))trail.shift();
@@ -650,7 +672,7 @@ function start(D){
   let cabOn='',cabWant='',cabP=0,cabT0=0,cabGL=null,cabTex=false,cabCt=-1,sonar=/[?&]obs=1/.test(location.search);
   const mkV=()=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';return v},cv=mkV(),ca=mkV(),cc=mkV();cc.loop=false;   // cv: desde el trineo ('t') · ca: Santa visto desde afuera ('a')
   const galope=new Audio();galope.loop=true;galope.preload='none';galope.src='trineo/galope.mp3';galope.volume=.12;
-  setTimeout(()=>{cv.src='trineo/renos.mp4';ca.src='trineo/vuelo.mp4'},2500);
+  setTimeout(()=>{cv.src='trineo/renos.mp4';ca.src='trineo/vuelo.mp4';if(aiGL)ci2.src='trineo/aire.mp4'},2500);
   function cabIni(c){const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();
     gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
@@ -671,9 +693,80 @@ function start(D){
   function miniTick(){
     if(!miGL||cm.error||cm.readyState<2)return;
     if(inner.querySelector('svg')){inner.innerHTML='';inner.appendChild(mini);miCt=-1}
-    if(!mini.parentNode||cabOn||st.mode==='libre'){if(!cm.paused)cm.pause();return}
+    if(!mini.parentNode||cabOn||nvOn||aireOn&&aireF>1||st.mode==='libre'){if(!cm.paused)cm.pause();return}
     if(cm.paused)cm.play().catch(()=>{});
     if(cm.currentTime!==miCt)try{miCt=cm.currentTime;miGL.texImage2D(miGL.TEXTURE_2D,0,miGL.RGB,miGL.RGB,miGL.UNSIGNED_BYTE,cm);miGL.drawArrays(miGL.TRIANGLE_STRIP,0,4)}catch(e){}
+  }
+  /* 🎅 Santa desde el aire, al recorrer las ciudades de un país */
+  const ci2=mkV(),aire=document.createElement('canvas'),aireB=document.createElement('div');aire.width=960;aire.height=300;aireB.id='aireB';aireB.appendChild(aire);santaEl.appendChild(aireB);
+  let aiGL=null,aiCt=-1,aireOn=false,aireR=0,aireF=0,aireC=-1,aireL=false;
+  try{aiGL=cabIni(aire);if(aiGL)aiGL.uniform1f(aiGL.pm,1)}catch(e){}
+  aire.addEventListener('webglcontextlost',()=>{aiGL=null});
+  const campana=new Audio();campana.preload='none';campana.src='trineo/aire.mp3';campana.volume=.2;
+  function aireTick(s,sc,dt){
+    const spd=st.mode==='ensayo'?st.spd:1,w=W[s.k],n=W[s.k+1];
+    const quiere=!!(aiGL&&sc&&!ci2.error&&ci2.readyState>=2&&mini.parentNode&&!cabOn&&!nvOn&&st.mode!=='libre'&&w&&!w.pole&&(s.ph==='hover'||s.ph==='fly'||s.ph==='gap'&&!s.b.pole&&s.len/spd<12));
+    if(quiere!==aireOn){aireOn=quiere;aireF=0;santaEl.classList.toggle('aire',aireOn)}
+    aireF+=dt;
+    if(!aireOn){if(aireF>.6&&!ci2.paused)ci2.pause();if(aireF>.6)aireC=-1;return}
+    /* rumbo: la punta de los renos apunta a la próxima ciudad (el video mira a la izquierda) */
+    if(n&&!n.pole&&(n.c===w.c||s.ph==='gap')){const p=g.getScreenCoords(n.lat,n.lng,s.alt);if(p){const dx=p.x-sc.x,dy=p.y-sc.y;if(dx*dx+dy*dy>64){let d=Math.atan2(dy,dx)+Math.PI-aireR;d=Math.atan2(Math.sin(d),Math.cos(d));aireR+=aireF<=dt?d:d*(1-Math.exp(-dt*2.4))}}}
+    aire.style.transform='rotate('+aireR.toFixed(4)+'rad)';
+    if(ci2.paused)ci2.play().catch(()=>{});
+    if(ci2.currentTime!==aiCt)try{aiCt=ci2.currentTime;aiGL.texImage2D(aiGL.TEXTURE_2D,0,aiGL.RGB,aiGL.RGB,aiGL.UNSIGNED_BYTE,ci2);aiGL.drawArrays(aiGL.TRIANGLE_STRIP,0,4)}catch(e){}
+    /* campanitas al llegar a cada país, bajitas y una sola vez */
+    if(aireC!==w.c){aireC=w.c;if(sonar&&!document.hidden&&spd<=10){try{campana.currentTime=0}catch(e){}campana.play().catch(()=>{})}}
+    /* el nombre de la ciudad se corre para que los renos no lo tapen */
+    const se=Math.sin(aireR),co=Math.cos(aireR);aireL=Math.abs(se)>(aireL?.3:.42);
+    if(labCur){const c=labCur.el.classList;c.add('aire');c.toggle('lado',aireL);labCur.el.style.setProperty('--ly',se*co>0?'-30px':'12px')}
+  }
+  /* ❄️ Los 5 minutos antes del despegue: Santa sale por la nieve. Primero la salida (una vez) y luego el paso, que se repite. */
+  const NV=300,n1=mkV(),n2=mkV();n1.loop=false;const nvLuz=document.createElement('canvas');nvLuz.width=nvLuz.height=128;{const c=nvLuz.getContext('2d'),a=c.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'rgba(255,238,190,1)');a.addColorStop(.35,'rgba(255,216,140,.5)');a.addColorStop(1,'rgba(255,205,120,0)');c.fillStyle=a;c.fillRect(0,0,128,128)}
+  const nieb=[];for(let i=0;i<30;i++){const u=i/29;nieb.push({x:225+u*970,y:676-u*285+(i%3-1)*16,r:150-u*65,f:i*1.7})}
+  let nvFz=0,chis=[];
+  let nvOn=false,nvCur=null,nvCt=-1,nvTex=false,nvF=null,nvX=0,copos=[];
+  const nvS=new Audio();nvS.loop=true;nvS.preload='none';nvS.src='trineo/nieve.mp3';nvS.volume=.3;
+  const nvSon=()=>{if(nvOn&&sonar&&!document.hidden)nvS.play().catch(()=>{});else nvS.pause()};
+  document.addEventListener('visibilitychange',nvSon);
+  function nvCaja(){const w=innerWidth,h=innerHeight-52,v=h>w,wd=v?w*1.01:Math.min(w*.84,h*1.5),al=wd*9/16;return{w,h,v,wd,al,x:v?w/2-wd*.5:w-wd*1.005,y:v?h*.44:h-al*1.0}}
+  function nvFondo(){const q=nvCaja(),{w,h}=q,hz=q.y+q.al*.24;let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,L=(f,W2=w)=>{const c=document.createElement('canvas');c.width=W2;c.height=h;f(c.getContext('2d'));return c};
+    const cielo=L(c=>{const a=c.createLinearGradient(0,0,0,hz);a.addColorStop(0,'#050a24');a.addColorStop(.6,'#132a5e');a.addColorStop(1,'#3b5d9c');c.fillStyle=a;c.fillRect(0,0,w,h);
+      for(let i=0;i<w*hz/2600;i++){c.fillStyle='rgba(255,255,255,'+(.25+rn()*.7)+')';c.beginPath();c.arc(rn()*w,rn()*hz*.85,.5+rn()*1.3,0,7);c.fill()}
+      c.globalCompositeOperation='lighter';c.filter='blur('+Math.round(h/42)+'px)';for(const [k,col] of [[.3,'60,230,160'],[.44,'70,190,230'],[.2,'150,110,230']]){c.beginPath();for(let x=-60;x<=w+60;x+=20){const y=hz*(k+.13*Math.sin(x/w*5+k*20)+.05*Math.sin(x/w*13));x<0?c.moveTo(x,y):c.lineTo(x,y)}c.lineWidth=hz*.11;c.strokeStyle='rgba('+col+',.24)';c.stroke()}c.filter='none';c.globalCompositeOperation='source-over';
+      for(const [b,am,col] of [[.02,.3,'#33508c'],[.06,.2,'#4c6cab']]){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=8){const u=x/w*9+b*70;c.lineTo(x,hz-hz*am*(.35+.32*Math.sin(u)+.2*Math.sin(u*2.3+1)+.1*Math.abs(Math.sin(u*5)))+hz*b)}c.lineTo(w,h);c.fillStyle=col;c.fill()}});
+    const pino=(c,x,y,a,osc)=>{for(let k=0;k<5;k++){const yy=y-a*(.1+k*.17),an=a*(.27-k*.047);c.beginPath();c.moveTo(x,yy-a*.3);c.lineTo(x+an,yy);c.quadraticCurveTo(x,yy-a*.05,x-an,yy);c.fillStyle=osc;c.fill();c.beginPath();c.moveTo(x,yy-a*.3);c.lineTo(x+an*.8,yy-a*.045);c.quadraticCurveTo(x+an*.1,yy-a*.12,x-an*.55,yy-a*.1);c.fillStyle='rgba(214,228,255,.62)';c.fill()}};
+    const bosque=(n,a,osc,y)=>L(c=>{for(let i=0;i<n;i++){const x=rn()*w,aa=a*(.6+rn()*.6);for(const o of [-w,0,w])pino(c,x+o,y+rn()*4,aa,osc)}});
+    const b1=bosque(Math.round(w/26),q.al*.14,'#24406f',hz+4),b2=bosque(Math.round(w/75),q.al*.27,'#152c52',hz+16);
+    const suelo=L(c=>{const a=c.createLinearGradient(0,hz,0,h);a.addColorStop(0,'#7f9bd2');a.addColorStop(.35,'#a3b9e4');a.addColorStop(1,'#c9d8f4');c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=10)c.lineTo(x,hz+8+6*Math.sin(x/w*7)+4*Math.sin(x/w*17));c.lineTo(w,h);c.fillStyle=a;c.fill();
+      const z=c.createRadialGradient(q.x+q.wd*.5,h*.98,10,q.x+q.wd*.5,h*.98,q.wd*.6);z.addColorStop(0,'rgba(255,226,170,.38)');z.addColorStop(1,'rgba(255,226,170,0)');c.globalCompositeOperation='source-atop';c.fillStyle=z;c.fillRect(0,0,w,h)});
+    copos=[];for(let i=0;i<Math.min(260,w*h/6500);i++)copos.push({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*2.4,v:22+Math.random()*52,f:Math.random()*7});
+    const c=$('nvB');c.width=w;c.height=h;nvF={k:w+'x'+h,q,cielo,b1,b2,suelo}}
+  function nieve(s,t,now,dt){
+    const falta=T0-t,ap=s.ph==='wait'&&st.mode!=='libre'&&falta>0;
+    if(ap&&falta<900&&!n1.src){n1.src='trineo/nieve.mp4';n2.src='trineo/nieve-ciclo.mp4'}
+    const quiere=ap&&falta<=NV;
+    if(quiere!==nvOn){nvOn=quiere;const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');document.body.classList.toggle('nieve',nvOn);$('nvP').hidden=!nvOn;nvFz=0;chis=[];nvCur=null;nvTex=false;nvCt=-1;if(!nvOn){n1.pause();n2.pause();nvF=null;$('nvC').classList.remove('ya')}nvSon()}
+    if(!nvOn)return;
+    if(!nvF||nvF.k!==innerWidth+'x'+(innerHeight-52))nvFondo();
+    /* primero la salida; si se entra tarde o ya terminó, el paso que se repite */
+    if(!nvCur){if((NV-falta<12||st.mode==='ensayo'&&falta>20)&&n1.readyState>=2&&!n1.error){nvCur=n1;try{n1.currentTime=0}catch(e){}}else if(n2.readyState>=2)nvCur=n2}
+    if(nvCur===n1&&n1.ended&&n2.readyState>=2)nvCur=n2;
+    const {q}=nvF,c=$('nvB').getContext('2d'),w=q.w,h=q.h,anda=nvCur&&(nvCur===n2||n1.currentTime>.6);
+    if(anda)nvX+=dt;
+    c.drawImage(nvF.cielo,0,0);for(const [im,v] of [[nvF.b1,5],[nvF.b2,15]]){if(im===nvF.b2)c.drawImage(nvF.suelo,0,0);const x=(nvX*v)%w;c.drawImage(im,x,0);c.drawImage(im,x-w,0)}
+    c.fillStyle='#fff';for(const p of copos){p.y+=p.v*dt;p.x+=(Math.sin(now/1400+p.f)*12+(anda?16:4))*dt;if(p.y>h){p.y=-4;p.x=Math.random()*w}if(p.x>w)p.x-=w;c.globalAlpha=.35+p.r*.2;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}c.globalAlpha=1;
+    if(cabGL&&nvCur){const k=$('cabC');k.style.width=q.wd+'px';k.style.transform='translate('+q.x.toFixed(1)+'px,'+(q.y+q.al-h).toFixed(1)+'px)';
+      if(nvCur.paused&&!nvCur.ended)nvCur.play().catch(()=>{});
+      if(nvCur.readyState>=2&&nvCur.currentTime!==nvCt)try{nvCt=nvCur.currentTime;cabGL.uniform1f(cabGL.pm,1);cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,nvCur);nvTex=true}catch(e){}
+      k.style.opacity=nvTex?1:0;if(nvTex)cabGL.drawArrays(cabGL.TRIANGLE_STRIP,0,4)}
+    /* por delante: neblina dorada y polvo de estrellas a la altura de los cascos */
+    const pc=$('nvP'),px=pc.getContext('2d');pc.style.width=q.wd+'px';pc.style.transform=$('cabC').style.transform;px.clearRect(0,0,1280,720);
+    const fz=nvCur===n2?1:nvCur?Math.max(0,Math.min(1,(n1.currentTime-1.6)/1.6)):0;nvFz+=(fz-nvFz)*Math.min(1,dt*2);
+    if(nvFz>.02){for(let i=0;i<nieb.length;i++){const p=nieb[i],a=.5+.5*Math.sin(now/1700+p.f);px.globalAlpha=nvFz*(.1+.13*a);const k=p.r*(1+.12*a),x=p.x+26*Math.sin(now/2600+p.f*2);px.drawImage(nvLuz,x-k,p.y-k*.42,k*2,k*.84)}
+      while(chis.length<150&&Math.random()<.7){const u=Math.random();chis.push({x:215+u*990+Math.random()*90,y:672-u*290+(Math.random()-.5)*70,vx:14+Math.random()*46,vy:-8-Math.random()*34,l:0,L:.9+Math.random()*1.9,r:1+Math.random()*2.3,s:Math.random()<.22,f:Math.random()*7})}
+      for(const p of chis){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const u=p.l/p.L;if(u>=1)continue;const a=nvFz*Math.min(1,u*6)*(1-u)*(.6+.4*Math.sin(now/90+p.f));px.globalAlpha=Math.max(0,a);const k=p.r*4.2;px.drawImage(nvLuz,p.x-k,p.y-k,k*2,k*2);px.fillStyle='#fffbe6';if(p.s){px.fillRect(p.x-p.r*3.4,p.y-.7,p.r*6.8,1.4);px.fillRect(p.x-.7,p.y-p.r*3.4,1.4,p.r*6.8)}else{px.beginPath();px.arc(p.x,p.y,p.r*.7,0,7);px.fill()}}
+      chis=chis.filter(p=>p.l<p.L);px.globalAlpha=1}
+    const r=Math.ceil(falta);setT('nvT',r>10?Math.floor(r/60)+':'+String(r%60).padStart(2,'0'):String(r));setT('nvD','Primera parada: '+C[W[1].c][0]);$('nvC').classList.toggle('ya',r<=10);
   }
   function cabToca(s,t){
     if(!st.cab||!cabGL||cv.readyState<2||cv.error||st.mode==='libre'||s.ph!=='gap'||document.hidden)return '';
@@ -690,7 +783,7 @@ function start(D){
     if(queda<c-CAB.off)return '';
     cabP=(u-A-CAB.on)/A;return af?'a':''}
   function cabSon(){if(cabOn&&sonar&&!document.hidden)galope.play().catch(()=>{});else galope.pause()}
-  addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&'regalosSonido' in e.data){sonar=!!e.data.regalosSonido;cabSon()}});
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&'regalosSonido' in e.data){sonar=!!e.data.regalosSonido;cabSon();nvSon();if(!sonar)campana.pause()}});
   function cabSet(v){cabOn=v;cabTex=false;cabCt=-1;document.body.classList.toggle('cabina',!!v);document.body.classList.toggle('cine',v==='c');setT('cabS',v==='a'?'Santa cruza el cielo':'Desde el trineo de Santa');g.atmosphereColor(v?'#8fb8ff':'#ffd98a').atmosphereAltitude(v?.07:.2);if(v!=='t')cv.pause();if(v!=='a')ca.pause();if(v!=='c')cc.pause();cabSon()}
   function cabina(s,t,now){
     /* la toma de cine se descarga solo cerca de la salida o del regreso */
