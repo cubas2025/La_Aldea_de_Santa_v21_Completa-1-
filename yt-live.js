@@ -114,6 +114,7 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
    y cada cuento con canción propia (cuentos-extras.js) suena con ella mientras se cuenta; al terminar vuelve la lista general. */
 const EXTRAS=ANUAL?{}:window.ALDEA_CUENTO_EXTRAS||{},LAPM=((ANUAL&&AN.musica?.length)?AN.musica:(all.laponiaMusica||[])).filter(t=>t.src);
 const MISM=(all.misterioMusica||[]).filter(t=>t.src);
+const REGM=(window.ALDEA_REGALOS_MUSICA||[]).filter(t=>t.src);   // Entrega de regalos: épica, sin voces
 const LAPI=LAPM.filter(t=>!t.voz);   // Laponia sin canciones con voz   // Terror: su música de misterio
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
 function useSeq(name,list){
@@ -122,7 +123,7 @@ function useSeq(name,list){
   seqName=name;
   if(name==='general')buildSeq();else seq=list;
   if(bgLoaded<0)return;
-  load(name==='general'?genI+1:Math.floor(Math.random()*seq.length));
+  load(name==='general'?genI+1:name==='regalos'?0:Math.floor(Math.random()*seq.length));
   if(wanted)bg.play().catch(()=>{});
 }
 function storyTitleNow(){
@@ -136,6 +137,7 @@ setInterval(()=>{
     /* Las canciones con voz (voz: true) suenan solo en «Música · Laponia»; en la Biblioteca y en Misterio, solo instrumentales. */
     if(mode==='musica'&&LAPM.length){name='laponia';list=LAPM;}
     else if((mode==='biblioteca'||mode==='medianoche')&&LAPI.length){name='laponia-inst';list=LAPI;}
+    else if(mode==='regalos'&&REGM.length){name='regalos';list=REGM;}
     else if(mode==='terror'&&MISM.length){name='misterio';list=MISM;}
     else{const t=storyTitleNow(),x=extrasOf(t);
       if(x?.cancion?.length){name='c:'+t;list=x.cancion.map((c,i)=>({...c,title:`Canción de «${t}»${x.cancion.length>1?` · ${i+1}`:''}`}));}}

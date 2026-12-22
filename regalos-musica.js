@@ -1,0 +1,30 @@
+/* 🎵 Música de la «Entrega de regalos»: instrumental y sin voces, primero la más épica. Suena en este orden y sin pausas.
+   La usan el canal (yt-live.js) y la vista para OBS (entrega-de-regalos/?obs=1). Para agregar una canción, copia una línea. */
+window.ALDEA_REGALOS_MUSICA = [
+  { src: 'assets/en-vivo/musica/cubas/the-celtic-christmas-march.mp3', title: "The Celtic Christmas March", gain: 0.86 },
+  { src: 'assets/en-vivo/musica/cubas/la-gran-celebracion-celestial-escocesa.mp3', title: "La gran celebración celestial escocesa", gain: 0.85 },
+  { src: 'assets/en-vivo/musica/cubas/the-highland-christmas-quest.mp3', title: "The Highland Christmas Quest", gain: 0.84 },
+  { src: 'assets/en-vivo/musica/cubas/royal-christmas-procession.mp3', title: "Royal Christmas Procession", gain: 0.87 },
+  { src: 'assets/en-vivo/musica/gallop-of-the-sleigh.mp3', title: "Gallop of the Sleigh", gain: 0.81 },
+  { src: 'assets/en-vivo/musica/cubas/golden-winter-sunrise.mp3', title: "Golden Winter Sunrise", gain: 0.89 },
+  { src: 'assets/en-vivo/musica/galactic-sleigh-ride.mp3', title: "Galactic Sleigh Ride", gain: 0.96 },
+  { src: 'assets/en-vivo/musica/cubas/the-royal-sleigh-ride.mp3', title: "The Royal sleigh ride", gain: 0.84 },
+  { src: 'assets/en-vivo/musica/kingdom-of-frost.mp3', title: "The Kingdom of Frost", gain: 0.75 },
+  { src: 'assets/en-vivo/musica/christmas-orchestral.mp3', title: "A Christmas Orchestral", gain: 0.88 },
+  { src: 'assets/en-vivo/musica/cubas/celestial-christmas.mp3', title: "Celestial Christmas", gain: 0.92 },
+  { src: 'assets/en-vivo/musica/galactic-sleigh-ride-2.mp3', title: "Galactic Sleigh Ride · II", gain: 1 },
+  { src: 'assets/en-vivo/musica/cubas/highland-dawn.mp3', title: "Highland Dawn", gain: 0.81 },
+  { src: 'assets/en-vivo/musica/moonlight-frozen-king.mp3', title: "Moonlight on the Frozen King", gain: 0.95 },
+  { src: 'assets/en-vivo/musica/navidad/merry-highland-christmas.mp3', title: "Merry Highland Christmas", gain: 0.76 },
+  { src: 'assets/en-vivo/musica/heavenly-winter-wonder.mp3', title: "Heavenly Winter Wonder", gain: 0.87 },
+  { src: 'assets/en-vivo/musica/cubas/the-highland-christmas.mp3', title: "The Highland Christmas", gain: 0.87 },
+  { src: 'assets/musica/sleigh-takeoff.mp3', title: "Sleigh Takeoff", gain: 0.88 },
+  { src: 'assets/en-vivo/musica/cubas/a-radiant-christmas.mp3', title: "A radiant Christmas", gain: 0.97 },
+  { src: 'assets/en-vivo/musica/cubas/the-celtic-christmas-ode.mp3', title: "The Celtic Christmas Ode", gain: 0.9 },
+  { src: 'assets/en-vivo/laponia-musica/a-winter-universe.mp3', title: "A Winter Universe", gain: 0.67 },
+  { src: 'assets/en-vivo/musica/sleigh-bells-dance.mp3', title: "The Sleigh Bells' Dance", gain: 0.91 },
+  { src: 'assets/en-vivo/musica/cubas/eternal-light.mp3', title: "Eternal Light", gain: 0.88 },
+  { src: 'assets/en-vivo/laponia-musica/enchanted-winter-forest.mp3', title: "Enchanted Winter Forest", gain: 0.65 },
+  { src: 'assets/en-vivo/musica/cubas/the-whistle-of-the-coming.mp3', title: "The Whistle of the coming", gain: 0.84 },
+  { src: 'assets/musica/sleigh-takeoff-2.mp3', title: "Sleigh Takeoff · II", gain: 0.81 }
+];
