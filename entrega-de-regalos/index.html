@@ -236,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
   <div class="grp"><span class="lbl">Tu video de Santa</span>
     <button class="btn red" id="pick" type="button">Cargar video o imagen de Santa</button>
     <input id="file" type="file" accept="video/*,image/*">
-    <button class="btn" id="reset" type="button">Volver al Santa dibujado</button>
+    <button class="btn" id="reset" type="button">Volver al Santa volando</button>
     <label class="chk"><input type="checkbox" id="key"> Quitar fondo verde</label>
     <label for="tol" class="note">Fuerza del recorte del verde</label><input id="tol" type="range" min="10" max="120" step="1">
     <label class="chk"><input type="checkbox" id="flipFix"> Mi video mira a la derecha</label>
@@ -265,6 +265,9 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 @keyframes pin{from{transform:translate(-50%,-30%) scale(0) rotate(540deg);opacity:0}to{transform:translate(-50%,-72%) scale(1) rotate(0);opacity:1}}
 #santa .in{transform:translate(-50%,-72%);filter:drop-shadow(0 0 14px rgba(255,214,120,.55))}
 #santa .in>*{display:block;width:var(--sz,190px);height:auto}
+#santa .in>canvas.real{width:calc(var(--sz,190px)*1.9)}
+@media(max-aspect-ratio:1/1){#santa .in>canvas.real{width:calc(var(--sz,190px)*1.55)}}
+@media(max-width:700px){#santa .in>canvas.real{width:calc(var(--sz,190px)*1.3)}}
 #santa.flip .in>*{transform:scaleX(-1)}
 .spark{animation:tw 1.2s ease-in-out infinite alternate}
 .spark:nth-child(2n){animation-delay:.4s}.spark:nth-child(3n){animation-delay:.8s}
@@ -428,7 +431,7 @@ function start(D){
     santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
     if(s.ph==='gap'&&!wasGap){wasGap=true;portalAt=now;if(labCur)labCur.el.classList.add('out')}else if(s.ph!=='gap')wasGap=false;
     if(cropMat&&cropMat.opacity<1){cropMat.opacity=Math.min(1,cropMat.opacity+dt*1.4)}
-    cabina(s,t,now);trip(s,now);
+    cabina(s,t,now);miniTick();trip(s,now);
     fxTick(dt,sc,s,facing<0);labTick(now);
     // estela
     if(now-lastTrail>120){lastTrail=now;const lp=trail[trail.length-1];if(lp&&ang(vec(lp[0],lp[1]),vec(s.pos.lat,s.pos.lng))*6371>(s.ph==='gap'?3000:800))trail=[];trail.push([s.pos.lat,s.pos.lng,s.alt]);if(trail.length>(st.mode==='ensayo'&&st.spd>10?8:30))trail.shift();
@@ -610,22 +613,34 @@ function start(D){
      En los de más de 3 min se repite: afuera 15 s, trineo 90 s, afuera 15 s y globo 45 s. Va con el reloj: todas las pantallas ven lo mismo.
      Si el video o WebGL fallan, no se activa y el viaje se ve como siempre. */
   const CAB={min:30,ini:5,fin:6,on:90,off:45,af:15,minAf:60,cs:40,cr:4,cd:8.8};   // toma de cine (cd s): a los 40 s de la salida, para que el canal ya haya cargado, y a los 4 s del regreso
-  let cabOn='',cabWant='',cabP=0,cabPm=null,cabT0=0,cabGL=null,cabTex=false,cabCt=-1,sonar=/[?&]obs=1/.test(location.search);
+  let cabOn='',cabWant='',cabP=0,cabT0=0,cabGL=null,cabTex=false,cabCt=-1,sonar=/[?&]obs=1/.test(location.search);
   const mkV=()=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';return v},cv=mkV(),ca=mkV(),cc=mkV();cc.loop=false;   // cv: desde el trineo ('t') · ca: Santa visto desde afuera ('a')
   const galope=new Audio();galope.loop=true;galope.preload='none';galope.src='trineo/galope.mp3';galope.volume=.12;
   setTimeout(()=>{cv.src='trineo/renos.mp4';ca.src='trineo/vuelo.mp4'},2500);
-  function cabIni(){const c=$('cabC'),gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
+  function cabIni(c){const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();
     gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
     gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D t;uniform float pm;void main(){float y=clamp(v.y,.003,.997);vec3 c=texture2D(t,vec2(v.x,.5+y*.5)).rgb;float a=smoothstep(.04,.96,texture2D(t,vec2(v.x,y*.5)).r);gl_FragColor=vec4(mix(c*a,min(c,vec3(a)),pm),a);}'));
-    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;gl.useProgram(p);cabPm=gl.getUniformLocation(p,'pm');
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;gl.useProgram(p);gl.pm=gl.getUniformLocation(p,'pm');
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
     for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
     return gl}
-  try{cabGL=cabIni()}catch(e){}
+  try{cabGL=cabIni($('cabC'))}catch(e){}
   $('cabC').addEventListener('webglcontextlost',()=>{cabGL=null});
+  /* 🎅 Santa sobre el globo: el video real. El dibujo queda solo de respaldo mientras carga o si el video falla. */
+  const cm=mkV(),mini=document.createElement('canvas');mini.className='real';mini.width=640;mini.height=360;let miGL=null,miCt=-1;
+  try{miGL=cabIni(mini);if(miGL)miGL.uniform1f(miGL.pm,1)}catch(e){}
+  mini.addEventListener('webglcontextlost',()=>{miGL=null;if(mini.parentNode)drawn()});
+  if(miGL)cm.src='trineo/mini.mp4';
+  function miniTick(){
+    if(!miGL||cm.error||cm.readyState<2)return;
+    if(inner.querySelector('svg')){inner.innerHTML='';inner.appendChild(mini);miCt=-1}
+    if(!mini.parentNode||cabOn||st.mode==='libre'){if(!cm.paused)cm.pause();return}
+    if(cm.paused)cm.play().catch(()=>{});
+    if(cm.currentTime!==miCt)try{miCt=cm.currentTime;miGL.texImage2D(miGL.TEXTURE_2D,0,miGL.RGB,miGL.RGB,miGL.UNSIGNED_BYTE,cm);miGL.drawArrays(miGL.TRIANGLE_STRIP,0,4)}catch(e){}
+  }
   function cabToca(s,t){
     if(!st.cab||!cabGL||cv.readyState<2||cv.error||st.mode==='libre'||s.ph!=='gap'||document.hidden)return '';
     const spd=st.mode==='ensayo'?st.spd:1,len=s.len/spd,el=(t-s.a.t)/spd;
@@ -667,7 +682,7 @@ function start(D){
     else if(fuera){const u=Math.min(1,cabP)*2-1,cx=innerWidth/2-(este?-1:1)*(u*.22+u*u*u*.78)*(innerWidth+wd)/2,al=innerHeight*(vert?.5:.47)-52-wd*9/32;
       c.style.transform='translate('+(cx-wd/2).toFixed(1)+'px,'+(-al+Math.sin(now/900)*7).toFixed(1)+'px) scaleX('+(este?-1:1)+')'}
     else c.style.transform='translate('+x.toFixed(1)+'px,'+(6+Math.sin(now/900)*5).toFixed(1)+'px) scale(1.012)';
-    if(vd.readyState>=2){if(vd.paused&&!vd.ended)vd.play().catch(()=>{});if(vd.currentTime!==cabCt)try{cabCt=vd.currentTime;cabGL.uniform1f(cabPm,fuera?1:0);cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,vd);cabTex=true}catch(e){}}
+    if(vd.readyState>=2){if(vd.paused&&!vd.ended)vd.play().catch(()=>{});if(vd.currentTime!==cabCt)try{cabCt=vd.currentTime;cabGL.uniform1f(cabGL.pm,fuera?1:0);cabGL.texImage2D(cabGL.TEXTURE_2D,0,cabGL.RGB,cabGL.RGB,cabGL.UNSIGNED_BYTE,vd);cabTex=true}catch(e){}}
     if(cabTex)cabGL.drawArrays(cabGL.TRIANGLE_STRIP,0,4);   // el lienzo se borra solo en cada cuadro
     if(cine){const sale=!!s.a.pole;setT('cabS',sale?'Polo Norte':'Misión cumplida');setT('cabT',sale?'¡Santa ha despegado!':'Santa vuelve al Polo Norte');setT('cabR',sale?'Primera parada: '+C[s.b.c][0]:'Regalos entregados en 195 países');$('cabF').hidden=true;$('cabF').dataset.s='-';return}
     const r=Math.max(0,Math.floor(s.remain)),h=Math.floor(r/3600),m=Math.floor(r%3600/60);
