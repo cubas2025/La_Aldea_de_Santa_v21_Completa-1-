@@ -96,11 +96,11 @@ setInterval(()=>{const n=performance.now(),dt=(n-extRel)/1000;extRel=n;const on=
   if(extK!==m){extK=on?Math.max(0,extK-dt):Math.min(1,extK+dt/2);vol();}
   if(on&&extK===0&&bgVivo&&!bg.paused)bg.pause();else if(!on&&wanted&&bg.paused&&!bg.ended&&extK<1)bg.play().catch(()=>{});},60);
 let recSongAt=0;   // 🎬 cuándo empezó la última canción (el estudio corta la música al final de una canción)
-function load(i){if(!seq.length)return;recSongAt=Date.now();djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
+function load(i){if(!seq.length)return;recSongAt=Date.now();djDrop();clearInterval(fundeT);fundeK=1;bgI=((i%seq.length)+seq.length)%seq.length;bg.src=seq[bgI].src;bgLoaded=bgI;fade=0;if(seq===REGM)window.ALDEA_REGALOS_SUENA?.anota(seq[bgI]);$('#yt-music').textContent=`${X[lang].playing} ${seq[bgI].title}`;}
 bg.addEventListener('timeupdate',()=>{const left=bg.duration-bg.currentTime;fade=Math.max(0,Math.min(1,bg.currentTime/1.5,Number.isFinite(left)?left/2:1));vol();});
 bg.addEventListener('ended',()=>{if(djMode()){wanted=false;hostCh?.postMessage({tv:TVID,mudo:SILENCIO,t:'fin'});hostState(true);return;}load(bgI+1);vol();bg.play().catch(()=>{});});
 bg.addEventListener('error',()=>{if(bgLoaded<0)return;if(seq[bgI]===featured){featuredOk=false;const next=general.indexOf(seq[bgI+1]);buildSeq();load(Math.max(0,next));}else load(bgI+1);bg.play().catch(()=>{});});
-function musicPlay(){wanted=true;if(bgLoaded<0)load(0);vol();return bg.play();}
+function musicPlay(){wanted=true;if(bgLoaded<0)load(seq===REGM?regSigue():0);vol();return bg.play();}
 function duckFor(sec){duck=.6;vol();clearTimeout(duckTimer);duckTimer=setTimeout(()=>{duck=1;duckTimer=0;vol();},Math.max(.5,sec)*1000);}
 setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
   if(!wanted||!seq.length||extNow())return;
@@ -114,7 +114,8 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
    y cada cuento con canción propia (cuentos-extras.js) suena con ella mientras se cuenta; al terminar vuelve la lista general. */
 const EXTRAS=ANUAL?{}:window.ALDEA_CUENTO_EXTRAS||{},LAPM=((ANUAL&&AN.musica?.length)?AN.musica:(all.laponiaMusica||[])).filter(t=>t.src);
 const MISM=(all.misterioMusica||[]).filter(t=>t.src);
-const REGM=(window.ALDEA_REGALOS_MUSICA||[]).filter(t=>t.src);   // Entrega de regalos: épica, sin voces
+const REGM=(window.ALDEA_REGALOS_MUSICA||[]).filter(t=>t.src);   // Entrega de regalos: instrumental, sin voces
+const regSigue=()=>window.ALDEA_REGALOS_SUENA?.sigue()??0;   // nunca empieza siempre por la misma
 const LAPI=LAPM.filter(t=>!t.voz);   // Laponia sin canciones con voz   // Terror: su música de misterio
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;
 function useSeq(name,list){
@@ -123,7 +124,7 @@ function useSeq(name,list){
   seqName=name;
   if(name==='general')buildSeq();else seq=list;
   if(bgLoaded<0)return;
-  load(name==='general'?genI+1:name==='regalos'?0:Math.floor(Math.random()*seq.length));
+  load(name==='general'?genI+1:name==='regalos'?regSigue():Math.floor(Math.random()*seq.length));
   if(wanted)bg.play().catch(()=>{});
 }
 function storyTitleNow(){

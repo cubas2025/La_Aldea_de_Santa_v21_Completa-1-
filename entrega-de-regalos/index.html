@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El viaje de Santa</title>
 <script src="../entrega-regalos-fecha.js"></script>
-<script src="../regalos-musica.js?v=1"></script>
+<script src="../regalos-musica.js?v=2"></script>
 <script>
 /* Candado: antes del 24 de diciembre (ver ../entrega-regalos-fecha.js) solo lo ve el creador dentro de la app,
    el en vivo (?envivo=1) y OBS (?obs=1). Al público lo lleva a la página de la app con la cuenta regresiva. */
@@ -854,13 +854,13 @@ function start(D){
   /* 🎵 Música seguida y sin voces (../regalos-musica.js). Dentro del en vivo la pone el canal; aquí solo suena en la vista para OBS (?obs=1).
      Una canción entra mientras la otra se va: nunca hay silencio ni pausa. */
   if(/[?&]obs=1/.test(location.search)&&!/[?&]envivo=1/.test(location.search)&&window.ALDEA_REGALOS_MUSICA){
-    const L=ALDEA_REGALOS_MUSICA,A=[new Audio(),new Audio()],VOL=.6,CR=4;let i=0,n=0,falla=0;A.forEach(a=>a.preload='auto');
-    const pon=(a,k)=>{a.src='../'+L[k%L.length].src;a.dataset.g=L[k%L.length].gain||1;a.volume=0},toca=a=>a.play().catch(()=>{});
-    pon(A[0],0);pon(A[1],1);toca(A[0]);window.__musica=A;
-    setInterval(()=>{const a=A[i],b=A[1-i],d=a.duration;if(a.error){if(++falla>L.length)return;i=1-i;n++;pon(a,n+1);toca(b);return}
+    const L=ALDEA_REGALOS_MUSICA,A=[new Audio(),new Audio()],VOL=.6,CR=4;let i=0,n=ALDEA_REGALOS_SUENA.sigue(),falla=0;A.forEach(a=>a.preload='auto');
+    const pon=(a,k)=>{a.src='../'+L[k%L.length].src;a.dataset.g=L[k%L.length].gain||1;a.volume=0},toca=a=>a.play().catch(()=>{}),nota=()=>ALDEA_REGALOS_SUENA.anota(L[n%L.length]);
+    pon(A[0],n);pon(A[1],n+1);toca(A[0]);nota();window.__musica=A;
+    setInterval(()=>{const a=A[i],b=A[1-i],d=a.duration;if(a.error){if(++falla>L.length)return;i=1-i;n++;nota();pon(a,n+1);toca(b);return}
       if(a.paused&&!a.ended)toca(a);const q=d?d-a.currentTime:99;a.volume=Math.max(0,Math.min(1,VOL*a.dataset.g*Math.min(1,.05+a.currentTime/1.5,Math.max(0,q)/CR)));
       if(q<CR&&!b.error){if(b.paused)toca(b)}
-      if(a.ended||q<.08){i=1-i;n++;toca(b);pon(a,n+1);falla=0}else if(q<CR)b.volume=Math.max(0,Math.min(1,VOL*b.dataset.g*(1-q/CR)))},80);
+      if(a.ended||q<.08){i=1-i;n++;nota();toca(b);pon(a,n+1);falla=0}else if(q<CR)b.volume=Math.max(0,Math.min(1,VOL*b.dataset.g*(1-q/CR)))},80);
     addEventListener('pointerdown',()=>toca(A[i]));
   }
   function cabSet(v){cabOn=v;cabTex=false;cabCt=-1;document.body.classList.toggle('cabina',!!v);document.body.classList.toggle('cine',v==='c');setT('cabS',v==='a'?'Santa cruza el cielo':'Desde el trineo de Santa');g.atmosphereColor(v?'#8fb8ff':'#ffd98a').atmosphereAltitude(v?.07:.2);if(v!=='t')cv.pause();if(v!=='a')ca.pause();if(v!=='c')cc.pause()}
