@@ -189,6 +189,7 @@ body.nieve #nvC::before{content:'';position:absolute;inset:-26px -80px;z-index:-
 /* 🎆 Al llegar a cada país: la pantalla se limpia, «¡Feliz Navidad!» con el nombre del país y fuegos artificiales durante 15 s */
 #fiesta{position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(4,8,28,.62),rgba(4,8,28,.3) 70%,rgba(4,8,28,.5))}
 body.fiesta #fiesta{opacity:1;visibility:visible;transition:opacity .7s}
+#fiesta.prep{visibility:visible;opacity:.004;transition:none}#fsF,#fsM,#fsP,#fsD{will-change:transform,opacity}
 #fuegos{position:absolute;inset:0;width:100%;height:100%}
 #fsT{position:relative;text-align:center;width:92vw;display:grid;justify-items:center;gap:1.6vmin}
 #fsF{height:12vmin;width:auto;border-radius:10px;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 50px rgba(255,210,120,.55)}
@@ -770,10 +771,22 @@ function start(D){
     const st_=Math.max(1,Math.ceil(n/maxPts));if(st_===1)return gm;
     const out=polys.map(pp=>pp.map(r=>{const q=r.filter((_,i)=>i%st_===0);if(q.length<4)return r.length<4?r:[r[0],r[Math.floor(r.length/3)],r[Math.floor(2*r.length/3)],r[0]];q.push(q[0]);return q}));
     return{type:'MultiPolygon',coordinates:out}}
+  /* PUNTO: un triángulo diminuto en el polo sur, siempre presente, para que los materiales queden listos y no se preparen de nuevo en cada país */
+  const PUNTO={g:{type:'Polygon',coordinates:[[[0,-89.99],[.01,-89.99],[.01,-89.98],[0,-89.99]]]},alt:.0004,fill:'rgba(0,0,0,.01)'};let bordeL=null,rellT=0;g.polygonsData([PUNTO]);
+  function borde(gm,alt){
+    if(!bordeL){let m=null;g.scene().traverse(o=>{if(!m&&o.isLineSegments&&o.geometry&&o.material&&o.parent&&o.parent.__globeObjType==='polygon')m=o});if(!m)return false;
+      let q=Object.getPrototypeOf(m.geometry);while(q&&!Object.prototype.hasOwnProperty.call(q,'setAttribute'))q=Object.getPrototypeOf(q);if(!q)return false;const B=q.constructor;
+      const M=new m.material.constructor({color:0xffe6a0});bordeL=new m.constructor(new B(),M);bordeL.frustumCulled=false;bordeL.At=m.geometry.attributes.position.constructor;g.scene().add(bordeL)}
+    const R=g.getGlobeRadius()*(1+alt+1e-4),v=[],K=Math.PI/180,pt=(x,y)=>{const f=(90-y)*K,q=(90-x)*K;v.push(R*Math.sin(f)*Math.cos(q),R*Math.cos(f),R*Math.sin(f)*Math.sin(q))};
+    for(const pp of gm.type==='Polygon'?[gm.coordinates]:gm.coordinates)for(const r of pp)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)>180)continue;const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/1.5));for(let k=0;k<n;k++){pt(a[0]+dx*k/n,a[1]+dy*k/n);pt(a[0]+dx*(k+1)/n,a[1]+dy*(k+1)/n)}}
+    const G=new bordeL.geometry.constructor();G.setAttribute('position',new bordeL.At(new Float32Array(v),3));bordeL.geometry.dispose();bordeL.geometry=G;bordeL.visible=true;return true}
   function setCountry(ci){
-    if(ci<0||!C[ci]||st.mode==='libre'){g.polygonsData([]);return}
+    if(ci<0||!C[ci]||st.mode==='libre'){clearTimeout(rellT);lastPoly=null;if(bordeL)bordeL.visible=false;g.polygonsData([PUNTO]);return}
     const cc=C[ci][1],fr=curFrameAlt,alt=Math.min(0.002,Math.max(0.0004,fr*0.02)),fill=fr<0.7?'rgba(10,22,50,0.72)':'rgba(255,214,130,0.06)';
-    const show=gm=>{if(curCountry===ci){lastPoly={g:gm,alt,fill:cropOn?'rgba(0,0,0,0)':fill};g.polygonsData([lastPoly])}};
+    /* El contorno es una sola línea que se reutiliza (borde): así la llegada a cada país no congela la imagen. El relleno solo se dibuja si el país no tiene foto nocturna. */
+    const show=gm=>{if(curCountry!==ci)return;clearTimeout(rellT);let linea=false;try{linea=borde(gm,alt)}catch(e){console.warn('contorno',e)}lastPoly=null;
+      if(!linea){lastPoly={g:gm,alt,fill:cropOn?'rgba(0,0,0,0)':fill};g.polygonsData([PUNTO,lastPoly]);return}
+      g.polygonsData([PUNTO]);if(!cropOn)rellT=setTimeout(()=>{if(curCountry===ci&&!cropOn){lastPoly={g:gm,alt,fill};g.polygonsData([PUNTO,lastPoly])}},2500)};
     if(OUT.has(cc)){show(OUT.get(cc));return}
     if(SHAPES&&SHAPES[cc])show(SHAPES[cc]);
     loadGroup(cc).then(gm=>{if(gm){gm=thin(gm,9000);OUT.set(cc,gm);show(gm)}}).catch(()=>{});
@@ -781,16 +794,21 @@ function start(D){
   // imagen nocturna real de la NASA (Black Marble 2016) recortada para cada país
   let NOCHE=null,cropOn=false,cropMat=null,cropReq=-1,lastPoly=null;
   fetch('noche.json').then(r=>r.ok?r.json():null).then(j=>{NOCHE=j}).catch(()=>{});
+  /* Una foto diminuta en el polo sur, siempre presente: mantiene listo el material de las fotos nocturnas para que no se prepare de nuevo en cada país */
+  let foto0=null;function FOTO0(){if(foto0)return [foto0];const base=g.globeMaterial();if(!base||!base.map)return [];
+    const c=document.createElement('canvas');c.width=c.height=4;const tex=new base.map.constructor(c);tex.colorSpace=base.map.colorSpace;tex.anisotropy=8;tex.needsUpdate=true;
+    foto0={lat:-89.9,lng:0,w:.02,h:.02,mat:new base.constructor({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:1,specular:0x000000,shininess:0,transparent:true,opacity:.01})};
+    setTimeout(()=>g.scene().traverse(o=>{if(o.material===foto0.mat)o.frustumCulled=false}),300);return [foto0]}
   function setCrop(fi){cropReq=fi;
-    if(fi<0||!NOCHE||st.map==='dia'||st.map==='sat'){g.tilesData([]);cropOn=false;cropMat=null;return}
-    const ci=NOCHE.chunk[fi];if(ci===undefined){g.tilesData([]);cropOn=false;return}
+    if(fi<0||!NOCHE||st.map==='dia'||st.map==='sat'){g.tilesData(FOTO0());cropOn=false;cropMat=null;return}
+    const ci=NOCHE.chunk[fi];if(ci===undefined){g.tilesData(FOTO0());cropOn=false;return}
     const [file,w,s,e,n]=NOCHE.crops[ci];const img=new Image();
     img.onload=()=>{if(cropReq!==fi)return;const base=g.globeMaterial();if(!base||!base.map){setTimeout(()=>{if(cropReq===fi)img.onload()},800);return}
       const tex=new base.map.constructor(img);tex.colorSpace=base.map.colorSpace;tex.anisotropy=8;tex.needsUpdate=true;
       const mat=new base.constructor({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:1.0,specular:0x000000,shininess:0,transparent:true,opacity:0});
-      cropMat=mat;cropOn=true;g.tilesData([{lat:(s+n)/2,lng:((w+e)/2+540)%360-180,w:e-w,h:n-s,mat}]);
-      if(lastPoly){lastPoly={...lastPoly,fill:'rgba(0,0,0,0)'};g.polygonsData([lastPoly])}};
-    img.src='noche/'+file}
+      cropMat=mat;cropOn=true;g.tilesData([...FOTO0(),{lat:(s+n)/2,lng:((w+e)/2+540)%360-180,w:e-w,h:n-s,mat}]);
+      clearTimeout(rellT);if(lastPoly){if(bordeL&&bordeL.visible){lastPoly=null;g.polygonsData([PUNTO])}else{lastPoly.fill='rgba(0,0,0,0)';g.polygonsData([PUNTO,lastPoly])}}};
+    const lista=img.onload;img.onload=null;img.src='noche/'+file;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>{img.onload=lista;if(img.naturalWidth)lista();else img.onerror=null})}
   // videos de Santa para los viajes largos
   let VIDS=[],vidI=0,tripOn=false;
   fetch('videos/lista.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)&&!VIDS.length)VIDS=a.map(n=>'videos/'+String(n).replace(/[^\w.\-]/g,''));vidCount()}).catch(()=>{});
@@ -1002,6 +1020,8 @@ function start(D){
       fsOn=k>=0;document.body.classList.toggle('fiesta',fsOn)}
     fuegos(dt,fsOn&&q<D-2)}
   /* Fuegos artificiales: cohetes que suben y revientan en esferas, anillos, palmeras y estrellas */
+  /* El letrero se dibuja una vez, invisible, al abrir la página: así no se traba la primera vez que aparece */
+  setTimeout(()=>{if(fsOn)return;const f=$('fiesta');$('fsP').textContent='Navidad';$('fsF').src=flag(W[1].c);f.classList.add('prep','ya');setTimeout(()=>f.classList.remove('prep'),1600)},2500);
   function fuegos(dt,lanza){
     if(!lanza&&!fuP.length&&!fuR.length){if(fuC.width!==1)fuC.width=fuC.height=1;return}
     const e=Math.min(1,1280/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*e),h=Math.round(innerHeight*e),u=Math.min(w,h)/720,x=fuX;
@@ -1107,7 +1127,7 @@ function start(D){
   const notes={vivo:'Sigue la hora real de Perú. El 24 de diciembre a las 4:30 am Santa sale del Polo Norte y recorre el mundo hasta el 25 a las 6:30 am. Antes muestra la cuenta regresiva.',ensayo:'Simula la Nochebuena en cámara rápida para revisar el recorrido hoy. Puedes saltar a cualquier hora o país.',libre:'La Tierra gira sola. Arrastra para moverla y acerca con la rueda.'};
   function setMode(m){st.mode=m;save();document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('modeNote').textContent=notes[m];
     const free=m==='libre';ctr.enabled=free;ctr.autoRotate=free;santaEl.classList.toggle('off',free);$('ens').hidden=m!=='ensayo';lastK=-2;dotsK=-2;lastGroup=-1;
-    if(free){g.pointOfView({altitude:2.3},1800);g.polygonsData([])}else{camInit=false;curFrame=null;curCountry=-9}}
+    if(free){g.pointOfView({altitude:2.3},1800);setCountry(-1)}else{camInit=false;curFrame=null;curCountry=-9}}
   $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
   $('goG').innerHTML=G.map((gr,i)=>`<option value="${i}">${lima(T0+gr[0])} · ${offTxt(gr[1])} · ${gr[3].length} país${gr[3].length>1?'es':''}</option>`).join('');
   const cOrder=[...firstOf.entries()].sort((a,b)=>C[a[0]][0].localeCompare(C[b[0]][0],'es'));
