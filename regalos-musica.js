@@ -1,15 +1,19 @@
-/* 🎵 Música de la «Entrega de regalos»: instrumental y sin voces, primero la más épica. Suena en este orden y sin pausas.
+/* 🎵 Música de la «Entrega de regalos»: instrumental y sin voces, abre con la más alegre y movida (The Jingle Jig). Suena en este orden y sin pausas.
    La usan el canal (yt-live.js) y la vista para OBS (entrega-de-regalos/?obs=1). Para agregar una canción, copia una línea.
    No van aquí los coros (con voz) ni «Carol of the Bells» (YouTube la reclama). */
 window.ALDEA_REGALOS_MUSICA = [
-  { src: 'assets/en-vivo/musica/cubas/the-celtic-christmas-march.mp3', title: "The Celtic Christmas March", gain: 0.86 },
+  { src: 'assets/en-vivo/musica/cubas/the-jingle-jig.mp3', title: "The Jingle Jig", gain: 0.85 },
+  { src: 'assets/en-vivo/musica/cubas/merry-reel-of-the-highlands.mp3', title: "Merry Reel of the Highlands", gain: 0.91 },
+  { src: 'assets/en-vivo/musica/cubas/the-royal-sleigh-ride.mp3', title: "The Royal sleigh ride", gain: 0.84 },
+  { src: 'assets/en-vivo/musica/cubas/highland-jig-reel.mp3', title: "Highland Jig Reel", gain: 0.84 },
   { src: 'assets/en-vivo/musica/cubas/la-gran-celebracion-celestial-escocesa.mp3', title: "La gran celebración celestial escocesa", gain: 0.85 },
+  { src: 'assets/en-vivo/musica/cubas/the-celtic-christmas-march.mp3', title: "The Celtic Christmas March", gain: 0.86 },
+  { src: 'assets/en-vivo/musica/gallop-of-the-sleigh.mp3', title: "Gallop of the Sleigh", gain: 0.81 },
+  { src: 'assets/en-vivo/musica/cubas/the-highland-christmas.mp3', title: "The Highland Christmas", gain: 0.87 },
   { src: 'assets/en-vivo/musica/cubas/the-highland-christmas-quest.mp3', title: "The Highland Christmas Quest", gain: 0.84 },
   { src: 'assets/en-vivo/musica/cubas/royal-christmas-procession.mp3', title: "Royal Christmas Procession", gain: 0.87 },
-  { src: 'assets/en-vivo/musica/gallop-of-the-sleigh.mp3', title: "Gallop of the Sleigh", gain: 0.81 },
   { src: 'assets/en-vivo/musica/cubas/golden-winter-sunrise.mp3', title: "Golden Winter Sunrise", gain: 0.89 },
   { src: 'assets/en-vivo/musica/galactic-sleigh-ride.mp3', title: "Galactic Sleigh Ride", gain: 0.96 },
-  { src: 'assets/en-vivo/musica/cubas/the-royal-sleigh-ride.mp3', title: "The Royal sleigh ride", gain: 0.84 },
   { src: 'assets/en-vivo/musica/kingdom-of-frost.mp3', title: "The Kingdom of Frost", gain: 0.75 },
   { src: 'assets/en-vivo/musica/christmas-waltz.mp3', title: "A Christmas Waltz", gain: 0.8 },
   { src: 'assets/en-vivo/musica/quiet-christmas-miracle.mp3', title: "A Quiet Christmas Miracle", gain: 0.89 },
@@ -52,7 +56,6 @@ window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-6-cute-horror-619369.mp3', title: "Cute Horror · VI", gain: 0.41 },
   { src: 'assets/en-vivo/laponia-musica/a-christmas-epiphany.mp3', title: "A Christmas Epiphany", gain: 0.6 },
   { src: 'assets/en-vivo/laponia-musica/a-fairy-tale-christmas-waltz.mp3', title: "A Fairy-Tale Christmas Waltz", gain: 0.62 },
-  { src: 'assets/en-vivo/musica/cubas/the-highland-christmas.mp3', title: "The Highland Christmas", gain: 0.87 },
   { src: 'assets/en-vivo/laponia-musica/a-winter-universe-ii.mp3', title: "A Winter Universe · II", gain: 0.62 },
   { src: 'assets/en-vivo/laponia-musica/cozy-cabin-christmas.mp3', title: "Cozy Cabin Christmas", gain: 0.84 },
   { src: 'assets/en-vivo/laponia-musica/dreamy-christmas-stream.mp3', title: "Dreamy Christmas Stream", gain: 0.75 },
@@ -87,7 +90,6 @@ window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/musica/cubas/a-luminous-christmas.mp3', title: "A Luminous Christmas", gain: 1 },
   { src: 'assets/en-vivo/musica/cubas/starry-winter-stillness.mp3', title: "Starry Winter Stillness", gain: 0.93 },
   { src: 'assets/en-vivo/musica/cubas/stone-hall-carol.mp3', title: "Stone Hall Carol", gain: 0.99 },
-  { src: 'assets/en-vivo/musica/cubas/the-jingle-jig.mp3', title: "The Jingle Jig", gain: 0.85 },
   { src: 'assets/en-vivo/musica/cubas/the-winter-sacrament.mp3', title: "The Winter Sacrament", gain: 0.98 },
   { src: 'assets/en-vivo/laponia-musica/enchanted-winter-forest.mp3', title: "Enchanted Winter Forest", gain: 0.65 },
   { src: 'assets/en-vivo/musica/cubas/the-yule-waltz.mp3', title: "The Yule Waltz", gain: 0.8 },
@@ -96,8 +98,6 @@ window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/musica/cubas/brown-noise-with-glass-chimes.mp3', title: "Brown Noise with Glass Chimes", gain: 0.94 },
   { src: 'assets/en-vivo/musica/cubas/the-whistle-of-the-coming.mp3', title: "The Whistle of the coming", gain: 0.84 },
   { src: 'assets/en-vivo/musica/cubas/held-in-the-mist.mp3', title: "Held in the Mist", gain: 1 },
-  { src: 'assets/en-vivo/musica/cubas/highland-jig-reel.mp3', title: "Highland Jig Reel", gain: 0.84 },
-  { src: 'assets/en-vivo/musica/cubas/merry-reel-of-the-highlands.mp3', title: "Merry Reel of the Highlands", gain: 0.91 },
   { src: 'assets/en-vivo/musica/cubas/settle-in.mp3', title: "Settle In", gain: 0.92 },
   { src: 'assets/musica/sleigh-takeoff-2.mp3', title: "Sleigh Takeoff · II", gain: 0.81 },
   { src: 'assets/en-vivo/musica/cubas/starry-night-stillness.mp3', title: "Starry Night Stillness", gain: 0.98 },
@@ -107,7 +107,7 @@ window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/musica/cubas/weightless-drift.mp3', title: "Weightless Drift", gain: 1 }
 ];
 /* Recuerda en este equipo cuál fue la última: al recargar, o cuando el canal vuelve a este programa, sigue con la siguiente
-   en vez de empezar siempre por la primera. Solo en la salida de Santa (24 dic, 4:20 a 4:40 am) arranca por la más épica, una vez. */
+   en vez de empezar siempre por la primera. Solo en la salida de Santa (24 dic, 4:20 a 4:40 am) arranca por la primera, una vez. */
 window.ALDEA_REGALOS_SUENA = {
   sigue() {
     const n = window.ALDEA_REGALOS_MUSICA.length, s = Date.UTC(2026, 11, 24, 9, 30), d = Date.now() - s;
