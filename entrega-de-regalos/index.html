@@ -933,10 +933,10 @@ function start(D){
       if(w.pole){a='Santa vuela de regreso a';b='Polo Norte';c='La aldea de Santa'}
       else if(s.k===0){a='Santa despegó y vuela hacia';b=C[w.c][0];fc=w.c;c='Primera parada: '+w.n;d='Llega a las '+lima(w.t)+' (hora de Perú)'}
       else if(s.ph==='gap'){fc=w.c;a='Santa vuela hacia';b=C[w.c][0];const r=Math.max(0,s.remain);c='Próxima parada: '+w.n+(r>60?' · llega en '+(r>=3600?Math.floor(r/3600)+' h ':'')+Math.floor(r%3600/60)+' min':'');
-        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1])+' · en Perú eran las '+lima(GT[gi])}
+        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1])}
       else{const cw=W[s.k],cc=cw.c;fc=cc;a='Santa está en';b=C[cc][0];
         c=cw.pole?'':'Regalos entregados en '+cw.n;
-        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1])+' · en Perú eran las '+lima(GT[gi]);}
+        if(gi>=0)d='Medianoche en '+offTxt(G[gi][1]);}
     }
     setT('st',a);setT('cityT',b);setT('info',c);setT('info2',d);
     const fs=fc>=0?flag(fc):'';if(fs!==lastFlag){lastFlag=fs;const im=$('flag');if(fs){im.src=fs;im.hidden=false;im.alt=b}else im.hidden=true}
