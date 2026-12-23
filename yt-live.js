@@ -115,6 +115,8 @@ setInterval(()=>{   // vigilante: reanuda si se pausó y salta si se trabó
 const EXTRAS=ANUAL?{}:window.ALDEA_CUENTO_EXTRAS||{},LAPM=((ANUAL&&AN.musica?.length)?AN.musica:(all.laponiaMusica||[])).filter(t=>t.src);
 const MISM=(all.misterioMusica||[]).filter(t=>t.src);
 const REGM=(window.ALDEA_REGALOS_MUSICA||[]).filter(t=>t.src);   // Entrega de regalos: instrumental, sin voces
+/* La previa (4:00 am) usa la misma música; a las 4:25 am, con la pista iluminada, abre la primera canción de la lista */
+{const T=Date.UTC(2026,11,24,9,25)-Date.now();if(T>0&&T<864e5*20)setTimeout(()=>{if(mode==='regalos'&&seq===REGM&&!dj&&!radioLive&&bgI!==0){const on=!bg.paused;load(0);vol();if(on)bg.play().catch(()=>{});}},T);}
 const regSigue=()=>window.ALDEA_REGALOS_SUENA?.sigue()??0;   // nunca empieza siempre por la misma
 const LAPI=LAPM.filter(t=>!t.voz);   // Laponia sin canciones con voz   // Terror: su música de misterio
 const extrasOf=t=>t?EXTRAS[String(t).toLowerCase()]||null:null;

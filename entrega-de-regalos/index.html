@@ -202,6 +202,21 @@ body.pista #pista,body.pista #nvC{visibility:visible}
 body.pista #santa,body.pista #fx{visibility:hidden}
 body.pista #side,body.pista #third,body.pista #att,body.pista #cabL{opacity:0}
 body.pista #nvC{top:auto;bottom:90px}
+/* 🏔️ La previa: de 4:00 a 4:25 am, paisajes de Laponia y prueba de sonido */
+#previa{position:fixed;inset:0;z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;background:#0a1a36}
+#previa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+#previa video.in{opacity:1}
+#previa::after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(rgba(4,10,30,0),rgba(4,10,30,.75))}
+#prS{position:absolute;z-index:1;top:26px;right:32px;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:99px;background:rgba(4,10,30,.72);font-weight:700;font-size:clamp(15px,1.25vw,24px)}
+#prS i{display:flex;align-items:center;gap:3px;height:1.2em}
+#prS i u{width:4px;height:100%;border-radius:2px;background:var(--gold);animation:prs .9s ease-in-out infinite alternate}
+#prS i u:nth-child(2){animation-delay:-.5s}#prS i u:nth-child(3){animation-delay:-.2s}#prS i u:nth-child(4){animation-delay:-.7s}
+@keyframes prs{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+body.previa #previa,body.previa #nvC{visibility:visible}
+body.previa #santa,body.previa #fx{visibility:hidden}
+body.previa #side,body.previa #third,body.previa #att,body.previa #cabL,body.previa #self{opacity:0}
+body.previa #nvC{top:auto;bottom:90px}
+@media(max-aspect-ratio:1/1){body.previa #nvC{bottom:16%}#prS{top:9%;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:max(16px,2.8vw)}}
 body.nieve #nvC{top:auto;bottom:76px}
 body.nieve #nvC::before{content:'';position:absolute;inset:-26px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(4,10,30,.7),rgba(4,10,30,0))}
 #nvC.txt b{font-size:clamp(34px,3.6vw,70px)}
@@ -210,6 +225,7 @@ body.nieve #nvC::before{content:'';position:absolute;inset:-26px -80px;z-index:-
 @keyframes nvp{from{transform:scale(1.18)}to{transform:scale(1)}}
 @media(max-aspect-ratio:1/1){#nvC{top:17%}#nvC b{font-size:15vw}#nvC small{font-size:max(17px,2.9vw)}#nvC span{font-size:max(14px,2.3vw)}}
 </style>
+<div id="previa" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video><div id="prS"><i><u></u><u></u><u></u><u></u></i>Prueba de sonido</div></div>
 <div id="pista" aria-hidden="true"><video id="ptV" muted loop playsinline preload="none"></video><video id="llV" muted playsinline preload="none"></video></div>
 <video id="salV" muted playsinline preload="none" aria-hidden="true"></video>
 <div id="self" aria-hidden="true"><div class="in2"><div class="ci"></div><canvas id="selfC" width="540" height="420"></canvas></div><span>Cámara de Santa</span><div id="selfN"><small>Santa te responde</small><b></b></div></div>
@@ -603,7 +619,7 @@ function start(D){
     santaEl.classList.toggle('flip',(facing<0)!==st.flipFix);
     if(s.ph==='gap'&&!wasGap){wasGap=true;portalAt=now;if(labCur)labCur.el.classList.add('out')}else if(s.ph!=='gap')wasGap=false;
     if(cropMat&&cropMat.opacity<1){cropMat.opacity=Math.min(1,cropMat.opacity+dt*1.4)}
-    cabina(s,t,now);pista(s,t);nieve(s,t,now);aireTick(s,sc,dt);miniTick();selfie(dt);fiesta(s,t,dt);trip(s,now,t);
+    cabina(s,t,now);previa(s,t);pista(s,t);nieve(s,t,now);aireTick(s,sc,dt);miniTick();selfie(dt);fiesta(s,t,dt);trip(s,now,t);
     fxTick(dt,sc,s,facing<0);labTick(now);
     // estela
     if(now-lastTrail>120){lastTrail=now;const lp=trail[trail.length-1];if(lp&&ang(vec(lp[0],lp[1]),vec(s.pos.lat,s.pos.lng))*6371>(s.ph==='gap'?3000:800))trail=[];trail.push([s.pos.lat,s.pos.lng,s.alt]);if(trail.length>(st.mode==='ensayo'&&st.spd>10?8:30))trail.shift();
@@ -974,6 +990,24 @@ function start(D){
   /* 🎬 Llegada (trineo/llegada-h.mp4 y -v.mp4, 30.5 s, sin sonido ni letras): los 6 renos bajo la aurora y por la pista de la Aldea,
      Santa con sus renos sobre el hielo y por la calle de la Aldea. Va con el reloj y termina justo a las 6:30, cuando empieza el festejo. */
   const LLE=30.5,lv=$('llV');let llT=0;
+  /* 🏔️ La previa (solo con la hora real, de 4:00 a 4:25 am): paisajes de Laponia uno tras otro, mientras se prueba el sonido y se hacen ajustes.
+     Son los mismos videos de «Música · Laponia» (assets/en-vivo/laponia/). PRL: solo los de nieve, renos y auroras. Un video que falla o se traba se salta. */
+  const PRE=1800,PRL=[4,9,3,12,15,10,2,29,5,8,11,7,13,6],PRN=PRL.length,prA=[...document.querySelectorAll('#previa video')];let prOn=false,prI=0,prK=0,prT=0,prP=-1;
+  const prPon=(v,k)=>{v.src='../assets/en-vivo/laponia/laponia-'+String(PRL[k%PRN]).padStart(2,'0')+(innerHeight>innerWidth?'-v':'-h')+'.mp4';v.preload='auto';v.load()};
+  function previa(s,t){
+    const r=Math.ceil(T0-t),on=st.mode==='vivo'&&s.ph==='wait'&&T0-t>PT&&T0-t<=PRE;
+    if(on!==prOn){prOn=on;document.body.classList.toggle('previa',on);
+      if(on){prK=Math.floor(Math.random()*PRN);prPon(prA[prI],prK);prPon(prA[1-prI],prK+1);prT=performance.now();prP=-1;setT('nvM','Paisajes de Laponia');setT('nvD','Santa despega a las 4:30 am, hora de Perú')}
+      else prA.forEach(v=>{v.pause();v.classList.remove('in');v.removeAttribute('src');v.load()})}
+    if(!on)return;
+    setT('nvT',Math.floor(r/60)+':'+String(r%60).padStart(2,'0'));
+    const a=prA[prI],b=prA[1-prI],n=performance.now();
+    if(a.currentTime!==prP){prP=a.currentTime;prT=n}
+    if(a.paused&&!a.ended&&!a.error)a.play().catch(()=>{});
+    if(a.readyState>=2)a.classList.add('in');
+    const fin=a.duration&&a.currentTime>a.duration-1.3,mal=a.error||n-prT>12000;
+    if(mal||fin&&b.readyState>=3){prI=1-prI;prK++;prT=n;prP=-1;b.play().catch(()=>{});a.classList.remove('in');if(b.readyState>=2)b.classList.add('in');const k=prK+1;setTimeout(()=>{if(prOn&&prA[prI]!==a){a.pause();prPon(a,k)}},mal?0:1300)}
+  }
   const pv=$('ptV');let ptOn=0;
   function pista(s,t){
     const falta=T0-t,fin=T0+D.end-t,des=t-W[W.length-2].t,libre=st.mode==='libre',lento=st.mode!=='ensayo'||st.spd<=2,vuelta=s.ph==='gap'&&s.b.pole;
@@ -1208,7 +1242,7 @@ function start(D){
   }
 
   // controles
-  const notes={vivo:'Sigue la hora real de Perú. El 24 de diciembre a las 4:30 am Santa sale del Polo Norte y recorre el mundo hasta el 25 a las 6:30 am. Antes muestra la cuenta regresiva.',ensayo:'Simula la Nochebuena en cámara rápida para revisar el recorrido hoy. Puedes saltar a cualquier hora o país.',libre:'La Tierra gira sola. Arrastra para moverla y acerca con la rueda.'};
+  const notes={vivo:'Sigue la hora real de Perú. El 24 de diciembre a las 4:30 am Santa sale del Polo Norte y recorre el mundo hasta el 25 a las 6:30 am. Desde las 4:00 am: paisajes de Laponia y prueba de sonido.',ensayo:'Simula la Nochebuena en cámara rápida para revisar el recorrido hoy. Puedes saltar a cualquier hora o país.',libre:'La Tierra gira sola. Arrastra para moverla y acerca con la rueda.'};
   function setMode(m){st.mode=m;save();qa('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('modeNote').textContent=notes[m];
     const free=m==='libre';ctr.enabled=free;ctr.autoRotate=free;santaEl.classList.toggle('off',free);$('ens').hidden=m!=='ensayo';lastK=-2;dotsK=-2;lastGroup=-1;
     if(free){g.pointOfView({altitude:2.3},1800);setCountry(-1)}else{camInit=false;curFrame=null;curCountry=-9}}

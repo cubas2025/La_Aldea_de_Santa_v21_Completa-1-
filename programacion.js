@@ -115,9 +115,10 @@ const PARRILLA_BASE={
   temporadas:[],   // ninguna activa: ver TEMPORADAS_EN_PAUSA arriba
   /* Fechas especiales (mes-día): reemplazan el día completo y van por encima de las temporadas */
   fechas:{
-    /* 🎁 Entrega de regalos (entrega-de-regalos/ruta.json, hora de Perú): a las 4:25 am sale por la nieve con cuenta regresiva y despega el 24 a las 4:30 am, primera entrega 5:00 am
+    /* 🎁 Entrega de regalos (entrega-de-regalos/ruta.json, hora de Perú): a las 4:00 am empieza la previa (paisajes de Laponia y prueba de sonido),
+       a las 4:25 am sale por la nieve con cuenta regresiva y despega el 24 a las 4:30 am, primera entrega 5:00 am
        (Kiribati), última medianoche Hawái el 25 a las 5:00–5:30 am y vuelve al Polo Norte a las 6:30 am, con 90 s de festejo (por eso el canal cambia a las 6:32). */
-    '12-24':[b('00:00','nochebuena','🎄 Nochebuena: Santa se prepara'),b('04:25','regalos','🎁 Entrega de regalos: Santa recorre el mundo')],
+    '12-24':[b('00:00','nochebuena','🎄 Nochebuena: Santa se prepara'),b('04:00','regalos','🎁 Entrega de regalos: Santa recorre el mundo')],
     '12-25':[b('00:00','regalos','🎁 ¡Feliz Navidad! Santa sigue entregando regalos'),b('06:32','nochebuena','🎁 ¡Feliz Navidad!'),b('12:00','cuentos','Cuentos de Navidad'),b('18:00','mundo','Cuentos del mundo'),b('22:00','musica','Música para dormir')]
   }
 };
@@ -275,7 +276,10 @@ function normalize(p){
   const temps=Array.isArray(src.temporadas)?src.temporadas:PARRILLA_BASE.temporadas;
   for(const t of temps){const bl=clean(t?.bloques),d=String(t?.desde||''),h=String(t?.hasta||'');
     if(validMD(d)&&validMD(h)&&bl.length)out.temporadas.push({id:String(t.id||'').slice(0,40),nombre:String(t.nombre||'Temporada especial').slice(0,60),desde:d,hasta:h,tipo:t.tipo==='estelar'?'estelar':'dia',bloques:bl});}
-  for(const [k,v] of Object.entries(src.fechas||{}))if(validMD(k)){const c=clean(v);if(c.length)out.fechas[k]=c;}
+  for(const [k,v] of Object.entries(src.fechas||{}))if(validMD(k)){const c=clean(v);
+    /* Una parrilla guardada con la salida de Santa a las 4:25 o 4:30 am empieza a las 4:00, con la previa */
+    if(k==='12-24')for(const x of c)if(x.modo==='regalos'&&(toMin(x.h)===265||toMin(x.h)===270))x.h='04:00';
+    if(c.length)out.fechas[k]=c;}
   return out;
 }
 /* mes-día válido (12-26, 02-29…) */
