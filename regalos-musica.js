@@ -1,6 +1,6 @@
-/* 🎵 Música de la «Entrega de regalos»: SOLO instrumental, nada de coros ni voces. Abre con The Jingle Jig y sigue mezclada, para que no suenen dos parecidas seguidas.
-   La usan el canal (yt-live.js) y la vista para OBS (entrega-de-regalos/?obs=1). Para agregar una canción, copia una línea.
-   No van aquí: los coros, las que se parecen a un coro o tienen título de himno sin la marca «Instrumental», ni «Carol of the Bells» (YouTube la reclama). */
+/* 🎵 Música de la «Entrega de regalos». Abre con The Jingle Jig y suena en este orden, sin pausas.
+   La usan el canal (yt-live.js) y la vista para OBS (entrega-de-regalos/?obs=1). Para agregar una canción, copia una línea; para quitarla, bórrala.
+   No van aquí los 13 coros marcados con voz ni «Carol of the Bells» (YouTube la reclama). */
 window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/musica/cubas/the-jingle-jig.mp3', title: "The Jingle Jig", gain: 0.85 },
   { src: 'assets/en-vivo/musica/magical-north-workshop.mp3', title: "Magical North Workshop", gain: 0.86 },
@@ -56,18 +56,67 @@ window.ALDEA_REGALOS_MUSICA = [
   { src: 'assets/en-vivo/laponia-musica/melodia-de-laponia-vi.mp3', title: "Melodía de Laponia VI", gain: 0.6 },
   { src: 'assets/en-vivo/laponia-musica/enchanted-winter-forest.mp3', title: "Enchanted Winter Forest", gain: 0.65 },
   { src: 'assets/en-vivo/musica/north-workshop.mp3', title: "North Workshop", gain: 0.8 },
-  { src: 'assets/en-vivo/musica/cubas/the-yule-waltz.mp3', title: "The Yule Waltz", gain: 0.8 }
+  { src: 'assets/en-vivo/musica/cubas/the-yule-waltz.mp3', title: "The Yule Waltz", gain: 0.8 },
+  /* Al final de la cola, por escuchar: ninguna está confirmada como coro. Las últimas son las que más se parecen a uno. */
+  { src: 'assets/en-vivo/musica/quiet-christmas-miracle.mp3', title: "A Quiet Christmas Miracle", gain: 0.89 },
+  { src: 'assets/en-vivo/laponia-musica/luminous-christmas.mp3', title: "Luminous Christmas", gain: 0.84 },
+  { src: 'assets/en-vivo/laponia-musica/heavenly-hymn.mp3', title: "Heavenly Hymn", gain: 0.64 },
+  { src: 'assets/en-vivo/laponia-musica/the-starlit-nativity.mp3', title: "The Starlit Nativity", gain: 0.74 },
+  { src: 'assets/en-vivo/musica/cubas/the-winter-sacrament.mp3', title: "The Winter Sacrament", gain: 0.98 },
+  { src: 'assets/en-vivo/laponia-musica/the-heavenly-christmas.mp3', title: "The Heavenly Christmas", gain: 0.72 },
+  { src: 'assets/en-vivo/laponia-musica/the-christmas-carol.mp3', title: "The Christmas Carol", gain: 0.74 },
+  { src: 'assets/en-vivo/musica/cubas/the-celtic-christmas-ode.mp3', title: "The Celtic Christmas Ode", gain: 0.9 },
+  { src: 'assets/en-vivo/laponia-musica/glory-of-the-nativity.mp3', title: "Glory of the Nativity", gain: 0.72 },
+  { src: 'assets/en-vivo/laponia-musica/luminous-stillness.mp3', title: "Luminous Stillness", gain: 0.72 },
+  { src: 'assets/en-vivo/laponia-musica/the-holly-and-the-ivy.mp3', title: "The Holly and the Ivy", gain: 0.71 },
+  { src: 'assets/en-vivo/musica/celestial-winter-wonder.mp3', title: "Celestial Winter Wonder", gain: 0.8 },
+  { src: 'assets/en-vivo/musica/cubas/la-gran-celebracion-celestial-escocesa.mp3', title: "La gran celebración celestial escocesa", gain: 0.85 },
+  { src: 'assets/en-vivo/musica/cubas/a-luminous-christmas.mp3', title: "A Luminous Christmas", gain: 1 },
+  { src: 'assets/en-vivo/laponia-musica/winter-forest-hymn.mp3', title: "Winter Forest Hymn", gain: 0.71 },
+  { src: 'assets/en-vivo/musica/cubas/eternal-light.mp3', title: "Eternal Light", gain: 0.88 },
+  { src: 'assets/musica/crystal-chime.mp3', title: "Crystal Chime", gain: 0.91 },
+  { src: 'assets/en-vivo/musica/cubas/celestial-christmas.mp3', title: "Celestial Christmas", gain: 0.92 },
+  { src: 'assets/en-vivo/laponia-musica/winter-night-lullaby.mp3', title: "Winter Night Lullaby", gain: 0.76 },
+  { src: 'assets/en-vivo/laponia-musica/hushed-prayer-glowing-wonder.mp3', title: "Hushed Prayer, Glowing Wonder", gain: 0.86 },
+  { src: 'assets/en-vivo/musica/cubas/highland-jig-reel.mp3', title: "Highland Jig Reel", gain: 0.84 },
+  { src: 'assets/en-vivo/laponia-musica/merry-christmas.mp3', title: "Merry Christmas", gain: 0.72 },
+  { src: 'assets/en-vivo/musica/cubas/winter-forest-carol.mp3', title: "Winter Forest Carol", gain: 0.94 },
+  { src: 'assets/en-vivo/musica/ancient-tales-by-the-fire.mp3', title: "Ancient Tales by the Fire", gain: 0.75 },
+  { src: 'assets/en-vivo/musica/divertida/maksymmalko-funny-cartoon-music-532611.mp3', title: "Funny Cartoon Music", gain: 0.97 },
+  { src: 'assets/en-vivo/musica/cubas/starry-winter-stillness.mp3', title: "Starry Winter Stillness", gain: 0.93 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-6-cute-horror-619369.mp3', title: "Cute Horror · VI", gain: 0.41 },
+  { src: 'assets/en-vivo/laponia-musica/midnight-in-the-winter-forest.mp3', title: "Midnight in the Winter Forest", gain: 0.69 },
+  { src: 'assets/en-vivo/musica/cubas/stone-hall-carol.mp3', title: "Stone Hall Carol", gain: 0.99 },
+  { src: 'assets/en-vivo/musica/cubas/settle-in.mp3', title: "Settle In", gain: 0.92 },
+  { src: 'assets/en-vivo/musica/cubas/twilight-arpeggio.mp3', title: "Twilight Arpeggio", gain: 1 },
+  { src: 'assets/en-vivo/laponia-musica/dreamy-christmas-stream.mp3', title: "Dreamy Christmas Stream", gain: 0.75 },
+  { src: 'assets/en-vivo/musica/divertida/mfcc-funny-comedy-sneaky-music-620907.mp3', title: "Comedy Sneaky", gain: 0.51 },
+  { src: 'assets/en-vivo/musica/cubas/starry-night-stillness.mp3', title: "Starry Night Stillness", gain: 0.98 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-5-cute-horror-619370.mp3', title: "Cute Horror · V", gain: 0.44 },
+  { src: 'assets/en-vivo/musica/cubas/weightless-drift.mp3', title: "Weightless Drift", gain: 1 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-version-4-cute-horror-619371.mp3', title: "Cute Horror · IV", gain: 0.43 },
+  { src: 'assets/en-vivo/musica/cubas/brown-noise-with-glass-chimes.mp3', title: "Brown Noise with Glass Chimes", gain: 0.94 },
+  { src: 'assets/en-vivo/musica/divertida/mfcc-funny-funny-music-572631.mp3', title: "Funny Funny Music", gain: 0.74 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-pumpkin-logo-version-cute-horror-619368.mp3', title: "Cute Horror · Logo", gain: 0.39 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-version-6-creepy-and-simple-621415.mp3', title: "Creepy & Simple · VI", gain: 0.5 },
+  { src: 'assets/en-vivo/musica/cubas/held-in-the-mist.mp3', title: "Held in the Mist", gain: 1 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-logo-version-creepy-and-simple-621413.mp3', title: "Creepy & Simple · Logo", gain: 0.44 },
+  { src: 'assets/en-vivo/musica/misterio/bombinsound-halloween-funny-horror-version-7-creepy-and-simple-621414.mp3', title: "Creepy & Simple · VII", gain: 0.47 },
+  { src: 'assets/en-vivo/laponia-musica/share-the-gladness.mp3', title: "Share the Gladness", gain: 0.72 },
+  { src: 'assets/en-vivo/musica/divertida/bombinsound-happy-funny-adventure-version-7-happy-place-631755.mp3', title: "Happy Place · Aventura VII", gain: 0.61 },
+  { src: 'assets/en-vivo/laponia-musica/cozy-cabin-christmas.mp3', title: "Cozy Cabin Christmas", gain: 0.84 },
+  { src: 'assets/en-vivo/musica/divertida/bombinsound-happy-funny-adventure-version-6-happy-place-631756.mp3', title: "Happy Place · Aventura VI", gain: 0.62 }
 ];
 /* Recuerda en este equipo cuál fue la última: al recargar, o cuando el canal vuelve a este programa, sigue con la siguiente
-   en vez de empezar siempre por la primera. Solo en la salida de Santa (24 dic, 4:20 a 4:40 am) arranca por la primera, una vez. */
+   en vez de empezar siempre por la primera. Si no recuerda ninguna, elige una de las 55 primeras, nunca del final de la cola. Solo en la salida de Santa (24 dic, 4:20 a 4:40 am) arranca por la primera, una vez. */
 window.ALDEA_REGALOS_SUENA = {
   sigue() {
     const n = window.ALDEA_REGALOS_MUSICA.length, s = Date.UTC(2026, 11, 24, 9, 30), d = Date.now() - s;
     try {
       if (d > -6e5 && d < 6e5 && !localStorage.getItem('aldea-regalos-salida')) { localStorage.setItem('aldea-regalos-salida', '1'); return 0; }
       const i = window.ALDEA_REGALOS_MUSICA.findIndex(t => t.src === localStorage.getItem('aldea-regalos-cancion'));
-      return i < 0 ? Math.floor(Math.random() * n) : (i + 1) % n;
-    } catch { return Math.floor(Math.random() * n); }
+      return i < 0 ? Math.floor(Math.random() * Math.min(n, 55)) : (i + 1) % n;
+    } catch { return Math.floor(Math.random() * Math.min(n, 55)); }
   },
   anota(t) { try { if (t) localStorage.setItem('aldea-regalos-cancion', t.src); } catch {} }
 };

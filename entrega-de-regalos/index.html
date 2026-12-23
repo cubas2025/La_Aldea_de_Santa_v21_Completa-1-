@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El viaje de Santa</title>
 <script src="../entrega-regalos-fecha.js"></script>
-<script src="../regalos-musica.js?v=4"></script>
+<script src="../regalos-musica.js?v=5"></script>
 <script>
 /* Candado: antes del 24 de diciembre (ver ../entrega-regalos-fecha.js) solo lo ve el creador dentro de la app,
    el en vivo (?envivo=1) y OBS (?obs=1). Al público lo lleva a la página de la app con la cuenta regresiva. */
@@ -963,7 +963,7 @@ function start(D){
       if(a.ended||q<.08){i=1-i;n++;toca(b);pon(a,n+1);falla=0;nota()}else if(q<CR)b.volume=Math.max(0,Math.min(1,VOL()*b.dataset.g*(1-q/CR)))},80);
     /* La pista iluminada (4:25 am, o el inicio del ensayo) abre con la primera canción de la lista; en el ensayo, solo la primera vez */
     let ab=false,yaAb=false;setInterval(()=>{const q=clockNow()-T0+PT,e=q>=0&&q<12;if(e&&!ab&&(st.mode==='vivo'||!yaAb)&&(yaAb=true)&&!(A[i].t===cual(0)&&A[i].currentTime<20))desde(0);ab=e},250);
-    $('muG').hidden=false;$('muL').innerHTML='<option value="">Elige una canción…</option>';L.map((t,k)=>[t.title,k]).sort((a,b)=>a[0].localeCompare(b[0],'es')).forEach(([t,k])=>{const o=document.createElement('option');o.value=k;o.textContent=t;$('muL').append(o)});
+    $('muG').hidden=false;$('muL').innerHTML='<option value="">Elige una canción…</option>';L.forEach((t,k)=>{const o=document.createElement('option');o.value=k;o.textContent=t.title;$('muL').append(o)});
     $('muV').addEventListener('input',e=>{niv=+e.target.value;mudo=false;guarda('aldea-regalos-mudo','0');guarda('aldea-regalos-volumen',niv);pinta()});
     $('muM').onclick=()=>{mudo=!mudo;guarda('aldea-regalos-mudo',mudo?'1':'0');pinta()};$('muS').onclick=()=>desde(n+1);$('muA').onclick=()=>desde(n-1);
     $('muL').addEventListener('change',e=>{if(e.target.value==='')return;const k=+e.target.value;if(solo){solo=false;guarda('aldea-regalos-solo','0')}desde(k)});
@@ -980,7 +980,7 @@ function start(D){
       try{navigator.storage?.persist?.()}catch(err){}
       $('muN').textContent=bien?(bien===1?'Se agregó 1 canción.':'Se agregaron '+bien+' canciones.')+' Quedan guardadas en este navegador; no se suben a internet.':'Esos archivos no son canciones. Usa MP3, M4A, WAV u OGG.';dibuja();if(primera)ya(primera)});
     pide('readonly',s=>s.getAll()).then(a=>{a.forEach(suma);if(MIAS.length&&lee('aldea-regalos-solo')==='1'){solo=true;desde(0)}dibuja()}).catch(()=>{});
-    pinta();
+    nota();
     addEventListener('pointerdown',()=>toca(A[i]));
   }
   /* 🎇 Gran festejo al llegar al Polo Norte (25 dic, 6:30 am): tres mensajes con fuegos artificiales sobre la pista de la Aldea */
