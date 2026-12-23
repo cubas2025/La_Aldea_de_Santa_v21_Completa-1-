@@ -221,6 +221,7 @@ body.fiesta .ui,body.fiesta #third,body.fiesta #side,body.fiesta #tog,body.fiest
 .seg button:disabled{opacity:.35;cursor:not-allowed}
 #att{position:fixed;right:12px;bottom:58px;z-index:10;font-size:11px;opacity:.7;text-shadow:0 1px 3px #000}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+#muG output{float:right;color:var(--gold)}.muB{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.muB .btn{font-size:13px;padding:4px}#muX{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}#muX li{display:flex;gap:6px;align-items:center}#muX button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;cursor:pointer;font-size:14px;padding:4px 10px}#muX .t{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#muX .on{border-color:var(--gold);color:var(--gold)}
 .btn{width:100%;margin-top:8px}.btn.red{background:var(--red);border-color:var(--red)}
 select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0b1736;padding:0 10px;font-size:16px}
 input[type=range]{width:100%;accent-color:var(--gold);height:30px}
@@ -244,6 +245,16 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
     <p class="note" id="modeNote"></p>
   </div>
 
+  <div class="grp" id="muG" hidden><label for="muV" class="lbl">🎵 Música <output id="muP" for="muV"></output></label>
+    <input id="muV" type="range" min="0" max="100" step="1">
+    <p class="note" id="muT" aria-live="polite"></p>
+    <div class="muB"><button class="btn" id="muA" type="button">⏮ Anterior</button><button class="btn" id="muM" type="button">Silenciar</button><button class="btn" id="muS" type="button">Siguiente ⏭</button></div>
+    <label for="muL" class="note">Elegir una canción de la lista</label><select id="muL"></select>
+    <button class="btn red" id="muF" type="button">＋ Agregar mis canciones</button><input id="muI" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
+    <ul id="muX"></ul>
+    <label class="chk" id="muC" hidden><input type="checkbox" id="muO"> Tocar solo mis canciones</label>
+    <p class="note" id="muN">Tus canciones quedan guardadas en este navegador; no se suben a internet.</p>
+  </div>
   <div class="grp" id="ens" hidden>
     <span class="lbl">Ensayo en cámara rápida</span>
     <div id="simT">--</div>
@@ -915,15 +926,39 @@ function start(D){
   /* 🎵 Música seguida y sin voces (../regalos-musica.js). Dentro del en vivo la pone el canal; aquí solo suena en la vista para OBS (?obs=1).
      Una canción entra mientras la otra se va: nunca hay silencio ni pausa. */
   if(/[?&]obs=1/.test(location.search)&&!/[?&]envivo=1/.test(location.search)&&window.ALDEA_REGALOS_MUSICA){
-    const L=ALDEA_REGALOS_MUSICA,A=[new Audio(),new Audio()],VOL=.6,CR=4;let i=0,n=ALDEA_REGALOS_SUENA.sigue(),falla=0;A.forEach(a=>a.preload='auto');
-    const pon=(a,k)=>{a.src='../'+L[k%L.length].src;a.dataset.g=L[k%L.length].gain||1;a.volume=0},toca=a=>a.play().catch(()=>{}),nota=()=>ALDEA_REGALOS_SUENA.anota(L[n%L.length]);
-    pon(A[0],n);pon(A[1],n+1);toca(A[0]);nota();window.__musica=A;
-    setInterval(()=>{const a=A[i],b=A[1-i],d=a.duration;if(a.error){if(++falla>L.length)return;i=1-i;n++;nota();pon(a,n+1);toca(b);return}
-      if(a.paused&&!a.ended)toca(a);const q=d?d-a.currentTime:99;a.volume=Math.max(0,Math.min(1,VOL*a.dataset.g*Math.min(1,.05+a.currentTime/1.5,Math.max(0,q)/CR)));
+    const L=ALDEA_REGALOS_MUSICA,A=[new Audio(),new Audio()],CR=4,lee=k=>{try{return localStorage.getItem(k)}catch(e){return null}},guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+    let MIAS=[],solo=false,i=0,n=ALDEA_REGALOS_SUENA.sigue(),falla=0,niv=lee('aldea-regalos-volumen'),mudo=lee('aldea-regalos-mudo')==='1';niv=niv===null||!(+niv>=0&&+niv<=100)?60:+niv;A.forEach(a=>a.preload='auto');
+    const lista=()=>solo&&MIAS.length?MIAS:L,cual=k=>{const l=lista();return l[(k%l.length+l.length)%l.length]},VOL=()=>mudo?0:niv/100;
+    const mete=(a,t)=>{a.t=t;a.src=t.url||'../'+t.src;a.dataset.g=t.gain||1;a.volume=0},pon=(a,k)=>mete(a,cual(k)),toca=a=>a.play().catch(()=>{}),nota=()=>{const t=A[i].t;if(t&&!t.url)ALDEA_REGALOS_SUENA.anota(t);pinta()};
+    /* controles de música: volumen, canción anterior y siguiente, elegir de la lista y canciones propias (quedan en este navegador, en IndexedDB) */
+    function pinta(){const t=A[i].t;$('muT').textContent=t?'Suena: '+t.title:'';$('muP').textContent=mudo?'Silenciada':niv+' %';$('muV').value=niv;$('muM').textContent=mudo?'Activar':'Silenciar';$('muL').value=t&&!t.url?String(L.indexOf(t)):'';
+      $('muC').hidden=!MIAS.length;$('muO').checked=solo;document.querySelectorAll('#muX .t').forEach(b=>b.classList.toggle('on',!!t&&b.dataset.id===String(t.id)))}
+    const desde=k=>{A.forEach(a=>a.pause());n=k;pon(A[i],n);pon(A[1-i],n+1);falla=0;toca(A[i]);nota()},ya=t=>{A.forEach(a=>a.pause());mete(A[i],t);A[1-i].currentTime=0;falla=0;toca(A[i]);nota()};
+    pon(A[0],n);pon(A[1],n+1);toca(A[0]);window.__musica=A;
+    setInterval(()=>{const a=A[i],b=A[1-i],d=a.duration;if(a.error){if(++falla>lista().length)return;i=1-i;n++;pon(a,n+1);toca(b);nota();return}
+      if(a.paused&&!a.ended)toca(a);const q=d?d-a.currentTime:99;a.volume=Math.max(0,Math.min(1,VOL()*a.dataset.g*Math.min(1,.05+a.currentTime/1.5,Math.max(0,q)/CR)));
       if(q<CR&&!b.error){if(b.paused)toca(b)}
-      if(a.ended||q<.08){i=1-i;n++;nota();toca(b);pon(a,n+1);falla=0}else if(q<CR)b.volume=Math.max(0,Math.min(1,VOL*b.dataset.g*(1-q/CR)))},80);
+      if(a.ended||q<.08){i=1-i;n++;toca(b);pon(a,n+1);falla=0;nota()}else if(q<CR)b.volume=Math.max(0,Math.min(1,VOL()*b.dataset.g*(1-q/CR)))},80);
     /* La pista iluminada (4:25 am, o el inicio del ensayo) abre siempre con la primera canción de la lista */
-    let ab=false;setInterval(()=>{const q=clockNow()-T0+PT,e=q>=0&&q<12;if(e&&!ab&&!(n%L.length===0&&A[i].currentTime<20)){A.forEach(a=>a.pause());n=0;pon(A[i],0);pon(A[1-i],1);nota();toca(A[i])}ab=e},250);
+    let ab=false;setInterval(()=>{const q=clockNow()-T0+PT,e=q>=0&&q<12;if(e&&!ab&&!(A[i].t===cual(0)&&A[i].currentTime<20))desde(0);ab=e},250);
+    $('muG').hidden=false;$('muL').innerHTML='<option value="">Elige una canción…</option>';L.forEach((t,k)=>{const o=document.createElement('option');o.value=k;o.textContent=t.title;$('muL').append(o)});
+    $('muV').addEventListener('input',e=>{niv=+e.target.value;mudo=false;guarda('aldea-regalos-mudo','0');guarda('aldea-regalos-volumen',niv);pinta()});
+    $('muM').onclick=()=>{mudo=!mudo;guarda('aldea-regalos-mudo',mudo?'1':'0');pinta()};$('muS').onclick=()=>desde(n+1);$('muA').onclick=()=>desde(n-1);
+    $('muL').addEventListener('change',e=>{if(e.target.value==='')return;const k=+e.target.value;if(solo){solo=false;guarda('aldea-regalos-solo','0')}desde(k)});
+    $('muO').addEventListener('change',e=>{solo=e.target.checked;guarda('aldea-regalos-solo',solo?'1':'0');desde(solo?0:ALDEA_REGALOS_SUENA.sigue())});
+    const base=()=>new Promise((ok,no)=>{const r=indexedDB.open('aldea-regalos-musica',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    const pide=(modo,f)=>base().then(b=>new Promise((ok,no)=>{const x=b.transaction('c',modo),r=f(x.objectStore('c'));x.oncomplete=()=>{b.close();ok(r.result)};x.onerror=x.onabort=()=>{b.close();no(x.error)}}));
+    const suma=x=>MIAS.push({id:x.id,title:x.title,url:URL.createObjectURL(x.file),gain:1});
+    function dibuja(){const u=$('muX');u.innerHTML='';for(const t of MIAS){const li=document.createElement('li'),b=document.createElement('button'),q=document.createElement('button');b.type=q.type='button';b.className='t';b.dataset.id=t.id;b.textContent='▶ '+t.title;b.onclick=()=>ya(t);q.textContent='Quitar';q.setAttribute('aria-label','Quitar '+t.title);
+        q.onclick=()=>pide('readwrite',s=>s.delete(t.id)).then(()=>{const k=MIAS.indexOf(t);if(k<0)return;const suena=A.some(a=>a.t===t),as=A[i].t===t;MIAS.splice(k,1);if(!MIAS.length&&solo){solo=false;guarda('aldea-regalos-solo','0')}if(as)desde(solo?0:ALDEA_REGALOS_SUENA.sigue());else if(suena)pon(A[1-i],n+1);URL.revokeObjectURL(t.url);dibuja()}).catch(()=>{$('muN').textContent='No se pudo quitar la canción. Prueba otra vez.'});
+        li.append(b,q);u.append(li)}pinta()}
+    $('muF').onclick=()=>$('muI').click();
+    $('muI').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let bien=0,primera=null;for(const f of fs){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name))continue;const x={title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Mi canción',file:f};
+        try{x.id=await pide('readwrite',s=>s.add({title:x.title,file:f}));suma(x);primera=primera||MIAS[MIAS.length-1];bien++}catch(err){$('muN').textContent='No hay espacio para guardar «'+x.title+'» en este navegador.';dibuja();return}}
+      try{navigator.storage?.persist?.()}catch(err){}
+      $('muN').textContent=bien?(bien===1?'Se agregó 1 canción.':'Se agregaron '+bien+' canciones.')+' Quedan guardadas en este navegador; no se suben a internet.':'Esos archivos no son canciones. Usa MP3, M4A, WAV u OGG.';dibuja();if(primera)ya(primera)});
+    pide('readonly',s=>s.getAll()).then(a=>{a.forEach(suma);if(MIAS.length&&lee('aldea-regalos-solo')==='1'){solo=true;desde(0)}dibuja()}).catch(()=>{});
+    pinta();
     addEventListener('pointerdown',()=>toca(A[i]));
   }
   /* 🎆 ¡Feliz Navidad! en cada país (15 s). Va con el reloj: se ve lo mismo en todas las pantallas. */
