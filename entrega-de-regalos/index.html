@@ -370,7 +370,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 <script src="lib/globe.gl.min.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),R=Math.PI/180;
+let pop=null;const $=id=>document.getElementById(id)||(pop?pop.document.getElementById(id):null),qa=s=>[...document.querySelectorAll(s),...(pop?pop.document.querySelectorAll(s):[])],R=Math.PI/180;
 const vec=(la,ln)=>[Math.cos(la*R)*Math.cos(ln*R),Math.cos(la*R)*Math.sin(ln*R),Math.sin(la*R)];
 const ang=(a,b)=>Math.acos(Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
 function slerp(a,b,t){const w=ang(a,b);if(w<1e-7)return a;const s=Math.sin(w),p=Math.sin((1-t)*w)/s,q=Math.sin(t*w)/s;return[a[0]*p+b[0]*q,a[1]*p+b[1]*q,a[2]*p+b[2]*q]}
@@ -511,22 +511,23 @@ function start(D){
     return{ph:'fly',k,u,e,dist,pos:{lat:p.lat,lng:p.lng},alt:0.03+Math.min(0.08,dist/40000)*Math.sin(Math.PI*u),a,b};
   }
   /* Corre el mapa (sin girar el globo) para que Santa nunca quede detrás de los paneles ni fuera de la pantalla */
-  let mvX=0,mvY=0,mvT=-1e9,mvR=[],mvLado={};
+  let mvX=0,mvY=0,mvT=-1e9,mvR=[],mvLado={x:0,y:0};
   function despeja(sc,dt,now,free){
     const w=innerWidth,h=innerHeight,cam3=g.camera();let tx=0,ty=0;
     if(sc&&!free&&!cabOn){
-      if(now-mvT>400){mvT=now;mvR=['side','third','trip'].filter(id=>id!=='trip'||tripOn&&innerWidth>innerHeight).map(id=>{const e=$(id),b=e.getBoundingClientRect();return b.width&&b.height?{id,l:b.left-12,r:b.right+12,t:b.top-12,b:b.bottom+12}:null}).filter(Boolean)}
+      if(now-mvT>400){mvT=now;mvR=['ribbon','brand','side','third','trip'].filter(id=>id!=='trip'||tripOn&&innerWidth>innerHeight).map(id=>{const e=id==='brand'?$(id).firstElementChild:$(id),b=e.getBoundingClientRect();return b.width&&b.height?{id,l:b.left-12,r:b.right+12,t:b.top-12,b:b.bottom+12}:null}).filter(Boolean)}
       const an=inner.firstElementChild?inner.firstElementChild.offsetWidth||st.size:st.size,aw=aireOn?aire.offsetWidth:0,ac=Math.abs(Math.cos(aireR)),as=Math.abs(Math.sin(aireR)),hw=aw?aw*(.08+.3*ac):an*.47,up=aw?aw*(.08+.3*as):an*.42,dn=aw?up+24:an*.2+34;
-      let x=sc.x+mvX-aw*.3*Math.cos(aireR),y=sc.y+mvY-aw*.3*Math.sin(aireR);const x0=x,y0=y;
-      const dentro=()=>{x=Math.max(hw+8,Math.min(w-hw-8,x));y=Math.max(up+8,Math.min(h-52-dn-8,y))};dentro();
-      for(const q of mvR){
-        if(x+hw<=q.l||x-hw>=q.r||y+dn<=q.t||y-up>=q.b){delete mvLado[q.id];continue}
-        const der=q.id==='side',ch=q.r+hw,cv2=der?q.b+up:q.t-dn,okH=ch+hw<=w,cH=okH?Math.abs(ch-x):1e9,cV=Math.abs(cv2-y);
-        const lado=mvLado[q.id]=mvLado[q.id]==='h'?(cH<cV+90?'h':'v'):mvLado[q.id]==='v'?(cV<cH+90?'v':'h'):cH<cV?'h':'v';
-        if(lado==='h')x=ch;else y=cv2}
+      const x0=sc.x+mvX-aw*.3*Math.cos(aireR),y0=sc.y+mvY-aw*.3*Math.sin(aireR);
+      /* Busca el sitio libre más cercano: ni detrás del título, el cartel, la hora, el cuadro del país o el video, ni fuera de la pantalla */
+      const X=v=>Math.max(hw+8,Math.min(w-hw-8,v)),Y=v=>Math.max(up+8,Math.min(h-52-dn-8,v)),xs=[X(x0)],ys=[Y(y0)];let x=xs[0],y=ys[0],mejor=1e9;
+      for(const q of mvR){xs.push(X(q.l-hw),X(q.r+hw));ys.push(Y(q.t-dn),Y(q.b+up))}
+      for(const a of xs)for(const b of ys){let c=Math.hypot(a-x0,b-y0)+.35*Math.hypot(x0-a-mvLado.x,y0-b-mvLado.y);if(c>=mejor)continue;
+        for(const q of mvR){const ox=Math.min(a+hw,q.r)-Math.max(a-hw,q.l),oy=Math.min(b+dn,q.b)-Math.max(b-up,q.t);if(ox>.5&&oy>.5)c+=2000+20*Math.min(ox,oy)}
+        if(c<mejor){mejor=c;x=a;y=b}}
+      mvLado.x=x0-x;mvLado.y=y0-y;
       tx=x0-x;ty=y0-y;
-      tx=Math.max(-w*.5,Math.min(w*.5,tx));ty=Math.max(-h*.45,Math.min(h*.45,ty))}
-    const k=cabOn?1:1-Math.exp(-dt*2.6);mvX+=(tx-mvX)*k;mvY+=(ty-mvY)*k;
+      tx=Math.max(-w*1.3,Math.min(w*1.3,tx));ty=Math.max(-h,Math.min(h,ty))}
+    const k=cabOn?1:1-Math.exp(-dt*(tx||ty?4.5:2.6));mvX+=(tx-mvX)*k;mvY+=(ty-mvY)*k;
     if(Math.abs(mvX)+Math.abs(mvY)<.4&&!tx&&!ty){mvX=mvY=0;if(cam3.view&&cam3.view.enabled)cam3.clearViewOffset()}
     else cam3.setViewOffset(w,h,mvX,mvY,w,h);
   }
@@ -874,15 +875,15 @@ function start(D){
     const b=L.el.lastChild,ya=performance.now();L.el.classList.add('aire');if(!L.w){L.w=b.offsetWidth;L.h=b.offsetHeight}if(!L.w)return;
     if(ya-ubT>400){ubT=ya;ubR=[$('ribbon'),$('brand').firstElementChild,$('side'),$('third'),$('tog')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height)}
     const c=g.getScreenCoords(L.lat,L.lng,.004);if(!c)return;const aw=aire.offsetWidth,W2=L.w/2+8,H2=L.h/2+4,w=innerWidth,hh=innerHeight-56,a0=Math.atan2(se,co);let mejor=null;
-    for(const extra of [0,.16*aw,.36*aw])for(const q of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7]){
+    for(const extra of [0,.16*aw,.36*aw,.65*aw])for(const q of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7]){
       const a=a0+q,ca=Math.cos(a),sa=Math.sin(a),d=16+extra+Math.abs(ca)*L.w/2+Math.abs(sa)*L.h/2,x=ca*d,y=sa*d,X=c.x+x,Y=c.y+y;
       let k=Math.abs(q)*30+extra*.5+(ca<0?-ca*22:0);
       k+=8*(Math.max(0,W2-X)+Math.max(0,X+W2-w)+Math.max(0,H2-Y)+Math.max(0,Y+H2-hh));
       for(const r of ubR){const ox=Math.min(X+W2,r.right)-Math.max(X-W2,r.left),oy=Math.min(Y+H2,r.bottom)-Math.max(Y-H2,r.top);if(ox>0&&oy>0)k+=400+6*Math.min(ox,oy)}
-      for(let i=0;i<=8;i++){const f=(i/8)*.6*aw,R1=(i<3?.066:.05)*aw,px=sc.x-co*f,py=sc.y-se*f,dx=Math.max(0,Math.abs(px-X)-W2),dy=Math.max(0,Math.abs(py-Y)-H2);if(dx*dx+dy*dy<R1*R1)k+=90}
-      if(L.q===q&&L.x===extra)k-=28;
+      for(let i=0;i<=8;i++){const f=(i/8)*.6*aw,R1=(i<3?.066:.05)*aw,px=sc.x-co*f,py=sc.y-se*f,dx=Math.max(0,Math.abs(px-X)-W2),dy=Math.max(0,Math.abs(py-Y)-H2);if(dx*dx+dy*dy<R1*R1*1.6)k+=320}
+      if(L.q===q&&L.x===extra)k-=28;if(L.lx!==undefined)k+=.12*Math.hypot(x-L.lx,y-L.ly);
       if(!mejor||k<mejor.k)mejor={k,x,y,q,extra}}
-    L.q=mejor.q;L.x=mejor.extra;const m=L.lx===undefined?1:1-Math.exp(-dt*7);L.lx=(L.lx||0)+(mejor.x-(L.lx||0))*m;L.ly=(L.ly||0)+(mejor.y-(L.ly||0))*m;
+    L.q=mejor.q;L.x=mejor.extra;const m=L.lx===undefined?1:1-Math.exp(-dt*9);L.lx=(L.lx||0)+(mejor.x-(L.lx||0))*m;L.ly=(L.ly||0)+(mejor.y-(L.ly||0))*m;
     L.el.style.setProperty('--lx',L.lx.toFixed(1)+'px');L.el.style.setProperty('--ly',L.ly.toFixed(1)+'px')}
   function aireTick(s,sc,dt){
     const spd=st.mode==='ensayo'?st.spd:1,w=W[s.k];
@@ -972,7 +973,7 @@ function start(D){
     const mete=(a,t)=>{a.t=t;a.src=t.url||'../'+t.src;a.dataset.g=t.gain||1;a.volume=0},pon=(a,k)=>mete(a,cual(k)),toca=a=>a.play().catch(()=>{}),nota=()=>{const t=A[i].t;if(t&&!t.url)ALDEA_REGALOS_SUENA.anota(t);pinta()};
     /* controles de música: volumen, canción anterior y siguiente, elegir de la lista y canciones propias (quedan en este navegador, en IndexedDB) */
     function pinta(){const t=A[i].t;$('muT').textContent=t?'Suena: '+t.title:'';$('muP').textContent=mudo?'Silenciada':niv+' %';$('muV').value=niv;$('muM').textContent=mudo?'Activar':'Silenciar';$('muL').value=t&&!t.url?String(L.indexOf(t)):'';
-      $('muC').hidden=!MIAS.length;$('muO').checked=solo;document.querySelectorAll('#muX .t').forEach(b=>b.classList.toggle('on',!!t&&b.dataset.id===String(t.id)))}
+      $('muC').hidden=!MIAS.length;$('muO').checked=solo;qa('#muX .t').forEach(b=>b.classList.toggle('on',!!t&&b.dataset.id===String(t.id)))}
     const desde=k=>{A.forEach(a=>a.pause());n=k;pon(A[i],n);pon(A[1-i],n+1);falla=0;toca(A[i]);nota()},ya=t=>{A.forEach(a=>a.pause());mete(A[i],t);A[1-i].currentTime=0;falla=0;toca(A[i]);nota()};
     pon(A[0],n);pon(A[1],n+1);toca(A[0]);window.__musica=A;
     setInterval(()=>{const a=A[i],b=A[1-i],d=a.duration;if(a.error){if(++falla>lista().length)return;i=1-i;n++;pon(a,n+1);toca(b);nota();return}
@@ -1125,7 +1126,7 @@ function start(D){
 
   // controles
   const notes={vivo:'Sigue la hora real de Perú. El 24 de diciembre a las 4:30 am Santa sale del Polo Norte y recorre el mundo hasta el 25 a las 6:30 am. Antes muestra la cuenta regresiva.',ensayo:'Simula la Nochebuena en cámara rápida para revisar el recorrido hoy. Puedes saltar a cualquier hora o país.',libre:'La Tierra gira sola. Arrastra para moverla y acerca con la rueda.'};
-  function setMode(m){st.mode=m;save();document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('modeNote').textContent=notes[m];
+  function setMode(m){st.mode=m;save();qa('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('modeNote').textContent=notes[m];
     const free=m==='libre';ctr.enabled=free;ctr.autoRotate=free;santaEl.classList.toggle('off',free);$('ens').hidden=m!=='ensayo';lastK=-2;dotsK=-2;lastGroup=-1;
     if(free){g.pointOfView({altitude:2.3},1800);setCountry(-1)}else{camInit=false;curFrame=null;curCountry=-9}}
   $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
@@ -1149,7 +1150,7 @@ function start(D){
   bindRange('zoom','zoom');bindRange('tol','tol');bindRange('size','size',()=>sync());
   bindChk('names','names',()=>lastK=-2);bindChk('cabK','cab');bindChk('trips','trips');bindChk('sound','sound',()=>{tv.muted=!st.sound});
   $('vpick').onclick=()=>$('vfile').click();$('vfile').addEventListener('change',e=>{const fs=[...e.target.files];if(fs.length){VIDS=fs.map(f=>URL.createObjectURL(f));vidI=0;vidCount()}});bindChk('dots','dots',()=>{dotsK=-2});bindChk('lights','luces',()=>{dotsK=-2});bindChk('bann','bann');bindChk('key','key');bindChk('flipFix','flipFix');
-  function sync(){document.querySelectorAll('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map)});santaEl.style.setProperty('--sz',st.size+'px')}
+  function sync(){qa('#map button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st.map)});santaEl.style.setProperty('--sz',st.size+'px')}
   el.addEventListener('wheel',e=>{if(st.mode==='libre')return;e.preventDefault();st.zoom=Math.min(2.2,Math.max(0.4,st.zoom*(e.deltaY>0?1.08:0.93)));$('zoom').value=st.zoom;save()},{passive:false});
 
   // video de Santa con recorte de fondo verde
@@ -1166,12 +1167,29 @@ function start(D){
       cx.putImageData(d,0,0)}});
 
   // panel, ocultar y teclado
-  const openP=o=>{$('panel').classList.toggle('open',o);$('tog').setAttribute('aria-expanded',o)};
-  $('tog').onclick=()=>openP(!$('panel').classList.contains('open'));$('close').onclick=()=>openP(false);
+  /* 🪟 Controles en una ventana aparte, para que nunca salgan al aire. Es el mismo panel, que se muda: al cerrar o minimizar la ventana vuelve
+     aquí, plegado. Si el navegador no deja abrir ventanas (celular, OBS, o dentro de la app), se abre en la misma pantalla como antes. */
+  const PN=$('panel'),PNsitio=document.createComment('controles');PN.before(PNsitio);
+  function junta(){const w=pop;if(!w)return;pop=null;PNsitio.after(PN);PN.classList.remove('open');$('tog').setAttribute('aria-expanded',false);try{if(!w.closed)w.close()}catch(e){}}
+  function separa(){
+    if(pop){try{pop.focus()}catch(e){}return true}
+    if(window.top!==window||!matchMedia('(hover:hover) and (pointer:fine)').matches||window.obsstudio)return false;
+    let w=null;try{w=window.open('','aldea-controles','popup=yes,width=420,height='+Math.min(820,screen.availHeight-80)+',left='+Math.max(0,screen.availWidth-440)+',top=30');if(!w)return false;
+      const d=w.document;d.head.innerHTML='';d.body.innerHTML='';d.documentElement.lang='es';d.title='Controles · Entrega de regalos';
+      document.querySelectorAll('style,link[rel~=stylesheet]').forEach(x=>{const c=d.importNode(x,true);if(x.href)c.href=x.href;d.head.append(c)});
+      const s=d.createElement('style');s.textContent='html,body{height:auto!important;overflow:auto!important;background:#081230!important;margin:0;cursor:auto!important}#panel{position:static!important;width:auto!important;transform:none!important;transition:none!important;border:0!important;min-height:100vh;box-sizing:border-box;background:none!important}';d.head.append(s);
+      pop=w;PN.classList.add('open');d.body.append(PN);$('tog').setAttribute('aria-expanded',true);
+      w.addEventListener('pagehide',junta);w.addEventListener('keydown',teclas);
+      const mira=()=>{if(pop!==w)return;if(w.closed)return junta();if(d.visibilityState==='hidden'&&(w.screenX<-9000||w.outerHeight<120||w.outerWidth<200))return junta();setTimeout(mira,400)};setTimeout(mira,800);w.focus();return true
+    }catch(e){if(pop)junta();else try{w&&w.close()}catch(x){}return false}}
+  addEventListener('pagehide',()=>{if(pop)pop.close()});
+  const openP=o=>{if(!o&&pop)return junta();if(o&&separa())return;PN.classList.toggle('open',o);$('tog').setAttribute('aria-expanded',o)};
+  $('tog').onclick=()=>openP(pop?true:!PN.classList.contains('open'));$('close').onclick=()=>openP(false);
   $('fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
   let idleT;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),3000)};
   addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
-  addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='h'||e.key==='H'){document.body.classList.toggle('clean');openP(false)}if(e.key===' '&&st.mode==='ensayo'){$('pause').click();e.preventDefault()}});
+  function teclas(e){if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='h'||e.key==='H'){document.body.classList.toggle('clean');openP(false)}if(e.key===' '&&st.mode==='ensayo'){$('pause').click();e.preventDefault()}}
+  addEventListener('keydown',teclas);
 
   sync();setMode(st.mode);
   requestAnimationFrame(t=>{lastNow=t;tick(t)});
