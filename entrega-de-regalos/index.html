@@ -154,6 +154,17 @@ body.paisaje #paV{opacity:1;visibility:visible;transition:opacity .35s;animation
 @media(min-aspect-ratio:1/1){body.cabina #self{right:auto;left:22px}}
 @media(max-aspect-ratio:1/1){#self{width:40vw;right:16px;bottom:calc(var(--sb,190px) + 12px)}body.cabina #self{bottom:auto;top:214px}#self span{font-size:clamp(9px,2vw,20px)}}
 @media(max-aspect-ratio:1/1) and (max-width:700px){#self{width:36vw;right:10px}body.cabina #self{top:96px}}
+/* al responder a alguien, la cámara crece desde su esquina y muestra el nombre (SANTA_BOCA.mira) */
+#self{--gz:1.7;--ox:100%;--oy:100%;transform-origin:var(--ox) var(--oy);transition:opacity .6s,box-shadow .3s,transform .75s cubic-bezier(.3,1.25,.5,1)}
+@media(min-aspect-ratio:1/1){body.cabina #self{--gz:1.4;--ox:0%}}
+@media(max-aspect-ratio:1/1){#self{--gz:1.6}body.cabina #self{--gz:1.3;--oy:0%}}
+#self.mira{transform:scale(var(--gz))}body.fiesta #self.mira{transform:none}
+#selfN{position:absolute;left:0;right:0;bottom:0;padding:1.5em .7em .5em;text-align:center;background:linear-gradient(transparent,rgba(6,12,36,.9) 45%);opacity:0;transition:opacity .4s;font-size:clamp(9px,.8vw,15px)}
+#self.mira #selfN{opacity:1}#self.mira>span,body.fiesta #self.mira #selfN{opacity:0}body.fiesta #self.mira>span{opacity:1}#self>span{transition:opacity .3s}
+#selfN small{display:block;font:700 .8em/1.2 Montserrat,sans-serif;color:#fff}
+#selfN b{display:block;font:800 1.7em/1.15 var(--fd);color:#ffd45e;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selfN img{height:.72em;margin-right:.35em;border-radius:2px;vertical-align:0}
+@media(max-aspect-ratio:1/1){#selfN{font-size:clamp(9px,1.7vw,19px)}}
 body.nieve #self,body.pista #self,body.cine #self{opacity:0}
 body.fiesta #self{z-index:12}@media(max-aspect-ratio:1/1){body.fiesta #self{bottom:18px}}
 @media(max-aspect-ratio:1/1) and (max-width:700px){body.cabina #cabL{top:92px;bottom:auto;left:12px;padding:6px 14px 8px}body.cabina #self{top:184px}}
@@ -201,7 +212,7 @@ body.nieve #nvC::before{content:'';position:absolute;inset:-26px -80px;z-index:-
 </style>
 <div id="pista" aria-hidden="true"><video id="ptV" muted loop playsinline preload="none"></video><video id="llV" muted playsinline preload="none"></video></div>
 <video id="salV" muted playsinline preload="none" aria-hidden="true"></video>
-<div id="self" aria-hidden="true"><div class="in2"><div class="ci"></div><canvas id="selfC" width="540" height="420"></canvas></div><span>Cámara de Santa</span></div>
+<div id="self" aria-hidden="true"><div class="in2"><div class="ci"></div><canvas id="selfC" width="540" height="420"></canvas></div><span>Cámara de Santa</span><div id="selfN"><small>Santa te responde</small><b></b></div></div>
 <div id="cab" aria-hidden="true"><video id="paV" muted loop playsinline preload="auto"></video><canvas id="cabC" width="1280" height="720"></canvas></div>
 <div id="cabL" class="ui"><img id="cabF" alt="" hidden><div><small id="cabS">Desde el trineo de Santa</small><b id="cabT"></b><span id="cabR"></span></div></div>
 <div id="nvC"><small id="nvM">Santa se prepara para despegar</small><b id="nvT"></b><span id="nvD"></span></div>
@@ -896,14 +907,16 @@ function start(D){
   }
   /* 📹 Selfie: trineo/santa-selfie.mp4 trae arriba el color con la boca cerrada, en medio el recorte y abajo dos bocas (media y abierta).
      La boca se abre según la voz: el Lector manda el volumen de cada frase (env) o su texto (texto). Sin Lector, Santa solo mira y sonríe. */
-  const cs2=mkV(),selfC=$('selfC');let sfGL=null,sfCt=-1,sfA=0,sfB=-1,voz=null,sfT=0;
+  const cs2=mkV(),selfC=$('selfC');let sfGL=null,sfCt=-1,sfA=0,sfB=-1,voz=null,sfT=0,miT=0;
   try{sfGL=cabIni(selfC,'precision mediump float;varying vec2 v;uniform sampler2D t;uniform float pm;vec3 q(vec2 p){return texture2D(t,vec2(p.x/540.,1.-p.y/952.)).rgb;}void main(){vec2 p=vec2(v.x*540.,(1.-v.y)*420.);float x=(p.x-272.)/85.;p.y-=pm*6.*exp(-x*x)*smoothstep(168.,214.,p.y)*(1.-smoothstep(225.,335.,p.y));p=clamp(p,vec2(1.),vec2(539.,418.5));vec3 c=q(p);vec2 e=p-vec2(135.,108.);if(e.x>2.&&e.x<268.&&e.y>2.&&e.y<110.){vec3 m=q(vec2(e.x,840.+e.y)),b=q(vec2(e.x+270.,840.+e.y));c=mix(mix(c,m,smoothstep(.06,.4,pm)),b,smoothstep(.42,.95,pm));}float a=smoothstep(.1,.92,q(vec2(p.x,p.y+420.)).r);gl_FragColor=vec4(c*a,a);}')}catch(e){}
   selfC.addEventListener('webglcontextlost',()=>{sfGL=null;$('self').classList.remove('ok')});
   if(sfGL)setTimeout(()=>{cs2.src='trineo/santa-selfie.mp4'},1200);
   window.SANTA_BOCA={
     env(e,v,d){voz={e:String(e),v:+v||1,t:performance.now()-(+d||0)}},   // d: ms que ya sonaron; e: una letra por cada 40 ms, de 'a' (callado) a 'z' (fuerte)
     texto(x,v){let e='';for(const h of String(x).toLowerCase().slice(0,900)){e+=/[aeoáéó]/.test(h)?'qy':/[iuíúü]/.test(h)?'mo':/[.;:!?…]/.test(h)?'aaaaaaa':/[,]/.test(h)?'aaaa':h===' '?'c':/[bmpv]/.test(h)?'a':/[a-zñ0-9]/.test(h)?'g':''}voz={e,v:(+v||1)*.85,t:performance.now()}},
-    fin(){voz=null}};
+    mira(n,cc){clearTimeout(miT);const b=$('selfN').lastChild;b.textContent=n;if(/^[a-z]{2}$/.test(cc||'')){const i=new Image();i.onerror=()=>i.remove();i.src='banderas/'+cc+'.svg';b.prepend(i)}$('self').classList.add('mira');miT=setTimeout(()=>$('self').classList.remove('mira'),45000)},   // crece mientras le responde a esa persona
+    caja(){const e=$('self');if(!e.classList.contains('ok'))return null;const c=getComputedStyle(e),z=e.classList.contains('mira')?+c.getPropertyValue('--gz')||1:1,x=parseFloat(c.getPropertyValue('--ox'))/100,y=parseFloat(c.getPropertyValue('--oy'))/100,w=e.offsetWidth,h=e.offsetHeight,l=e.offsetLeft-w*(z-1)*x,t=e.offsetTop-h*(z-1)*y;return{left:l,top:t,right:l+w*z,bottom:t+h*z,width:w*z,height:h*z}},   // el espacio que ocupa ya crecida
+    fin(){voz=null;if($('self').classList.contains('mira')){clearTimeout(miT);miT=setTimeout(()=>$('self').classList.remove('mira'),900)}}};
   function selfie(dt){
     if(!sfGL||cs2.error||cs2.readyState<2)return;const E=$('self');
     if(document.hidden)return;if(cs2.paused)cs2.play().catch(()=>{});
