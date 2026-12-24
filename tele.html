@@ -3,7 +3,7 @@
 <title>CUBAS TV en la tele</title>
 <!-- Versión liviana del en vivo para TV box y televisores antiguos (Chrome 51 o más nuevo). Sin globo 3D: mapa plano, un solo
      video a la vez y un solo audio. Muestra el canal completo (en-vivo-tele.html, traducido con herramientas/tele_canal.sh) y, si el equipo no puede, una versión ligera. Se maneja con el control remoto: OK activa el sonido y luego abre el menú; arriba y abajo cambian el volumen.
-     Muestra FOTOS por defecto: muchos TV box dejan la pantalla negra al reproducir video dentro de una página. En el menú se pueden activar los videos.
+     Reproduce videos; en el menú se puede cambiar a FOTOS si el equipo deja el video en negro.
      Para probar otra hora: tele?hora=2026-12-24T04:10 (hora de Perú). -->
 <link rel="icon" href="assets/marca/app-192.png">
 <style>
@@ -69,5 +69,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
 <!-- La radio de la consola: en navegadores antiguos este archivo no carga y tele.js usa su propio reproductor -->
 <script src="radio-flujo.js?v=1"></script>
-<script src="tele.js?v=6"></script>
+<script src="tele.js?v=7"></script>
 </body></html>

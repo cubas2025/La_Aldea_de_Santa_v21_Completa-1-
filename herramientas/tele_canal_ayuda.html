@@ -16,7 +16,7 @@ pon(window,'globalThis',window);
 if(!window.queueMicrotask)window.queueMicrotask=function(f){Promise.resolve().then(f);};
 if(window.CanvasRenderingContext2D)pon(CanvasRenderingContext2D.prototype,'roundRect',function(x,y,w,h,r){r=Array.isArray(r)?r[0]:r||0;r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();});
 var d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' sg';d.remove();
-/* La tele puede mostrar fotos en vez de videos (tele.js): el fondo queda transparente y las fotos se ven detrás */
+/* El fondo es transparente: detrás hay fotos (tele.js) mientras carga el video, o siempre con ?fotos=1 */
 if(/[?&]fotos=1/.test(location.search))document.documentElement.className+=' fotos';})();
 </script>
-<style>.yr-chat,.yr-play{display:none!important}.fotos,.fotos body,.fotos .yt-stage{background:transparent!important}.fotos .yt-bg,.fotos .yt-video{visibility:hidden!important}</style>
+<style>.yr-chat,.yr-play{display:none!important}html,body,.yt-stage,.yt-bg,.yt-video{background:transparent!important}.fotos .yt-bg,.fotos .yt-video{visibility:hidden!important}</style>

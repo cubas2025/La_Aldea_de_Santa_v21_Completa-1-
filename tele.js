@@ -32,22 +32,24 @@ function toca(){var t=ahora(),o=null,r;try{o=fila&&P.override(fila,t);}catch(e){
   return{modo:o?o.modo:r.now.modo,titulo:o?o.titulo:r.now.titulo,sigue:o?null:r.next,epoca:r.epoca};}
 
 /* ---------- Un solo video a la vez (los TV box no pueden con dos) ---------- */
-/* Modo FOTOS (por defecto): las mismas escenas en imágenes (tele/fotos/, se sacan con herramientas/tele_fotos.sh).
-   Modo VIDEOS: se elige en el menú; si en 20 s nadie confirma que se ve bien, vuelve solo a las fotos. */
-var FOTOS=true,F=[$('f0'),$('f1')],fI=0,fT=0,fAct='',fGen=0;
-try{if(localStorage.getItem('tele-videos')==='1')FOTOS=false;}catch(e){}
+/* Por defecto, VIDEOS. Modo FOTOS (se elige en el menú, para equipos que dejan el video en negro o van lentos): las mismas
+   escenas en imágenes (tele/fotos/, se sacan con herramientas/tele_fotos.sh). Detrás del canal completo siempre hay fotos, mientras carga su video.
+   Los dos comparten la misma lista de escenas. */
+var FOTOS=false,F=[$('f0'),$('f1')],fI=0,fT=0,fAct='',fGen=0;
+try{if(localStorage.getItem('tele-fotos')==='1')FOTOS=true;}catch(e){}
+function conFotos(){return FOTOS||enCanal;}
 function foto(n){return'tele/fotos/'+n+'.jpg';}
 function nombre(v){return v.split('/').pop().replace(/\.mp4$/,'').replace(/-[hv]$/,'');}
 function muestra(src){if(fAct===src)return;fAct=src;fT=Date.now();var g=++fGen,e=F[1-fI];e.className='foto';
   e.onload=function(){if(g!==fGen||!vLista)return;e.className='foto si';F[fI].className='foto';fI=1-fI;clase('p',true);};
   e.onerror=function(){if(g===fGen)fT=0;};e.src=src;}
 function pelicula(){return vClave==='salida'||vClave==='llegada';}
-function pasaFoto(){if(!FOTOS||!vLista||pelicula()||Date.now()-fT<(vFin?14000:10000))return;
+function pasaFoto(){if(!conFotos()||!vLista||pelicula()||Date.now()-fT<(vFin?14000:10000))return;
   if(vFin){sigueV();return;}vI++;muestra(foto(nombre(vLista[vI%vLista.length])));}
 setInterval(pasaFoto,500);
 var V=$('video'),vLista=null,vClave='',vI=0,vVisto=0,vPos=-1,vFallas=0,vFin=null;
 function pide(){var p;try{p=V.play();}catch(e){}if(p&&p['catch'])p['catch'](function(){});}
-function carga(){if(!vLista)return;if(FOTOS){fT=Date.now();if(!pelicula())muestra(foto(nombre(vLista[vI%vLista.length])));return;}V.src=vLista[vI%vLista.length];V.loop=vLista.length===1&&!vFin;V.load();pide();vVisto=Date.now();vPos=-1;}
+function carga(){if(!vLista)return;if(conFotos()){fT=Date.now();if(!pelicula())muestra(foto(nombre(vLista[vI%vLista.length])));return;}V.src=vLista[vI%vLista.length];V.loop=vLista.length===1&&!vFin;V.load();pide();vVisto=Date.now();vPos=-1;}
 function sigueV(){if(!vLista)return;if(vFin){var f=vFin;vFin=null;quita();f();return;}vI++;carga();}
 function videos(clave,lista,alFin){if(vClave===clave)return;vClave=clave;vLista=lista;vI=lista.length>1&&!alFin?Math.floor(Math.random()*lista.length):0;vFin=alFin||null;vFallas=0;carga();}
 function quita(){if(!vClave)return;vClave='';vLista=null;vFin=null;V.pause();V.removeAttribute('src');V.load();clase('v',false);clase('p',false);fAct='';fGen++;}
@@ -55,25 +57,22 @@ V.addEventListener('ended',sigueV);
 V.addEventListener('playing',function(){clase('v',!!vLista);});
 V.addEventListener('timeupdate',function(){if(V.currentTime!==vPos){vPos=V.currentTime;vVisto=Date.now();vFallas=0;}});
 /* Si un video se traba o falla, pasa al siguiente (con pausas cada vez más largas) */
-setInterval(function(){if(!vLista||FOTOS)return;if(V.paused&&!V.ended)pide();
+setInterval(function(){if(!vLista||conFotos())return;if(V.paused&&!V.ended)pide();
   if(Date.now()-vVisto>(V.error?1500:15000)*(1+Math.min(vFallas,8))){vFallas++;sigueV();}},1000);
 function sincro(seg){if(FOTOS){muestra(foto(vClave+'-'+dos(Math.max(0,Math.min(vClave==='salida'?33:7,Math.floor(seg/4))))));return;}if(V.readyState>=1&&!V.seeking&&Math.abs(V.currentTime-seg)>2&&(!sincro.t||Date.now()-sincro.t>8000)){sincro.t=Date.now();try{V.currentTime=seg+.3;}catch(e){}}}
 
 /* ---------- Música ---------- */
 /* Menú: sale al entrar y cada vez que se presiona OK. La descarga (tele.apk, android-tv/compilar.sh) no sale dentro de la app.
    No se mira si el equipo es Android: muchos TV box dicen ser una computadora. */
-var APP=/CubasTVApp/.test(navigator.userAgent),menuT=0,sonando=false,duda=0;
+var APP=/CubasTVApp/.test(navigator.userAgent),menuT=0,sonando=false;
 if(APP)$('baja').style.display='none';
 function menu(on){$('inicio').hidden=!on;clearTimeout(menuT);
-  if(on){pon('ok',duda?'Sí, el video se ve bien':sonando?'Seguir viendo':'Presiona OK para activar el sonido');pon('modo',FOTOS?'Ver con videos':'Ver con fotos');pon('cual',LIGERA?'Ver el canal completo':'Versión ligera');$('cual').style.display=puedeCanal?'':'none';$('ok').focus();if(sonando&&!duda)menuT=setTimeout(function(){menu(false);},15000);}
+  if(on){pon('ok',sonando?'Seguir viendo':'Presiona OK para activar el sonido');pon('modo',FOTOS?'Ver con videos':'Ver con fotos');pon('cual',LIGERA?'Ver el canal completo':'Versión ligera');$('cual').style.display=puedeCanal?'':'none';$('ok').focus();if(sonando)menuT=setTimeout(function(){menu(false);},15000);}
   else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
-function pasaA(fotos){FOTOS=fotos;if(enCanal){canalOff();setTimeout(paso,50);}var c=vClave;quita();if(/^clip/.test(c))ultClip=-1;try{if(fotos)localStorage.removeItem('tele-videos');}catch(e){}}
-function dudaFin(bien){clearTimeout(duda);duda=0;if(bien){try{localStorage.setItem('tele-videos','1');}catch(e){}}else{pasaA(true);aviso('Seguimos con fotos',4000);}menu(false);}
-$('modo').addEventListener('click',function(e){e.stopPropagation();activa();
-  if(FOTOS){pasaA(false);duda=setTimeout(function(){dudaFin(false);},20000);menu(true);}
-  else{clearTimeout(duda);duda=0;pasaA(true);menu(false);}});
+function pasaA(fotos){FOTOS=fotos;if(enCanal){canalOff();setTimeout(paso,50);}var c=vClave;quita();if(/^clip/.test(c))ultClip=-1;try{localStorage.setItem('tele-fotos',fotos?'1':'0');}catch(e){}}
+$('modo').addEventListener('click',function(e){e.stopPropagation();pasaA(!FOTOS);activa();});
 $('baja').addEventListener('click',function(e){e.stopPropagation();aviso('Descargando… Cuando termine, ábrela y elige «Instalar».',15000);});
-$('ok').addEventListener('click',function(e){e.stopPropagation();if(duda)dudaFin(true);else activa();});
+$('ok').addEventListener('click',function(e){e.stopPropagation();activa();});
 var A=new Audio(),mLista=null,mClave='',mI=0,vol=.7,mFallas=0;
 try{var g=parseFloat(localStorage.getItem('tele-volumen'));if(g>=0&&g<=1)vol=g;}catch(e){}
 function suena(){if(RD||enCanal||!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
@@ -90,9 +89,9 @@ var CF=$('canalito'),enCanal=false,canalT=0,canalOK=false,puedeCanal=false,LIGER
 try{new RegExp('(?<=a)\\p{L}','u');puedeCanal=!mh||/[?&]canal=1/.test(location.search);}catch(e){}
 try{LIGERA=localStorage.getItem('tele-ligera')==='1';}catch(e){}
 function dile(o){try{CF.contentWindow.postMessage(o,'*');}catch(e){}}
-function canalOn(){if(enCanal)return;enCanal=true;canalOK=false;canalT=Date.now();if(RD)radioFin(true);A.pause();mClave='';clase('k',true);clase('c',false);
+function canalOn(){if(enCanal)return;quita();enCanal=true;canalOK=false;canalT=Date.now();if(RD)radioFin(true);A.pause();mClave='';clase('k',true);clase('c',false);
   CF.src='en-vivo-tele.html?ver=1&obs=1&modo=programa'+(FOTOS?'&fotos=1':'');CF.hidden=false;}
-function canalOff(){if(!enCanal)return;enCanal=false;CF.hidden=true;CF.src='about:blank';clase('k',false);}
+function canalOff(){if(!enCanal)return;quita();enCanal=false;CF.hidden=true;CF.src='about:blank';clase('k',false);}
 /* ¿Arrancó? El canal ajusta su escenario (--s) al cargar. Si en 60 s no lo hizo, se pasa a la versión ligera.
    Aquí también se mira si ya suena, para cambiar el texto del menú. */
 setInterval(function(){if(!enCanal)return;var d=null,e;try{d=CF.contentDocument;}catch(x){}
@@ -111,7 +110,7 @@ document.addEventListener('click',function(){menu($('inicio').hidden);});
 var avT=0;function aviso(t,ms){pon('aviso',t);clearTimeout(avT);avT=setTimeout(function(){pon('aviso','');},ms||2500);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;
   if(!$('inicio').hidden){
-    if(k>=37&&k<=40){var L=(APP?['ok','modo','cual']:['ok','baja','modo','cual']).filter(function(n){return n!=='cual'||puedeCanal;}).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando&&!duda){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
+    if(k>=37&&k<=40){var L=(APP?['ok','modo','cual']:['ok','baja','modo','cual']).filter(function(n){return n!=='cual'||puedeCanal;}).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
     else if((k===13||k===23)&&!$('inicio').contains(document.activeElement)){e.preventDefault();$('ok').click();}
     return;}
   if(k===38||k===40){vol=Math.max(0,Math.min(1,Math.round((vol+(k===38?.1:-.1))*10)/10));try{localStorage.setItem('tele-volumen',vol);}catch(x){}
@@ -287,7 +286,7 @@ function paso(){
   try{
     var t=ahora(),L=P.lima(t),h=Math.floor(L.min/60);pon('hora',(h%12||12)+':'+dos(L.min%60)+(h<12?' am':' pm')+' · Perú');
     var x=toca(),C=puedeCanal&&!LIGERA&&x.modo!=='regalos';if(C)canalOn();else canalOff();
-    if(C){mapaOn=false;bandera(-1);if(FOTOS)fondo(x);else quita();return;}
+    if(C){mapaOn=false;bandera(-1);fondo(x);return;}
     if(youtube()){mapaOn=false;if(RD)radioFin(true);return;}
     radio();
     if(x.modo==='regalos'){pon('canal','La aldea mágica');regalos(t/1000);}else canal(x);
