@@ -49,13 +49,14 @@ function pasaFoto(){if(!conFotos()||!vLista||pelicula()||Date.now()-fT<(vFin?140
 setInterval(pasaFoto,500);
 var V=$('video'),vLista=null,vClave='',vI=0,vVisto=0,vPos=-1,vFallas=0,vFin=null;
 function pide(){var p;try{p=V.play();}catch(e){}if(p&&p['catch'])p['catch'](function(){});}
-function carga(){if(!vLista)return;if(conFotos()){fT=Date.now();if(!pelicula())muestra(foto(nombre(vLista[vI%vLista.length])));return;}V.src=vLista[vI%vLista.length];V.loop=vLista.length===1&&!vFin;V.load();pide();vVisto=Date.now();vPos=-1;}
+function carga(){if(!vLista)return;if(conFotos()){fT=Date.now();if(!pelicula())muestra(foto(nombre(vLista[vI%vLista.length])));return;}clase('v',false);if(vLista.length>1)muestra(foto(nombre(vLista[vI%vLista.length])));V.src=vLista[vI%vLista.length];V.loop=vLista.length===1&&!vFin;V.load();pide();vVisto=Date.now();vPos=-1;}
 function sigueV(){if(!vLista)return;if(vFin){var f=vFin;vFin=null;quita();f();return;}vI++;carga();}
 function videos(clave,lista,alFin){if(vClave===clave)return;vClave=clave;vLista=lista;vI=lista.length>1&&!alFin?Math.floor(Math.random()*lista.length):0;vFin=alFin||null;vFallas=0;carga();}
 function quita(){if(!vClave)return;vClave='';vLista=null;vFin=null;V.pause();V.removeAttribute('src');V.load();clase('v',false);clase('p',false);fAct='';fGen++;}
 V.addEventListener('ended',sigueV);
 V.addEventListener('playing',function(){clase('v',!!vLista);});
-V.addEventListener('timeupdate',function(){if(V.currentTime!==vPos){vPos=V.currentTime;vVisto=Date.now();vFallas=0;}});
+V.addEventListener('timeupdate',function(){if(vLista&&!V.loop&&V.duration>4&&V.duration-V.currentTime<1.3&&!pelicula())clase('v',false);   // el final se desvanece
+  if(V.currentTime!==vPos){vPos=V.currentTime;vVisto=Date.now();vFallas=0;}});
 /* Si un video se traba o falla, pasa al siguiente (con pausas cada vez más largas) */
 setInterval(function(){if(!vLista||conFotos())return;if(V.paused&&!V.ended)pide();
   if(Date.now()-vVisto>(V.error?1500:15000)*(1+Math.min(vFallas,8))){vFallas++;sigueV();}},1000);

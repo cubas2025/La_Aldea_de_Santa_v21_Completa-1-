@@ -18,11 +18,16 @@ pon(Element.prototype,'replaceChildren',function(){while(this.firstChild)this.re
 pon(window,'globalThis',window);
 if(!window.queueMicrotask)window.queueMicrotask=function(f){Promise.resolve().then(f);};
 if(window.CanvasRenderingContext2D)pon(CanvasRenderingContext2D.prototype,'roundRect',function(x,y,w,h,r){r=Array.isArray(r)?r[0]:r||0;r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();});
+/* Sin el botón grande de play que pone Android mientras un video carga: portada transparente en todos los videos */
+document.addEventListener('loadstart',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'&&!v.poster)v.poster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';},true);
 var d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' sg';d.remove();
 /* El fondo es transparente: detrás hay fotos (tele.js) mientras carga el video, o siempre con ?fotos=1 */
 if(/[?&]fotos=1/.test(location.search))document.documentElement.className+=' fotos';})();
 </script>
-<style>.yr-chat,.yr-play{display:none!important}html,body,.yt-stage,.yt-bg,.yt-video{background:transparent!important}.fotos .yt-bg,.fotos .yt-video{visibility:hidden!important}</style>
+<style>video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls{display:none!important}
+/* Fundido suave entre un video y otro */
+html .yt-video{opacity:1;transition:opacity 1.2s ease-in-out,visibility 0s}html .yt-video.off{opacity:0;transition:opacity 1.2s ease-in-out,visibility 0s 1.2s}
+.yr-chat,.yr-play{display:none!important}html,body,.yt-stage,.yt-bg,.yt-video{background:transparent!important}.fotos .yt-bg,.fotos .yt-video{visibility:hidden!important}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Santa en vivo · Tele</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
