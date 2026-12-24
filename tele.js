@@ -2,6 +2,7 @@
    para que funcione desde Chrome 51. No uses funciones modernas aquí.
    - Sigue la misma programación del canal (programacion.js + tabla transmision), la misma ruta de Santa (entrega-de-regalos/ruta.json) y la hora de Perú.
    - Durante la Entrega de regalos: previa, pista, película de salida, mapa con Santa y videos, llegada y festejo.
+   - 📻 Cuando la consola está al aire (y con el destino «TV» marcado), su audio reemplaza la música; la pantalla sigue con su programa.
    - En los demás programas: paisajes con música y el nombre del programa (los cuentos y quiz con voz necesitan la versión completa). */
 (function(){
 'use strict';
@@ -24,7 +25,7 @@ var P=window.ALDEA_PROGRAMA,fila=null,SB=window.ALDEA_SUPABASE||{};
 function leeFila(){if(!SB.url)return;var x=new XMLHttpRequest();
   x.open('GET',SB.url+'/rest/v1/transmision?id=eq.1&select=*',true);x.setRequestHeader('apikey',SB.anonKey);
   x.onload=function(){if(x.status===200)try{fila=JSON.parse(x.responseText)[0]||fila;}catch(e){}};x.send();}
-leeFila();setInterval(leeFila,60000);
+leeFila();setInterval(leeFila,10000);   // seguido, para que la radio de la consola entre y salga a tiempo
 function toca(){var t=ahora(),o=null,r;try{o=fila&&P.override(fila,t);}catch(e){}
   try{r=P.resolve(fila&&fila.programa,t);}catch(e){r=P.resolve(null,t);}
   return{modo:o?o.modo:r.now.modo,titulo:o?o.titulo:r.now.titulo,sigue:o?null:r.next,epoca:r.epoca};}
@@ -74,11 +75,14 @@ $('baja').addEventListener('click',function(e){e.stopPropagation();aviso('Descar
 $('ok').addEventListener('click',function(e){e.stopPropagation();if(duda)dudaFin(true);else activa();});
 var A=new Audio(),mLista=null,mClave='',mI=0,vol=.7,mFallas=0;
 try{var g=parseFloat(localStorage.getItem('tele-volumen'));if(g>=0&&g<=1)vol=g;}catch(e){}
-function suena(){if(!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
-function tocaA(){var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(function(){if(!sonando){sonando=true;if(!$('inicio').hidden)menu(true);}},function(e){if(e&&e.name==='NotAllowedError'){sonando=false;if($('inicio').hidden)menu(true);}});}
+function suena(){if(RD||!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
+function yaSuena(){if(!sonando){sonando=true;if(!$('inicio').hidden)menu(true);}}
+function faltaOK(){sonando=false;if($('inicio').hidden)menu(true);}
+function tocaA(){if(RD){if(A.paused||!A.src&&!A.srcObject)RD.toca();return;}
+  var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(yaSuena,function(e){if(e&&e.name==='NotAllowedError')faltaOK();});}
 function musica(clave,lista){if(mClave===clave||!lista||!lista.length)return;mClave=clave;mLista=lista;mI=clave==='salida'&&ahora()/1000<T0+60?0:Math.floor(Math.random()*lista.length);suena();}
-A.addEventListener('ended',function(){mFallas=0;mI++;suena();});
-A.addEventListener('error',function(){if(++mFallas<30)setTimeout(function(){mI++;suena();},2000);});
+A.addEventListener('ended',function(){if(RD)return;mFallas=0;mI++;suena();});
+A.addEventListener('error',function(){if(!RD&&++mFallas<30)setTimeout(function(){mI++;suena();},2000);});
 /* Pantalla completa solo con fotos: con video, algunos TV box la dejan en negro */
 function activa(){menu(false);tocaA();var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!APP&&FOTOS&&f&&!document.fullscreenElement&&!document.webkitFullscreenElement)try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){});}catch(e){}}
 document.addEventListener('click',function(){menu($('inicio').hidden);});
@@ -89,8 +93,55 @@ document.addEventListener('keydown',function(e){var k=e.keyCode;
     else if((k===13||k===23)&&!$('inicio').contains(document.activeElement)){e.preventDefault();$('ok').click();}
     return;}
   if(k===38||k===40){vol=Math.max(0,Math.min(1,Math.round((vol+(k===38?.1:-.1))*10)/10));try{localStorage.setItem('tele-volumen',vol);}catch(x){}
-    var t=mLista&&mLista[mI%mLista.length];A.volume=Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
+    var t=mLista&&mLista[mI%mLista.length];A.volume=RD?vol:Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
   else if(k===13||k===23||k===32){menu(true);e.preventDefault();}});
+
+/* ---------- 📻 Radio de la consola ----------
+   Usa el mismo reproductor que la música (A), que ya tiene permiso de sonar. Dos caminos, igual que el canal:
+   transmisión continua (/api/radio/flujo) o, si la consola no la ofrece, conexión directa (/api/radio/escuchar). */
+var RD=null,sinFlujo=0,espera2=0;
+function radioDato(){var r=fila,o=null;if(mh||!r||!r.radio_sesion||!r.radio_hasta||Date.parse(r.radio_hasta)+10000<ahora())return null;
+  try{o=JSON.parse(r.radio_titulo);}catch(e){}if(!o||typeof o!=='object')o={c:r.radio_titulo};
+  if(o.t===false)return null;   // la consola transmite solo a CUBASTV Music
+  return{s:r.radio_sesion,f:r.radio_video||Date.now()<sinFlujo?0:+o.f||0,c:String(o.c||'').slice(0,80),p:String(o.p||'').slice(0,60)||'Radio CUBAS TV',l:String(o.l||'').slice(0,40)};}
+function radio(){
+  var d=radioDato();if(!d){espera2=0;if(RD)radioFin();return;}
+  if(d.f===2&&!RD){espera2=espera2||Date.now();if(Date.now()-espera2<28000)return;}   // la consola recién empieza: espera a que esté lista
+  espera2=0;
+  if(RD&&(RD.flujo?d.f!==0:RD.s===d.s&&d.f!==1)){RD.d=d;if(toca().modo==='regalos')pon('suena','En vivo: '+(d.c||d.p));return;}
+  if(RD)radioFin(true);
+  A.pause();A.removeAttribute('src');A.volume=vol;RD={d:d,s:d.s,flujo:d.f===1};
+  var q=RD.flujo?porFlujo(RD):directa(RD);RD.toca=q.toca;RD.para=q.para;RD.toca();}
+function radioFin(sigue){var q=RD;RD=null;q.para();A.pause();try{A.srcObject=null;}catch(e){}A.removeAttribute('src');A.load();if(!sigue)suena();}
+function porFlujo(q){var mal=0;
+  function estado(x){if(RD!==q)return;if(x==='suena'){mal=0;yaSuena();}else if(x==='toca')faltaOK();
+    else if(x==='espera'&&++mal>=6){sinFlujo=Date.now()+300000;}}
+  var F=window.RADIO_FLUJO?window.RADIO_FLUJO.oyente(A,{estado:estado}):sencillo(estado);
+  return{toca:function(){F.tocar();},para:function(){F.parar();}};}
+/* Navegadores antiguos: el reproductor recibe la transmisión como cualquier radio por internet y, si se corta, sigue donde iba */
+function sencillo(estado){var k='',base=0,on=false,t1=0,ult=0,cuando=0,tr=0,cada=0;
+  function ponlo(sigue){clearTimeout(t1);var t=sigue&&k?base+(A.currentTime||0):0;if(!t)k=Math.random().toString(36).slice(2,12)+'r0';base=t;ult=0;cuando=Date.now();
+    A.src='/api/radio/flujo?k='+k+'&t='+t.toFixed(3);var p;try{p=A.play();}catch(e){}
+    if(p&&p.then)p.then(function(){if(on)estado('suena');},function(e){if(on&&e&&e.name==='NotAllowedError')estado('toca');});}
+  function otra(){if(!on)return;clearTimeout(t1);estado('espera');t1=setTimeout(function(){if(on)ponlo(true);},Math.min(10000,tr++?1200*tr:150));}
+  function err(){if(on&&A.error)otra();}
+  return{tocar:function(){if(!on){on=true;A.addEventListener('error',err);A.addEventListener('ended',otra);
+      cada=setInterval(function(){if(A.currentTime!==ult){ult=A.currentTime;cuando=Date.now();if(ult>5)tr=0;}else if(!A.paused&&Date.now()-cuando>9000)otra();},1000);}ponlo(false);},
+    parar:function(){on=false;clearTimeout(t1);clearInterval(cada);A.removeEventListener('error',err);A.removeEventListener('ended',otra);}};}
+function directa(q){var pc=null,t1=0,tr=0,vivo=true;
+  function api(u,b,ok){var x=new XMLHttpRequest();x.open('POST',u);x.setRequestHeader('Content-Type','application/json');x.onerror=otra;
+    x.onload=function(){var v=null;try{v=JSON.parse(x.responseText);}catch(e){}if(x.status===200&&v)ok(v);else otra();};x.send(JSON.stringify(b));}
+  function otra(){if(!vivo)return;clearTimeout(t1);t1=setTimeout(une,Math.min(20000,3000*(++tr)));}
+  function pide2(){var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(function(){if(vivo){tr=0;yaSuena();}},function(e){if(vivo&&e&&e.name==='NotAllowedError')faltaOK();});}
+  function llega(s){if(!vivo||A.srcObject===s)return;A.srcObject=s;pide2();}
+  function une(){if(!vivo||!window.RTCPeerConnection)return;if(pc)try{pc.close();}catch(e){}
+    var c=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
+    if('ontrack' in c)c.ontrack=function(e){llega(e.streams[0]||new MediaStream([e.track]));};else c.onaddstream=function(e){llega(e.stream);};
+    c.oniceconnectionstatechange=function(){if(pc===c&&(c.iceConnectionState==='failed'||c.iceConnectionState==='disconnected'))otra();else if(pc===c&&c.iceConnectionState==='connected')clearTimeout(t1);};
+    api('/api/radio/escuchar',{sesion:q.s},function(o){if(pc!==c||!vivo)return;
+      c.setRemoteDescription(new RTCSessionDescription({type:'offer',sdp:o.sdp})).then(function(){return c.createAnswer();}).then(function(r){return c.setLocalDescription(r);})
+        .then(function(){api('/api/radio/responder',{sesion:o.sesion,firma:o.firma,sdp:c.localDescription.sdp},function(){});})['catch'](otra);});}
+  return{toca:function(){if(A.srcObject)pide2();else if(!pc)une();},para:function(){vivo=false;clearTimeout(t1);if(pc)try{pc.close();}catch(e){}}};}
 
 /* ---------- Ruta de Santa ---------- */
 var R=null,W=[],CUM=[],T0=1798104600,FIN=93600,TOT=0,pide1=false;
@@ -195,6 +246,7 @@ function canal(x){
   if(nav){if(x.modo==='nochebuena')videos('noche',rutas((LD.nochebuena||{}).videos));else videos('lap',LAP);musica('laponia',LD.laponiaMusica);}
   else{videos('anual',rutas(N.videos));musica('anual',N.musica);}
   pon('canal',nav?'La aldea mágica':'CUBAS TV');
+  if(RD){pon('ceja','📻 En vivo');pon('titulo',RD.d.p);pon('detalle',(RD.d.l?'Con '+RD.d.l:'')+(RD.d.c?(RD.d.l?' · ':'')+RD.d.c:''));pon('suena','');return;}
   pon('ceja','Ahora en el canal');pon('titulo',x.titulo);pon('detalle',x.sigue?'A las '+P.ampm(x.sigue.start)+': '+x.sigue.titulo:'');
 }
 /* Si el creador conduce en vivo desde YouTube, se ve su video */
@@ -209,7 +261,8 @@ function youtube(){
 function paso(){
   try{
     var t=ahora(),L=P.lima(t),h=Math.floor(L.min/60);pon('hora',(h%12||12)+':'+dos(L.min%60)+(h<12?' am':' pm')+' · Perú');
-    if(youtube()){mapaOn=false;return;}
+    if(youtube()){mapaOn=false;if(RD)radioFin(true);return;}
+    radio();
     var x=toca();
     if(x.modo==='regalos'){pon('canal','La aldea mágica');regalos(t/1000);}else canal(x);
   }catch(e){if(window.console)console.error('tele',e&&e.stack||e);}

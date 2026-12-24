@@ -62,5 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <script>if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);while(s.length<n)s=(c||' ')+s;return s};if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};</script>
 <script src="tele/programacion.js?v=1"></script>
 <script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
-<script src="tele.js?v=4"></script>
+<!-- La radio de la consola: en navegadores antiguos este archivo no carga y tele.js usa su propio reproductor -->
+<script src="radio-flujo.js?v=1"></script>
+<script src="tele.js?v=5"></script>
 </body></html>
