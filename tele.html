@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 #marca{position:absolute;top:4vh;left:3vw;font:700 2.1vw/1.2 Titulo,Georgia,serif;text-shadow:0 2px 8px #000}
 #marca span{display:inline-block;margin-right:1vw;padding:.4vw 1vw;border-radius:.5vw;background:#d3233a;font:600 1.3vw/1.3 Texto,Arial,sans-serif;vertical-align:middle}
 #arriba{position:absolute;top:4vh;right:3vw;text-align:right;text-shadow:0 2px 8px #000}
-#hora{font-size:2.1vw}#pista{font-size:1.2vw;opacity:.85}
+#hora{font-size:2.1vw}#pista,#version{font-size:1.2vw;opacity:.85}
 #regalos{color:#ffcf6b;font-size:1.8vw}
 #bandera{position:absolute;left:3vw;bottom:9vh;width:8vw;height:6vw;object-fit:contain;display:none}
 #info{position:absolute;left:3vw;right:30vw;bottom:8vh;text-shadow:0 2px 10px #000}
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <video id="video" muted playsinline></video>
 <div id="sombra"></div>
 <div id="marca"><span>EN VIVO</span><b id="canal">CUBAS TV</b></div>
-<div id="arriba"><div id="hora"></div><div id="pista">OK: menú</div><div id="regalos"></div></div>
+<div id="arriba"><div id="hora"></div><div id="pista">OK: menú</div><div id="version"></div><div id="regalos"></div></div>
 <img id="bandera" alt="">
 <div id="info"><div id="ceja"></div><div id="titulo">CUBAS TV</div><div id="detalle">Cargando…</div></div>
 <div id="cuenta"><span id="cuA"></span><b id="cuB"></b><span id="cuC"></span></div>
@@ -62,5 +62,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <script>if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);while(s.length<n)s=(c||' ')+s;return s};if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};</script>
 <script src="tele/programacion.js?v=1"></script>
 <script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
-<script src="tele.js?v=3"></script>
+<script src="tele.js?v=4"></script>
 </body></html>

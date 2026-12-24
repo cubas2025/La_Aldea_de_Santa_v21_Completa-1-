@@ -215,6 +215,15 @@ function paso(){
   }catch(e){if(window.console)console.error('tele',e&&e.stack||e);}
 }
 menu(true);paso();setInterval(paso,250);
+
+/* Se actualiza sola: cada 3 minutos mira si tele.html ya carga otra versión de tele.js y, si es así, se recarga con una
+   dirección nueva (?act=N), para que la tele no use la copia guardada. */
+var VER=0;(function(){var l=document.getElementsByTagName('script'),i,m;for(i=0;i<l.length;i++){m=/tele\.js\?v=(\d+)/.exec(l[i].src);if(m)VER=+m[1];}pon('version','Versión '+VER);})();
+function nueva(){var x=new XMLHttpRequest();x.open('GET',location.pathname+'?t='+Date.now());
+  x.onload=function(){var m=x.status===200&&/tele\.js\?v=(\d+)/.exec(x.responseText);
+    if(m&&+m[1]>VER&&location.search.indexOf('act='+m[1])<0)location.replace(location.pathname+'?act='+m[1]+(APP?'&app=1':''));};
+  x.send();}
+setInterval(nueva,180000);nueva();
 /* Para no quedarse con una versión vieja ni llenar la memoria del aparato: se recarga sola una vez al día, a las 6:45 am */
 setInterval(function(){var L=P.lima(ahora());if(L.min===405&&performance.now()>36e5)location.reload();},30000);
 })();
