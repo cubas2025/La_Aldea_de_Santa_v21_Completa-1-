@@ -11,9 +11,6 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /vendor/*
   Cache-Control: public, max-age=604800
-/tele.apk
-  Content-Type: application/vnd.android.package-archive
-  Cache-Control: no-cache
 /tele
   Cache-Control: no-store
 /tele.html
