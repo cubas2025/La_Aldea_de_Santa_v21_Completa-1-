@@ -20,9 +20,8 @@ functions
 .dev.vars.example
 .gitignore
 herramientas
-# App para Android TV: el código no se publica. tele.apk queda fuera mientras se confirma si hace fallar la publicación de Cloudflare
+# Código de la app para Android TV (se publica solo tele.apk)
 android-tv
-tele.apk
 
 videos/referencia-no-publicar
 # Originales de plantillas (más de 25 MB: Cloudflare no los acepta). La web usa la versión liviana de assets/plantillas/.

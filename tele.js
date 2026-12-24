@@ -3,7 +3,8 @@
    - Sigue la misma programación del canal (programacion.js + tabla transmision), la misma ruta de Santa (entrega-de-regalos/ruta.json) y la hora de Perú.
    - Durante la Entrega de regalos: previa, pista, película de salida, mapa con Santa y videos, llegada y festejo.
    - 📻 Cuando la consola está al aire (y con el destino «TV» marcado), su audio reemplaza la música; la pantalla sigue con su programa.
-   - En los demás programas: paisajes con música y el nombre del programa (los cuentos y quiz con voz necesitan la versión completa). */
+   - En los demás programas: el canal completo (en-vivo-tele.html: quiz, cuentos, música, radio…) dentro de un marco, con las fotos detrás.
+     Si el navegador no puede (anterior a Chrome 64) o se elige «Versión ligera»: paisajes con música y el nombre del programa. */
 (function(){
 'use strict';
 function $(i){return document.getElementById(i);}
@@ -64,9 +65,9 @@ function sincro(seg){if(FOTOS){muestra(foto(vClave+'-'+dos(Math.max(0,Math.min(v
 var APP=/CubasTVApp/.test(navigator.userAgent),menuT=0,sonando=false,duda=0;
 if(APP)$('baja').style.display='none';
 function menu(on){$('inicio').hidden=!on;clearTimeout(menuT);
-  if(on){pon('ok',duda?'Sí, el video se ve bien':sonando?'Seguir viendo':'Presiona OK para activar el sonido');pon('modo',FOTOS?'Ver con videos':'Ver con fotos');$('ok').focus();if(sonando&&!duda)menuT=setTimeout(function(){menu(false);},15000);}
+  if(on){pon('ok',duda?'Sí, el video se ve bien':sonando?'Seguir viendo':'Presiona OK para activar el sonido');pon('modo',FOTOS?'Ver con videos':'Ver con fotos');pon('cual',LIGERA?'Ver el canal completo':'Versión ligera');$('cual').style.display=puedeCanal?'':'none';$('ok').focus();if(sonando&&!duda)menuT=setTimeout(function(){menu(false);},15000);}
   else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
-function pasaA(fotos){FOTOS=fotos;var c=vClave;quita();if(/^clip/.test(c))ultClip=-1;try{if(fotos)localStorage.removeItem('tele-videos');}catch(e){}}
+function pasaA(fotos){FOTOS=fotos;if(enCanal){canalOff();setTimeout(paso,50);}var c=vClave;quita();if(/^clip/.test(c))ultClip=-1;try{if(fotos)localStorage.removeItem('tele-videos');}catch(e){}}
 function dudaFin(bien){clearTimeout(duda);duda=0;if(bien){try{localStorage.setItem('tele-videos','1');}catch(e){}}else{pasaA(true);aviso('Seguimos con fotos',4000);}menu(false);}
 $('modo').addEventListener('click',function(e){e.stopPropagation();activa();
   if(FOTOS){pasaA(false);duda=setTimeout(function(){dudaFin(false);},20000);menu(true);}
@@ -75,25 +76,46 @@ $('baja').addEventListener('click',function(e){e.stopPropagation();aviso('Descar
 $('ok').addEventListener('click',function(e){e.stopPropagation();if(duda)dudaFin(true);else activa();});
 var A=new Audio(),mLista=null,mClave='',mI=0,vol=.7,mFallas=0;
 try{var g=parseFloat(localStorage.getItem('tele-volumen'));if(g>=0&&g<=1)vol=g;}catch(e){}
-function suena(){if(RD||!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
+function suena(){if(RD||enCanal||!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
 function yaSuena(){if(!sonando){sonando=true;if(!$('inicio').hidden)menu(true);}}
 function faltaOK(){sonando=false;if($('inicio').hidden)menu(true);}
-function tocaA(){if(RD){if(A.paused||!A.src&&!A.srcObject)RD.toca();return;}
+function tocaA(){if(enCanal){dile({cmd:'sound'});return;}
+  if(RD){if(A.paused||!A.src&&!A.srcObject)RD.toca();return;}
   var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(yaSuena,function(e){if(e&&e.name==='NotAllowedError')faltaOK();});}
 function musica(clave,lista){if(mClave===clave||!lista||!lista.length)return;mClave=clave;mLista=lista;mI=clave==='salida'&&ahora()/1000<T0+60?0:Math.floor(Math.random()*lista.length);suena();}
 A.addEventListener('ended',function(){if(RD)return;mFallas=0;mI++;suena();});
 A.addEventListener('error',function(){if(!RD&&++mFallas<30)setTimeout(function(){mI++;suena();},2000);});
+/* ---------- Canal completo ---------- */
+var CF=$('canalito'),enCanal=false,canalT=0,canalOK=false,puedeCanal=false,LIGERA=false;
+try{new RegExp('(?<=a)\\p{L}','u');puedeCanal=!mh||/[?&]canal=1/.test(location.search);}catch(e){}
+try{LIGERA=localStorage.getItem('tele-ligera')==='1';}catch(e){}
+function dile(o){try{CF.contentWindow.postMessage(o,'*');}catch(e){}}
+function canalOn(){if(enCanal)return;enCanal=true;canalOK=false;canalT=Date.now();if(RD)radioFin(true);A.pause();mClave='';clase('k',true);clase('c',false);
+  CF.src='en-vivo-tele.html?ver=1&obs=1&modo=programa'+(FOTOS?'&fotos=1':'');CF.hidden=false;}
+function canalOff(){if(!enCanal)return;enCanal=false;CF.hidden=true;CF.src='about:blank';clase('k',false);}
+/* ¿Arrancó? El canal ajusta su escenario (--s) al cargar. Si en 60 s no lo hizo, se pasa a la versión ligera.
+   Aquí también se mira si ya suena, para cambiar el texto del menú. */
+setInterval(function(){if(!enCanal)return;var d=null,e;try{d=CF.contentDocument;}catch(x){}
+  e=d&&d.getElementById('yt-stage');
+  if(!canalOK){if(e&&e.style.getPropertyValue('--s')){canalOK=true;if(pulso||APP||sonando)dile({cmd:'sound'});}
+    else if(Date.now()-canalT>60000){puedeCanal=false;canalOff();aviso('Versión ligera',4000);}return;}
+  e=d&&d.querySelector('.yr-play');if(e&&!e.hidden&&(pulso||APP)&&Date.now()-radT>4000){radT=Date.now();e.click();}   // 📻 la radio entra sola: en la tele no hay cómo tocar su botón
+  e=d&&d.getElementById('yt-tap');if(e){e.parentNode.removeChild(e);faltaOK();}
+  else if(d&&d.getElementById('yt-start').hidden)yaSuena();},1000);
+var pulso=false,radT=0;
+$('cual').addEventListener('click',function(e){e.stopPropagation();LIGERA=!LIGERA;try{localStorage.setItem('tele-ligera',LIGERA?'1':'0');}catch(x){}if(LIGERA)canalOff();activa();paso();});
+
 /* Pantalla completa solo con fotos: con video, algunos TV box la dejan en negro */
-function activa(){menu(false);tocaA();var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!APP&&FOTOS&&f&&!document.fullscreenElement&&!document.webkitFullscreenElement)try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){});}catch(e){}}
+function activa(){pulso=true;menu(false);tocaA();var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!APP&&FOTOS&&f&&!document.fullscreenElement&&!document.webkitFullscreenElement)try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){});}catch(e){}}
 document.addEventListener('click',function(){menu($('inicio').hidden);});
 var avT=0;function aviso(t,ms){pon('aviso',t);clearTimeout(avT);avT=setTimeout(function(){pon('aviso','');},ms||2500);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;
   if(!$('inicio').hidden){
-    if(k>=37&&k<=40){var L=(APP?['ok','modo']:['ok','baja','modo']).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando&&!duda){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
+    if(k>=37&&k<=40){var L=(APP?['ok','modo','cual']:['ok','baja','modo','cual']).filter(function(n){return n!=='cual'||puedeCanal;}).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando&&!duda){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
     else if((k===13||k===23)&&!$('inicio').contains(document.activeElement)){e.preventDefault();$('ok').click();}
     return;}
   if(k===38||k===40){vol=Math.max(0,Math.min(1,Math.round((vol+(k===38?.1:-.1))*10)/10));try{localStorage.setItem('tele-volumen',vol);}catch(x){}
-    var t=mLista&&mLista[mI%mLista.length];A.volume=RD?vol:Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
+    var t=mLista&&mLista[mI%mLista.length];if(enCanal)dile({cmd:'musicvol',v:vol*100});A.volume=RD?vol:Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
   else if(k===13||k===23||k===32){menu(true);e.preventDefault();}});
 
 /* ---------- 📻 Radio de la consola ----------
@@ -240,11 +262,14 @@ function clip(iso,pasa,queda,dentro){
 var bn=-2;function bandera(c){if(bn===c)return;bn=c;var e=$('bandera');clase('f',c>=0);if(c>=0){e.src='entrega-de-regalos/banderas/'+R.countries[c][1]+'.svg';e.style.display='block';}else e.style.display='none';}
 
 /* ---------- El resto de la programación ---------- */
+function fondo(x){var N=window.CUBASTV_ANUAL||{};
+  if(x.epoca==='anual')videos('anual',rutas(N.videos));else if(x.modo==='nochebuena')videos('noche',rutas((LD.nochebuena||{}).videos));else videos('lap',LAP);}
 function canal(x){
   mapaOn=false;bandera(-1);clase('c',false);pon('regalos','');
   var nav=x.epoca!=='anual',N=window.CUBASTV_ANUAL||{};
-  if(nav){if(x.modo==='nochebuena')videos('noche',rutas((LD.nochebuena||{}).videos));else videos('lap',LAP);musica('laponia',LD.laponiaMusica);}
-  else{videos('anual',rutas(N.videos));musica('anual',N.musica);}
+  fondo(x);
+  if(nav)musica('laponia',LD.laponiaMusica);
+  else musica('anual',N.musica);
   pon('canal',nav?'La aldea mágica':'CUBAS TV');
   if(RD){pon('ceja','📻 En vivo');pon('titulo',RD.d.p);pon('detalle',(RD.d.l?'Con '+RD.d.l:'')+(RD.d.c?(RD.d.l?' · ':'')+RD.d.c:''));pon('suena','');return;}
   pon('ceja','Ahora en el canal');pon('titulo',x.titulo);pon('detalle',x.sigue?'A las '+P.ampm(x.sigue.start)+': '+x.sigue.titulo:'');
@@ -261,9 +286,10 @@ function youtube(){
 function paso(){
   try{
     var t=ahora(),L=P.lima(t),h=Math.floor(L.min/60);pon('hora',(h%12||12)+':'+dos(L.min%60)+(h<12?' am':' pm')+' · Perú');
+    var x=toca(),C=puedeCanal&&!LIGERA&&x.modo!=='regalos';if(C)canalOn();else canalOff();
+    if(C){mapaOn=false;bandera(-1);if(FOTOS)fondo(x);else quita();return;}
     if(youtube()){mapaOn=false;if(RD)radioFin(true);return;}
     radio();
-    var x=toca();
     if(x.modo==='regalos'){pon('canal','La aldea mágica');regalos(t/1000);}else canal(x);
   }catch(e){if(window.console)console.error('tele',e&&e.stack||e);}
 }

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head>
+<!-- ARCHIVO GENERADO por herramientas/tele_canal.sh: no lo edites -->
+<script>
+/* Lo que les falta a los navegadores antiguos */
+(function(){var A=Array.prototype;
+function pon(o,k,f){if(!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true});}
+function at(n){n=Math.trunc(n)||0;return this[n<0?this.length+n:n];}
+pon(A,'at',at);pon(String.prototype,'at',at);
+pon(A,'flat',function(d){d=d===undefined?1:d;return this.reduce(function(r,x){return r.concat(d>0&&Array.isArray(x)?x.flat(d-1):[x]);},[]);});
+pon(A,'flatMap',function(f,t){return this.map(f,t).flat();});
+pon(Object,'fromEntries',function(l){var o={};Array.from(l).forEach(function(e){o[e[0]]=e[1];});return o;});
+pon(String.prototype,'replaceAll',function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(typeof b==='function'?b(a):b);});
+pon(String.prototype,'matchAll',function(r){var s=String(this),x=new RegExp(r.source,r.flags),l=[],m;while((m=x.exec(s))){l.push(m);if(m[0]==='')x.lastIndex++;}return l[Symbol.iterator]();});
+pon(Promise.prototype,'finally',function(f){return this.then(function(v){return Promise.resolve(f()).then(function(){return v;});},function(e){return Promise.resolve(f()).then(function(){throw e;});});});
+pon(Promise,'allSettled',function(l){return Promise.all(Array.from(l).map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v};},function(e){return{status:'rejected',reason:e};});}));});
+pon(Element.prototype,'replaceChildren',function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments);});
+pon(window,'globalThis',window);
+if(!window.queueMicrotask)window.queueMicrotask=function(f){Promise.resolve().then(f);};
+if(window.CanvasRenderingContext2D)pon(CanvasRenderingContext2D.prototype,'roundRect',function(x,y,w,h,r){r=Array.isArray(r)?r[0]:r||0;r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();});
+var d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' sg';d.remove();
+/* La tele puede mostrar fotos en vez de videos (tele.js): el fondo queda transparente y las fotos se ven detrás */
+if(/[?&]fotos=1/.test(location.search))document.documentElement.className+=' fotos';})();
+</script>
+<style>.yr-chat,.yr-play{display:none!important}.fotos,.fotos body,.fotos .yt-stage{background:transparent!important}.fotos .yt-bg,.fotos .yt-video{visibility:hidden!important}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Santa en vivo · Tele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tele/canal/yt-live.css?v=07fb0008"><link rel="stylesheet" href="tele/canal/reyes.css?v=6065a215">
+<link rel="stylesheet" href="tele/canal/saved-live-panel.css?v=54e8b0e8">
+</head><body>
+<!-- Transmisión horizontal 1920 × 1080 para YouTube. En OBS: fuente «Navegador», 1920 × 1080,
+     «Controlar audio mediante OBS». Opciones en la dirección: ?lang=es|en|pt  ?modo=ninos (Quiz Niños), ?modo=biblia, ?modo=nochebuena, ?modo=reyes (Regalos de los Reyes), ?modo=quiz, ?modo=musica (Laponia), ?modo=tarjetas, ?modo=cuentos, ?modo=cuento&cuento=3&nombre=Ana  ?obs=1 (sin controles) -->
+<main class="yt-stage" id="yt-stage" aria-label="Santa en vivo">
+  <video class="yt-bg" id="yt-bg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="yt-video" id="yt-video" muted playsinline autoplay preload="auto"></video>
+  <video class="yt-video off" id="yt-video2" muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="yt-show" id="yt-show" hidden></div>
+  <div class="yt-mini" id="yt-mini"></div>
+  <canvas class="yt-sky" id="yt-sky" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <div class="yt-top"><span class="yt-badge"><i></i><b id="yt-live"></b></span><span class="yt-brand">La aldea mágica</span><span class="yt-from" id="yt-from"></span><span class="yt-polo" id="yt-polo"></span></div>
+
+  <section class="yt-panel yt-left">
+    <small id="yt-faltan"></small>
+    <strong class="yt-days" id="yt-days"></strong>
+    <div class="yt-count"><span><b id="yt-h">00</b><i id="yt-lh"></i></span><span><b id="yt-m">00</b><i id="yt-lm"></i></span><span><b id="yt-s">00</b><i id="yt-ls"></i></span></div>
+    <p class="yt-now"><small id="yt-kicker"></small><span id="yt-title"></span></p>
+  </section>
+
+  <section class="yt-panel yt-right">
+    <small id="yt-hora-label"></small>
+    <strong class="yt-clock" id="yt-clock">00:00:00</strong>
+    <span class="yt-date" id="yt-date"></span>
+    <span class="yt-read" id="yt-read"></span>
+    <div class="yt-recent"><small id="yt-recent-label"></small><ol id="yt-recent"></ol></div>
+  </section>
+
+  <div class="yt-ep" id="yt-ep" hidden><small id="yt-ep-kicker"></small><strong id="yt-ep-title"></strong></div>
+  <p class="yt-captions" id="yt-captions" hidden></p>
+  <p class="yt-music" id="yt-music"></p>
+
+  <div class="yt-ticker"><span class="yt-tag" id="yt-tag"></span><div class="yt-track"><div class="yt-move" id="yt-move"></div></div></div>
+</main>
+
+<div class="yt-controls" id="yt-controls">
+  <button type="button" id="yt-start" class="primary">▶ Iniciar transmisión con sonido</button>
+  <div class="yt-row"><span>Idioma de la lista:</span><button type="button" data-lang="es">🇪🇸 Español</button><button type="button" data-lang="en">🇺🇸 English</button><button type="button" data-lang="pt">🇧🇷 Português</button></div>
+  <div class="yt-row"><button type="button" data-modo="programa">📺 Programación (canal)</button><button type="button" data-modo="lista">🔴 Nombres guardados en vivo</button><button type="button" id="yt-full">⛶ Pantalla completa</button></div>
+  <div class="yt-row" id="yt-eps"></div>
+  <div class="yt-row"><button type="button" data-modo="nochebuena">🎄 Nochebuena</button><button type="button" data-modo="reyes">👑 Reyes</button><button type="button" data-modo="biblia">📖 Quiz Bíblico</button><button type="button" data-modo="ninos">🧒 Quiz Niños</button><button type="button" data-modo="mundo">🌍 Cuentos del mundo</button><button type="button" data-modo="quiz">🎯 Quiz</button><button type="button" data-modo="duende">📜 Actualización de nombres</button><button type="button" data-modo="fotos">📷 Fotos</button><button type="button" data-modo="portal">✨ Portal mágico</button><button type="button" id="yt-narr" aria-pressed="true">🗣 Narrador: sí</button><button type="button" data-modo="musica">🎵 Música · Laponia</button><button type="button" data-modo="tarjetas">🖼 Música · Tarjetas</button><button type="button" data-modo="colores">🖍 Colores</button><select id="yt-story" aria-label="Cuento"></select><input id="yt-story-name" maxlength="20" placeholder="Protagonista (opcional)" aria-label="Nombre del protagonista"><button type="button" data-modo="cuento">📖 Contar cuento</button><button type="button" data-modo="cuentos">📚 Todos los cuentos</button></div>
+  <p class="yt-note" id="yt-note"></p>
+</div>
+
+<script defer src="tele/canal/name-audio-data.js?v=e9788678"></script>
+<script defer src="tele/canal/list-speech.js?v=fbc5abbb"></script>
+<script defer src="tele/canal/stardust-reveal.js?v=43e6c132"></script>
+<script defer src="tele/canal/ninos-buenos-data.js?v=b437918d"></script>
+<script defer src="tele/canal/regalos-musica.js?v=233beeef"></script>
+<script defer src="tele/canal/live-data.js?v=6221975a"></script>
+<script defer src="tele/canal/quiz-data.js?v=a480ea0b"></script>
+<script defer src="tele/canal/quiz-host.js?v=d902022c"></script>
+<script defer src="tele/canal/quiz-biblia-data.js?v=8ff7b76c"></script>
+<script defer src="tele/canal/quiz-ninos-data.js?v=87aaf2cb"></script>
+<script defer src="tele/canal/cuentos-navidad-data.js?v=7b653392"></script>
+<script defer src="tele/canal/cuentos-extras.js?v=6c95f724"></script>
+<script defer src="tele/canal/cuentos-presentador.js?v=66a56baa"></script>
+<script defer src="tele/canal/efectos.js?v=c8d323d8"></script>
+<script defer src="tele/canal/obras-canterville.js?v=b1294c6f"></script>
+<script defer src="tele/canal/obras-poe.js?v=669fa773"></script>
+<script defer src="tele/canal/obras-medianoche.js?v=d6ac56fe"></script>
+<script defer src="tele/canal/cuentos-mundo-data.js?v=d967796f"></script>
+<script defer src="tele/canal/cuentos-mundo-data-2.js?v=b3a2b3ac"></script>
+<script defer src="tele/canal/cuentos-mundo-data-3.js?v=78cef5c3"></script>
+<script defer src="tele/canal/cuentos-mundo-data-4.js?v=86cd6ec9"></script>
+<script defer src="tele/canal/cuentos-mundo-data-5.js?v=d4fce810"></script>
+<script defer src="tele/canal/cuentos-mundo-data-6.js?v=a44c56fd"></script>
+<script defer src="tele/canal/cuentos-mundo-data-7.js?v=8e3d807c"></script>
+<script defer src="tele/canal/cuentos-mundo-data-8.js?v=a03c61a1"></script>
+<script defer src="tele/canal/cuentos-portadas.js?v=ebb79fbd"></script>
+<script defer src="tele/canal/segmentos-data.js?v=c68a48ac"></script>
+<script defer src="tele/canal/content.js?v=7adf6613"></script>
+<script defer src="tele/canal/christmas-card-data.js?v=dfc3b710"></script>
+<script defer src="tele/canal/supabase-config.js?v=bbe2e4b3"></script>
+<script defer src="tele/canal/aldea-db.js?v=c0f9fa91"></script>
+<script defer src="tele/canal/saved-live-panel.js?v=0e7f8dae"></script>
+<script defer src="tele/canal/live-names.js?v=c348b9f6"></script>
+<script defer src="tele/canal/live.js?v=b4bdbf13"></script>
+<script defer src="tele/canal/paises.js?v=f177ae75"></script>
+<script defer src="tele/canal/paises-mundo.js?v=56155600"></script>
+<script defer src="tele/canal/coloring-collection.js?v=6fed37ae"></script>
+<script defer src="tele/canal/libros-promo.js?v=f7d2fc24"></script>
+<script defer src="tele/canal/chroma-templates.js?v=07d5ffa2"></script>
+<script defer src="tele/canal/fotos-data.js?v=ab192bc7"></script>
+<script defer src="tele/canal/fotos-frases.js?v=1e15b23e"></script>
+<script defer src="tele/canal/nombres-frases.js?v=45608a41"></script>
+<script defer src="tele/canal/yt-chat.js?v=d804c61c"></script>
+<script defer src="tele/canal/programacion.js?v=f7e513a5"></script>
+<script defer src="tele/canal/temporadas-data.js?v=6890fb65"></script><script defer src="tele/canal/reyes.js?v=78fbe1ff"></script>
+<script defer src="tele/canal/radio-chat.js?v=f6cd93e0"></script><script defer src="tele/canal/radio-flujo.js?v=42097846"></script><script defer src="tele/canal/yt-live.js?v=780cfea5"></script>
+</body></html>
