@@ -13,11 +13,9 @@ if (-not $dir) {
   if ($dir) { Write-Host "Tu Lector abierto usa esta carpeta: $dir" } }
 function Final { # comprueba con el Lector abierto que de verdad entregue la version nueva
   $v = Version (Sirve 'http://localhost:3000/'); Write-Host ''; Write-Host "Carpeta: $dir"
-  if ($v -eq 'arreglo 29') {
-    Write-Host 'COMPROBADO: TU LECTOR YA USA EL ARREGLO 29' -ForegroundColor Green
-    $u = 'http://localhost:3000/'; if ((Version (Sirve ($u + '?arreglo=29'))) -eq 'arreglo 29') { $u += '?arreglo=29' }
-    Write-Host 'Ahora CIERRA la pestana vieja del Lector y presiona Enter aqui: yo abro la nueva.' -ForegroundColor Yellow
-    [void](Read-Host); try { Start-Process msedge $u } catch { Write-Host "Abre esta direccion: $u" -ForegroundColor Yellow }
+  if ($v -eq 'arreglo 30') {
+    Write-Host 'COMPROBADO: TU LECTOR YA USA EL ARREGLO 30' -ForegroundColor Green
+    Write-Host 'Ahora ve a tu ventana de Edge DE SIEMPRE, abre localhost:3000 y presiona Ctrl + F5.' -ForegroundColor Yellow
   } else {
     Write-Host "OJO: el Lector abierto todavia entrega: $v" -ForegroundColor Red
     Write-Host 'Cierra la ventana negra del Lector, abre INICIAR.bat y pega otra vez la misma linea.' -ForegroundColor Yellow
@@ -31,15 +29,17 @@ function Leer($p) { $b = [IO.File]::ReadAllBytes($p); $bom = $b.Length -gt 2 -an
 function Guardar($p, $t, $bom) { [IO.File]::WriteAllText($p, $t, (New-Object Text.UTF8Encoding($bom))) }
 function Una($t, $x) { $i = $t.IndexOf($x, [StringComparison]::Ordinal); $i -ge 0 -and $i -eq $t.LastIndexOf($x, [StringComparison]::Ordinal) }
 $h = Leer $f
-if ($h.t -match 'nombres-v([1-9]|1[0-9]|2[0-8])\b') { Copy-Item (Join-Path $resp '*') (Join-Path $dir 'public') -Force; $h = Leer $f }
-if ($h.t.Contains('nombres-v29')) {
+if ($h.t -match 'nombres-v([1-9]|1[0-9]|2[0-9])\b') { Copy-Item (Join-Path $resp '*') (Join-Path $dir 'public') -Force; $h = Leer $f }
+if ($h.t.Contains('nombres-v30')) {
   Write-Host 'El arreglo ya esta instalado.' -ForegroundColor Green
   if ((Read-Host 'Para quitarlo escribe Q y Enter. Para dejarlo, solo Enter') -ne 'Q') { Final } else { Copy-Item "$resp\*" (Join-Path $dir 'public') -Force; Write-Host 'Listo: volvio a como estaba antes.' -ForegroundColor Green }
   return }
 $a = 'async function regAtiende() {'; $b = 'const plano = quitarAcentos(texto.toLowerCase()), corto = '
 if (-not (Una $h.t $a) -or -not (Una $h.t $b)) { Write-Host 'Tu Lector es distinto al que conozco. No se cambio nada.' -ForegroundColor Red; return }
 $ins = @'
-/* nombres-v29: reconoce los nombres escritos en el chat */
+var ZN = {}; // el arreglo va aislado: si algo falla, el Lector sigue funcionando como siempre
+try { (() => {
+/* nombres-v30: reconoce los nombres escritos en el chat */
 const REG_NOM = new Set('nahuel lautaro bautista ciro facundo tobias ayelen lola delfina malena ambar macarena daiana mirta elida alejo brian braian leire unai jordi nuria montserrat yamileth renzo nancy milton maycol marlon marleny leydi julissa jacinta eliana daysi cinthia alondra josua yosua josias eliseo elian eliam yair yahir yerson yeison jeyson jason jayson jared jordan jordy joshua josafat joselito joselyn jocelyn yoselin yoselyn yuliana yulisa yamila yasmin yazmin jasmin nayeli nayely naomy neymar lian lia leah lea lisandro lizandro mila mayte marjorie maryori maricielo marilyn madison mathew matheo gianluca gianfranco giancarlo giuliana geraldine gerson gilmer grace heidy hanna hannah helena iker jhordan jhair jheremy jhosep jhoselyn dariana darwin deyvis derek dominick eithan elvis emir evelin fabricio fabio flavio franchesca gaspar baltasar kendra kenneth kenny kristina lesly briza celina dalia danilo danny dayron deysi domenica sheila shirley solange stephany steve teo thais thalia xiomara yaritza yordan abdiel adan alexia amira anel anny arely benicio brittany jacobo jacob isidro eusebio teodoro rufino hermelinda zenaida rolando orlando hector fidel cirilo benito clemente cornelio demetrio eleuterio epifania eulalia faustino feliciano felicita felicitas fermin florentino fortunato genaro gregoria hilario hipolito honorio humberto ignacia irene isaura joaquina juvenal lazaro leoncio luisa macario marcelino marcelina maura mauro melchor nazario nicanor nieves odalis porfirio primitivo quintin ramona reina remigio roque rosalia rosalinda rosita ruperto sabina sabino saturnino serafin severino silvestre silvio sixto tadeo telmo teofilo timoteo tito toribio tulio valerio victorino virgilio wilma yolanda zacarias aaron abel abigail abraham adela adolfo adrian adriana agustin agustina aida aitana alan alba alberto aldair aldo alejandra alejandro alessandra alessandro alessia alex alexa alexander alexandra alexis alfonso alfredo alicia alison allison alonso alvaro amalia amanda amelia america amparo amy ana anahi analia andre andrea andres andy angel angela angeles angelica angelina angelo angie anita antonella antonia antonio araceli ariana ariadna ariel armando arturo ashley astrid augusto aurora axel azucena barbara bastian beatriz belen belinda benjamin bernardo bertha betty bianca blanca brandon brayan brenda briana brisa bruna bruno bryan camila camilo candela carina carla carlos carlota carmen carmela carolina catalina catherine cecilia celeste celia cesar cesia christian christopher cindy claudia claudio clara constanza cristian cristhian cristina cristobal cynthia dafne daisy damian dana daniel daniela danna dante dario david dayana deborah delia denis denisse diana diego dina dilan dylan domingo dora doris edgar edgardo edison edith eduardo edwin efrain elena elias elisa elizabeth elmer eloisa elsa elvira emanuel emerson emilia emiliano emilio emily emma enrique enzo erick erik erika ernesto esmeralda esperanza esteban estefania estefany estela esther ethan eugenia eugenio eva evelyn ezequiel fabian fabiana fabiola fabrizio fatima federico felipe felix fernanda fernando fiorella flavia flor florencia francesca francisca francisco franco frank freddy gabriel gabriela gael genesis george georgina gerardo german gian gianella gilberto giovanna giovanni gisela gladys gloria gonzalo graciela greta grecia gregorio guadalupe guillermo gustavo hans harold haydee hector helen henry hernan hilda hugo ian ignacio ines ingrid iris irma isaac isabel isabella isaias ismael israel ivan ivanna ivonne jacinto jackeline jacqueline jaime jair janeth javier jazmin jean jeferson jefferson jeison jenifer jennifer jenny jeremias jeremy jesica jessica jesus jhon jhonatan jhoana jimena joaquin joel johana john johnny jonathan jorge jose josefa josefina joseph josue juan juana juanita julia julian juliana julieta julio justin karen karina karla karol katherine katherin katia keila kelly kevin kiara kimberly kristel laura leandro leidy leonardo leonel leonor leslie leticia lidia liam liliana lina lionel lisbeth lizbeth liz lizeth lorena lorenzo lourdes luana luca lucas lucero lucia luciana luciano lucila lucrecia luis luisa luisito luna luz mabel magali magaly magdalena maite manuel manuela marcela marcelo marcia marco marcos margarita maria mariana mariano maribel maricarmen mariela marilu marina mario marisol maritza marlene marta martha martin martina mary mateo mathias matias matilde matthew mauricio maximiliano maximo maya mayra melany melanie melina melissa mercedes mia micaela michael michelle miguel miguelito milagros milan milena miluska miranda miriam mirtha moises monica nadia nahomi naomi natalia natalie nataly nelida nelly nelson nestor nicolas nicole nicol nilda noelia noemi noah nora norma owen cruz oliver isla logan aylin ainhoa jade zoe chloe alanis brianna dominic elian enzo evan ezra ivana izan jayden keyla kylie luka maia milo naim nicolle noe salome sebas uriel abril alessio octavio ofelia olga oliver olivia omar oriana oscar osvaldo pablo paloma pamela paola pascual patricia patricio patrick paul paula paulina paulo pedro pepe percy perla piero pierina pilar priscila rafael rafaela ramiro ramon raquel raul rebeca regina renata renato rene reynaldo ricardo richard roberta roberto rocio rodolfo rodrigo rogelio roger roman romina ronald ronny rosa rosana rosario rosaura roxana ruben ruth salvador samanta samantha sami samuel sandra santiago santino sara sarah sasha saul sebastian selena sergio sharon sheyla silvana silvia simon sofia sol sonia sophia stefany stella steven susana susan talia tamara tania tatiana teresa thiago tiago tomas ursula valentin valentina valentino valeria valery vanessa vania veronica vicente victor victoria vilma violeta virginia vivian viviana walter wendy wilber wilfredo william wilmer wilson ximena yadira yahaira yamile yanet yaneth yenny yesenia yessica yolanda yuri zoe zulema'.split(' '));
 const REG_NONOM = new Set('a al algo alguien amen amigo amiga amigos amo amor animo ano anos aqui asi aunque ayer ayuda barrio bebe bello bella bendiciones bendicion besos beso bien bonito bonita bravo buen buena buenas bueno buenos cada calor casa chao chau chevere cielo como comparte con corazon ola envia envio envian enviamos enviale manda mandan mando mandame mandale saludar saludas saludes saluden saludan saludamos puedes puede podrias quisiera dile digale dice llama llaman llamo parte familia abuelo abuela abuelos nieto nieta nietos sobrino sobrina sobrinos hermano hermana hermanos esposo esposa novio novia tios primo prima primos bebe grandes chicos pequeno pequena princesa principe nombres menciona nombra ilumina favor porfa ti claus escribe escriben escribo escribimos ven vemos mirando viendo acompanan tonto tonta idiota estupido estupida gay feos culo caca puta puto mierda pendejo burro burra cosa cuando cuanto da dale dame de del desde dia dias dice dios donde dulces el ella ellos en encanta encantador era eres es esa ese eso esta estan estas este estoy excelente falso familia fea felices felicidad felicidades feliz feo fin frio fue genial gracias gratis grande gusta gustan ha hace hacia hasta hay hermosa hermoso hermosos hijo hija hijos hola hoy increible ja jaja jajaja jajajaja jeje jo jojo jojojo juguete juguetes la las le like linda? lindo lindos live lo los lunes magia magico mal mama manana mas me mensaje mentira mi mira mis mucha muchas mucho muchos mundo musica muy nada navidad navidena navideno ni nina nino ninos no noche noches noel nombre nos nosotros nuevo nunca o ok okey otra otro pais papa papi mami para paz pero pobre por porque prospero presente prueba que quien quiero regalo regalos reno renos saludame saluda saludo saludos salud santa santo se seguidores ser si siempre sigue sigueme sin soy su sus tarde te tengo ti tia tio tiene todo todos trineo tu tus un una uno va vamos vas ven ver vida video viejo viejito viene vivo voy wow y ya yo claus papa hello hi merry christmas love please the and bot fake pascuas nochebuena'.replace('linda? ', '').split(' '));
 function regSoloNombres(texto) { // { si: [...] } son nombres; { duda: [...] } lo decide la IA; null: no son nombres
@@ -335,8 +335,8 @@ function regVoz(t) { // por aqui pasa todo lo que dice Santa en la Entrega de re
     if (!regVoz.ya) { regVoz.ya = 1; if (typeof REG_INVITA !== 'undefined' && Array.isArray(REG_INVITA) && typeof REG_INVITA[0] === 'string') REG_INVITA.push(...REG_ANIMA_SOLO); }
     regAnotaPreg(t); return regSinBendi(regHablado(t)).replace(/@?\p{L}{3,}\d{2,}\b/gu, z => regPrimer(z) || z); } catch { return t; }
 }
-if (typeof document !== 'undefined' && document.title) { document.title = 'Arreglo 29 \u00b7 ' + document.title; // el numero queda a la vista en el Lector
-  const pon = () => { try { if (document.getElementById('numArreglo') || !document.body) return; const d = document.createElement('div'); d.id = 'numArreglo'; d.textContent = '\u2705 ARREGLO 29'; d.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;background:#1d6b3a;color:#fff;font:700 18px sans-serif;padding:8px 14px;border-radius:10px;pointer-events:none'; document.body.append(d); } catch {} };
+if (typeof document !== 'undefined' && document.title) { document.title = 'Arreglo 30 \u00b7 ' + document.title; // el numero queda a la vista en el Lector
+  const pon = () => { try { if (document.getElementById('numArreglo') || !document.body) return; const d = document.createElement('div'); d.id = 'numArreglo'; d.textContent = '\u2705 ARREGLO 30'; d.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;background:#1d6b3a;color:#fff;font:700 18px sans-serif;padding:8px 14px;border-radius:10px;pointer-events:none'; document.body.append(d); } catch {} };
   if (document.body) pon(); window.addEventListener('load', pon); }
 function regSinHola(t0) { const t = t0.replace(/^([\u00a1]?[^,.!?\u00a1]{2,40}),?\s+\u00a1?hola+\s*[!,.]+\s*/iu, '$1, '); // "Hola, Carmen! Que alegria" se dice "Carmen, que alegria"
   const r = t.replace(/^\s*([\u00a1!]?)\s*hola+(?:,?\s+hola+)*\s*[,!.:]*\s*/iu, '$1'); if (r === t) return t; if (r.length < 3) return '\u00a1Feliz Navidad!';
@@ -396,9 +396,14 @@ function regCharla(texto, x) {
   x.frase = v[1][v.n % v[1].length].replace('{n}', x.nombre); x.lugar = '-'; x.clase = 'comentario'; x.quien = x.nombre;
   REG.cola = REG.cola.filter(y => y.q !== x.q || /abrazo|deseo|cuidado|cumple/.test(y.clase)); REG.cola.push(x); regRecorta(); return true;
 }
+function regEntrada(texto, x, nombre) { const tx = regArregla(texto); try { regBandera(tx, x); } catch {} try { if (regMiTierra(tx, x) || regAbrazoCielo(tx, x) || regCielo(tx, x)) return true; } catch {} regAlias(nombre); const triste = REG_TRISTE.test(quitarAcentos(tx.toLowerCase())); if (!triste && regCharla(tx, x)) return true; if (!triste && regHoraPais(tx, x)) return true; if (!triste && regResponde(tx, x)) return true; if (!triste && regLejos(tx, x)) return true; if (!triste && regEsLugar(tx, x)) return true; const soloN = REG_TRISTE.test(quitarAcentos(tx.toLowerCase())) ? null : regSoloNombres(tx); if (soloN) { if (soloN.si) regPonNombres(x, soloN.si); else regDudaNombres(x, soloN); return true; } if (regFrase2(tx, x, esPregunta(tx))) return true;
+  return false; }
+Object.assign(ZN, { regEntrada, regSimple, REG_ENTIENDE, regConsuelo, regSabe, regConCiudades, regHasta, regBienvenida, regVoz, regAlias, regHablado, REG_PREG }); ZN.ok = 1;
+})(); } catch (e) { ZN.error = String(e); }
+if (ZN.error && typeof document !== 'undefined') document.title = 'ERROR DEL ARREGLO: ' + ZN.error + ' - ' + document.title;
 '@
 $pl = @'
-const tx = regArregla(texto); try { regBandera(tx, x); } catch {} try { if (regMiTierra(tx, x) || regAbrazoCielo(tx, x) || regCielo(tx, x)) return true; } catch {} regAlias(nombre); const triste = REG_TRISTE.test(quitarAcentos(tx.toLowerCase())); if (!triste && regCharla(tx, x)) return true; if (!triste && regHoraPais(tx, x)) return true; if (!triste && regResponde(tx, x)) return true; if (!triste && regLejos(tx, x)) return true; if (!triste && regEsLugar(tx, x)) return true; const soloN = REG_TRISTE.test(quitarAcentos(tx.toLowerCase())) ? null : regSoloNombres(tx); if (soloN) { if (soloN.si) regPonNombres(x, soloN.si); else regDudaNombres(x, soloN); return true; } if (regFrase2(tx, x, esPregunta(tx))) return true; // nombres-v29
+if (ZN && ZN.ok) { try { if (ZN.regEntrada(texto, x, nombre)) return true; } catch (e) { console.warn('arreglo', e); } } // nombres-v30
 '@
 $nl = "`n"; if ($h.t.Contains("`r`n")) { $nl = "`r`n" }
 $ins = $ins.Replace("`r`n", "`n").Replace("`n", $nl); $pl = $pl.Trim()
@@ -413,26 +418,38 @@ function Pon($t, $desde, $lim, $x, $n, $que) {
   $global:faltaN += @($que); return $t }
 $global:faltaN = @(); $todo = 1000000000
 $m = [regex]::Match($t.Substring($t.IndexOf($b, [StringComparison]::Ordinal), 400), 'corto = texto\.split\([^;]*;'); $y = 'corto = texto.split('; if ($m.Success) { $y = $m.Value }
-if ($m.Success) { $t = Pon $t $b 400 $y 'corto = regSimple(texto);' 'cortos' } else { $global:faltaN += 'cortos' }
-$t = Pon $t $a 9000 ' a lo que dijo, en m' ' a lo que dijo (${REG_ENTIENDE}), en m' 'comentario'
-$t = Pon $t $a 9000 'te pregunta: "${x.texto}".' 'te pregunta: "${x.texto}". ${REG_ENTIENDE}' 'pregunta'
-$t = Pon $t $a 9000 'if (!t) t = x.clase === ' 'if (!t) t = regConsuelo(x) || regSabe(x); if (!t) t = x.clase === ' 'propias'
-$t = Pon $t $a 9000 'regDi(t, x.clase === ' 'if (x.clase === ''cuando'') t = regConCiudades(x, t); regDi(t, x.clase === ' 'ciudades'
-$t = Pon $t $a 9000 'else { REG.pensando = true;' 'else if (x.lugar) t = regHasta(x); else { REG.pensando = true;' 'lugares'
+if ($m.Success) { $t = Pon $t $b 400 $y ('corto = ZN && ZN.ok ? ZN.regSimple(texto) : (' + $y.Substring(8, $y.Length - 9) + ');') 'cortos' } else { $global:faltaN += 'cortos' }
+$t = Pon $t $a 9000 ' a lo que dijo, en m' ' a lo que dijo (${ZN.REG_ENTIENDE || ""}), en m' 'comentario'
+$t = Pon $t $a 9000 'te pregunta: "${x.texto}".' 'te pregunta: "${x.texto}". ${ZN.REG_ENTIENDE || ""}' 'pregunta'
+$t = Pon $t $a 9000 'if (!t) t = x.clase === ' 'if (!t && ZN.ok) t = ZN.regConsuelo(x) || ZN.regSabe(x); if (!t) t = x.clase === ' 'propias'
+$t = Pon $t $a 9000 'regDi(t, x.clase === ' 'if (ZN.ok && x.clase === ''cuando'') t = ZN.regConCiudades(x, t); regDi(t, x.clase === ' 'ciudades'
+$t = Pon $t $a 9000 'else { REG.pensando = true;' 'else if (x.lugar) t = ZN.regHasta(x); else { REG.pensando = true;' 'lugares'
 $t = Pon $t $a 9000 '{ alEmpezar: () => regMagia(x.quien, x.cc) }); return true;' '{ alEmpezar: () => { regMagia(x.quien, x.mi || x.cc); if (x.quien !== x.nombre) regMagia(x.nombre, x.mi || x.cc); (x.luces || []).forEach(n => regMagia(n, String(), { seg: 3.6 })); } }); return true;' 'luces'
-$t = Pon $t $a 9000 'const t = g.length > 1 ? regSaca(' 'const t = regBienvenida(g) ? regBienvenida.t : g.length > 1 ? regSaca(' 'bienvenida'
-$t = Pon $t '' $todo 'function encolar(texto, elemento, extra = {}) {' 'function encolar(texto, elemento, extra = {}) { texto = regVoz(texto);' 'hola'
-$t = Pon $t '' $todo 'function regRecorta() {' 'function regRecorta() { REG.cola.forEach(y => regAlias(y.nombre));' 'cuentas'
-$t = Pon $t '' $todo 'const regDi = (t, icono, extra = {}) => encolar(t,' 'const regDi = (t, icono, extra = {}) => encolar(regHablado(t),' 'voz'
+$t = Pon $t $a 9000 'const t = g.length > 1 ? regSaca(' 'const t = ZN.ok && ZN.regBienvenida(g) ? ZN.regBienvenida.t : g.length > 1 ? regSaca(' 'bienvenida'
+$t = Pon $t '' $todo 'function encolar(texto, elemento, extra = {}) {' 'function encolar(texto, elemento, extra = {}) { if (ZN && ZN.ok) texto = ZN.regVoz(texto);' 'hola'
+$t = Pon $t '' $todo 'function regRecorta() {' 'function regRecorta() { if (ZN && ZN.ok) REG.cola.forEach(y => ZN.regAlias(y.nombre));' 'cuentas'
+$t = Pon $t '' $todo 'const regDi = (t, icono, extra = {}) => encolar(t,' 'const regDi = (t, icono, extra = {}) => encolar(ZN && ZN.ok ? ZN.regHablado(t) : t,' 'voz'
 if ($global:faltaN.Count -eq 0) { Write-Host 'Listo: Santa interpreta todos los comentarios, tambien los cortos.' -ForegroundColor Green }
 else {
   Write-Host ('Aviso: falto esto: ' + ($global:faltaN -join ', ') + '. Mandame una captura de todo lo que sigue:') -ForegroundColor Yellow
   $r = $h.t.Substring($h.t.IndexOf($a, [StringComparison]::Ordinal)); $r = $r.Substring(0, [Math]::Min(12000, $r.Length))
   foreach ($l in $r.Split("`n")) { if ($l -match 'regIA\(|regDi\(|pensando = true|if \(!t\)|dijo') { Write-Host ('  > ' + $l.Trim().Substring(0, [Math]::Min(230, $l.Trim().Length))) } }
 }
+function Falla($txt) { # revisa el archivo real con el mismo programa que usa el Lector
+  $nd = Get-Command node -ErrorAction SilentlyContinue | Select-Object -First 1; $np = ''; if ($nd) { $np = $nd.Source } else { $n2 = Get-ChildItem $dir -Recurse -Depth 3 -Filter 'node.exe' -ErrorAction SilentlyContinue | Select-Object -First 1; if ($n2) { $np = $n2.FullName } }
+  if (-not $np) { return 'sin node' }
+  $ea = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; $res = ''; $tmp = [IO.Path]::GetTempPath()
+  foreach ($m in [regex]::Matches($txt, '(?is)<script([^>]*)>(.*?)</script>')) { if ($m.Groups[1].Value -match 'src\s*=|json|importmap') { continue }
+    $ex = '.js'; if ($m.Groups[1].Value -match 'module') { $ex = '.mjs' }; $q = Join-Path $tmp ('lector-prueba' + $ex); [IO.File]::WriteAllText($q, $m.Groups[2].Value, $utf)
+    $o = & $np --check $q 2>&1 | ForEach-Object { "$_" }; if ($LASTEXITCODE -ne 0) { $res = (($o | Where-Object { $_ -and $_ -notmatch '^\s+at ' } | ForEach-Object { $_.Substring(0, [Math]::Min(180, $_.Length)) }) -join "`n") }; Remove-Item $q -Force -ErrorAction SilentlyContinue; if ($res) { break } }
+  $ErrorActionPreference = $ea; $res }
+$mal = Falla $t
+if ($mal -and $mal -ne 'sin node') { Guardar $f $h.t $h.bom
+  Write-Host 'NO SE INSTALO: tu Lector quedo como estaba y funciona normal. Mandame una captura de esto:' -ForegroundColor Red; Write-Host $mal; return }
+if ($mal) { Write-Host 'Aviso: no pude revisar el archivo antes de guardarlo.' -ForegroundColor Yellow } else { Write-Host 'Revisado: el archivo de tu Lector esta sano.' -ForegroundColor Green }
 Guardar $f $t $h.bom
 Write-Host 'Listo: el Lector ya reconoce los nombres escritos en el chat.' -ForegroundColor Green
 if (Test-Path $c) { $k = Leer $c; $z = '#mg{position:fixed;left:50%;top:0;z-index:10;'
   if (Una $k.t $z) { Guardar $c ($k.t.Replace($z, '#mg{position:fixed;left:50%;top:0;z-index:11;')) $k.bom; Write-Host 'Listo: los nombres dorados salen por delante de la camara de Santa.' -ForegroundColor Green }
   else { Write-Host 'Los nombres dorados quedaron en el mismo lugar que antes.' -ForegroundColor Yellow } }
-Write-Host ''; Write-Host 'ARREGLO 29 INSTALADO' -ForegroundColor Green; Final
+Write-Host ''; Write-Host 'ARREGLO 30 INSTALADO' -ForegroundColor Green; Final
