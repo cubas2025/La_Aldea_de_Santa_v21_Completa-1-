@@ -22,9 +22,11 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
 ## 3. Publicar (flujo obligatorio)
 1. Trabaja en la rama asignada a la sesión. Primero ejecuta `git pull --ff-only origin main`.
 2. Haz commit y push a esa rama, y luego a `main`: `git push origin HEAD:main`, con fast-forward. Si `main` avanzó, fusiónalo antes. Nunca uses force push.
-3. **Cloudflare Workers Builds publica `main` solo.** Revisa el resultado con:
-   `gh api repos/cubas2025/La_Aldea_de_Santa_v21_Completa-1-/commits/<sha>/check-runs` → `cloudflare-workers-and-pages`.
-   A veces falla y **se reintenta solo**: espera el segundo resultado antes de tocar nada.
+3. **Cloudflare Workers Builds publica `main` solo**, en unos 6 a 9 minutos. Revisa el resultado con:
+   `gh api repos/cubas2025/La_Aldea_de_Santa_v21_Completa-1-/commits/<sha>/check-runs` y mira **solo** el que se llama
+   `Workers Builds: la-aldea-magica`. Ojo: «Vercel Preview Comments» sale «success» al instante y NO es Cloudflare.
+   Si llegan varios cambios seguidos, Cloudflare puede saltarse los intermedios. **Antes de avisar que está publicado, abre el sitio**
+   (`curl https://la-aldea-magica.cubas26.workers.dev/...`) y confirma que ya trae el cambio.
 4. Al cambiar un `.js` o `.css`, **sube su versión** en el HTML que lo carga (`archivo.js?v=...`) para que los navegadores no usen la copia vieja.
    Las apps instaladas usan `sw.js` (caché `cubastv-app-vN`) y `music-sw.js` (`cubastv-music-vN`).
 5. Lo que **no se publica** está en `.assetsignore`: `supabase/`, `worker/`, `material/`, `herramientas/`, `videos/libros`, los originales pesados y este archivo.
