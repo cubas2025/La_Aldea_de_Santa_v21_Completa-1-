@@ -2,7 +2,8 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CUBAS TV en la tele</title>
 <!-- Versión liviana del en vivo para TV box y televisores antiguos (Chrome 51 o más nuevo). Sin globo 3D: mapa plano, un solo
-     video a la vez y un solo audio. Se maneja con el control remoto: OK activa el sonido, arriba y abajo cambian el volumen.
+     video a la vez y un solo audio. Se maneja con el control remoto: OK activa el sonido y luego abre el menú; arriba y abajo cambian el volumen.
+     Muestra FOTOS por defecto: muchos TV box dejan la pantalla negra al reproducir video dentro de una página. En el menú se pueden activar los videos.
      Para probar otra hora: tele?hora=2026-12-24T04:10 (hora de Perú). -->
 <link rel="icon" href="assets/marca/app-192.png">
 <style>
@@ -12,12 +13,17 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;font:600 1.7vw/1.35 Texto,Roboto,Arial,sans-serif}
 #mapa,#video,#yt{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 #video{object-fit:cover;visibility:hidden;background:#050b1e}
+.foto{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s linear}
+.foto.si{opacity:1}
+#fotos{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;visibility:hidden;background:#050b1e}
+.p #fotos{visibility:visible}.p #mapa{visibility:hidden}
 .v #video{visibility:visible}.v #mapa{visibility:hidden}
 #sombra{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(5,11,30,0),rgba(5,11,30,.88))}
 #marca{position:absolute;top:4vh;left:3vw;font:700 2.1vw/1.2 Titulo,Georgia,serif;text-shadow:0 2px 8px #000}
 #marca span{display:inline-block;margin-right:1vw;padding:.4vw 1vw;border-radius:.5vw;background:#d3233a;font:600 1.3vw/1.3 Texto,Arial,sans-serif;vertical-align:middle}
 #arriba{position:absolute;top:4vh;right:3vw;text-align:right;text-shadow:0 2px 8px #000}
-#hora{font-size:2.1vw}#regalos{color:#ffcf6b;font-size:1.8vw}
+#hora{font-size:2.1vw}#pista{font-size:1.2vw;opacity:.85}
+#regalos{color:#ffcf6b;font-size:1.8vw}
 #bandera{position:absolute;left:3vw;bottom:9vh;width:8vw;height:6vw;object-fit:contain;display:none}
 #info{position:absolute;left:3vw;right:30vw;bottom:8vh;text-shadow:0 2px 10px #000}
 .f #info{left:13vw}
@@ -28,26 +34,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 .c #cuenta{display:block}.c #info,.c #bandera{display:none!important}
 #suena{position:absolute;right:3vw;bottom:8vh;max-width:25vw;text-align:right;font-size:1.3vw;text-shadow:0 2px 8px #000}
 .c #suena{display:none}
-#inicio{position:absolute;left:0;right:0;top:38%;text-align:center}
-#inicio button{padding:1.5vw 3vw;border:.35vw solid #fff;border-radius:4vw;background:#ff7a3d;color:#1a0d06;font:600 2.2vw/1.2 Texto,Arial,sans-serif}
-#inicio a{display:inline-block;margin-top:2vw;padding:1vw 2.4vw;border:.35vw solid rgba(255,255,255,.35);border-radius:4vw;background:#15120f;color:#fff;text-decoration:none}
+#inicio{position:absolute;left:0;right:0;top:26%;text-align:center}
+#inicio #ok{padding:1.5vw 3vw;border:.35vw solid #fff;border-radius:4vw;background:#ff7a3d;color:#1a0d06;font:600 2.2vw/1.2 Texto,Arial,sans-serif}
+#inicio .b2,#inicio a{display:inline-block;margin-top:1.4vw;padding:1vw 2.4vw;font:600 1.7vw/1.3 Texto,Arial,sans-serif;border:.35vw solid rgba(255,255,255,.35);border-radius:4vw;background:#15120f;color:#fff;text-decoration:none}
 #inicio a[hidden]{display:none}
 #inicio button:focus,#inicio a:focus{outline:none;border-color:#fff;box-shadow:0 0 0 .5vw #ff7a3d}
-#inicio button{border-color:transparent}
+#inicio #ok{border-color:transparent}
 #aviso{position:absolute;top:14vh;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
-@media(max-aspect-ratio:1/1){body{font-size:3.4vw}#marca{font-size:4vw}#marca span,#suena{font-size:2.6vw}#hora{font-size:3.6vw}#regalos{font-size:3.2vw}#titulo{font-size:8vw}#info{right:3vw;bottom:14vh}#bandera{bottom:16vh}#suena{max-width:94vw;bottom:5vh}#inicio button{font-size:4.4vw;padding:3vw 6vw}#cuenta b{font-size:16vw}}
+@media(max-aspect-ratio:1/1){body{font-size:3.4vw}#marca{font-size:4vw}#marca span,#suena{font-size:2.6vw}#hora{font-size:3.6vw}#regalos{font-size:3.2vw}#titulo{font-size:8vw}#info{right:3vw;bottom:14vh}#bandera{bottom:16vh}#suena{max-width:94vw;bottom:5vh}#inicio #ok{font-size:4.4vw;padding:3vw 6vw}#cuenta b{font-size:16vw}}
 </style></head><body>
 <canvas id="mapa" width="1280" height="720"></canvas>
+<div id="fotos"><img class="foto" id="f0" alt=""><img class="foto" id="f1" alt=""></div>
 <video id="video" muted playsinline></video>
 <div id="sombra"></div>
 <div id="marca"><span>EN VIVO</span><b id="canal">CUBAS TV</b></div>
-<div id="arriba"><div id="hora"></div><div id="regalos"></div></div>
+<div id="arriba"><div id="hora"></div><div id="pista">OK: menú</div><div id="regalos"></div></div>
 <img id="bandera" alt="">
 <div id="info"><div id="ceja"></div><div id="titulo">CUBAS TV</div><div id="detalle">Cargando…</div></div>
 <div id="cuenta"><span id="cuA"></span><b id="cuB"></b><span id="cuC"></span></div>
 <div id="suena"></div>
 <div id="aviso"></div>
-<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button><br><a id="baja" href="tele.apk" download="CUBAS-TV.apk" hidden>Descargar la app para esta tele</a></div>
+<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button><br><a id="baja" href="tele.apk" download="CUBAS-TV.apk">Descargar la app para esta tele</a><br><button id="modo" type="button" class="b2">Ver con videos</button></div>
 <script src="supabase-config.js"></script>
 <script src="live-data.js?v=lm4"></script>
 <script src="temporadas-data.js?v=3"></script>
@@ -55,5 +62,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <script>if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);while(s.length<n)s=(c||' ')+s;return s};if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};</script>
 <script src="tele/programacion.js?v=1"></script>
 <script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
-<script src="tele.js?v=2"></script>
+<script src="tele.js?v=3"></script>
 </body></html>
