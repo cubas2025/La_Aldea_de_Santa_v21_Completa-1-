@@ -45,7 +45,7 @@ async function emisor(stream,o){
 /* ---------- Oyente: un reproductor normal, como el de cualquier radio por internet ----------
    Si el internet se corta, suena la reserva y se reconecta justo donde iba. */
 const MSE=()=>{try{return !!window.MediaSource&&MediaSource.isTypeSupported('audio/aac');}catch{return false;}};
-const oyente=(au,o={})=>MSE()?oyenteR(au,o):oyenteS(au,o);
+const oyente=(au,o={})=>window.CUBAS_TELE?oyenteT(au,o):MSE()?oyenteR(au,o):oyenteS(au,o);
 /* Con reserva propia (Android, PC): apenas falla el internet se reconecta, mientras sigue sonando lo guardado */
 function oyenteR(au,o){
   const FPS=SR/1024;let on=false,S=null,url='';const di=x=>o.estado?.(x);
@@ -81,6 +81,15 @@ function oyenteS(au,o){
   const ev={error(){if(on&&au.error)otra();},ended:otra,playing(){if(on)di('suena');},timeupdate(){if(au.currentTime!==ultT){ultT=au.currentTime;ultH=Date.now();if(ultT>5)tr=0;}},waiting(){if(on)di('carga');}};
   return {tocar(){on=true;tr=0;for(const e in ev)au.addEventListener(e,ev[e]);clearInterval(reloj);reloj=setInterval(()=>{if(on&&!au.paused&&Date.now()-ultH>9000&&Date.now()-ultH<3e5){ultH=Date.now();otra();}},3000);return pon(false);},
     parar(){on=false;clearTimeout(timer);clearInterval(reloj);for(const e in ev)au.removeEventListener(e,ev[e]);au.pause();au.removeAttribute('src');au.load();k='';},get activo(){return on;}};
+}
+/* TV box: algunos dicen que pueden con la reserva propia y se quedan mudos. Si el sonido no avanza en 10 s, se cambia al otro reproductor. */
+function oyenteT(au,o){
+  let i=MSE()?0:1,F=null,ult=0,cuando=0,reloj=0,espera=false;try{if(localStorage.getItem('tele-radio')==='1')i=1;}catch{}
+  const di=x=>{espera=x==='toca';o.estado?.(x);};
+  const abre=()=>{cuando=Date.now();ult=au.currentTime||0;espera=false;F=(i?oyenteS:oyenteR)(au,{estado:di});return F.tocar();};
+  const mira=()=>{const t=au.currentTime||0;if(t!==ult){ult=t;cuando=Date.now();if(t>8)try{localStorage.setItem('tele-radio',String(i));}catch{}return;}
+    if(espera||Date.now()-cuando<10000)return;F.parar();if(MSE())i=1-i;o.estado?.('espera');if(reloj)abre();};
+  return {tocar(){if(reloj&&!espera)return;F?.parar();clearInterval(reloj);reloj=setInterval(mira,1000);return abre();},parar(){clearInterval(reloj);reloj=0;F?.parar();F=null;},get activo(){return !!reloj;}};
 }
 window.RADIO_FLUJO={puede,emisor,oyente};
 })();

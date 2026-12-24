@@ -178,7 +178,7 @@ async function radioEstado(env, url) {
   if (!on) return [{ on: false }, 200];
   let info = {}; try { info = JSON.parse(row.radio_titulo || '{}') || {}; } catch { info = { c: String(row.radio_titulo || '') }; }
   if (info.u === false) return [{ on: false }, 200];   // la consola transmite solo al en vivo
-  return [{ on: true, f: +info.f || 0, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m }, 200];
+  return [{ on: true, f: +info.f || 0, sesion: row.radio_sesion, c: String(info.c || '').slice(0, 120), p: String(info.p || '').slice(0, 60), l: String(info.l || '').slice(0, 40), m: !!info.m, t: info.t !== false }, 200];
 }
 /* 📻 Transmisión continua para los oyentes (worker/flujo.mjs): /api/radio/subir (consola) y /api/radio/flujo (oyentes) */
 export class RadioFlujo extends Flujo {

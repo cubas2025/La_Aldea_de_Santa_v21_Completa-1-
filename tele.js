@@ -14,12 +14,14 @@ function clase(c,on){if(on)document.body.classList.add(c);else document.body.cla
 function mil(n){return String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g,' ');}
 
 /* ---------- Reloj (?hora=2026-12-24T04:10 para probar, en hora de Perú) ---------- */
-var DESF=0,mh=/[?&]hora=(\d{4})-(\d\d)-(\d\d)T(\d\d)(?::|%3A)(\d\d)(?:(?::|%3A)(\d\d))?/i.exec(location.search);
+window.CUBAS_TELE=true;
+var DESF=0,horaOK=0,mh=/[?&]hora=(\d{4})-(\d\d)-(\d\d)T(\d\d)(?::|%3A)(\d\d)(?:(?::|%3A)(\d\d))?/i.exec(location.search);
 if(mh)DESF=Date.UTC(+mh[1],mh[2]-1,+mh[3],+mh[4]+5,+mh[5],+(mh[6]||0))-Date.now();
 function ahora(){return Date.now()+DESF;}
 /* Muchos TV box tienen la hora mal puesta: se corrige con la del servidor */
+setTimeout(function(){horaOK=1;},mh?0:6000);
 if(!mh)try{var xh=new XMLHttpRequest(),x0=Date.now();xh.open('HEAD','tele.html?t='+x0,true);
-  xh.onload=function(){var f=Date.parse(xh.getResponseHeader('Date')||'');if(f){var d=f+500-(x0+Date.now())/2;if(Math.abs(d)>5000)DESF=d;}};xh.send();}catch(e){}
+  xh.onload=function(){var f=Date.parse(xh.getResponseHeader('Date')||'');if(f){var d=f+500-(x0+Date.now())/2;if(Math.abs(d)>5000)window.TELE_DESF=DESF=d;}horaOK=1;};xh.send();}catch(e){}
 
 /* ---------- Programación ---------- */
 var P=window.ALDEA_PROGRAMA,fila=null,SB=window.ALDEA_SUPABASE||{};
@@ -68,9 +70,10 @@ function sincro(seg){if(FOTOS){muestra(foto(vClave+'-'+dos(Math.max(0,Math.min(v
 var APP=/CubasTVApp/.test(navigator.userAgent),menuT=0,sonando=false;
 if(APP)$('baja').style.display='none';
 function menu(on){$('inicio').hidden=!on;clearTimeout(menuT);
-  if(on){pon('ok',sonando?'Seguir viendo':'Presiona OK para activar el sonido');pon('modo',FOTOS?'Ver con videos':'Ver con fotos');pon('cual',LIGERA?'Ver el canal completo':'Versión ligera');$('cual').style.display=puedeCanal?'':'none';$('ok').focus();if(sonando)menuT=setTimeout(function(){menu(false);},15000);}
+  if(on){pon('ok',sonando?'Seguir viendo':'Presiona OK para activar el sonido');$('ayudas').hidden=true;$('mas').hidden=false;consola();pon('modo',FOTOS?'Volver a los videos':'El video sale negro: usar imágenes');pon('cual',LIGERA?'Volver al canal completo':'Se traba: usar modo ligero');$('cual').style.display=puedeCanal?'':'none';$('ok').focus();if(sonando)menuT=setTimeout(function(){menu(false);},15000);}
   else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function pasaA(fotos){FOTOS=fotos;if(enCanal){canalOff();setTimeout(paso,50);}var c=vClave;quita();if(/^clip/.test(c))ultClip=-1;try{localStorage.setItem('tele-fotos',fotos?'1':'0');}catch(e){}}
+$('mas').addEventListener('click',function(e){e.stopPropagation();$('ayudas').hidden=false;$('mas').hidden=true;$('modo').focus();});
 $('modo').addEventListener('click',function(e){e.stopPropagation();pasaA(!FOTOS);activa();});
 $('baja').addEventListener('click',function(e){e.stopPropagation();aviso('Descargando… Cuando termine, ábrela y elige «Instalar».',15000);});
 $('ok').addEventListener('click',function(e){e.stopPropagation();activa();});
@@ -111,12 +114,28 @@ document.addEventListener('click',function(){menu($('inicio').hidden);});
 var avT=0;function aviso(t,ms){pon('aviso',t);clearTimeout(avT);avT=setTimeout(function(){pon('aviso','');},ms||2500);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;
   if(!$('inicio').hidden){
-    if(k>=37&&k<=40){var L=(APP?['ok','modo','cual']:['ok','baja','modo','cual']).filter(function(n){return n!=='cual'||puedeCanal;}).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
+    if(k>=37&&k<=40){var L=['ok','baja','mas','modo','cual'].filter(function(n){return $(n).offsetWidth>0;}).map($),i=L.indexOf(document.activeElement);L[(i+(k===38||k===37?-1:1)+L.length)%L.length].focus();e.preventDefault();if(sonando){clearTimeout(menuT);menuT=setTimeout(function(){menu(false);},15000);}}
     else if((k===13||k===23)&&!$('inicio').contains(document.activeElement)){e.preventDefault();$('ok').click();}
     return;}
   if(k===38||k===40){vol=Math.max(0,Math.min(1,Math.round((vol+(k===38?.1:-.1))*10)/10));try{localStorage.setItem('tele-volumen',vol);}catch(x){}
     var t=mLista&&mLista[mI%mLista.length];if(enCanal)dile({cmd:'musicvol',v:vol*100});A.volume=RD?vol:Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
   else if(k===13||k===23||k===32){menu(true);e.preventDefault();}});
+
+/* Renglón del menú: dice si la consola está llegando a esta tele y, si no, por qué */
+var radMal=0,radLig=false;
+function marco(){try{return CF.contentDocument;}catch(e){return null;}}
+function consola(){var r=fila,d=radioDato(),t,m,e;
+  if(!r)t='sin conexión con el canal';
+  else if(d){if(enCanal){e=marco();e=e&&e.querySelector('#yt-radio .yr-msg');m=e?e.textContent:'conectando…';}else m=!RD?'conectando…':A.paused||!A.currentTime?'conectando…':'';
+    t=m||'sonando · '+d.p;}
+  else{e=null;try{e=JSON.parse(r.radio_titulo);}catch(x){}
+    t=r.radio_sesion&&r.radio_hasta&&Date.parse(r.radio_hasta)>ahora()&&e&&e.t===false?'transmite solo a Music (falta marcar la TV en la consola)':'no está transmitiendo';}
+  pon('consola','Consola: '+t+' · Versión '+VER);}
+setInterval(function(){if(!$('inicio').hidden)consola();
+  /* Si el canal completo no logra sonar la radio en 35 s, sigue la versión ligera hasta que la radio termine */
+  var d=radioDato();if(!d){radMal=0;radLig=false;return;}
+  if(!enCanal||!canalOK||d.f===2||!(pulso||APP)){radMal=0;return;}
+  var e=marco();e=e&&e.querySelector('#yt-radio .yr-msg');if(e&&!e.textContent)radMal=0;else if(++radMal>=35){radMal=0;radLig=true;}},1000);
 
 /* ---------- 📻 Radio de la consola ----------
    Usa el mismo reproductor que la música (A), que ya tiene permiso de sonar. Dos caminos, igual que el canal:
@@ -286,7 +305,8 @@ function youtube(){
 function paso(){
   try{
     var t=ahora(),L=P.lima(t),h=Math.floor(L.min/60);pon('hora',(h%12||12)+':'+dos(L.min%60)+(h<12?' am':' pm')+' · Perú');
-    var x=toca(),C=puedeCanal&&!LIGERA&&x.modo!=='regalos';if(C)canalOn();else canalOff();
+    var x=toca(),C=puedeCanal&&!LIGERA&&!radLig&&x.modo!=='regalos';if(C&&!horaOK)return;   // primero la hora correcta
+    if(C)canalOn();else canalOff();
     if(C){mapaOn=false;bandera(-1);fondo(x);return;}
     if(youtube()){mapaOn=false;if(RD)radioFin(true);return;}
     radio();

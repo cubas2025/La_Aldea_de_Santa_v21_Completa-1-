@@ -43,7 +43,7 @@ video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-
 #inicio{position:absolute;left:0;right:0;top:26%;text-align:center}
 #inicio #ok{padding:1.5vw 3vw;border:.35vw solid #fff;border-radius:4vw;background:#ff7a3d;color:#1a0d06;font:600 2.2vw/1.2 Texto,Arial,sans-serif}
 #inicio .b2,#inicio a{display:inline-block;margin-top:1.4vw;padding:1vw 2.4vw;font:600 1.7vw/1.3 Texto,Arial,sans-serif;border:.35vw solid rgba(255,255,255,.35);border-radius:4vw;background:#15120f;color:#fff;text-decoration:none}
-#inicio a[hidden]{display:none}
+#inicio [hidden]{display:none}#consola{display:table;margin:1.4vw auto 0;padding:.5vw 1.4vw;border-radius:1vw;background:rgba(10,14,30,.75);font-size:1.4vw}
 #inicio button:focus,#inicio a:focus{outline:none;border-color:#fff;box-shadow:0 0 0 .5vw #ff7a3d}
 #inicio #ok{border-color:transparent}
 #aviso{position:absolute;top:14vh;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
@@ -61,7 +61,7 @@ video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-
 <div id="cuenta"><span id="cuA"></span><b id="cuB"></b><span id="cuC"></span></div>
 <div id="suena"></div>
 <div id="aviso"></div>
-<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button><br><a id="baja" href="tele.apk" download="CUBAS-TV.apk">Descargar la app para esta tele</a><br><button id="modo" type="button" class="b2">Ver con videos</button><br><button id="cual" type="button" class="b2">Versión ligera</button></div>
+<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button><br><a id="baja" href="tele.apk" download="CUBAS-TV.apk">Descargar la app para esta tele</a><br><button id="mas" type="button" class="b2">¿La imagen falla o se traba?</button><span id="ayudas" hidden><br><button id="modo" type="button" class="b2"></button><br><button id="cual" type="button" class="b2"></button></span><p id="consola"></p></div>
 <script src="supabase-config.js"></script>
 <script src="live-data.js?v=lm4"></script>
 <script src="temporadas-data.js?v=3"></script>
@@ -70,6 +70,6 @@ video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-
 <script src="tele/programacion.js?v=1"></script>
 <script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
 <!-- La radio de la consola: en navegadores antiguos este archivo no carga y tele.js usa su propio reproductor -->
-<script src="radio-flujo.js?v=1"></script>
-<script src="tele.js?v=8"></script>
+<script src="radio-flujo.js?v=2"></script>
+<script src="tele.js?v=9"></script>
 </body></html>
