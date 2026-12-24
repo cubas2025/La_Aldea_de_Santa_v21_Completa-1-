@@ -45,20 +45,25 @@ setInterval(function(){if(!vLista)return;if(V.paused&&!V.ended)pide();
 function sincro(seg){if(V.readyState>=1&&!V.seeking&&Math.abs(V.currentTime-seg)>2&&(!sincro.t||Date.now()-sincro.t>8000)){sincro.t=Date.now();try{V.currentTime=seg+.3;}catch(e){}}}
 
 /* ---------- Música ---------- */
+/* En un Android fuera de la app se ofrece descargarla (tele.apk, se compila con android-tv/compilar.sh) junto al botón del sonido */
+var oferta=/Android/i.test(navigator.userAgent)&&!/CubasTVApp/.test(navigator.userAgent);
+if(oferta){$('baja').hidden=false;$('inicio').hidden=false;$('ok').focus();}
+$('baja').addEventListener('click',function(e){e.stopPropagation();aviso('Descargando… Cuando termine, ábrela y elige «Instalar».',15000);});
 var A=new Audio(),mLista=null,mClave='',mI=0,vol=.7,mFallas=0;
 try{var g=parseFloat(localStorage.getItem('tele-volumen'));if(g>=0&&g<=1)vol=g;}catch(e){}
 function suena(){if(!mLista||!mLista.length)return;var t=mLista[mI%mLista.length];A.src=t.src;A.volume=Math.min(1,vol*(t.gain||1));pon('suena','Suena: '+t.title);tocaA();}
-function tocaA(){var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(function(){$('inicio').hidden=true;},function(e){if(e&&e.name==='NotAllowedError'){$('inicio').hidden=false;$('ok').focus();}});}
+function tocaA(){var p;try{p=A.play();}catch(e){}if(p&&p.then)p.then(function(){if(!oferta)$('inicio').hidden=true;},function(e){if(e&&e.name==='NotAllowedError'){$('inicio').hidden=false;$('ok').focus();}});}
 function musica(clave,lista){if(mClave===clave||!lista||!lista.length)return;mClave=clave;mLista=lista;mI=clave==='salida'&&ahora()/1000<T0+60?0:Math.floor(Math.random()*lista.length);suena();}
 A.addEventListener('ended',function(){mFallas=0;mI++;suena();});
 A.addEventListener('error',function(){if(++mFallas<30)setTimeout(function(){mI++;suena();},2000);});
-function activa(){$('inicio').hidden=true;tocaA();var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement)try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){});}catch(e){}}
+function activa(){oferta=false;$('inicio').hidden=true;tocaA();var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement)try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){});}catch(e){}}
 document.addEventListener('click',activa);
-var avT=0;function aviso(t){pon('aviso',t);clearTimeout(avT);avT=setTimeout(function(){pon('aviso','');},2500);}
+var avT=0;function aviso(t,ms){pon('aviso',t);clearTimeout(avT);avT=setTimeout(function(){pon('aviso','');},ms||2500);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;
+  if(!$('baja').hidden&&!$('inicio').hidden&&k>=37&&k<=40){$(document.activeElement===$('ok')?'baja':'ok').focus();e.preventDefault();return;}
   if(k===38||k===40){vol=Math.max(0,Math.min(1,Math.round((vol+(k===38?.1:-.1))*10)/10));try{localStorage.setItem('tele-volumen',vol);}catch(x){}
     var t=mLista&&mLista[mI%mLista.length];A.volume=Math.min(1,vol*(t&&t.gain||1));aviso('Volumen '+Math.round(vol*100)+' %');e.preventDefault();}
-  else if((k===13||k===23||k===32)&&document.activeElement!==$('ok'))activa();});
+  else if((k===13||k===23||k===32)&&document.activeElement!==$('ok')&&document.activeElement!==$('baja'))activa();});
 
 /* ---------- Ruta de Santa ---------- */
 var R=null,W=[],CUM=[],T0=1798104600,FIN=93600,TOT=0,pide1=false;

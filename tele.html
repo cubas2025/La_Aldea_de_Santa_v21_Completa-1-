@@ -30,6 +30,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 .c #suena{display:none}
 #inicio{position:absolute;left:0;right:0;top:38%;text-align:center}
 #inicio button{padding:1.5vw 3vw;border:.35vw solid #fff;border-radius:4vw;background:#ff7a3d;color:#1a0d06;font:600 2.2vw/1.2 Texto,Arial,sans-serif}
+#inicio a{display:inline-block;margin-top:2vw;padding:1vw 2.4vw;border:.35vw solid rgba(255,255,255,.35);border-radius:4vw;background:#15120f;color:#fff;text-decoration:none}
+#inicio a[hidden]{display:none}
+#inicio button:focus,#inicio a:focus{outline:none;border-color:#fff;box-shadow:0 0 0 .5vw #ff7a3d}
+#inicio button{border-color:transparent}
 #aviso{position:absolute;top:14vh;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
 @media(max-aspect-ratio:1/1){body{font-size:3.4vw}#marca{font-size:4vw}#marca span,#suena{font-size:2.6vw}#hora{font-size:3.6vw}#regalos{font-size:3.2vw}#titulo{font-size:8vw}#info{right:3vw;bottom:14vh}#bandera{bottom:16vh}#suena{max-width:94vw;bottom:5vh}#inicio button{font-size:4.4vw;padding:3vw 6vw}#cuenta b{font-size:16vw}}
 </style></head><body>
@@ -43,12 +47,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050b1e;color:#fff;fon
 <div id="cuenta"><span id="cuA"></span><b id="cuB"></b><span id="cuC"></span></div>
 <div id="suena"></div>
 <div id="aviso"></div>
-<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button></div>
+<div id="inicio" hidden><button id="ok" type="button">Presiona OK para activar el sonido</button><br><a id="baja" href="tele.apk" download="CUBAS-TV.apk" hidden>Descargar la app para esta tele</a></div>
 <script src="supabase-config.js"></script>
 <script src="live-data.js?v=lm4"></script>
 <script src="temporadas-data.js?v=3"></script>
 <script src="tele/regalos-musica.js?v=1"></script>
 <script>if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);while(s.length<n)s=(c||' ')+s;return s};if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};</script>
 <script src="tele/programacion.js?v=1"></script>
-<script src="tele.js?v=1"></script>
+<script>if(!window.ALDEA_PROGRAMA)document.getElementById("detalle").textContent="El navegador de este equipo es demasiado antiguo. Actualiza Chrome y Android System WebView en Play Store."</script>
+<script src="tele.js?v=2"></script>
 </body></html>

@@ -20,6 +20,8 @@ functions
 .dev.vars.example
 .gitignore
 herramientas
+# Código de la app para Android TV (se publica solo tele.apk)
+android-tv
 
 videos/referencia-no-publicar
 # Originales de plantillas (más de 25 MB: Cloudflare no los acepta). La web usa la versión liviana de assets/plantillas/.

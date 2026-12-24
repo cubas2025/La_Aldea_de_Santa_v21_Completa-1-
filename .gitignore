@@ -8,3 +8,7 @@ herramientas/nombres-nuevos/fuentes/
 __pycache__/
 *.pyc
 material/1-videos/santa-polvo-magico/Santa_casting_star_dust_bbe6761f.mp4
+
+# Llaves de firma: nunca se suben
+*.jks
+*.keystore
