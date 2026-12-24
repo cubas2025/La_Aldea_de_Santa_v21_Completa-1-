@@ -54,7 +54,7 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
 - Los locutores son correos autorizados en /admin.
 - Los pases son pagados o de regalo «de por vida», atados a un correo.
 - La prueba gratis dura 5 horas.
-- **Día gratis** (`gratis-hoy.js`): el 24-12-2026, de 12:00 am a 11:59 pm de Perú, todo es gratis sin registro, menos los libros para colorear. Se activa y se apaga solo con la hora del servidor.
+- **Días gratis** (`gratis-hoy.js`): del 24-12-2026 a las 12:00 am al 25-12-2026 a las 11:59 pm de Perú, todo es gratis sin registro, menos los libros para colorear. Se activa y se apaga solo con la hora del servidor.
 - Editar `localStorage` no da acceso: todo lo confirma el servidor.
 
 ## 5. Reglas de contenido (decididas por el creador)
