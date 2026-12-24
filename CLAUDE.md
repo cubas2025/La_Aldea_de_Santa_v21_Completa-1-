@@ -38,6 +38,7 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
 | `tv.html` | Portada de CUBAS TV (la app instalada abre aquí) · `app.webmanifest`, `instalar.js`, `sw.js` |
 | `en-vivo-youtube.html` / `en-vivo-vertical.html` + `yt-live.js`, `live-data.js`, `programacion.js` | El canal en vivo 24 h (16:9 y 9:16), con quiz, cuentos, música, Laponia, cinta y radio |
 | `live.js` | El en vivo dentro de la aldea (Programación) |
+| `tele.html` + `tele.js`, `tele/` | Versión liviana para TV box y navegadores antiguos (Chrome 51+): un mapa plano, un solo video y un solo audio. `tele.js` va en JavaScript antiguo a propósito. Si cambias `programacion.js` o `regalos-musica.js`, ejecuta `sh herramientas/tele_build.sh`. Prueba con `tele?hora=2026-12-24T04:10`. `index.html` y `tv.html` mandan aquí a los navegadores anteriores a Chrome 80 |
 | `consola.html` + `consola.js`, `radio-consola.js`, `realizacion.js`, `peliculas.js`, `grabador.js`, `turnos.js`, `radio-inbox.js` | Consola del creador y los locutores: radio, cámaras, películas, grabación de videos, mensajes |
 | `admin.html` + `admin.js` | Panel del creador: pases, códigos, locutores, nombres al aire |
 | `locutor.html` + `locutor-movil.js` | Consola de radio para celular |
