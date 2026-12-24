@@ -153,7 +153,9 @@ const isCreator=()=>!!access.creator||adminOk||!!window.ALDEA_CUENTA?.isAdmin?.(
 const tempUnlock={};
 const norm=s=>String(s||'').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
 const tempOk=k=>(tempUnlock[k]||0)>Date.now();
-const hasAccess=f=>isCreator()||passActive()||access.features.includes(f)||(f==='colorear'&&!!window.ALDEA_CUENTA?.packColorear?.());
+/* Día gratis para todos (gratis-hoy.js): todo menos los libros para colorear */
+const gratisHoy=()=>!!window.ALDEA_GRATIS?.activo();
+const hasAccess=f=>(f!=='colorear'&&gratisHoy())||isCreator()||passActive()||access.features.includes(f)||(f==='colorear'&&!!window.ALDEA_CUENTA?.packColorear?.());
 const unlocked=()=>isCreator()||passActive()||access.features.length>0;
 /* Valida un código SOLO en Supabase (la web no guarda ninguna lista ni huellas de códigos).
    Cada código tiene límite de dispositivos, se puede desactivar desde /admin y hay límite de intentos
@@ -354,11 +356,11 @@ document.addEventListener('click',e=>{
 },true);
 /* Sin código: los videos no muestran el menú de descarga del navegador y no se pueden guardar con clic derecho. */
 const PROTECTED='#lista-buenos,#buenos,#ninos-buenos,#editor,#cuentos,#colorear,#tarjetas,#cumpleanos,#tarjeta-qr';
-document.addEventListener('contextmenu',e=>{if(unlocked())return;if(e.target.closest('video,canvas,img')&&e.target.closest(PROTECTED))e.preventDefault();});
+document.addEventListener('contextmenu',e=>{if(unlocked()||(gratisHoy()&&!e.target.closest('#colorear')))return;if(e.target.closest('video,canvas,img')&&e.target.closest(PROTECTED))e.preventDefault();});
 function protectMedia(){
-  const open=unlocked();
+  const todo=unlocked(),hoy=gratisHoy();
   for(const v of $$(`${PROTECTED.split(',').map(s=>s+' video').join(',')}`)){
-    if(open){v.removeAttribute('controlslist');v.disablePictureInPicture=false;}else{v.setAttribute('controlslist','nodownload noplaybackrate');v.disablePictureInPicture=true;}
+    if(todo||(hoy&&!v.closest('#colorear'))){v.removeAttribute('controlslist');v.disablePictureInPicture=false;}else{v.setAttribute('controlslist','nodownload noplaybackrate');v.disablePictureInPicture=true;}
   }
 }
 /* ---------- Marca de agua «Producción original de cubas.ia» ----------
@@ -366,7 +368,7 @@ function protectMedia(){
    para que grabar la pantalla no sirva como descarga. El video de «La lista de los buenos» la lleva
    dibujada en el propio video (list-video.js), también en la descarga ganada con el reto. */
 const MARK='Producción original de cubas.ia';
-const markOn=()=>!(unlocked()||cuenta()?.destelloActive?.());
+const markOn=()=>!(unlocked()||gratisHoy()||cuenta()?.destelloActive?.());
 const MARK_TARGETS='#pt-canvas,#pt-result,#sl-result,#ed-preview,#ed-result,#nc-result,.nb-media video,#lp-video,#live-h-frame,#live-v-frame';
 function placeMarks(){
   const hosts=new Set([...$$(MARK_TARGETS)].map(el=>el.parentElement).filter(Boolean));

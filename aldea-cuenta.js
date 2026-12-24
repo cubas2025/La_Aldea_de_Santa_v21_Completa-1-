@@ -51,7 +51,9 @@ const destelloCredits=tipo=>destelloActive()?Math.max(0,(DESTELLO_MAX[tipo]||0)-
 const freeCredits=tipo=>st.email&&(tipo==='colorear'||tipo==='cuento')?Math.max(0,1-(Number(st.gratis?.[tipo])||0)):0;
 /* Pack de los 30 libros para colorear (para siempre). */
 const packColorear=()=>!!(st.email&&st.pack);
-const fullAccess=()=>hasPass()||destelloActive()||!!pay()?.unlocked?.();
+/* Día gratis para todos (gratis-hoy.js) */
+const gratisHoy=()=>!!window.ALDEA_GRATIS?.activo();
+const fullAccess=()=>gratisHoy()||hasPass()||destelloActive()||!!pay()?.unlocked?.();
 const canView=page=>FREE.has(page)||LIMITED.has(page)||fullAccess()||trialLeft()>0;
 /* En vivo gratis con la cuenta registrada (correo), sin pase: 📺 Programación, 🌍 Cuentos del mundo, 🧒 Quiz Niños y 📖 Quiz Bíblico.
    Sin pase, el en vivo se abre solo en esos modos (live.js, LIVE_FREE). «mundoOnly» conserva su nombre por compatibilidad. */
@@ -244,6 +246,8 @@ function applyLock(){
 document.addEventListener('play',e=>{const s=e.target.closest?.('main > section.ac-locked');if(s)e.target.pause();},true);
 /* Un código canjeado en este dispositivo abre las páginas al momento (sin esperar 30 s). */
 window.addEventListener('aldea:access',()=>{headerButton();applyLock();});
+/* Empieza o termina el día gratis: se abren o se cierran los candados en las páginas abiertas */
+window.addEventListener('aldea:gratis',()=>{render();window.dispatchEvent(new CustomEvent('aldea:cuenta',{detail:{...st}}));});
 window.addEventListener('aldea:navigate',e=>{currentPage=e.detail?.page||'inicio';applyLock();if(st.email&&!hasPass()&&!FREE.has(currentPage))refresh().catch(()=>{});});
 
 /* ---------- La lista de los buenos: 1 video con nombre y 1 con foto sin pase ----------
