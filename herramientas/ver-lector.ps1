@@ -1,4 +1,4 @@
-# Solo lee: copia al portapapeles las partes del Lector que reciben los comentarios y muestran fotos. No cambia nada.
+# Solo lee: copia al portapapeles y a un archivo del Escritorio las partes del Lector que reciben los comentarios y muestran fotos. No cambia nada.
 $ErrorActionPreference = 'Stop'
 $dir = $env:LECTOR_DIR; if (-not $dir) { $dir = 'G:\Mis-Herramientas\Lector-Voz-TikTok-YouTube' }
 if (-not (Test-Path (Join-Path $dir 'server.js'))) { Write-Host "No encontre el Lector en $dir. Mandame una captura de esto." -ForegroundColor Red; return }
@@ -16,5 +16,9 @@ Partes 'server.js' 'WebcastEvent\.|profilePic|avatar|uniqueId|nickname|Content-S
 Partes 'public\index.html' 'regCom\(|new EventSource|\.usuario\b.*\.texto|avatar|function escena\b|const escena\b|function regMagia|postales\.(push|shift)' 1 520
 Partes 'public\regalos-capa.js' 'regalosPostal|function postal|const postal|=> postal|getElementById\(.po|#po\b|po\.id|tipo === .magia' 2 700
 $txt = $sal -join "`n"; if ($txt.Length -gt 45000) { $txt = $txt.Substring(0, 45000) }
-try { Set-Clipboard -Value $txt; Write-Host ''; Write-Host 'LISTO: ya esta copiado. Ve al chat, presiona Ctrl + V y Enter.' -ForegroundColor Green; Write-Host 'No se cambio nada en tu Lector.' }
-catch { if ($env:LECTOR_DIR) { Write-Output $txt } else { $f = Join-Path $env:TEMP 'lector-partes.txt'; [IO.File]::WriteAllText($f, $txt, (New-Object Text.UTF8Encoding $true)); Start-Process notepad $f; Write-Host 'Se abrio un archivo: presiona Ctrl + E, Ctrl + C y pegalo en el chat.' -ForegroundColor Yellow } }
+$esc = [Environment]::GetFolderPath('Desktop'); if (-not $esc -or $env:LECTOR_DIR) { $esc = [IO.Path]::GetTempPath() }
+$f = Join-Path $esc 'PARA-CLAUDE.txt'; [IO.File]::WriteAllText($f, $txt, (New-Object Text.UTF8Encoding $true))
+try { Set-Clipboard -Value $txt } catch {}
+Write-Host ''; Write-Host 'LISTO: en tu Escritorio esta el archivo PARA-CLAUDE. Arrastralo al chat y envialo.' -ForegroundColor Green
+Write-Host 'Tambien quedo copiado: puedes ir al chat y presionar Ctrl + V. No se cambio nada en tu Lector.'
+if (-not $env:LECTOR_DIR) { Start-Process explorer.exe "/select,`"$f`"" }
