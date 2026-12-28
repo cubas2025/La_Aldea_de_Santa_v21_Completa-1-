@@ -34,6 +34,8 @@
       <div id="paginas"></div>
       <h2>Narración</h2>
       <label id="pc">Voz que cuenta la historia<select id="voz"><option value="">Sin narración, solo música</option></select></label>
+      <button type="button" id="probarvoz" class="sec pq" hidden>🔊 Oír esta voz</button>
+      <p class="nota" id="avisonav" hidden></p>
       <p class="nota" id="avisovoz" hidden></p>
       <button type="button" id="abrirclon" class="sec" hidden>Abrir mi Clonador de Voz</button>
       <label>O sube tu propia grabación (MP3 o WAV)<input type="file" id="audio" accept="audio/*"></label>
@@ -52,6 +54,7 @@
     </section>
   </div>
 </main>
+<script src="cuento-voces.js"></script>
 <script src="cuento.js"></script>
 <script src="cuento-pagina.js"></script>
 </body>

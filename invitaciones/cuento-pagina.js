@@ -25,23 +25,35 @@
   let listo = null; async function cuadro() { const yo = ++vez; try { const e = await CUENTO.preparar(datos()); if (yo !== vez) return; listo = e; $('linea').max = e.total; mostrar(); } catch (e) { estado(e.message); } }
   function mostrar() { if (!listo || senal) return; listo.pintar(+$('linea').value); $('vista').getContext('2d').drawImage(listo.cv, 0, 0); }
   $('linea').oninput = mostrar; $('form').oninput = () => cambiar(); $('form').onsubmit = e => e.preventDefault(); $('audio').onchange = () => cambiar();
+  const VER = () => $('voz').value ? '▶ Ver con voz y música' : '▶ Ver con música';
   async function correr(grabar, boton, texto) {
-    if (senal) { senal.cancelado = true; return; } if (grabar && !$('nombre').value.trim()) { estado('Falta el nombre.'); $('nombre').focus(); return; }
+    if (senal) { senal.cancelado = true; VOCES_NAV.callar(); return; } if (grabar && !$('nombre').value.trim()) { estado('Falta el nombre.'); $('nombre').focus(); return; }
     const s = senal = { cancelado: false }, otro = grabar ? $('ver') : $('crear'); boton.textContent = 'Detener'; otro.disabled = true; $('barra').hidden = false; estado(grabar ? 'Creando tu video. No cambies de pestaña.' : 'Reproduciendo…');
-    try { if ($('voz').value && !$('audio').files[0] && !voces) { voces = await CUENTO.narrar(datos(), $('voz').value, (i, n) => { if (s.cancelado) throw Error('Cancelado.'); estado(`Grabando la voz: ${i + 1} de ${n}…`); $('barra').value = i / n; }); estado(grabar ? 'Creando tu video. No cambies de pestaña.' : 'Reproduciendo…'); }
+    let flujo = null; const nav = $('voz').value.startsWith('nav:') && !$('audio').files[0];
+    try { VOCES_NAV.callar(); if (nav && grabar && voces?.some(v => v?.habla)) voces = null; // solo escuchadas: para el video hay que grabarlas
+      if (nav && grabar && !voces) { estado('Elige «Pantalla completa», activa «Compartir audio del sistema» y toca Compartir.'); flujo = await VOCES_NAV.permiso(); }
+      if ($('voz').value && !$('audio').files[0] && !voces) { voces = await CUENTO.narrar(datos(), $('voz').value, (i, n) => { if (s.cancelado) throw Error('Cancelado.'); estado(`Grabando la voz: ${i + 1} de ${n}…`); $('barra').value = i / n; }, flujo, s); if (flujo) { flujo.getTracks().forEach(t => t.stop()); flujo = null; } estado(grabar ? 'Creando tu video. No cambies de pestaña.' : 'Reproduciendo…'); }
       const b = await CUENTO.pasar(datos(), $('vista'), (v, total) => { $('barra').value = v; $('linea').max = total; $('linea').value = v * total; if (grabar) estado(`Creando tu video: faltan ${Math.ceil(total * (1 - v))} segundos. No cambies de pestaña.`); }, s, grabar); if (grabar) { const n = $('nombre').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'video'; video = { b, n: `cuento-${n}.${b.type.includes('mp4') ? 'mp4' : 'webm'}` }; $('resultado').src = URL.createObjectURL(b); $('resultado').hidden = false; $('bajar').disabled = $('compartir').disabled = false; estado('¡Tu cuento está listo!'); } else estado('Video vertical de un minuto o más, según el texto.'); } catch (e) { estado(e.message); }
+    if (flujo) flujo.getTracks().forEach(t => t.stop());
     senal = null; $('barra').hidden = true; boton.textContent = texto; otro.disabled = false;
   }
-  $('ver').onclick = () => correr(false, $('ver'), '▶ Ver con música'); $('crear').onclick = () => correr(true, $('crear'), '✨ Crear mi video');
+  $('ver').onclick = () => correr(false, $('ver'), VER()); $('crear').onclick = () => correr(true, $('crear'), '✨ Crear mi video');
   const bajar = () => { const u = URL.createObjectURL(video.b), a = document.createElement('a'); a.href = u; a.download = video.n; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
   $('bajar').onclick = bajar; $('compartir').onclick = async () => { const f = new File([video.b], video.n, { type: video.b.type }); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* cerró el menú */ } } else { bajar(); estado('Se descargó el video: adjúntalo en WhatsApp, TikTok o Facebook.'); } };
   /* voces de esta PC: Clonador de Voz y Windows. En internet no aparecen */
   async function buscarVoces() {
-    let r; try { const q = await fetch('api/voces'); if (!q.ok) throw 0; r = await q.json(); } catch { $('pc').hidden = true; return; }
+    const suyas = VOCES_NAV.opciones(); let r; try { if (dePC === false) throw 0; const q = await fetch('api/voces'); if (!q.ok) throw 0; r = await q.json(); dePC = true; } catch { dePC = false; r = { voces: [], aviso: '', abierto: true, instalado: false }; }
+    r.voces = r.voces.concat(suyas); $('pc').hidden = !r.voces.length;
     const v = $('voz'), era = v.value || localStorage.getItem('cuento-voz') || ''; v.replaceChildren(new Option('Sin narración, solo música', ''), ...r.voces.map(q => new Option(q.n, q.id))); v.value = r.voces.some(q => q.id === era) ? era : ''; const clon = r.voces.some(q => q.id.startsWith('clon:'));
-    $('avisovoz').textContent = r.aviso; $('avisovoz').hidden = clon || !r.instalado; $('abrirclon').hidden = r.abierto || !r.instalado; if (!clon && r.instalado && buscando) setTimeout(buscarVoces, 4000);
+    $('avisovoz').textContent = r.aviso; $('avisovoz').hidden = clon || !r.instalado; $('abrirclon').hidden = r.abierto || !r.instalado; if (!clon && r.instalado && buscando) setTimeout(buscarVoces, 4000); avisar();
   }
+  let dePC; function avisar() {
+    const es = $('voz').value.startsWith('nav:'); $('probarvoz').hidden = !es; $('avisonav').hidden = $('pc').hidden; $('avisonav').textContent = !es ? 'En Microsoft Edge hay más voces; las que tienen ⭐ suenan más naturales.' : VOCES_NAV.puede() ? 'Al crear el video se abre una ventana: elige «Pantalla completa», activa «Compartir audio del sistema» y toca Compartir. Así la voz queda en tu video. No pongas otra música mientras se graba.' : 'En este equipo puedes escuchar el cuento con esta voz. Para que quede dentro del video, créalo en una computadora con Edge.';
+    if (!senal) $('ver').textContent = VER();
+  }
+  $('probarvoz').onclick = () => { if (!senal) VOCES_NAV.hablar(`Hola. Había una vez una historia muy bonita, la historia de ${$('nombre').value.trim() || 'tu bebé'}.`, $('voz').value); };
+  VOCES_NAV.avisa(() => buscarVoces());
   let buscando = false; $('abrirclon').onclick = async () => { buscando = true; $('abrirclon').hidden = true; await fetch('api/abrir-clonador', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); buscarVoces(); };
-  $('voz').onchange = () => { try { localStorage.setItem('cuento-voz', $('voz').value); } catch { /* sin espacio */ } cambiar(); }; buscarVoces();
+  $('voz').onchange = () => { try { localStorage.setItem('cuento-voz', $('voz').value); } catch { /* sin espacio */ } VOCES_NAV.callar(); cambiar(); avisar(); }; buscarVoces();
   cambiar();
 })();
