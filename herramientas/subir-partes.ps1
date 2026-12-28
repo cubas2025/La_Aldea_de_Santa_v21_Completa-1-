@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Continue'
 $D = if ($env:SUBIR_DIR) { $env:SUBIR_DIR } else { 'G:\Mis-Herramientas\Invitaciones-Interactivas' }
 $Lim = if ($env:SUBIR_MB) { [double]$env:SUBIR_MB * 1MB } else { 2MB }
 $Esp = if ($env:SUBIR_ESPERA) { [int]$env:SUBIR_ESPERA } else { 15 }
+# solo lo que usa la pagina: la carpeta web, los programas y los textos de la raiz ('' = todo)
+$Solo = if ($null -ne $env:SUBIR_SOLO) { $env:SUBIR_SOLO } else { '^"?(web|app|convertir)/|^"?[^/]+$' }
 function Fin($t, $c = 'Red') { Write-Host ''; Write-Host $t -ForegroundColor $c }
 function Subir {
   if (-not (Test-Path (Join-Path $D '.git'))) { Fin "No encuentro el repositorio en $D"; return }
@@ -45,11 +47,12 @@ function Subir {
     if ($LASTEXITCODE -ne 0) { & $git @B fetch -q origin refs/heads/main; if ($LASTEXITCODE -ne 0) { Fin 'No pude leer lo que ya esta subido. Ejecuta la misma linea otra vez.'; return } }
     foreach ($l in @(& $git @B ls-tree -r $P)) { $ya[$l] = 1 }
   }
-  $Faltan = New-Object System.Collections.ArrayList; $G = @()
+  $Faltan = New-Object System.Collections.ArrayList; $G = @(); $fuera = 0
   foreach ($l in @(& $git @B ls-tree -r -l $C)) {
     if ($l -notmatch '^(\d+) (\w+) ([0-9a-f]+)\s+(\S+)\t(.*)$') { continue }
     $k = "$($Matches[1]) $($Matches[2]) $($Matches[3])`t$($Matches[5])"; $peso = [long]0; [void][long]::TryParse($Matches[4], [ref]$peso)
     if ($peso -ge 100MB) { $G += $Matches[5]; continue }
+    if ($Solo -and $Matches[5] -notmatch $Solo) { $fuera++; continue }
     if (-not $ya.ContainsKey($k)) { [void]$Faltan.Add(@($k, $peso)) }
   }
   $fallos = 0
@@ -66,6 +69,7 @@ function Subir {
   $Orden = @($Faltan | Where-Object { $_[0] -match $cod -and $_[1] -lt 1MB } | Sort-Object { $_[1] }) + @($Faltan | Where-Object { -not ($_[0] -match $cod -and $_[1] -lt 1MB) } | Sort-Object { $_[1] })
   $total = [long]0; foreach ($f in $Faltan) { $total += $f[1] }; $hecho = [long]0
   Write-Host "Ya subidos: $($ya.Count). Faltan $($Faltan.Count) archivos ($([int]($total / 1MB)) MB)." -ForegroundColor Cyan
+  if ($fuera) { Write-Host "Se quedan en tu PC $fuera archivos que la pagina no necesita (peliculas de prueba y originales)." -ForegroundColor DarkGray }
   $cola = New-Object System.Collections.Queue; foreach ($f in $Orden) { if ($f) { $cola.Enqueue($f) } }
   $luego = New-Object System.Collections.ArrayList; $parte = @(); $seguidos = 0; $vuelta = 1
   while ($true) {
@@ -109,11 +113,11 @@ function Subir {
   if ($luego.Count) { Fin "Subi todo menos $($luego.Count) archivos pesados. Mandame una captura:" 'Yellow'; foreach ($f in $luego) { Write-Host "  $([math]::Round($f[1] / 1MB, 1)) MB  $(($f[0] -split "`t")[1])" }; return }
   Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue
   # deja GitHub Desktop al dia: mismos archivos, y el commit original queda de respaldo
-  if (-not $G.Count -and "$(& $git @B rev-parse "$P^{tree}")" -eq "$(& $git @B rev-parse "$C^{tree}")") {
+  if (-not $G.Count -and $P -and "$(& $git @B rev-parse "$P^{tree}")" -eq "$(& $git @B rev-parse "$C^{tree}")") {
     if ($P -ne $C) { & $git @B update-ref refs/respaldo/invitaciones $C; & $git @B update-ref refs/heads/main $P $C }
     & $git @B update-ref refs/remotes/origin/main $P; & $git @B config branch.main.remote origin; & $git @B config branch.main.merge refs/heads/main
   }
   if ($G.Count) { Fin "Subido, menos estos archivos de mas de 100 MB:`n$($G -join "`n")" 'Yellow' }
-  Fin 'TERMINADO: TODO ESTA EN GITHUB. Escribele a Claude: ya lo publique' 'Green'
+  Fin 'TERMINADO: LO NECESARIO YA ESTA EN GITHUB. Escribele a Claude: ya lo publique' 'Green'
 }
 try { Subir } finally { Remove-Item Env:GIT_INDEX_FILE -ErrorAction SilentlyContinue; foreach ($e in 'GIT_AUTHOR_NAME', 'GIT_COMMITTER_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_EMAIL', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_TERMINAL_PROMPT') { Remove-Item "Env:$e" -ErrorAction SilentlyContinue }; Remove-Item (Join-Path $D '.git/subir-partes.index') -ErrorAction SilentlyContinue }
