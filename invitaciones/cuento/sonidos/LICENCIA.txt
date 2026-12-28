@@ -1,0 +1,4 @@
+﻿Sonidos de OpenGameArt.org con licencia CC0 (uso libre, tambien comercial, sin obligacion de citar).
+cancion.mp3            https://opengameart.org/content/happy-lullaby-song17
+pagina1, 2 y 3         https://opengameart.org/content/80-cc0-rpg-sfx
+cachorros, dino y mar  https://opengameart.org/content/80-cc0-creature-sfx
