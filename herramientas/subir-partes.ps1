@@ -61,11 +61,11 @@ function Subir {
     $van = @{}; foreach ($q in $ya.Keys) { if ($q -match "\tpartes/$id/(\d+)$") { $van[[int]$Matches[1]] = 1 } }
     if ($van.Count -ge $n) { continue }
     $i = New-Object System.Diagnostics.ProcessStartInfo; $i.FileName = $git; $i.Arguments = "-C `"$D`" cat-file blob $id"; $i.UseShellExecute = $false; $i.RedirectStandardOutput = $true
-    $q = [System.Diagnostics.Process]::Start($i); $e = $q.StandardOutput.BaseStream; $b = New-Object byte[] $Trozo
+    $q = [System.Diagnostics.Process]::Start($i); $e = $q.StandardOutput.BaseStream; $bufer = New-Object byte[] $Trozo
     for ($x = 0; $x -lt $n; $x++) {
-      $m = 0; while ($m -lt $Trozo) { $z = $e.Read($b, $m, $Trozo - $m); if ($z -le 0) { break }; $m += $z }
+      $m = 0; while ($m -lt $Trozo) { $z = $e.Read($bufer, $m, $Trozo - $m); if ($z -le 0) { break }; $m += $z }
       if ($van.ContainsKey($x) -or $m -eq 0) { continue }
-      $w = [System.IO.File]::Create($t); $w.Write($b, 0, $m); $w.Close()
+      $w = [System.IO.File]::Create($t); $w.Write($bufer, 0, $m); $w.Close()
       $h = "$(& $git @B hash-object -w --no-filters $t)".Trim(); [void]$Faltan.Add(@("100644 blob $h`tpartes/$id/$('{0:d3}' -f $x)", [long]$m))
     }
     $q.WaitForExit(); Remove-Item $t -ErrorAction SilentlyContinue
