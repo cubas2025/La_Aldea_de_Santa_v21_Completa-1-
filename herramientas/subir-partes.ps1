@@ -3,6 +3,7 @@
 $ErrorActionPreference = 'Continue'
 $D = if ($env:SUBIR_DIR) { $env:SUBIR_DIR } else { 'G:\Mis-Herramientas\Invitaciones-Interactivas' }
 $Lim = if ($env:SUBIR_MB) { [double]$env:SUBIR_MB * 1MB } else { 2MB }
+$Trozo = if ($env:SUBIR_TROZO) { [int]$env:SUBIR_TROZO } else { 3MB }
 $Esp = if ($env:SUBIR_ESPERA) { [int]$env:SUBIR_ESPERA } else { 15 }
 # solo lo que usa la pagina: la carpeta web, los programas y los textos de la raiz ('' = todo)
 $Solo = if ($null -ne $env:SUBIR_SOLO) { $env:SUBIR_SOLO } else { '^"?(web|app|convertir)/|^"?[^/]+$' }
@@ -53,7 +54,21 @@ function Subir {
     $k = "$($Matches[1]) $($Matches[2]) $($Matches[3])`t$($Matches[5])"; $peso = [long]0; [void][long]::TryParse($Matches[4], [ref]$peso)
     if ($peso -ge 100MB) { $G += $Matches[5]; continue }
     if ($Solo -and $Matches[5] -notmatch $Solo) { $fuera++; continue }
-    if (-not $ya.ContainsKey($k)) { [void]$Faltan.Add(@($k, $peso)) }
+    if ($ya.ContainsKey($k)) { continue }
+    if ($peso -le $Trozo) { [void]$Faltan.Add(@($k, $peso)); continue }
+    # archivo grande: sube en trozos (partes/<codigo>/000, 001...) que despues se vuelven a unir
+    $id = (($k -split "`t")[0] -split ' ')[2]; $n = [int][math]::Ceiling($peso / $Trozo); $t = Join-Path $D '.git/trozo.bin'
+    $van = @{}; foreach ($q in $ya.Keys) { if ($q -match "\tpartes/$id/(\d+)$") { $van[[int]$Matches[1]] = 1 } }
+    if ($van.Count -ge $n) { continue }
+    $i = New-Object System.Diagnostics.ProcessStartInfo; $i.FileName = $git; $i.Arguments = "-C `"$D`" cat-file blob $id"; $i.UseShellExecute = $false; $i.RedirectStandardOutput = $true
+    $q = [System.Diagnostics.Process]::Start($i); $e = $q.StandardOutput.BaseStream; $b = New-Object byte[] $Trozo
+    for ($x = 0; $x -lt $n; $x++) {
+      $m = 0; while ($m -lt $Trozo) { $z = $e.Read($b, $m, $Trozo - $m); if ($z -le 0) { break }; $m += $z }
+      if ($van.ContainsKey($x) -or $m -eq 0) { continue }
+      $w = [System.IO.File]::Create($t); $w.Write($b, 0, $m); $w.Close()
+      $h = "$(& $git @B hash-object -w --no-filters $t)".Trim(); [void]$Faltan.Add(@("100644 blob $h`tpartes/$id/$('{0:d3}' -f $x)", [long]$m))
+    }
+    $q.WaitForExit(); Remove-Item $t -ErrorAction SilentlyContinue
   }
   $fallos = 0
   $ix = Join-Path $D '.git/subir-partes.index'; Remove-Item $ix -ErrorAction SilentlyContinue; $env:GIT_INDEX_FILE = $ix
@@ -97,7 +112,7 @@ function Subir {
     if (-not $bien) { $R = Remoto; if ($R[0] -ne 'ok') { break }; $bien = $R[1] -eq $nuevo }
     if ($bien) {
       $P = $nuevo; $hecho += $s; $parte = @(); $fallos = 0
-      if ($reloj.Elapsed.TotalSeconds -lt 15) { $Lim = [math]::Min(12MB, $Lim * 1.5) } elseif ($reloj.Elapsed.TotalSeconds -gt 40) { $Lim = [math]::Max(300KB, $Lim / 1.5) }
+      if ($reloj.Elapsed.TotalSeconds -lt 15) { $Lim = [math]::Min(6MB, $Lim * 1.5) } elseif ($reloj.Elapsed.TotalSeconds -gt 40) { $Lim = [math]::Max(300KB, $Lim / 1.5) }
       continue
     }
     $fallos++; $seguidos++
