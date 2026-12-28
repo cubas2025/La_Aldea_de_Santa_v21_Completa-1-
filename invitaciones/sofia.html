@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" data-pagina="sofia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="👑 La princesa Sofía trae un mensaje para ti">
+<meta property="og:description" content="Toca para ver tu invitación">
+<title>Película de la princesa Sofía</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cuento.css">
+<link rel="stylesheet" href="leoncito.css">
+</head>
+<body>
+<main id="creador" hidden>
+  <header><h1>La película de la princesa Sofía</h1><a class="sec boton" href="./">Volver a invitaciones</a></header>
+  <div class="rejilla cuento">
+    <form class="caja" id="form" autocomplete="off">
+      <h2>1. ¿Quién cumple años?</h2>
+      <label>Nombre<input id="nombre" maxlength="30" required placeholder="Ej.: Valentina"></label>
+      <div class="fila"><p class="nota crece" id="notaNombre" role="status"></p><button type="button" class="sec pq" id="oir" hidden>🔊 Oír</button></div>
+      <label>Edad que cumple<select id="edad"></select></label>
+      <div class="fotoLeon">
+        <label class="foto-c" id="marco"><span>📷 Subir foto</span><input type="file" id="foto" accept="image/*" aria-label="Foto del cumpleañero"></label>
+        <div><p class="nota" id="notaFoto">Aparece en el cielo, dentro de un aro de estrellas. Elige una foto donde se vea bien la cara.</p><button type="button" class="sec pq" id="quitarFoto" hidden>Quitar foto</button></div>
+      </div>
+      <h2 class="arriba">Música de fondo</h2>
+      <p class="nota" id="notaMusica" role="status">Ahora suena la canción de cuna que ya trae. Puedes cambiarla por la tuya (MP3 o WAV).</p>
+      <label class="sec boton subir">🎵 Subir música<input type="file" id="cancion" accept="audio/*"></label>
+      <div id="conMusica" hidden>
+        <div id="recorte"><canvas id="onda" width="900" height="120" aria-hidden="true"></canvas>
+        <label>Desliza para elegir la parte que suena<input id="desde" type="range" min="0" max="0" step="0.5" value="0"></label></div>
+        <p class="nota" id="tramo" role="status"></p>
+        <div class="fila"><button type="button" class="sec pq" id="oirMusica">🔊 Oír esta parte</button><button type="button" class="sec pq" id="quitarMusica">Quitar música</button></div>
+      </div>
+      <p class="nota" id="avisoMusica" hidden>Tu canción sale en el video. En el enlace para invitados suena la música original, porque una canción no cabe en el enlace.</p>
+    </form>
+    <form class="caja" id="form2" autocomplete="off">
+      <h2>2. La fiesta</h2>
+      <div class="dos"><label>Fecha<input id="fecha" type="date" required></label><label>Hora<input id="hora" type="time"></label></div>
+      <label>Nombre del lugar<input id="lugar" maxlength="60" placeholder="Ej.: Local Los Girasoles"></label>
+      <label>Dirección, con distrito y ciudad<input id="direccion" maxlength="120" placeholder="Ej.: Av. Perú 123, Trujillo"></label>
+      <label>Enlace de Google Maps (opcional, es lo más exacto)<input id="mapa" maxlength="500" placeholder="Pega aquí el enlace de Compartir de Maps"></label>
+      <button type="button" class="sec pq" id="probarMapa">Probar en Maps</button>
+      <label class="arriba">WhatsApp que recibe las confirmaciones</label>
+      <div class="tel"><input id="pais" value="51" maxlength="4" inputmode="numeric" aria-label="Código de país"><input id="telefono" maxlength="15" inputmode="tel" placeholder="987 654 321" aria-label="Número de WhatsApp"></div>
+      <button type="button" class="sec pq" id="limpiar">Empezar de nuevo</button>
+    </form>
+    <section class="caja previa">
+      <h2>3. Mira y comparte</h2>
+      <canvas id="vista" width="720" height="1280" aria-label="Vista de la película"></canvas>
+      <input type="range" id="linea" min="0" max="86" step="0.1" value="30.6" aria-label="Momento de la película">
+      <button id="ver" class="sec ancho">▶ Ver la película</button>
+      <button id="crearEnlace" class="primario">💌 Enlace con la película y botones</button>
+      <button id="crearTarjeta" class="sec ancho">🎟️ Tarjeta interactiva (abre rápido)</button>
+      <p class="nota malo" id="error" role="alert" hidden></p>
+      <div id="listo" hidden>
+        <label><span id="quees">Enlace para tus invitados</span><textarea id="enlace" readonly rows="3"></textarea></label>
+        <div class="fila"><button id="copiar" class="sec">Copiar</button><button id="abrir" class="sec">Abrir</button><button id="enviar" class="wa">Enviar por WhatsApp</button><button id="bajarQR" class="sec">Descargar código QR</button></div>
+        <p class="nota" id="notaQR" hidden>El código QR abre la invitación sin la foto, porque no cabe en el código.</p>
+        <p class="nota">Tus invitados tendrán los botones Confirmar, Cómo llegar y Calendario. Quien tenga el enlace puede ver estos datos.</p>
+      </div>
+      <button id="crear" class="primario oro">✨ Crear mi video</button>
+      <progress id="barra" max="1" value="0" hidden></progress>
+      <p class="nota" id="estado" role="status"></p>
+      <video id="resultado" controls playsinline hidden></video>
+      <div class="fila"><button id="bajar" class="sec" disabled>Descargar video</button><button id="compartir" class="sec" disabled>Compartir</button></div>
+      <div id="local" hidden>
+        <label>Dirección de tu página publicada<input id="publica" placeholder="https://tu-pagina…"></label>
+        <p class="nota" id="notaLocal"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="invitacion" hidden></div>
+<dialog id="confirmar"></dialog>
+<script src="catalogo.js"></script>
+<script src="qr.js"></script>
+<script src="aperturas.js"></script>
+<script src="video.js"></script>
+<script src="app.js"></script>
+<script src="leoncito/leoncito.js"></script>
+<script src="sofia/sofia.js"></script>
+<script src="personaje-pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Videos de cuento</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cuento.css">
+</head>
+<body>
+<main id="creador">
+  <header><h1>El cuento de su nacimiento</h1><a class="sec boton" href="./">Volver a invitaciones</a></header>
+  <div class="rejilla cuento">
+    <section class="caja" aria-label="Cuentos">
+      <h2>1. Elige el cuento</h2>
+      <div id="temas"></div>
+      <h2>2. Sus datos</h2>
+      <form id="form" autocomplete="off">
+        <label>Nombre<input id="nombre" maxlength="30" required></label>
+        <div class="dos"><label>Mamá<input id="mama" maxlength="30"></label><label>Papá<input id="papa" maxlength="30"></label></div>
+        <div class="dos"><label>Fecha de nacimiento<input id="fecha" type="date"></label><label>Hora<input id="hora" type="time"></label></div>
+        <label>Ciudad<input id="ciudad" maxlength="40" placeholder="Ej.: Trujillo"></label>
+        <div class="dos"><label>Peso<input id="peso" maxlength="24" placeholder="Ej.: 3 kilos 200"></label><label>Talla<input id="talla" maxlength="24" placeholder="Ej.: 50 centímetros"></label></div>
+        <label>Edad que cumple (opcional)<input id="edad" maxlength="20" placeholder="Ej.: 7"></label>
+        <p class="nota">Lo que dejes vacío no se menciona en el cuento.</p>
+      </form>
+    </section>
+    <section class="caja" aria-label="Páginas del libro">
+      <h2>3. Textos y fotos</h2>
+      <p class="nota">Los textos se arman con tus datos. Puedes cambiarlos como quieras.</p>
+      <div id="paginas"></div>
+      <h2>Narración</h2>
+      <label id="pc">Voz que cuenta la historia<select id="voz"><option value="">Sin narración, solo música</option></select></label>
+      <p class="nota" id="avisovoz" hidden></p>
+      <button type="button" id="abrirclon" class="sec" hidden>Abrir mi Clonador de Voz</button>
+      <label>O sube tu propia grabación (MP3 o WAV)<input type="file" id="audio" accept="audio/*"></label>
+    </section>
+    <section class="caja previa">
+      <h2>4. Mira y descarga</h2>
+      <canvas id="vista" width="720" height="1280" aria-label="Vista del video"></canvas>
+      <input type="range" id="linea" min="0" max="60" step="0.1" value="3.8" aria-label="Momento del video">
+      <button id="ver" class="sec ancho">▶ Ver con música</button>
+      <button id="crear" class="primario oro">✨ Crear mi video</button>
+      <progress id="barra" max="1" value="0" hidden></progress>
+      <p class="nota" id="estado" role="status">Video vertical de un minuto o más, según el texto.</p>
+      <video id="resultado" controls playsinline hidden></video>
+      <div class="fila"><button id="bajar" class="sec" disabled>Descargar video</button><button id="compartir" class="sec" disabled>Compartir</button></div>
+      <p class="nota">Las fotos no salen de este equipo.</p>
+    </section>
+  </div>
+</main>
+<script src="cuento.js"></script>
+<script src="cuento-pagina.js"></script>
+</body>
+</html>

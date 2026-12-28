@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="💌 Tienes una invitación">
+<meta property="og:description" content="Toca para abrirla">
+<title>Invitaciones Interactivas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f472b6'/%3E%3Cpath d='M4 7h16v11H4zl8 6 8-6' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="creador" hidden>
+  <header><h1>Crea tu invitación</h1><div class="fila"><a class="sec boton" href="leoncito.html">🦁 Película del leoncito</a><a class="sec boton" href="sofia.html">👑 Película de Sofía</a><a class="sec boton" href="energia.html">⚡ Invitación Energía</a><a class="sec boton" href="nieve.html">❄️ Aventura de nieve</a><a class="sec boton" href="kpop.html">🎤 Invitación K-Pop</a><a class="sec boton" href="cuento.html">📖 Video de cuento</a><button id="limpiar" class="sec">Empezar de nuevo</button></div></header>
+  <div class="rejilla">
+    <section class="caja" aria-label="Diseños">
+      <h2>1. Elige el diseño</h2>
+      <input type="search" id="buscar" placeholder="Buscar: Sonic, princesa, boda…" aria-label="Buscar diseño">
+      <div id="categorias" class="chips"></div>
+      <div id="galeria"></div>
+    </section>
+    <form class="caja" id="form" autocomplete="off">
+      <h2>2. Pon tus datos</h2>
+      <label>Tipo de evento<select id="tipo"></select></label>
+      <div class="dos">
+        <label><span id="etNombre">Nombre</span><input id="nombre" maxlength="40" required></label>
+        <label id="cajaEdad"><span id="etEdad">Edad que cumple</span><input id="edad" maxlength="40"></label>
+      </div>
+      <div id="cajaFoto" hidden><label>📷 Tu foto (este diseño tiene un espacio para ella)<input type="file" id="foto" accept="image/*"></label><div class="fila"><button type="button" class="sec pq" id="quitarFoto">Quitar foto</button></div><p class="nota" id="notaFoto">Si no subes ninguna, el diseño se ve sin foto.</p></div>
+      <div class="dos">
+        <label>Fecha<input id="fecha" type="date" required></label>
+        <label>Hora<input id="hora" type="time"></label>
+      </div>
+      <label>Nombre del lugar<input id="lugar" maxlength="60" placeholder="Ej.: Local Los Girasoles"></label>
+      <label>Dirección, con distrito y ciudad<input id="direccion" maxlength="120" placeholder="Ej.: Av. Perú 123, Trujillo"></label>
+      <label>Enlace de Google Maps (opcional, es lo más exacto)<input id="mapa" maxlength="500" placeholder="Pega aquí el enlace de Compartir de Maps"></label>
+      <div class="fila"><button type="button" class="sec pq" id="miUbicacion">📍 Usar donde estoy ahora</button><button type="button" class="sec pq" id="probarMapa">Probar en Maps</button></div>
+      <p class="nota malo" id="notaMapa" hidden></p>
+      <label>WhatsApp que recibe las confirmaciones</label>
+      <div class="tel"><input id="pais" value="51" maxlength="4" inputmode="numeric" aria-label="Código de país"><input id="telefono" maxlength="15" inputmode="tel" placeholder="987 654 321" aria-label="Número de WhatsApp"></div>
+      <label>Confirmar hasta (opcional)<input id="limite" type="date"></label>
+      <label>Frase de invitación<input id="frase" maxlength="80"></label>
+      <button type="button" class="sec pq otra" id="otraFrase">✧ Otra frase bonita</button>
+      <label>Mensaje final<input id="mensaje" maxlength="80"></label>
+      <p class="titulo" id="tLetra">Estilo de letra del nombre</p>
+      <select id="letra" hidden></select><div class="estilos" id="letras" role="group" aria-labelledby="tLetra"></div>
+      <p class="titulo" id="tAbre">Cómo empieza la invitación (toca una para verla)</p>
+      <select id="abre" hidden></select><div class="estilos" id="abres" role="group" aria-labelledby="tAbre"></div>
+      <p class="nota" id="notaAbre"></p>
+      <label>Voz del personaje<select id="voz"></select></label>
+      <p class="nota malo" id="notaVoz" hidden></p>
+      <div class="dos">
+        <label>Animación<select id="efecto"></select></label>
+        <label>Música<select id="musica"></select></label>
+      </div>
+    </form>
+    <section class="caja previa">
+      <h2>3. Mira y comparte</h2>
+      <div id="previa"></div>
+      <button id="verAnimacion" class="sec ancho">▶ Ver la animación</button>
+      <button id="crear" class="primario">Crear enlace de la invitación</button>
+      <p class="nota malo" id="error" role="alert" hidden></p>
+      <div id="listo" hidden>
+        <label>Enlace para tus invitados<textarea id="enlace" readonly rows="3"></textarea></label>
+        <div class="fila"><button id="copiar" class="sec">Copiar</button><button id="abrir" class="sec">Abrir</button><button id="enviar" class="wa">Enviar por WhatsApp</button><button id="bajarQR" class="sec">Descargar código QR</button></div>
+        <p class="nota" id="notaQR" hidden>El código QR abre la invitación sin la foto, porque no cabe en el código.</p>
+        <p class="nota">Quien tenga el enlace puede ver los datos de la invitación.</p>
+      </div>
+      <div class="cajaVideo">
+        <label>Duración del video<select id="duracion"><option value="20" selected>20 segundos, como un tráiler (recomendado)</option><option value="15">15 segundos (más rápido)</option><option value="30">30 segundos (bodas y 15 años con más texto)</option></select></label>
+        <button id="hacerVideo" class="primario oro">✨ Crear mi video</button>
+        <progress id="barra" max="1" value="0" hidden></progress>
+        <p class="nota" id="estadoVideo" role="status"></p>
+        <video id="resultado" controls playsinline hidden></video>
+        <div class="fila"><button id="bajarVideo" class="sec" disabled>Descargar video</button><button id="compartirVideo" class="sec" disabled>Compartir video</button><button id="bajarImagen" class="sec">Descargar imagen</button></div>
+      </div>
+      <div id="local" hidden>
+        <label>Dirección de tu página publicada<input id="publica" placeholder="https://tu-pagina…"></label>
+        <p class="nota" id="notaLocal"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="invitacion" hidden></div>
+<dialog id="confirmar"></dialog>
+<script src="catalogo.js"></script>
+<script src="voces/lista.js"></script>
+<script src="animados/lista.js"></script>
+<script src="qr.js"></script>
+<script src="aperturas.js"></script>
+<script src="video.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
