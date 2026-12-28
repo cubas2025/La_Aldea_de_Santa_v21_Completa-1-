@@ -9,6 +9,8 @@
   Cache-Control: public, max-age=604800
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/invitaciones/plantillas/*
+  Cache-Control: public, max-age=604800
 /vendor/*
   Cache-Control: public, max-age=604800
 /tele
