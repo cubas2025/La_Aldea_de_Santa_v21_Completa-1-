@@ -15,7 +15,7 @@ function Subir {
   foreach ($x in $L) { & $x credential-manager --version *> $null; if ($LASTEXITCODE -eq 0 -or $env:SUBIR_DIR) { $git = $x; break } }
   if (-not $git) { Fin 'Falta un componente de GitHub para iniciar sesion. Mandame una captura.'; return }
   $B = @('-C', $D, '-c', 'http.version=HTTP/1.1', '-c', 'http.postBuffer=52428800', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false')
-  if (-not $env:SUBIR_DIR) { $B += @('-c', 'credential.helper=', '-c', 'credential.helper=manager') }
+  if (-not $env:SUBIR_DIR) { $B += @('-c', 'credential.helper=', '-c', 'credential.helper=manager', '-c', 'credential.https://github.com.username=cubas2025', '-c', 'http.lowSpeedLimit=500', '-c', 'http.lowSpeedTime=90') }
   $url = "$(& $git @B config remote.origin.url)".Trim()
   if (-not $env:SUBIR_DIR -and $url -notmatch 'github\.com[:/]cubas2025/Invitaciones-Interactivas(\.git)?/?$') { Fin "El destino no es Invitaciones-Interactivas: '$url'. Mandame una captura."; return }
   $C = "$(& $git @B rev-parse --verify -q refs/heads/main)".Trim()
