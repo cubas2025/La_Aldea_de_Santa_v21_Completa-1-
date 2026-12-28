@@ -1,0 +1,3 @@
+const PERSONAJE = PELICULA({ id: 'estrellas', emoji: '💖', mensaje: 'Las estrellas del pop tienen una invitación para ti', entrada: '¡Invitación!', cumple: 'EL SHOW DE', ven: '¡Ven a mi fiesta!', adios: '¡Te esperamos!',
+  forma: 'pantalla', adornos: ['corazon', 'papel', 'chispa'], colores: ['#ff4fb4', '#5fe3ff', '#b98cff', '#ffffff', '#ff8ad4'], tono: '255,90,200', velo: 'rgba(24,8,54,.42)', panel: ['rgba(46,16,84,.95)', 'rgba(17,6,44,.95)'], marco: ['#ff4fb4', '#5fe3ff'], brillo: 'rgba(255,70,190,.85)',
+  titulo: { color: ['#ffffff', '#ff9ad9', '#ff3fae'], borde: '#3a0b52' }, dato: { color: ['#ffffff', '#7fe9ff'], borde: '#1b1160' }, texto: { color: '#ffffff', borde: '#2a0d4c', letra: 'Burbuja', peso: 700 } });

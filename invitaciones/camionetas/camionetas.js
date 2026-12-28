@@ -1,0 +1,3 @@
+const PERSONAJE = PELICULA({ id: 'camionetas', emoji: '🏎️', mensaje: 'Las camionetas gigantes tienen una invitación para ti', entrada: '¡Arrancamos!', cumple: 'EL CUMPLE DE', ven: '¡Acelera y ven!', adios: '¡Te esperamos!',
+  forma: 'rueda', adornos: ['papel', 'chispa', 'bandera'], colores: ['#ff3b30', '#ffb300', '#00c8ff', '#39d353', '#ff8a00'], tono: '255,150,40', velo: 'rgba(8,10,30,.42)', panel: ['rgba(26,30,58,.95)', 'rgba(9,11,28,.95)'], marco: ['#ff9d00', '#00d5ff'], brillo: 'rgba(255,140,0,.8)',
+  titulo: { color: ['#fff27a', '#ff9d00', '#ff4d00'], borde: '#1a0b06', luz: '#fff' }, dato: { color: ['#ffffff', '#8fe9ff'], borde: '#0b2a66' }, texto: { color: '#ffffff', borde: '#10142e', letra: 'Burbuja', peso: 700 } });

@@ -1,0 +1,3 @@
+const PERSONAJE = PELICULA({ id: 'cachorros', emoji: '🐶', mensaje: 'Los cachorritos tienen una invitación para ti', entrada: '¡Hay fiesta!', cumple: 'Es el cumpleaños de', ven: '¡Ven a celebrar!', adios: '¡No faltes!',
+  forma: 'circulo', adornos: ['huella', 'globo', 'papel'], colores: ['#ff5d8f', '#ffc93c', '#3fa9f5', '#6bcb77', '#ff914d'], tono: '255,240,170', velo: 'rgba(20,70,130,.28)', panel: ['rgba(255,255,255,.97)', 'rgba(222,242,255,.97)'], marco: ['#2f8fe0', '#ffc93c'], brillo: 'rgba(20,60,120,.55)',
+  titulo: { color: ['#5cc4ff', '#1f78d1'], borde: '#fff', luz: '#14508f' }, dato: { color: ['#ffe45c', '#ffb300'], borde: '#c2185b' }, texto: { color: '#14508f', borde: '#fff', letra: 'Burbuja', peso: 700 } });
