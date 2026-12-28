@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const main=document.querySelector('main');
-  const titles={llamadas:'Llamadas de Santa',editor:'Editor de videos',inicio:'Inicio',magia:'Explora la aldea',catalogo:'Videos personalizados',pedido:'Pide tu video',paquetes:'Pases de la aldea','en-vivo':'Santa en vivo',creador:'Panel del creador',gratis:'Zona gratis','juego-santa':'Regalos en los techos',buzon:'Buzón de cartas a Santa','lista-buenos':'Lista de los buenos','ninos-buenos':'Niños buenos',tarjetas:'Tarjetas mágicas',juegos:'El gran reto de aprender','tarjeta-navidad':'Tarjeta Navidad',cuentos:'Cuentos con su nombre',colorear:'El taller de colores',buenos:'40 escenas de Santa',cumpleanos:'Invitaciones de cumpleaños','tarjeta-qr':'Tarjetas con QR',preguntas:'Preguntas frecuentes',ranking:'Ranking del gran reto','entrega-regalos':'Entrega de regalos'};
+  const titles={llamadas:'Llamadas de Santa',editor:'Editor de videos',inicio:'Inicio',magia:'Explora la aldea',saludos:'Saludos de Santa',catalogo:'Videos personalizados',pedido:'Pide tu video',paquetes:'Pases de la aldea','en-vivo':'Santa en vivo',creador:'Panel del creador',gratis:'Zona gratis','juego-santa':'Regalos en los techos',buzon:'Buzón de cartas a Santa','lista-buenos':'Lista de los buenos','ninos-buenos':'Niños buenos',tarjetas:'Tarjetas mágicas',juegos:'El gran reto de aprender','tarjeta-navidad':'Tarjeta Navidad',cuentos:'Cuentos con su nombre',colorear:'El taller de colores',buenos:'40 escenas de Santa',cumpleanos:'Invitaciones de cumpleaños','tarjeta-qr':'Tarjetas con QR',preguntas:'Preguntas frecuentes',ranking:'Ranking del gran reto','entrega-regalos':'Entrega de regalos'};
+  const SALUDOS=['lista-buenos','buenos','ninos-buenos','llamadas','tarjetas','tarjeta-navidad','tarjeta-qr','catalogo','pedido'];   // páginas que vuelven a «Saludos de Santa»
   function route(){
     let key;try{key=decodeURIComponent(location.hash.slice(1))||'inicio';}catch{key='inicio';}
     if(key==='contenido')return;
@@ -13,6 +14,7 @@
     for(const el of main.children)el.hidden=el.classList.contains('ribbon')?key!=='inicio':!visible.includes(el.id);
     document.body.dataset.page=key;
     document.querySelector('#route-title').textContent=titles[key];
+    const back=document.querySelector('#route-back'),sal=SALUDOS.includes(key);if(back){back.hash=sal?'#saludos':'#magia';back.textContent=sal?'‹ Saludos de Santa':'✦ Explorar la aldea';}
     document.title=`${titles[key]} · La aldea mágica`;
     for(const a of document.querySelectorAll('.site-header nav a, .tabbar a')){
       const match=a.dataset.match?a.dataset.match.split(' ').includes(key):a.hash==='#'+key;

@@ -2,7 +2,7 @@
 .tabbar{display:none}
 @media (max-width:760px){
   .site-header nav{display:none}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fffdf9f2;border-top:1px solid #ead8c7;box-shadow:0 -6px 20px #2a0d1418;backdrop-filter:blur(8px)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:#fffdf9f2;border-top:1px solid #ead8c7;box-shadow:0 -6px 20px #2a0d1418;backdrop-filter:blur(8px)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;color:#5a4a40;font-size:.72rem;font-weight:600;text-decoration:none}
   .tabbar a span{font-size:1.25rem;line-height:1}
   .tabbar a[aria-current=page]{color:var(--red);background:#fff0f0}
@@ -176,3 +176,23 @@ body[data-page="en-vivo"] .whatsapp-direct:hover{opacity:1}
 .install-btn{white-space:nowrap}.install-btn[hidden]{display:none!important}
 @media (max-width:600px){.install-btn .grb-txt{display:none}.install-btn{padding-inline:12px}}
 .ann-tv{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:1px 8px;border-radius:999px;background:#0006;text-decoration:none;vertical-align:middle}.ann-tv img{height:12px;width:auto}
+/* Saludos de Santa: todos los saludos en una sola página */
+.magic-links>.sd-main{grid-column:1/-1;background:linear-gradient(120deg,#bf132e,#7c1022);border-color:#d9ad4d;color:#fff}
+.magic-links>.sd-main small{color:#ffe7b0}
+.sd-all{display:grid;grid-template-columns:repeat(12,1fr);gap:38px 18px;margin-top:20px}
+.sd-group{grid-column:span 4;display:flex;flex-direction:column}
+.sd-tres{grid-column:span 9}.sd-tres+.sd-uno{grid-column:span 3}.sd-cuatro{grid-column:1/-1}
+.sd-group h3{margin-bottom:4px}
+.sd-group>p{color:var(--muted);font-size:.95rem;margin-bottom:16px;flex:1}
+.sd-cards{display:grid;gap:18px}
+.sd-tres .sd-cards{grid-template-columns:repeat(3,1fr)}.sd-cuatro .sd-cards{grid-template-columns:repeat(4,1fr)}
+.sd-cards>a{display:flex;flex-direction:column;text-decoration:none;border:1px solid #ebd8bc;border-radius:14px;overflow:hidden;background:#fffaf0;transition:transform .2s;padding-bottom:16px;min-height:100%;box-sizing:border-box}
+.sd-cards>a:hover{transform:translateY(-4px);border-color:#c9a155}
+.sd-cards img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.sd-cards strong{font-family:var(--serif);font-size:1.4rem;line-height:1.1;margin:14px 16px 6px}
+.sd-cards small{font-size:.875rem;color:var(--muted);margin:0 16px}
+@media(max-width:1000px){.sd-all{gap:32px 14px}.sd-group,.sd-tres,.sd-tres+.sd-uno{grid-column:1/-1}.sd-group>p{flex:none;margin-bottom:12px}.sd-tres .sd-cards,.sd-cuatro .sd-cards{grid-template-columns:repeat(2,1fr)}
+.sd-uno .sd-cards>a,.sd-tres .sd-cards>a:last-child{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto auto 1fr;padding-bottom:0;grid-column:1/-1}
+.sd-uno img,.sd-tres .sd-cards>a:last-child img{grid-row:1/-1;height:100%}.sd-cards>a small{margin-bottom:10px!important}.sd-uno strong,.sd-tres .sd-cards>a:last-child strong{grid-column:2;grid-row:2}.sd-uno small,.sd-tres .sd-cards>a:last-child small{grid-column:2;grid-row:3}}
+@media(max-width:760px){.sd-cards{gap:12px}.sd-cards strong{font-size:1.25rem;margin:10px 12px 4px}.sd-cards small{font-size:.8125rem;margin:0 12px}.tabbar a{font-size:.68rem}}
+@media(min-width:1001px) and (max-width:1420px){.header-actions .grb-txt{display:none}}

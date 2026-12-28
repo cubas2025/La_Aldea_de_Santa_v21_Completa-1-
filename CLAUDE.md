@@ -37,6 +37,7 @@ que tomó el creador. **Respeta estas decisiones**: no las cambies sin que el cr
 | Página | Qué es |
 |---|---|
 | `index.html` + `app.js`, `pages.js`, `content.js` | La aldea: cuentos, quiz, colorear, tarjetas, cartas a Santa, en vivo, Mi cuenta |
+| `index.html#saludos` | **Saludos de Santa**: una sola página que junta y ordena todos los saludos (video con nombre, con foto, niños buenos, llamadas, tarjetas, pedido especial). Cada tarjeta lleva a la página de siempre; miniaturas en `assets/saludos/`. Los enlaces antiguos siguen funcionando. Las invitaciones van aparte |
 | `tv.html` | Portada de CUBAS TV (la app instalada abre aquí) · `app.webmanifest`, `instalar.js`, `sw.js` |
 | `en-vivo-youtube.html` / `en-vivo-vertical.html` + `yt-live.js`, `live-data.js`, `programacion.js` | El canal en vivo 24 h (16:9 y 9:16), con quiz, cuentos, música, Laponia, cinta y radio |
 | `live.js` | El en vivo dentro de la aldea (Programación) |
