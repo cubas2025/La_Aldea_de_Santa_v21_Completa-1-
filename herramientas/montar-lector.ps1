@@ -3,10 +3,10 @@ $ErrorActionPreference = 'Continue'
 $sal = New-Object Collections.ArrayList; $prueba = $env:MONTAR_EN
 function T($x, $c = 'Gray') { [void]$sal.Add("$x"); Write-Host $x -ForegroundColor $c }
 function Fin($ok) { if (-not $prueba) { try { Set-Clipboard ($sal -join "`r`n") } catch { } }; Write-Host ''; if ($ok) { Write-Host 'LISTO. Mandame una captura de esta ventana.' -ForegroundColor Cyan } else { Write-Host 'Me detuve aqui. Tu copia sigue a salvo. Mandame una captura.' -ForegroundColor Yellow } }
-function Sirve { try { $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; $w.Proxy = $null; $w.DownloadString('http://localhost:3000/') } catch { '' } }
+function MiLector { try { $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; $w.Proxy = $null; $w.DownloadString('http://localhost:3000/') } catch { '' } }
 $esc = [Environment]::GetFolderPath('Desktop'); $dest = 'C:\Lector-Voz-TikTok-YouTube'; if ($prueba) { $esc = Join-Path $prueba 'Desktop'; $dest = Join-Path $prueba 'Lector-Voz-TikTok-YouTube' }
 T 'PONIENDO A FUNCIONAR TU LECTOR (no borro nada y no toco el disco G:)' 'Cyan'; T ''
-if (Sirve) { T 'Ya hay un programa abierto en localhost:3000. Cierra su ventana negra y pega otra vez la linea.' 'Red'; Fin $false; return }
+if (MiLector) { T 'Ya hay un programa abierto en localhost:3000. Cierra su ventana negra y pega otra vez la linea.' 'Red'; Fin $false; return }
 # 1. copiar
 if (Test-Path -LiteralPath (Join-Path $dest 'server.js')) { T "1. Ya estaba copiado en $dest" 'Green' } else {
   $o = Get-ChildItem -LiteralPath $esc -Directory -Filter 'LECTOR-RECUPERADO*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'server.js') } | Sort-Object CreationTime | Select-Object -First 1
@@ -34,9 +34,9 @@ try { $cf = [IO.File]::ReadAllText((Join-Path $dest 'config.json')); Mira ($cf |
 if (-not $n) { T '   En config.json no hay claves de IA: pueden estar guardadas en Edge.' }
 # 6. abrir y arreglos
 T ''; if ($prueba) { $env:MONTAR_PID = (Start-Process node -ArgumentList 'server.js' -WorkingDirectory $dest -PassThru).Id } else { Start-Process -FilePath $b -WorkingDirectory $dest }
-$v = ''; for ($i = 0; $i -lt 40 -and -not $v; $i++) { Start-Sleep -Milliseconds 750; $v = Sirve }
+$v = ''; for ($i = 0; $i -lt 40 -and -not $v; $i++) { Start-Sleep -Milliseconds 750; $v = MiLector }
 if (-not $v) { T '6. El Lector no respondio. Mira que dice su ventana negra y mandame tambien esa captura.' 'Red'; Fin $false; return }
 T '6. EL LECTOR ABRE Y RESPONDE' 'Green'
-try { $a = $v; if ($a -notmatch 'nombres-v69') { $env:LECTOR_DIR = $dest; Invoke-RestMethod 'https://raw.githubusercontent.com/cubas2025/La_Aldea_de_Santa_v21_Completa-1-/5a1114e51d46d65239ec00b4edb0e3686c0253f8/herramientas/nombres.ps1' | Invoke-Expression }; $env:LECTOR_DIR = $null } catch { T "   $_" 'Red' }
-if ((Sirve) -match 'nombres-v69') { T '7. ARREGLO 69 PUESTO' 'Green' } else { T '7. El arreglo 69 no quedo puesto.' 'Red' }
+try { $a = $v; if ($a -notmatch 'nombres-v69') { $env:LECTOR_DIR = $dest; & { Invoke-RestMethod 'https://raw.githubusercontent.com/cubas2025/La_Aldea_de_Santa_v21_Completa-1-/5a1114e51d46d65239ec00b4edb0e3686c0253f8/herramientas/nombres.ps1' | Invoke-Expression } }; $env:LECTOR_DIR = $null } catch { T "   $_" 'Red' }
+if ((MiLector) -match 'nombres-v69') { T '7. ARREGLO 69 PUESTO' 'Green' } else { T '7. El arreglo 69 no quedo puesto.' 'Red' }
 Fin $true
