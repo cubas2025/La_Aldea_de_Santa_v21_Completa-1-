@@ -126,7 +126,7 @@ const PELI = (() => {
   /* ---------- lo que ve el invitado ---------- */
   function invitado(d) {
     document.title = `Invitación de ${d.nombre}`; const inv = $('invitacion'), peli = el('div'), marco = el('div', 'cuadro'), cv = el('canvas'), arriba = el('div', 'arribaPeli'), esferas = el('div', 'esferas'), tapa = el('button', 'tapa'), carga = el('div', 'cargando');
-    peli.id = 'peli'; inv.hidden = false; cv.width = 720; cv.height = 1280; marco.append(cv, esferas); peli.append(marco, arriba); inv.append(peli);
+    peli.id = 'peli'; inv.hidden = false; cv.width = 720; cv.height = 1280; marco.append(cv, esferas); const detras = el('div', 'detras'); detras.style.backgroundImage = 'url(leoncito/fondo.jpg)'; peli.append(detras, marco, arriba); inv.append(peli);
     if (d.telefono) { const b = esfera('button', 'conf', 'Confirmar', 'Confirmar asistencia'); b.type = 'button'; b.onclick = () => confirmar(d); esferas.append(b); }
     const enlace = (u, c, t, largo) => { const a = esfera('a', c, t, largo); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; esferas.append(a); };
     if (urlMapa(d)) enlace(urlMapa(d), 'mapa', 'Cómo llegar', 'Cómo llegar'); enlace(urlCalendario(d), 'cal', 'Calendario', 'Guardar en mi calendario');
@@ -142,7 +142,7 @@ const PELI = (() => {
       abrir(); await tarjeta();
     };
     const son = boton('🔊', 'Apagar o encender el sonido', () => { mudo = !mudo; s?.volumen?.(mudo ? 0 : 1); son.textContent = mudo ? '🔇' : '🔊'; }), saltar = boton('Ver invitación ⏭', '', () => { if (s) s.cancelado = true; }), otra = boton('↻ Ver otra vez', '', correr);
-    saltar.hidden = son.hidden = otra.hidden = true;
+    saltar.hidden = son.hidden = otra.hidden = true; const pantalla = PANTALLA(peli, marco, cv, otra, () => { if (!otra.hidden) tarjeta(); }); peli.addEventListener('click', x => { if (x.target.closest('.tapa,.e-peli')) pantalla.abrir(); }, true);
     tapa.type = 'button'; tapa.append(el('i', '', '🦁'), el('b', '', 'Un leoncito trae un mensaje para ti'), el('span', '', 'Toca para ver')); tapa.onclick = correr; peli.append(tapa);
     PELI.preparar(d).catch(() => {}); // va bajando mientras el invitado lee
   }

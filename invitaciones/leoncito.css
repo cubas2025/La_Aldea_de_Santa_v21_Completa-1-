@@ -7,7 +7,12 @@
 
 /* película que abre el invitado */
 #peli{position:fixed;inset:0;background:#0b0b3a;display:grid;place-items:center;overflow:hidden}
+#peli .detras{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) brightness(.62)} /* sin bordes: el mismo fondo, borroso, llena los costados */
 #peli .cuadro{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16}
+#peli.llena .cuadro{width:100vw;height:100vh;height:100dvh;aspect-ratio:auto}#peli.llena .detras{display:none}
+#peli.llena .arribaPeli{top:max(10px,env(safe-area-inset-top));transition:opacity .5s}#peli.llena.quieta .arribaPeli{opacity:0;pointer-events:none}
+#peli.llena .esferas{gap:0;justify-content:space-evenly;bottom:max(3%,calc(env(safe-area-inset-bottom) + 6px))}
+.e-peli{--e1:#7ef0b0;--e2:#0c8f6a;--luz:rgba(80,230,160,.6)}.esfera[hidden]{display:none}
 #peli canvas{width:100%;height:100%;display:block}
 #peli .esferas{position:absolute;left:0;right:0;bottom:3.5%;opacity:0;pointer-events:none;transition:opacity .6s}
 #peli.botones .esferas{opacity:1;pointer-events:auto}
